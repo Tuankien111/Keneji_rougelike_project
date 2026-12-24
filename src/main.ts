@@ -2,6 +2,7 @@ import { Color, PCFShadowMap, Scene, WebGLRenderer } from 'three';
 import { getCombatHealth } from './game/combat';
 import { arenaConfig, cameraControls, defaultCamera, simulationConfig } from './game/config';
 import type { CameraSettings } from './game/config';
+import { shooterMaxHp } from './game/shooter';
 import { createSimulation, startFrameLoop } from './game/simulation';
 import { specialConfig } from './game/special';
 import { attacksModule, canStartDashStrike } from './modules/attacks';
@@ -9,6 +10,7 @@ import { chargerEncounter, chargerEncounterObstacles, getCharger } from './modul
 import { hammerModule } from './modules/hammer';
 import { canUsePrimary, dashRechargeTicks, getPlayer, isSpecialFlying, playerModule } from './modules/player';
 import type { PlayerEntity } from './modules/player';
+import { getShooter, hasShooterProjectiles, shooterEncounter, shooterEncounterObstacles } from './modules/shooter-encounter';
 import { createSpecialModule } from './modules/special';
 import { targetsModule } from './modules/targets';
 import { buildAimIndicator, buildArena } from './view/arena';
@@ -36,10 +38,18 @@ const energyReadout = document.querySelector<HTMLOutputElement>('#energy-readout
 const energyBar = document.querySelector<HTMLProgressElement>('#energy-bar')!;
 const groundSize = document.querySelector<HTMLElement>('#ground-size')!;
 const chargerReadout = document.querySelector<HTMLOutputElement>('#charger-readout')!;
-const isChargerEncounter = new URLSearchParams(window.location.search).get('encounter') === 'charger';
+const shooterReadout = document.querySelector<HTMLOutputElement>('#shooter-readout')!;
+const encounterName = new URLSearchParams(window.location.search).get('encounter');
+const isChargerEncounter = encounterName === 'charger';
+const isShooterEncounter = encounterName === 'shooter';
+const isEncounter = isChargerEncounter || isShooterEncounter;
 const chargerPhases = {
   idle: 'Chưa phát hiện', approach: 'Áp sát', windup: 'Đang lấy đà', locked: 'Đã khóa hướng',
   charging: 'Đang húc', recovering: 'Hồi thế', stunned: 'Bị choáng', defeated: 'Đã hạ gục',
+};
+const shooterPhases = {
+  ready: 'Dò vị trí', aiming: 'Đang ngắm', locked: 'Đã khóa hướng', volley: 'Đang bắn loạt ba viên',
+  recovery: 'Hồi thế',
 };
 
 if (isChargerEncounter) {
@@ -47,6 +57,12 @@ if (isChargerEncounter) {
   document.querySelector<HTMLElement>('#arena-mode')!.textContent = 'Húc Giáp · Trận thử 1B';
   document.querySelector<HTMLElement>('#training-tip')!.hidden = true;
   document.querySelector<HTMLElement>('#charger-tip')!.hidden = false;
+} else if (isShooterEncounter) {
+  document.title = 'Keneji · Gai Nhãn';
+  document.querySelector<HTMLElement>('#arena-mode')!.textContent = 'Gai Nhãn · Trận thử 1B';
+  document.querySelector<HTMLElement>('.stage')!.setAttribute('aria-label', 'Trận thử Gai Nhãn 3D');
+  document.querySelector<HTMLElement>('#training-tip')!.hidden = true;
+  document.querySelector<HTMLElement>('#shooter-tip')!.hidden = false;
 }
 
 groundSize.textContent = `Mặt sân ${arenaConfig.halfWidth * 2} × ${arenaConfig.halfDepth * 2} m`;
@@ -126,12 +142,14 @@ function initializeArena() {
   const arenaCamera = createArenaCamera(canvas);
   const modules = isChargerEncounter
     ? [playerModule, chargerEncounterObstacles, attacksModule, hammerModule, createSpecialModule(), chargerEncounter]
-    : [playerModule, attacksModule, hammerModule, targetsModule, createSpecialModule()];
+    : isShooterEncounter
+      ? [playerModule, shooterEncounterObstacles, attacksModule, hammerModule, createSpecialModule(), shooterEncounter]
+      : [playerModule, attacksModule, hammerModule, targetsModule, createSpecialModule()];
   const entityViews = createEntityViews(Object.assign({}, ...modules.map(({ views }) => views)));
   scene.add(entityViews.root);
 
   const canPlay = () => !document.hidden && document.hasFocus();
-  const simulation = createSimulation(modules.flatMap(({ simulation }) => simulation ?? []), isChargerEncounter || !canPlay());
+  const simulation = createSimulation(modules.flatMap(({ simulation }) => simulation ?? []), isEncounter || !canPlay());
   simulation.reset();
   const { state } = simulation;
   const settings = { ...defaultCamera };
@@ -175,6 +193,25 @@ function initializeArena() {
           refreshPause();
         }
       }
+    } else if (isShooterEncounter) {
+      const shooter = getShooter(state);
+      const playerHealth = getCombatHealth(player);
+      // A defeated Gai Nhãn leaves the field, so a missing entity reads as 0 HP.
+      const shooterHealth = getCombatHealth(shooter) ?? { hp: 0, maxHp: shooterMaxHp };
+      if (playerHealth) {
+        let phase = 'Đã hạ gục';
+        if (shooter) phase = state.timeSeconds < shooter.stunUntil && shooter.phase !== 'volley'
+          ? 'Bị choáng' : shooterPhases[shooter.phase];
+        setOutput(shooterReadout, `Keneji ${Math.ceil(playerHealth.hp)}/${playerHealth.maxHp} HP · ` +
+          `Gai Nhãn ${Math.ceil(shooterHealth.hp)}/${shooterHealth.maxHp} HP · ${phase}`);
+        // Let shots already fired finish their flight before declaring a win.
+        const won = shooterHealth.hp === 0 && !hasShooterProjectiles(state);
+        if (!encounterResult && (playerHealth.hp === 0 || won)) {
+          encounterResult = playerHealth.hp === 0 ? 'Keneji đã gục' : 'Đã hạ Gai Nhãn';
+          simulation.setPaused(true);
+          refreshPause();
+        }
+      }
     }
     if (player) {
       updateDashHud(player, state.tick);
@@ -205,13 +242,16 @@ function initializeArena() {
   }
 
   function refreshPause(focus = false) {
-    const awaitingStart = isChargerEncounter && state.paused && state.tick === 0;
+    const awaitingStart = isEncounter && state.paused && state.tick === 0;
     status.textContent = encounterResult ?? (awaitingStart ? 'Sẵn sàng' : state.paused ? 'Tạm dừng' : 'Sân đang mở');
     status.dataset.state = state.paused ? 'paused' : 'open';
     overlay.hidden = !state.paused;
-    overlayTitle.textContent = encounterResult ?? (awaitingStart ? 'Trận thử Húc Giáp' : 'Sân đang tạm dừng');
+    const encounterTitle = isShooterEncounter ? 'Trận thử Gai Nhãn' : 'Trận thử Húc Giáp';
+    overlayTitle.textContent = encounterResult ?? (awaitingStart ? encounterTitle : 'Sân đang tạm dừng');
     if (encounterResult) overlayDetail.textContent = 'Nhấn R hoặc chọn Đặt lại sân để chơi lại.';
-    else if (awaitingStart) overlayDetail.textContent = 'Né ngang khi vệt báo chuyển đỏ hoặc dùng Dash Strike lúc quái còn lấy đà.';
+    else if (awaitingStart && isShooterEncounter) {
+      overlayDetail.textContent = 'Né ngang khi vệt ngắm chuyển đỏ, nấp sau tường hoặc áp sát sau viên thứ ba.';
+    } else if (awaitingStart) overlayDetail.textContent = 'Né ngang khi vệt báo chuyển đỏ hoặc dùng Dash Strike lúc quái còn lấy đà.';
     else overlayDetail.textContent = 'Chọn tiếp tục để quay lại sân.';
     resume.hidden = encounterResult !== null;
     resume.textContent = awaitingStart ? 'Bắt đầu' : 'Tiếp tục';
