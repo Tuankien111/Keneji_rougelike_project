@@ -42,6 +42,14 @@ Thử nhấn `Space` khi vùng cam hoặc xanh vừa hiện để ngắt đòn 1
 
 Bãi xanh choáng một lần lúc đáp trong 0,35 giây và làm chậm mục tiêu khi đứng trong vùng. Đích tập đứng yên nên chỉ thấy dấu choáng. Thu búa sớm vẫn giữ nguyên thời điểm bãi tắt, sau 3 giây mô phỏng tính từ lúc đáp. Khi bãi đã tắt, búa vẫn nằm chờ gọi về. Ném và thu không tốn năng lượng. Nhấn `R` để dọn bãi và đưa búa về tay.
 
+## Trận thử Húc Giáp
+
+1. Mở trận Húc Giáp bằng liên kết bên dưới hoặc thêm `?encounter=charger` vào địa chỉ Vite, rồi chọn **Bắt đầu**. Keneji bắt đầu với 100 HP và Húc Giáp có 120 HP. [Mở trận Húc Giáp](http://localhost:5173/?encounter=charger)
+2. Đứng gần giữa sân để nhìn thấy vệt vàng xoay theo bạn. Khi vệt chuyển đỏ, hướng đã khóa. Dùng `WASD` hoặc `Space` để né sang bên. Nếu rào gỗ và tường bê tông nằm trên đường húc, rào sẽ biến mất và quái sẽ choáng 1,2 giây ở tường. Nếu nó lao hụt và đi hết tầm, hãy phản công lúc nó hồi thế.
+3. Để ngắt cú húc, dùng Dash Strike khi quái còn chuẩn bị hoặc ném búa đáp cạnh nó lúc đang lấy đà. Từ giữa sân, thử ném sớm tới khoảng `X 1,6 · Z -5,5` để bãi chạm quái mà búa bay lệch sang bên. Bãi làm chậm quái khi còn chạm vùng. Sau khi quái bắt đầu lao, Dash Strike vẫn trừ máu và cú húc tiếp tục nếu quái còn sống.
+
+Rào và tường cản cả đi bộ lẫn Dash. Có thể đi vòng hai bên. `Esc` tạm dừng trận. Nếu búa đang nằm đất, lời nhắc thu búa hiện lại khi tiếp tục. `R` dựng lại rào, hồi máu hai bên, dọn bãi và đưa búa về tay. Địa chỉ gốc mở lại sân tập.
+
 ## Lao theo búa · Dự kiến cho 1B
 
 **Lao theo búa.** Khi cầm búa, giữ chuột trái để xoay búa, rê chuột chọn hướng rồi thả. Bạn đi chậm trong lúc xoay. Lướt né để hủy miễn phí. Mỗi cú lao tốn 35 năng lượng. Đòn nặng có thể ngắt lúc xoay, nhưng khi đã lao, bạn vẫn tới đích và giảm 70% sát thương nhận vào.
