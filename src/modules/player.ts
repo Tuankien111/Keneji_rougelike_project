@@ -3,7 +3,7 @@ import type { GameContext, GameEntity, GameState, GroundPoint } from '../game/co
 import { getHammer } from '../game/hammer';
 import type { HammerPhase } from '../game/hammer';
 import { getObstacles } from '../game/obstacles';
-import { getSpecialTrajectory, specialConfig } from '../game/special';
+import { getSpecialAim, specialConfig } from '../game/special';
 import type { SpecialFlight } from '../game/special';
 import { createPlayerView } from '../view/player';
 import { isMeleeActive } from './attacks';
@@ -161,9 +161,8 @@ function startDash(player: PlayerEntity, context: GameContext): boolean {
 }
 
 function startSpecial(player: PlayerEntity, aim: GroundPoint | null, state: GameState) {
-  if (!aim || player.energy < specialConfig.cost || !canUsePrimary(player, state.tick) ||
-      isMeleeActive(state)) return;
-  const trajectory = getSpecialTrajectory(player, aim, getObstacles(state));
+  if (!canUsePrimary(player, state.tick) || isMeleeActive(state)) return;
+  const { trajectory } = getSpecialAim(player, aim, getObstacles(state));
   if (!trajectory) return;
   const { destination, distance, facing } = trajectory;
   const flightTicks = Math.ceil(distance / (specialConfig.speed * stepSeconds));

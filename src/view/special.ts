@@ -1,7 +1,7 @@
 import { BoxGeometry, CircleGeometry, Group, Mesh, MeshBasicMaterial, RingGeometry, Shape, ShapeGeometry } from 'three';
 import type { GameEntity, GameState } from '../game/contracts';
 import { getObstacles } from '../game/obstacles';
-import { getSpecialTrajectory, specialConfig } from '../game/special';
+import { getSpecialAim, specialConfig } from '../game/special';
 import type { SpecialLanding } from '../game/special';
 import type { PlayerEntity } from '../modules/player';
 import type { EntityView } from './entities';
@@ -50,9 +50,7 @@ export function createSpecialPlayerEffects() {
         hammer.root.rotation.x = -Math.PI / 2 + state.timeSeconds * 19;
       }
 
-      const trajectory = player.primaryHeld && player.energy >= specialConfig.cost && state.aim
-        ? getSpecialTrajectory(player, state.aim, getObstacles(state))
-        : null;
+      const trajectory = player.primaryHeld ? getSpecialAim(player, state.aim, getObstacles(state)).trajectory : null;
       preview.visible = trajectory !== null;
       if (!trajectory) return;
       const { distance, facing } = trajectory;

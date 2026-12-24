@@ -1,12 +1,13 @@
 import {
-  Color, ConeGeometry, CylinderGeometry, Group, IcosahedronGeometry, Mesh, MeshStandardMaterial,
-  OctahedronGeometry, SphereGeometry, Vector3,
+  BoxGeometry, Color, ConeGeometry, CylinderGeometry, Group, IcosahedronGeometry, Mesh, MeshBasicMaterial,
+  MeshStandardMaterial, OctahedronGeometry, RingGeometry, SphereGeometry, Vector3,
 } from 'three';
 import type { BufferGeometry, Material } from 'three';
 import { getBossPose } from '../game/boss';
 import type { BossEntity, BossPose } from '../game/boss';
 import type { GameEntity } from '../game/contracts';
 import type { EntityView } from './entities';
+import { combatMotion, electricStatusColor, showsDirectHit } from './impact';
 
 const visualColors = {
   shielded: new Color(0x7346aa),
@@ -16,7 +17,7 @@ const visualColors = {
   ready: new Color(0x43e3dc),
   warm: new Color(0xff9d46),
   hurt: new Color(0xffcbad),
-  electric: new Color(0xffdf52),
+  electric: new Color(electricStatusColor),
 };
 const up = new Vector3(0, 1, 0);
 
@@ -30,14 +31,33 @@ export function createVarkhaView(): EntityView {
   const edge = new MeshStandardMaterial({ color: 0xc9abd9, emissive: 0xff9d46, emissiveIntensity: 0.22, metalness: 0.4, roughness: 0.5, flatShading: true });
   const coreMaterial = new MeshStandardMaterial({ color: 0xff7957, emissive: 0xff7957, emissiveIntensity: 1.1, flatShading: true });
   const eye = new MeshStandardMaterial({ color: 0xffbd74, emissive: 0xff8c41, emissiveIntensity: 1.1 });
-  const materials = [shell, frame, edge, coreMaterial, eye];
+  // Same status language as the other enemies: cyan ring for electrified, gold stars for staggered.
+  const electricInk = new MeshBasicMaterial({ color: electricStatusColor, transparent: true, opacity: 0.74, depthWrite: false });
+  const stunInk = new MeshBasicMaterial({ color: 0xffe57b });
+  const materials = [shell, frame, edge, coreMaterial, eye, electricInk, stunInk];
 
   const carapace = new IcosahedronGeometry(1, 1);
   const joint = new SphereGeometry(1, 8, 5);
   const segment = new CylinderGeometry(0.66, 1, 1, 6);
   const fang = new ConeGeometry(1, 1, 5);
   const crystal = new OctahedronGeometry(1);
-  const geometries = [carapace, joint, segment, fang, crystal];
+  const statusRing = new RingGeometry(1.42, 1.54, 12);
+  const starBox = new BoxGeometry(1, 1, 1);
+  const geometries = [carapace, joint, segment, fang, crystal, statusRing, starBox];
+  const electric = new Mesh(statusRing, electricInk);
+  electric.rotation.x = -Math.PI / 2;
+  electric.position.y = 0.05;
+  const stars = new Group();
+  stars.position.y = 2.55;
+  for (let index = 0; index < 4; index += 1) {
+    const angle = index * Math.PI / 2;
+    const star = new Mesh(starBox, stunInk);
+    star.position.set(Math.cos(angle) * 0.62, 0, Math.sin(angle) * 0.62);
+    star.rotation.z = Math.PI / 4;
+    star.scale.setScalar(0.17);
+    stars.add(star);
+  }
+  root.add(electric, stars);
 
   function part(parent: Group, geo: BufferGeometry, material: Material,
     x: number, y: number, z: number, sx: number, sy: number, sz: number) {
@@ -110,7 +130,8 @@ export function createVarkhaView(): EntityView {
     }
   }
 
-  function animate(pose: BossPose, now: number) {
+  function animate(entity: Readonly<BossEntity>, pose: BossPose, now: number) {
+    const still = combatMotion?.matches ?? false;
     const age = Math.max(0, now - pose.stageStartedAt);
     const progress = Math.min(1, age / Math.max(0.016, pose.stageEndsAt - pose.stageStartedAt));
     const collapse = pose.stage === 'defeated';
@@ -120,12 +141,16 @@ export function createVarkhaView(): EntityView {
     const pounding = pose.attack === 'quake' && pose.stage === 'striking';
     const gait = pose.moving || charging ? 1 : 0;
     const broken = pose.phase === 2;
-    const hurt = now < pose.hurtUntil;
+    // Electric ticks keep the cyan status instead of the direct-hit flash.
+    const hurt = now < pose.hurtUntil && showsDirectHit(entity);
     const electrified = now < pose.electrifiedUntil;
     body.position.y = (collapse ? -0.57 : pose.exposedCore ? -0.28 : 0) +
       (collapse ? 0 : Math.sin(now * (gait ? 17 : 3.8)) * 0.05);
     body.rotation.x = pounding ? 0.28 : windup && pose.attack === 'quake' ? -0.27 : charging ? 0.16 : 0;
-    body.rotation.z = stunned ? Math.sin(age * 22) * 0.09 * (1 - progress) : collapse ? 0.19 : 0;
+    electric.visible = electrified && !collapse;
+    stars.visible = stunned;
+    stars.rotation.y = still ? 0 : now * 5;
+    body.rotation.z = stunned && !still ? Math.sin(age * 22) * 0.09 * (1 - progress) : collapse ? 0.19 : 0;
     head.rotation.x = windup ? -0.23 : pounding || pose.exposedCore ? 0.31 : 0;
     core.visible = !collapse;
     core.rotation.y = now * (broken ? 2.8 : 1.5);
@@ -163,7 +188,7 @@ export function createVarkhaView(): EntityView {
   return {
     root,
     update(entity: Readonly<GameEntity>, state) {
-      animate(getBossPose(entity as BossEntity), state.timeSeconds);
+      animate(entity as BossEntity, getBossPose(entity as BossEntity), state.timeSeconds);
     },
     dispose() {
       for (const geometry of geometries) geometry.dispose();

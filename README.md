@@ -20,11 +20,23 @@ Búa bay có thể gây sát thương cho Varkha hai lần liên tiếp, đủ c
 
 **Bàn giao #27.** Có thể thay mô hình trong [src/view/varkha.ts](src/view/varkha.ts). `createVarkhaView(): EntityView` nhận `BossEntity` trong `update(entity, state)`. Root được đặt theo `entity.position` và xoay theo `entity.facing` bởi bộ view chung. `getBossPose(boss): BossPose` trong [src/game/boss.ts](src/game/boss.ts) cung cấp `phase`, `stage`, `attack`, `direction` XZ, `stageStartedAt`, `stageEndsAt`, `attackStartedAt`, `hurtUntil`, `electrifiedUntil`, `moving`, `interruptible`, `guarded` và `exposedCore`. Các thời điểm dùng giây mô phỏng theo `state.timeSeconds`, trạng thái choáng là `stage === 'staggered'`. `BossEntity.telegraphs` công bố vùng báo theo tọa độ thế giới và được [view vùng báo](src/view/boss-telegraphs.ts) dựng riêng. Phần #25 dùng sinh vật dựng hình trực tiếp trong mã và nền sân hiện tại. Hoàn thiện ngoại hình và cảnh quan thuộc #27.
 
+### #26 · Va chạm Mjölnir, camera và HUD chiến đấu
+
+Đòn bổ thứ ba có vệt búa dọc, tia cam và bụi tại điểm trúng. Dash Strike có tia tím và hai vòng đứt đoạn tại chỗ va chạm. Cú lao để lại tia điện tỏa ở điểm đáp và tia xanh trên từng mục tiêu chịu sát thương. Dấu vàng báo choáng. Viền xanh báo nhiễm điện, kèm một nhịp tia cho mỗi lần trừ máu. Khi Keneji bị thương, giáp sáng đỏ và HUD hiện lượng HP vừa mất.
+
+Ở 1366×768, hàng dưới sân gom máu, Dash, năng lượng và báo đòn. Góc mặc định xoay 22°, nghiêng 55° và chừa khoảng trên cho đầu búa. Camera đứng yên khi trúng đòn. Các thanh trượt vẫn dùng để chỉnh góc và thu phóng. Bật **Giảm chuyển động** trong hệ điều hành để ẩn vệt búa, vệt Dash và bụi mới, đồng thời giữ tín hiệu trúng đòn và báo nguy.
+
+Trong sân tập 1A, đi tới gần một đích và chạm trái ba lần để thử đòn bổ. Nhấn Space rồi chạm trái khi HUD báo **Chạm trái để đập** để thử Dash Strike. Đặt lại sân, ngắm đích, giữ rồi thả chuột trái để xem cú đáp và hai nhịp điện. HUD báo đòn ưu tiên tín hiệu khẩn nhất. Các mode có thể truyền thêm cảnh báo qua tham số `extraWarning` của `combatHud.update`. Hiệu ứng dùng vùng va chạm 2D của mô phỏng để đặt điểm trúng, với độ cao theo nhóm mục tiêu. Chưa có số đo hiệu năng trên máy cấu hình thấp.
+
+**Tích hợp với #23 và #25.** Trong trận Varkha, máu Keneji chỉ còn ở ô **Máu Keneji** dưới sân. Thanh trên sân dành cho Varkha, gồm tên, đòn đang ra, HP và pha trên một hàng cùng vạch vỡ giáp, nên sân cao hơn ở 1366×768 và 1280×820. Ô **Báo đòn** đọc vùng báo của Varkha: vàng khi lấy đà húc còn ngắt được, đỏ khi đã khóa hướng, khi vết nứt, sóng chấn động hoặc vòng nổ trễ sắp tới và khi đòn đang diễn ra. Varkha trúng đòn có tia và vệt ở ngang thân, chớp sáng khi trúng trực tiếp, vòng xanh dưới chân khi nhiễm điện và dấu vàng khi bị ngắt đòn hoặc vỡ giáp. Khi bật giảm chuyển động, Varkha không rung và dấu choáng đứng yên.
+
+Khi giữ chuột trái, HUD Mjölnir dùng cùng quyết định `getSpecialAim` với vòng đáp và cú lao ở mọi chế độ. HUD hiện **Cần 35 năng lượng để lao**, **Rê chuột lên sân để chọn điểm đáp** hoặc **Vật cản chặn đường lao · Đổi hướng**, và chỉ hiện **Thả trái để lao** khi vòng đáp đang hiện. Trong trận Gai Nhãn, từ vị trí đầu ngắm `X 2 · Z -8` qua tường che rồi thả để đáp sát tường. Giữ lại cùng hướng để thấy vòng đáp ẩn, HUD báo bị chặn và năng lượng giữ 35.
+
 ## Phase 1.5 · Kiểm thử chiến đấu và thiết kế bản lưu (#24)
 
 Chạy `npm ci` rồi `npm test` tại thư mục dự án với Node.js 20.19.x hoặc 22.12 trở lên. Trong PowerShell có thể dùng `npm.cmd ci` và `npm.cmd test`. Bộ kiểm thử chạy mô phỏng 60 Hz bằng Node mà không cần trình duyệt, Vite đang chạy hay GPU.
 
-Bộ kiểm thử có 34 ca. `tests/aim.test.ts` có 11 ca của #23, kiểm tra đường ngắm và điểm đáp khi có vật cản, tầm lao và biên sân. `tests/combat.test.ts` có 12 ca của #24, gồm hai biên Húc Giáp chạm bãi điện ở tick 49–50 và 78–79, nhịp hồi thế tới tick 133, sát thương ném/thu, Dash, combo, năng lượng và chơi lại/chuyển đợt. `tests/boss.test.ts` có 11 ca của #25, kiểm tra vùng báo, chuyển pha, ngắt đòn, đặt lại trận, giới hạn sát thương búa bay, thua khi đứng yên ném búa và thắng khi dùng hết năng lượng.
+Bộ kiểm thử có 42 ca. `tests/aim.test.ts` có 11 ca của #23, kiểm tra đường ngắm và điểm đáp khi có vật cản, tầm lao và biên sân. `tests/combat.test.ts` có 12 ca của #24, gồm hai biên Húc Giáp chạm bãi điện ở tick 49–50 và 78–79, nhịp hồi thế tới tick 133, sát thương ném/thu, Dash, combo, năng lượng và chơi lại/chuyển đợt. `tests/boss.test.ts` có 11 ca của #25, kiểm tra vùng báo, chuyển pha, ngắt đòn, đặt lại trận, giới hạn sát thương búa bay, thua khi đứng yên ném búa và thắng khi dùng hết năng lượng. `tests/impact.test.ts` có 5 ca của #26 về điểm trúng, miễn nhiễm, combo, Dash Strike, nhịp điện và camera. `tests/integration.test.ts` có 3 ca kiểm tra lời nhắc lao khi bị chặn, bị cắt ngắn, đường trống, thiếu năng lượng và thiếu điểm ngắm, ô báo đòn theo vùng báo Varkha và hiệu ứng trúng trên thân Varkha.
 
 Để thêm ca, đặt tệp `*.test.ts` trực tiếp trong `tests/`, dùng `node:test`, `node:assert/strict` và import mô-đun TypeScript thật. Gửi lệnh trước tick muốn nhận lệnh rồi gọi `simulation.step()`. Chạy một tệp bằng `node --import tsx --test tests/combat.test.ts`.
 
@@ -112,7 +124,7 @@ Giữ trái để xoay búa rồi thả để lao vào Húc Giáp. Vùng mạnh 
 
 ## Chơi thử Gai Nhãn
 
-Mở [trận Gai Nhãn](http://localhost:5173/?encounter=shooter) hoặc thêm `?encounter=shooter` vào địa chỉ Vite, rồi chọn **Bắt đầu**. Keneji có 100 HP, Gai Nhãn có 60 HP. Bảng **Gai Nhãn** hiện HP hai bên và trạng thái của quái. Địa chỉ gốc mở sân tập.
+Mở [trận Gai Nhãn](http://localhost:5173/?encounter=shooter) hoặc thêm `?encounter=shooter` vào địa chỉ Vite, rồi chọn **Bắt đầu**. Keneji có 100 HP, Gai Nhãn có 60 HP. Bảng **Gai Nhãn** hiện HP và trạng thái của quái. HP Keneji nằm dưới sân. Địa chỉ gốc mở sân tập.
 
 - Vệt vàng bám theo Keneji khi Gai Nhãn ngắm. Khi vệt chuyển đỏ, đi ngang hoặc Dash để rời đường bắn. Ba viên cách nhau 0,2 giây và giữ cùng hướng. Mỗi viên gây 6 sát thương nhẹ, bị tường bê tông chặn và không làm Keneji khựng. Lướt xuyên đạn không mất máu, trúng khi đang lao theo búa chỉ mất 30%.
 - Tận dụng 2,4 giây hồi thế sau viên thứ ba để áp sát. Lần đầu Gai Nhãn chạm bãi điện, choáng hủy lần ngắm đang chuẩn bị và đạn đã bắn vẫn bay tiếp. Giảm tốc kết thúc lần đầu nó ra khỏi bãi hoặc khi bãi tắt. Cú lao chuột trái trúng còn gây nhiễm điện 2 lần.
