@@ -12,6 +12,16 @@ Giữ chuột trái khi cầm búa để xem đường lao và hai vòng đáp, 
 
 Đường lao khóa lúc thả chuột, kể cả khi Húc Giáp phá rào sau đó. Các vòng sát thương có thể phủ qua vật cản.
 
+## Phase 1.5 · Kiểm thử chiến đấu và thiết kế bản lưu (#24)
+
+Chạy `npm ci` rồi `npm test` tại thư mục dự án với Node.js 20.19.x hoặc 22.12 trở lên. Trong PowerShell có thể dùng `npm.cmd ci` và `npm.cmd test`. Bộ kiểm thử chạy mô phỏng 60 Hz bằng Node mà không cần trình duyệt, Vite đang chạy hay GPU.
+
+Bộ kiểm thử có 23 ca. `tests/aim.test.ts` có 11 ca của #23, kiểm tra đường ngắm và điểm đáp khi có vật cản, tầm lao và biên sân. `tests/combat.test.ts` có 12 ca của #24, gồm hai biên Húc Giáp chạm bãi điện ở tick 49–50 và 78–79, nhịp hồi thế tới tick 133, sát thương ném/thu, Dash, combo, năng lượng và chơi lại/chuyển đợt.
+
+Để thêm ca, đặt tệp `*.test.ts` trực tiếp trong `tests/`, dùng `node:test`, `node:assert/strict` và import mô-đun TypeScript thật. Gửi lệnh trước tick muốn nhận lệnh rồi gọi `simulation.step()`. Chạy một tệp bằng `node --import tsx --test tests/combat.test.ts`.
+
+Kiểm thử này đo trạng thái mô phỏng, chưa kiểm tra hình ảnh, HUD hoặc thao tác thiết bị. Thiết kế Phase 2–3 mô tả mốc phục hồi, thưởng một lần và nâng cấp. Bản thử hiện tại chưa ghi tiến độ qua lần tải lại trang. [Thiết kế bản lưu](SAVE-DESIGN.md)
+
 ## Phase 1 · Bản thử chiến đấu
 
 **10/10 phần đã tích hợp, gồm #1–#10.** Sân tập 1A vẫn là chế độ mặc định với combo ba đòn, Dash Strike và ba đích tập. Ném, thu Mjölnir, bãi điện, lao theo búa với năng lượng 70/70 và phản ứng khi trúng đòn dùng chung ở mọi chế độ. Húc Giáp và Gai Nhãn có trận thử riêng. Phần #10 ghép cả hai vào [võ đài 1B](http://localhost:5173/?encounter=arena) gồm ba đợt trong một phòng, có màn mở đầu từng đợt, tạm dừng, chơi lại đợt, thắng thua và chơi lại từ đầu.
