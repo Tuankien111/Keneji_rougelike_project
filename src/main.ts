@@ -3,11 +3,13 @@ import { getCombatHealth } from './game/combat';
 import { arenaConfig, cameraControls, defaultCamera, simulationConfig } from './game/config';
 import type { CameraSettings } from './game/config';
 import { createSimulation, startFrameLoop } from './game/simulation';
+import { specialConfig } from './game/special';
 import { attacksModule, canStartDashStrike } from './modules/attacks';
 import { chargerEncounter, chargerEncounterObstacles, getCharger } from './modules/charger';
 import { hammerModule } from './modules/hammer';
-import { canUsePrimary, dashRechargeTicks, getPlayer, playerModule } from './modules/player';
+import { canUsePrimary, dashRechargeTicks, getPlayer, isSpecialFlying, playerModule } from './modules/player';
 import type { PlayerEntity } from './modules/player';
+import { createSpecialModule } from './modules/special';
 import { targetsModule } from './modules/targets';
 import { buildAimIndicator, buildArena } from './view/arena';
 import { createArenaCamera } from './view/camera';
@@ -30,6 +32,8 @@ const aimReadout = document.querySelector<HTMLOutputElement>('#aim-readout')!;
 const dashReadout = document.querySelector<HTMLOutputElement>('#dash-readout')!;
 const dashSlots = document.querySelector<HTMLElement>('#dash-slots')!;
 const strikeReadout = document.querySelector<HTMLOutputElement>('#strike-readout')!;
+const energyReadout = document.querySelector<HTMLOutputElement>('#energy-readout')!;
+const energyBar = document.querySelector<HTMLProgressElement>('#energy-bar')!;
 const groundSize = document.querySelector<HTMLElement>('#ground-size')!;
 const chargerReadout = document.querySelector<HTMLOutputElement>('#charger-readout')!;
 const isChargerEncounter = new URLSearchParams(window.location.search).get('encounter') === 'charger';
@@ -46,6 +50,7 @@ if (isChargerEncounter) {
 }
 
 groundSize.textContent = `Mặt sân ${arenaConfig.halfWidth * 2} × ${arenaConfig.halfDepth * 2} m`;
+energyBar.max = specialConfig.maxEnergy;
 
 const strikeNames = { 1: '1 · Quét ngang', 2: '2 · Quét ngược', 3: '3 · Bổ thẳng', 'dash-strike': 'Dash Strike · Đập choáng' };
 const hammerHints = { outbound: 'Búa đang bay đi', grounded: 'Bấm phải để thu búa', returning: 'Búa đang bay về' };
@@ -120,8 +125,8 @@ function initializeArena() {
   scene.add(aimMarker);
   const arenaCamera = createArenaCamera(canvas);
   const modules = isChargerEncounter
-    ? [playerModule, chargerEncounterObstacles, attacksModule, hammerModule, chargerEncounter]
-    : [playerModule, attacksModule, hammerModule, targetsModule];
+    ? [playerModule, chargerEncounterObstacles, attacksModule, hammerModule, createSpecialModule(), chargerEncounter]
+    : [playerModule, attacksModule, hammerModule, targetsModule, createSpecialModule()];
   const entityViews = createEntityViews(Object.assign({}, ...modules.map(({ views }) => views)));
   scene.add(entityViews.root);
 
@@ -173,6 +178,8 @@ function initializeArena() {
     }
     if (player) {
       updateDashHud(player, state.tick);
+      setOutput(energyReadout, `${player.energy}/${specialConfig.maxEnergy}`);
+      if (energyBar.value !== player.energy) energyBar.value = player.energy;
       const inputTick = state.tick + 1;
       const hasPress = player.primaryPressedTick !== null;
       const strikeReady = !state.paused && !hasPress && canStartDashStrike(state, player, inputTick);
@@ -181,10 +188,14 @@ function initializeArena() {
       let strikeLabel = 'Chạm trái để đánh';
       if (state.paused) strikeLabel = 'Tạm dừng';
       else if (hammerState !== 'held') strikeLabel = hammerHints[hammerState];
+      else if (isSpecialFlying(player, state.tick)) strikeLabel = 'Đang lao theo búa';
+      else if (state.tick < player.staggerUntilTick) strikeLabel = 'Khựng vì đòn nặng';
       else if (!canUsePrimary(player, inputTick)) strikeLabel = 'Đang lướt';
       else if (strikeReady) strikeLabel = 'Chạm trái để đập';
       else if (melee) strikeLabel = strikeNames[melee.kind];
-      else if (hasPress) strikeLabel = player.primaryHeld ? 'Đang giữ chuột' : 'Đang nhấn chuột';
+      else if (player.primaryHeld) {
+        strikeLabel = player.energy >= specialConfig.cost ? 'Thả trái để lao' : 'Cần 35 năng lượng để lao';
+      } else if (hasPress) strikeLabel = 'Đang nhấn chuột';
       strikeReadout.toggleAttribute('data-strike-ready', strikeReady);
       setOutput(strikeReadout, strikeLabel);
     }
