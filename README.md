@@ -18,8 +18,6 @@ Chọn **Varkha · Trận trùm** trong bảng **Chế độ** hoặc mở `?enc
 
 Búa bay có thể gây sát thương cho Varkha hai lần liên tiếp, đủ cho một lượt đi và một lượt về. Hạn mức hồi một lần mỗi 0,32 giây mô phỏng, tích tối đa hai lần và nạp đầy khi tái đấu. Lúc hết hạn mức, búa vẫn ném và thu được. Lõi mở vẫn tăng sát thương cho những lượt trúng còn hạn mức.
 
-**Bàn giao #27.** Có thể thay mô hình trong [src/view/varkha.ts](src/view/varkha.ts). `createVarkhaView(): EntityView` nhận `BossEntity` trong `update(entity, state)`. Root được đặt theo `entity.position` và xoay theo `entity.facing` bởi bộ view chung. `getBossPose(boss): BossPose` trong [src/game/boss.ts](src/game/boss.ts) cung cấp `phase`, `stage`, `attack`, `direction` XZ, `stageStartedAt`, `stageEndsAt`, `attackStartedAt`, `hurtUntil`, `electrifiedUntil`, `moving`, `interruptible`, `guarded` và `exposedCore`. Các thời điểm dùng giây mô phỏng theo `state.timeSeconds`, trạng thái choáng là `stage === 'staggered'`. `BossEntity.telegraphs` công bố vùng báo theo tọa độ thế giới và được [view vùng báo](src/view/boss-telegraphs.ts) dựng riêng. Phần #25 dùng sinh vật dựng hình trực tiếp trong mã và nền sân hiện tại. Hoàn thiện ngoại hình và cảnh quan thuộc #27.
-
 ### #26 · Va chạm Mjölnir, camera và HUD chiến đấu
 
 Đòn bổ thứ ba có vệt búa dọc, tia cam và bụi tại điểm trúng. Dash Strike có tia tím và hai vòng đứt đoạn tại chỗ va chạm. Cú lao để lại tia điện tỏa ở điểm đáp và tia xanh trên từng mục tiêu chịu sát thương. Dấu vàng báo choáng. Viền xanh báo nhiễm điện, kèm một nhịp tia cho mỗi lần trừ máu. Khi Keneji bị thương, giáp sáng đỏ và HUD hiện lượng HP vừa mất.
@@ -32,11 +30,19 @@ Trong sân tập 1A, đi tới gần một đích và chạm trái ba lần đ�
 
 Khi giữ chuột trái, HUD Mjölnir dùng cùng quyết định `getSpecialAim` với vòng đáp và cú lao ở mọi chế độ. HUD hiện **Cần 35 năng lượng để lao**, **Rê chuột lên sân để chọn điểm đáp** hoặc **Vật cản chặn đường lao · Đổi hướng**, và chỉ hiện **Thả trái để lao** khi vòng đáp đang hiện. Trong trận Gai Nhãn, từ vị trí đầu ngắm `X 2 · Z -8` qua tường che rồi thả để đáp sát tường. Giữ lại cùng hướng để thấy vòng đáp ẩn, HUD báo bị chặn và năng lượng giữ 35.
 
+### #27 · Tạo hình Varkha và Giao lộ Khe Nứt
+
+Mở **Varkha · Trận trùm** hoặc `?encounter=boss` để vào Giao lộ Khe Nứt. Vạch vàng mảnh đánh dấu biên sân. Ngoài biên có phế tích thành phố, lối ga gãy và cổng không gian. Varkha có sáu chân khớp, hai lưỡi hái và nhiều lớp giáp. Khi sang pha 2, giáp tách để lộ lõi hồng. Lõi chuyển xanh lúc có thể phản công sau sóng chấn động.
+
+Mô hình đọc tư thế và thời điểm từ `BossPose`, còn vùng báo lấy từ `BossEntity.telegraphs` theo tọa độ thế giới. Khi hạ hoặc xoay camera, cảnh rìa tiền cảnh hạ theo độ vươn của nó trên mặt sân để giữ rõ Keneji và vùng báo. Bật **Giảm chuyển động** để dừng nhịp thân, xoay lõi, sao choáng và chuyển động ở cổng. Tư thế ra đòn và vùng báo vẫn theo nhịp trận. [Mô hình Varkha](src/view/varkha.ts) · [Giao lộ](src/view/varkha-arena.ts)
+
+[Pha 1](docs/anh-27/pha-1-huc.jpg) · [Vỡ giáp dàn dựng](docs/anh-27/pha-2-vo-giap.jpg) · [Nổ trễ dàn dựng](docs/anh-27/pha-2-no-tre.jpg) · [Lõi mở dàn dựng](docs/anh-27/pha-2-loi-mo.jpg) · [So sánh góc camera thấp](docs/anh-27/README.md#tái-hiện-mái-ga-che-keneji-và-vết-nứt) · [Kiểm chứng và số đo kết xuất phần mềm](docs/anh-27/README.md)
+
 ## Phase 1.5 · Kiểm thử chiến đấu và thiết kế bản lưu (#24)
 
 Chạy `npm ci` rồi `npm test` tại thư mục dự án với Node.js 20.19.x hoặc 22.12 trở lên. Trong PowerShell có thể dùng `npm.cmd ci` và `npm.cmd test`. Bộ kiểm thử chạy mô phỏng 60 Hz bằng Node mà không cần trình duyệt, Vite đang chạy hay GPU.
 
-Bộ kiểm thử có 42 ca. `tests/aim.test.ts` có 11 ca của #23, kiểm tra đường ngắm và điểm đáp khi có vật cản, tầm lao và biên sân. `tests/combat.test.ts` có 12 ca của #24, gồm hai biên Húc Giáp chạm bãi điện ở tick 49–50 và 78–79, nhịp hồi thế tới tick 133, sát thương ném/thu, Dash, combo, năng lượng và chơi lại/chuyển đợt. `tests/boss.test.ts` có 11 ca của #25, kiểm tra vùng báo, chuyển pha, ngắt đòn, đặt lại trận, giới hạn sát thương búa bay, thua khi đứng yên ném búa và thắng khi dùng hết năng lượng. `tests/impact.test.ts` có 5 ca của #26 về điểm trúng, miễn nhiễm, combo, Dash Strike, nhịp điện và camera. `tests/integration.test.ts` có 3 ca kiểm tra lời nhắc lao khi bị chặn, bị cắt ngắn, đường trống, thiếu năng lượng và thiếu điểm ngắm, ô báo đòn theo vùng báo Varkha và hiệu ứng trúng trên thân Varkha.
+Bộ kiểm thử có 46 ca. `tests/aim.test.ts` có 11 ca của #23, kiểm tra đường ngắm và điểm đáp khi có vật cản, tầm lao và biên sân. `tests/combat.test.ts` có 12 ca của #24, gồm hai biên Húc Giáp chạm bãi điện ở tick 49–50 và 78–79, nhịp hồi thế tới tick 133, sát thương ném/thu, Dash, combo, năng lượng và chơi lại/chuyển đợt. `tests/boss.test.ts` có 11 ca của #25, kiểm tra vùng báo, chuyển pha, ngắt đòn, đặt lại trận, giới hạn sát thương búa bay, thua khi đứng yên ném búa và thắng khi dùng hết năng lượng. `tests/impact.test.ts` có 5 ca của #26 về điểm trúng, miễn nhiễm, combo, Dash Strike, nhịp điện và camera. `tests/integration.test.ts` có 3 ca kiểm tra lời nhắc lao khi bị chặn, bị cắt ngắn, đường trống, thiếu năng lượng và thiếu điểm ngắm, ô báo đòn theo vùng báo Varkha và hiệu ứng trúng trên thân Varkha. `tests/varkha-view.test.ts` có 2 ca về chân khớp, giải phóng mô hình khi tái đấu, vòng nhiễm điện và dấu sao khi choáng hoặc vỡ giáp. `tests/varkha-arena.test.ts` có 2 ca kiểm tra mái ga ở góc thấp và chiều cao cảnh khi đổi góc rồi quay về mặc định.
 
 Để thêm ca, đặt tệp `*.test.ts` trực tiếp trong `tests/`, dùng `node:test`, `node:assert/strict` và import mô-đun TypeScript thật. Gửi lệnh trước tick muốn nhận lệnh rồi gọi `simulation.step()`. Chạy một tệp bằng `node --import tsx --test tests/combat.test.ts`.
 
