@@ -33,6 +33,7 @@ const trace = `
 `;
 
 const probe = `
+  let cover;
   if (run) {
     const dispatch = simulation.dispatch;
     simulation.dispatch = (command) => {
@@ -73,6 +74,28 @@ const probe = `
       return runGates.root.getObjectByName('Sinh lực').children[0].children
         .find((node) => node.material?.isShaderMaterial).material.uniforms.glow.value;
     },
+    aperture(covered) {
+      const camera = arenaCamera.camera;
+      const field = runGates.root.getObjectByName('Sinh lực').children[0].children
+        .find((node) => node.material?.isShaderMaterial);
+      const point = field.localToWorld(new QA_Vector3(0.43, 0.19, 0));
+      if (covered) {
+        if (!cover) {
+          cover = new QA_Mesh(new QA_BoxGeometry(1.3, 1.3, 1.3), new QA_MeshBasicMaterial({ color: 0x444952 }));
+          scene.add(cover);
+        }
+        cover.position.copy(point).addScaledVector(camera.getWorldDirection(new QA_Vector3()), -2);
+        cover.updateMatrixWorld();
+      } else if (cover) {
+        cover.removeFromParent();
+        cover.geometry.dispose();
+        cover.material.dispose();
+        cover = undefined;
+      }
+      point.project(camera);
+      const rect = canvas.getBoundingClientRect();
+      return { x: rect.left + (point.x + 1) * rect.width / 2, y: rect.top + (1 - point.y) * rect.height / 2 };
+    },
   };
 `;
 
@@ -89,7 +112,8 @@ async function bundle() {
         const anchor = '  const { state } = simulation;';
         const loop = 'const loop = startFrameLoop(simulation, render);';
         for (const line of [entry, modules, anchor, loop]) assert.ok(source.includes(line), `Không tìm thấy điểm gắn đầu dò: ${line}`);
-        return source.replace(entry, `${trace}\n${entry}`)
+        return `import { BoxGeometry as QA_BoxGeometry, Mesh as QA_Mesh, MeshBasicMaterial as QA_MeshBasicMaterial, Vector3 as QA_Vector3 } from 'three';\n` +
+          source.replace(entry, `${trace}\n${entry}`)
           .replace(modules, `${modules}, ...(run ? [traceCombat] : [])`)
           .replace(anchor, `${anchor}\n${probe}`)
           .replace(loop, 'const loop = run && query.has("thu-nhap") ? { resetClock() {} } : startFrameLoop(simulation, render);');
@@ -326,6 +350,96 @@ async function playStartRegression(page, url, room, hold) {
   await checkStartClicks(page, hold);
 }
 
+async function rotatedCover(page, url) {
+  await page.goto(`${url}?encounter=run&thu-nhap`);
+  await page.evaluate(() => window.runTest.advance(0, true));
+  await page.keyboard.press('Enter');
+  await page.evaluate(() => {
+    window.runTest.clearRoom({ hp: 82, energy: 35 });
+    window.runTest.advance(1, true);
+  });
+  await textIs(page, '#status', 'Chọn cổng');
+  const layer = page.locator('.run-gates');
+  for (const yaw of ['62', '-125']) {
+    await page.locator('#camera-azimuth').fill(yaw);
+    await page.evaluate(() => window.runTest.advance(0, true));
+    const point = await page.evaluate(() => window.runTest.aperture(false));
+    await page.mouse.move(point.x, point.y);
+    assert.equal(await layer.getAttribute('data-over-aperture'), '');
+    assert.equal(await page.evaluate(() => window.runTest.glow()), 1);
+    await page.evaluate(() => window.runTest.aperture(true));
+    await page.mouse.move(point.x + 2, point.y);
+    assert.equal(await layer.getAttribute('data-over-aperture'), null);
+    assert.equal(await page.evaluate(() => window.runTest.glow()), 0);
+    await page.mouse.click(point.x + 2, point.y);
+    await textIs(page, '#status', 'Chọn cổng');
+    await page.evaluate(() => window.runTest.aperture(false));
+  }
+  await page.locator('.run-gates-card[data-reward="vitality"]').click();
+  await waitReady(page, 2, [107, 125], 2);
+}
+
+async function groundedHammerHud(page, url, victory) {
+  await page.goto(`${url}?encounter=run&thu-nhap`);
+  const advance = (ticks) => page.evaluate((ticks) => window.runTest.advance(ticks, true), ticks);
+  const snapshot = () => page.evaluate(() => window.runTest.snapshot());
+  const bounds = await page.locator('#arena').boundingBox();
+  const rightClickArena = () => page.mouse.click(
+    bounds.x + bounds.width * 0.37, bounds.y + bounds.height * 0.35, { button: 'right' },
+  );
+  async function groundHammer() {
+    await rightClickArena();
+    await advance(34);
+    assert.equal((await snapshot()).hammer, 'grounded');
+    await textIs(page, '#strike-readout', 'Bấm phải để thu búa');
+  }
+
+  await advance(0);
+  await waitReady(page, 1, [100, 100], 2);
+  await textIs(page, '#strike-readout', 'Búa trong tay');
+  await page.keyboard.press('Enter');
+  await groundHammer();
+  await page.keyboard.press('Escape');
+  await advance(0);
+  await textIs(page, '#strike-readout', 'Tạm dừng');
+  await page.keyboard.press('Escape');
+  await advance(0);
+  await textIs(page, '#strike-readout', 'Bấm phải để thu búa');
+  await rightClickArena();
+  await advance(1);
+  assert.equal((await snapshot()).hammer, 'returning');
+  await textIs(page, '#strike-readout', 'Búa đang bay về');
+  await advance(34);
+  assert.equal((await snapshot()).hammer, 'held');
+  await groundHammer();
+
+  await page.evaluate(() => window.runTest.clearRoom({ hp: 82, energy: 70 }));
+  await advance(180);
+  await textIs(page, '#status', 'Chọn cổng');
+  const frozen = await snapshot();
+  assert.equal(frozen.hammer, 'grounded');
+  assert.equal(await page.locator('#strike-readout').textContent(), 'Chọn cổng để tiếp tục');
+  const point = await page.evaluate(() => window.runTest.aperture(false));
+  await page.mouse.move(point.x, point.y);
+  assert.equal(await page.locator('.run-gates').getAttribute('data-over-aperture'), '');
+  await page.mouse.click(point.x, point.y, { button: 'right' });
+  await page.locator('.run-gates-card[data-reward="vitality"]').click({ button: 'right' });
+  await advance(34);
+  await textIs(page, '#status', 'Chọn cổng');
+  assert.deepEqual(await snapshot(), frozen);
+  assert.equal(await page.evaluate(() => window.runTest.combat().secondary), 3);
+
+  await page.keyboard.press('1');
+  await waitReady(page, 2, [frozen.hp + 25, 125], 2);
+  await page.keyboard.press('Enter');
+  await groundHammer();
+  await page.evaluate((won) => window.runTest.clearRoom({ hp: won ? 100 : 0, energy: 70 }), victory);
+  await advance(1);
+  await textIs(page, '#status', victory ? 'Chiến thắng' : 'Thất bại');
+  assert.equal((await snapshot()).hammer, 'grounded');
+  assert.equal(await page.locator('#strike-readout').textContent(), 'Lượt đã kết thúc');
+}
+
 test('Chromium kiểm tra Hành trình và năm chế độ cũ', async (t) => {
   const assets = await bundle();
   const contentTypes = { '.js': 'text/javascript', '.css': 'text/css' };
@@ -344,6 +458,9 @@ test('Chromium kiểm tra Hành trình và năm chế độ cũ', async (t) => {
     const url = `http://127.0.0.1:${server.address().port}/`;
     browser = await chromium.launch({ channel: 'chromium', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
     for (const viewport of viewports) {
+      await scenario(t, browser, viewport, 'Lời nhắc khi búa nằm đất ở cổng và màn kết quả',
+        (page) => groundedHammerHud(page, url, viewport.width === 1366));
+      await scenario(t, browser, viewport, 'Vật che trên sân khi xoay camera', (page) => rotatedCover(page, url));
       for (const room of [1, 2]) {
         for (const hold of [false, true]) {
           const label = hold ? 'Giữ nhấp thứ hai 245 ms' : 'Nhấp đúp Bắt đầu';
