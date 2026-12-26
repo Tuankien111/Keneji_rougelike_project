@@ -275,7 +275,7 @@ function initializeArena() {
       if (result !== 'fighting' && run.status().phase === 'fighting') {
         parkRunCombat();
         simulation.discardPending();
-        run.finish(result, getCombatHealth(player)!.hp);
+        run.finish(result, getCombatHealth(player)!.hp, runCombat.stats());
         if (run.status().phase === 'rest') {
           loadRunRoom();
           return;
@@ -283,7 +283,7 @@ function initializeArena() {
         refreshPause(true);
       }
       const snapshot = run.status();
-      runHud?.update(snapshot, runCombat.remaining());
+      runHud?.update(snapshot, runCombat.remaining(), state.tick);
       if (bossHud) bossHud.element.hidden = snapshot.room !== 6;
       if (snapshot.room === 6) {
         if (!finalArena) {

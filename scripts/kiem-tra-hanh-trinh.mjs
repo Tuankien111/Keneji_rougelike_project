@@ -204,6 +204,8 @@ async function playJourney(page, url, key) {
     if (key === '1') hp += 25;
   }
   await textIs(page, '#overlay-title', 'Trạm tiếp tế');
+  await textIs(page, '#summary-kills', '18');
+  await textIs(page, '#summary-rooms', '5/6');
   await textIs(page, '#energy-readout', '70/70');
   await page.locator('#resume').click();
   const entry = await waitReady(page, 6, [hp, hp], key === '2' ? 3 : 2);
@@ -220,9 +222,14 @@ async function playJourney(page, url, key) {
     window.runTest.advance(1, true);
   }, key === '1' ? hp : 0);
   await textIs(page, '#overlay-title', key === '1' ? 'Hoàn thành Hành trình 2B' : 'Keneji đã gục');
+  await textIs(page, '#summary-kills', key === '1' ? '19' : '18');
+  await textIs(page, '#summary-rooms', key === '1' ? '6/6' : '5/6');
+  assert.equal(await page.locator('#run-summary').isVisible(), true);
   await textIs(page, '#run-progress', key === '1' ? 'Đã dọn 6/6 phòng' : 'Đã dọn 5/6 phòng');
   await page.keyboard.press('r');
   assert.equal(await page.locator('.boss-hud').isVisible(), false);
+  assert.equal(await page.locator('#run-summary').isVisible(), false);
+  await textIs(page, '#run-time', '00:00');
   await waitReady(page, 1, [100, 100], 2);
   await textIs(page, '#run-reward', 'Thưởng · Chưa chọn');
 }

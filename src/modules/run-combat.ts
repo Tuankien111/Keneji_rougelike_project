@@ -1,7 +1,7 @@
 import { getBoss } from '../game/boss';
 import { createBossEncounter } from './boss';
 import { thunderUpgrades } from '../game/run';
-import type { RunSnapshot } from '../game/run';
+import type { RoomStats, RunSnapshot } from '../game/run';
 import { ensureCombatHealth, getCombatHealth } from '../game/combat';
 import type { GameEntity, GroundPoint } from '../game/contracts';
 import { createRiftModule, spawnRift } from './rift-enemy';
@@ -30,7 +30,9 @@ export function createRunCombat(getLoadout: () => RunLoadout): {
   boss: ReturnType<typeof createBossEncounter>;
   result: () => RunCombatResult;
   remaining: () => number;
+  stats: () => RoomStats;
 } {
+  let ticks = 0;
   let outcome: RunCombatResult = 'fighting';
   let layout = roomLayout(1, null);
   let enemies: GameEntity[] = [];
@@ -61,6 +63,7 @@ export function createRunCombat(getLoadout: () => RunLoadout): {
         inFinalRoom = room === 6;
         layout = phase === 'rest' ? { obstacles: [], chargers: [], shooters: [] } : roomLayout(room, reward, route);
         outcome = 'fighting';
+        ticks = 0;
         enemies = [];
 
         // Initialize HP before the charger module can supply its default maximum.
@@ -119,6 +122,7 @@ export function createRunCombat(getLoadout: () => RunLoadout): {
     simulation: {
       step(_dt, { state }) {
         if (outcome !== 'fighting') return;
+        ticks = state.tick;
         // Check after charges and projectiles resolve. A lethal last shot takes precedence.
         if (getCombatHealth(getPlayer(state))?.hp === 0) outcome = 'defeat';
         else if (remaining() === 0 && !hasShooterProjectiles(state)) {
@@ -139,5 +143,8 @@ export function createRunCombat(getLoadout: () => RunLoadout): {
     },
     finalRoom,
   ].map(whileFighting);
-  return { boss, modules: [...modules, endDetector], result: () => outcome, remaining };
+  return {
+    boss, modules: [...modules, endDetector], result: () => outcome, remaining,
+    stats: () => ({ ticks, kills: enemies.length - remaining() }),
+  };
 }
