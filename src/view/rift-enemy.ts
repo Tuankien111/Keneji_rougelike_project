@@ -1,0 +1,100 @@
+import {
+  BoxGeometry, CircleGeometry, ConeGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial,
+  MeshStandardMaterial, OctahedronGeometry, RingGeometry, SphereGeometry,
+} from 'three';
+import type { BufferGeometry, Material } from 'three';
+import { getCombatHealth } from '../game/combat';
+import type { GameEntity } from '../game/contracts';
+import type { RiftEnemy } from '../modules/rift-enemy';
+import type { EntityView } from './entities';
+import { combatMotion } from './impact';
+
+export function createRiftView(entity: Readonly<GameEntity>): EntityView {
+  const enemy = entity as RiftEnemy;
+  const root = new Group();
+  const body = new Group();
+  const ground = new Group();
+  root.add(body, ground);
+  const plates = new MeshStandardMaterial({ color: 0xb83231, roughness: 0.45, metalness: 0.3 });
+  const joints = new MeshStandardMaterial({ color: 0x302739 });
+  const glow = new MeshBasicMaterial({ color: 0xffdb7d });
+  const shell = new SphereGeometry(1, 8, 5);
+  const spur = new ConeGeometry(1, 1, 5);
+
+  function part(parent: Group, geometry: BufferGeometry, material: Material,
+    x: number, y: number, z: number, width = 1, height = 1, depth = 1) {
+    const mesh = new Mesh(geometry, material);
+    mesh.position.set(x, y, z);
+    mesh.scale.set(width, height, depth);
+    mesh.castShadow = parent === body;
+    parent.add(mesh);
+    return mesh;
+  }
+
+  part(body, shell, joints, 0, 0.42, 0, 0.34, 0.25, 0.65);
+  part(body, shell, plates, 0, 0.57, -0.12, 0.4, 0.25, 0.52);
+  part(body, shell, glow, 0, 0.55, 0.48, 0.23, 0.08, 0.12);
+  const claws: Mesh[] = [];
+  for (const side of [-1, 1]) {
+    for (const z of [-0.35, 0, 0.35]) {
+      part(body, spur, joints, side * 0.42, 0.24, z, 0.11, 0.78, 0.13).rotation.z = side * 2.18;
+    }
+    const claw = part(body, spur, glow, side * 0.47, 0.45, 0.54, 0.12, 0.94, 0.18);
+    claw.rotation.set(1.14, 0, side * 0.36);
+    claws.push(claw);
+  }
+
+  const warning = new Group();
+  ground.add(warning);
+  const ink = new MeshBasicMaterial({ color: 0xff8835, transparent: true, opacity: 0.25, depthWrite: false, side: DoubleSide });
+  const line = new MeshBasicMaterial({ color: 0xffcd67, side: DoubleSide });
+  const ring = new RingGeometry(0.94, 1, 48);
+  part(warning, new CircleGeometry(1, 48), ink, 0, 0.038, 0).rotation.x = -Math.PI / 2;
+  part(warning, ring, line, 0, 0.05, 0).rotation.x = -Math.PI / 2;
+  const countdown = part(warning, ring, line, 0, 0.055, 0);
+  countdown.rotation.x = -Math.PI / 2;
+  const electric = part(ground, ring, new MeshBasicMaterial({ color: 0x72dae4 }), 0, 0.05, 0);
+  electric.rotation.x = -Math.PI / 2;
+  electric.scale.setScalar(enemy.radius + 0.15);
+  const top = 1.2;
+  const stun = part(ground, new OctahedronGeometry(0.14), glow, 0, top + 0.28, 0);
+  const bar = new BoxGeometry(1, 0.09, 0.11);
+  part(ground, bar, joints, 0, top, 0, 1.26, 1.5, 1.5);
+  const fill = part(ground, bar, new MeshBasicMaterial({ color: 0xff6658 }), 0, top + 0.045, 0.04);
+  const health = getCombatHealth(enemy)!;
+
+  return {
+    root,
+    update(_, state) {
+      const now = state.timeSeconds;
+      const { strike, position } = enemy;
+      ground.rotation.y = -enemy.facing;
+      const fraction = health.hp / health.maxHp;
+      fill.scale.x = fraction * 1.2;
+      fill.position.x = (fraction - 1) * 0.6;
+      plates.emissive.setHex(now < enemy.flashUntil ? 0xffb875 : 0);
+      electric.visible = (enemy.electrifiedUntil ?? 0) > now;
+      stun.visible = enemy.phase === 'stunned';
+      body.position.y = combatMotion?.matches || stun.visible ? 0 : Math.sin(now * 11) * 0.035;
+      for (const claw of claws) claw.rotation.x = strike ? 0.42 : 1.14;
+      warning.visible = !!strike;
+      if (strike) {
+        warning.position.set(strike.center.x - position.x, 0, strike.center.z - position.z);
+        warning.scale.setScalar(strike.radius);
+        countdown.scale.setScalar(Math.max(0, (enemy.until - now) / strike.windup));
+      }
+    },
+    dispose() {
+      const geometries = new Set<BufferGeometry>();
+      const materials = new Set<Material>();
+      root.traverse(object => {
+        if (object instanceof Mesh) {
+          geometries.add(object.geometry);
+          materials.add(object.material);
+        }
+      });
+      for (const geometry of geometries) geometry.dispose();
+      for (const material of materials) material.dispose();
+    },
+  };
+}
