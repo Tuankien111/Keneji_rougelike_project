@@ -13,7 +13,7 @@
 | **Pyro** | Lửa | `fire` | Pháp sư dùng FireStaff, đốt theo thời gian và hồi Mana khi đánh trúng |
 | **Thunder** | Điện | `storm` | Đấu sĩ dùng Mijonia, chuyển giữa cận chiến và ném búa |
 | **Galacier** | Băng | `ice` | Đấu sĩ đỡ đòn dùng cặp găng GalacGuanlet |
-| **Aero** | Gió | `wind` | Xạ thủ cơ động dùng cánh và sáu lông vũ, không dùng Mana |
+| **Aero** | Gió | `wind` | Xạ thủ cơ động dùng cánh và tám lông vũ, không dùng Mana |
 | **Earth** | Đất | `earth` | Huy hiệu khóa, chưa chốt thần binh và kỹ năng |
 | **Nature** | Cỏ | `grass` | Huy hiệu khóa, chưa chốt thần binh và kỹ năng |
 

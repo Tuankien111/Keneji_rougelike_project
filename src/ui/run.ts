@@ -1,3 +1,4 @@
+import { capacity as wingCapacity } from '../modules/wind';
 import { forms, upgrades } from '../game/elements';
 import { specialConfig } from '../game/special';
 import { simulationConfig } from '../game/config';
@@ -57,7 +58,7 @@ export function runOverlay(snapshot: RunSnapshot) {
     const healed = snapshot.recoveredHp ? `Hồi ${Math.round(snapshot.recoveredHp * 10) / 10} HP` : 'Máu đã đầy';
     return {
       title: 'Trạm tiếp tế',
-      detail: `${healed} · ${Math.ceil(hp)}/${maxHp} HP · ${snapshot.hero?.form === 'wind' ? '6/6 lông vũ' : energy + '/' + energy + ' năng lượng'}\nThưởng · ${describeReward(snapshot)}`,
+      detail: `${healed} · ${Math.ceil(hp)}/${maxHp} HP · ${snapshot.hero?.form === 'wind' ? `${wingCapacity}/${wingCapacity} lông vũ` : energy + '/' + energy + ' năng lượng'}\nThưởng · ${describeReward(snapshot)}`,
       primary: 'Đến Giao lộ Khe Nứt',
     };
   }

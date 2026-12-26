@@ -4,7 +4,7 @@ import { BufferGeometry, Color, Float32BufferAttribute } from 'three';
 // while the strokes behind it lengthen and fade into separate streamers.
 export function gustGeometry() {
   const xyz: number[] = [], colors: number[] = [], indices: number[] = [];
-  const mint = new Color(0x43fbb1), pearl = new Color(0xeefff7);
+  const sky = new Color(0x42acff), pearl = new Color(0xeefbff);
   const color = new Color();
   function stroke(start: number, twist: number, length: number, breadth: number, opacity: number) {
     const steps = 36;
@@ -18,7 +18,7 @@ export function gustGeometry() {
       for (const edge of [-1, 0, 1]) {
         const r = radius + width * edge;
         xyz.push(Math.cos(theta) * r, -length * t + edge * width * 0.55, Math.sin(theta) * r);
-        color.copy(mint).lerp(pearl, edge ? 0.1 : 1 - t * 0.72);
+        color.copy(sky).lerp(pearl, edge ? 0.1 : 1 - t * 0.72);
         colors.push(color.r, color.g, color.b, opacity * (1 - t * t) * (edge ? 0.08 : 1));
       }
       if (i) for (let j = index; j < index + 2; j++) {

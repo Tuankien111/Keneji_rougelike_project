@@ -14,7 +14,10 @@ export function createWing() {
   return { feathers: [] as Feather[], pressed: null as number | null, nextShot: 0, serial: 0 };
 }
 export type Wing = ReturnType<typeof createWing>;
-export const capacity = 6;
+export const capacity = 8;
+export const featherSpacing = 0.15;
+// Eight hits share the previous full volley's power (six times 20 before hero modifiers).
+const featherPower = 6 * 20 / capacity;
 export const readyFeathers = (wing: Wing) => capacity - wing.feathers.length;
 export const chargeSize = (wing: Wing, tick: number) => Math.min(readyFeathers(wing),
   1 + Math.floor((tick - (wing.pressed ?? tick)) * simulationConfig.stepSeconds / 0.25));
@@ -29,12 +32,12 @@ function release(player: PlayerEntity, context: GameContext, aim: GroundPoint | 
   const origin = player.position;
   const facing = aim && (aim.x !== origin.x || aim.z !== origin.z)
     ? Math.atan2(aim.x - origin.x, aim.z - origin.z) : player.facing;
-  const base = directDamage(player.hero, 20);
+  const damage = directDamage(player.hero, featherPower, normal);
   for (let i = 0; i < count; i++) {
     wing.feathers.push({
       id: 'quill-' + ++wing.serial, position: { ...origin }, phase: 'out', legStart: tick,
-      angle: facing + (i - (count - 1) / 2) * 0.15,
-      damage: normal ? directDamage(player.hero, 20, true) : base,
+      angle: facing + (i - (count - 1) / 2) * featherSpacing,
+      damage,
     });
   }
   wing.nextShot = tick + Math.ceil(13 / (normal ? player.hero!.haste : 1));

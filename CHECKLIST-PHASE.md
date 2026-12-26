@@ -64,8 +64,8 @@
   - [x] **3B.02** — Quản lý lượt xuất hiện Rare, Uncommon và danh sách loại trừ từ tầng trước. Thử nhiều tầng bằng dữ liệu kiểm thử.
   - [x] **3B.03** — Hiện hai cổng, chỉ nhận một thưởng. Hoàn thành bốn phòng thường và tinh anh có năm lần chọn. Vào trạm và kết thúc lượt không phát sinh lần chọn khác.
   - [x] **3B.04** — Kiểm tra bấm liên tiếp, tạm dừng, cập nhật HUD, chuyển phòng và xóa toàn bộ nâng cấp khi chơi lại.
-  - [x] **3C.01** — Gió lơ lửng, HUD sáu lông vũ, A.SPD ×1,2. Bắn xuyên quái tới vật cản hoặc biên sân. Chỉ thu bằng chuột phải, lông bám theo vị trí Keneji. Kiểm tra lượt về hất nhẹ mỗi quái một lần mỗi đợt thu và không gây sát thương.
-  - [x] **3C.02** — Vận chiêu hình quạt từ 1 lông, thêm 1 mỗi 0,25 giây. Kiểm tra đủ 6 ở giây 1,25, tự bắn đúng một lần ở giây thứ 2, giới hạn theo số còn sẵn. Thử giữ khi chỉ còn một lông, xác nhận đòn vẫn không chí mạng và không hưởng A.SPD. Thử hết lông, vào phòng mới đủ 6 và chơi tới Varkha không cần Mana.
+  - [x] **3C.01** — Gió lơ lửng, khung cánh cơ khí, HUD tám lông vũ, A.SPD ×1,2. Bắn xuyên quái tới vật cản hoặc biên sân. Chỉ thu bằng chuột phải, lông bám theo vị trí Keneji. Kiểm tra lượt về hất nhẹ mỗi quái một lần mỗi đợt thu và không gây sát thương.
+  - [x] **3C.02** — Vận chiêu hình quạt từ 1 lông, thêm 1 mỗi 0,25 giây. Kiểm tra đủ 8 ở giây 1,75, tự bắn đúng một lần ở giây thứ 2, giới hạn theo số còn sẵn. Thử giữ khi chỉ còn một lông, xác nhận đòn vẫn không chí mạng và không hưởng A.SPD. Thử hết lông, vào phòng mới đủ 8 và chơi tới Varkha không cần Mana.
   - [x] **3D** — GalacGuanlet, móc trực tiếp, đập đất, dãy băng hất tung và cuồng nộ trong Băng vực.
   - [x] **3E** — FireStaff, đốt theo HP, hồi Mana theo đòn trực tiếp và giới hạn dùng chiêu.
   - [x] **[Phản hồi #45](docs/3a-set-vang/README.md)** — Sét vàng trên mục tiêu trúng đòn trực tiếp, bãi điện, hóa sét khi lao, tiếp đất và dòng điện quanh địch trong hai nhịp nhiễm điện.
