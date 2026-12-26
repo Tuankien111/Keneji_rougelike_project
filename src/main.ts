@@ -22,7 +22,7 @@ import { createRunCombat } from './modules/run-combat';
 import { getShooter, hasShooterProjectiles, shooterEncounter, shooterEncounterObstacles } from './modules/shooter-encounter';
 import { createSpecialModule } from './modules/special';
 import { targetsModule } from './modules/targets';
-import { bossOverlay, mountBossHud } from './ui/boss';
+import { bossOverlay, mountBossBar, mountBossHud } from './ui/boss';
 import { mountRunActions } from './ui/run-actions';
 import { mountRunHud, runOverlay, runStatusText } from './ui/run';
 import { buildAimIndicator, buildArena } from './view/arena';
@@ -218,7 +218,9 @@ function initializeArena() {
     },
   });
   const boss = isBoss ? createBossEncounter() : undefined;
-  const bossHud = boss ? mountBossHud(viewport) : undefined;
+  const bossHud = boss ? mountBossHud(viewport) : isJourney ? mountBossBar(viewport) : undefined;
+  if (isJourney) bossHud!.element.hidden = true;
+  let finalArena: { scene: Scene; arena: ReturnType<typeof buildVarkhaArena> } | undefined;
   if (boss) scene.add(boss.telegraphs);
   if (runGates) scene.add(runGates.root);
   const modules = runCombat?.modules ?? (boss
@@ -267,6 +269,7 @@ function initializeArena() {
     // Gate highlights and animation still need frames while combat is frozen.
     if (state.paused && !needsRender && run?.status().phase !== 'choice') return;
     const player = getPlayer(state);
+    let activeScene = scene;
     if (run && runCombat) {
       const result = runCombat.result();
       if (result !== 'fighting' && run.status().phase === 'fighting') {
@@ -281,6 +284,17 @@ function initializeArena() {
       }
       const snapshot = run.status();
       runHud?.update(snapshot, runCombat.remaining());
+      if (bossHud) bossHud.element.hidden = snapshot.room !== 6;
+      if (snapshot.room === 6) {
+        if (!finalArena) {
+          const stage = new Scene();
+          finalArena = { scene: stage, arena: buildVarkhaArena(stage, query.get('bong') === 'nhe' ? 1024 : 2048) };
+          stage.add(runCombat.boss.telegraphs);
+        }
+        activeScene = finalArena.scene;
+        runCombat.boss.sync(state);
+        bossHud?.update(state);
+      }
     } else if (boss) {
       bossHud?.update(state);
       boss.sync(state);
@@ -360,13 +374,15 @@ function initializeArena() {
     impact.update(state);
     if (run && runGates) {
       const { room, reward, phase, choiceId } = run.status();
-      district?.update(run.status(), arenaCamera.camera);
+      if (room !== 6) district?.update(run.status(), arenaCamera.camera);
       runGates.update({ room, reward, snapshot: run.status(), choiceId: phase === 'choice' ? choiceId : null, camera: arenaCamera.camera,
         reducedMotion: combatMotion?.matches ?? false, timeSeconds: performance.now() / 1000 });
     }
     // Reduced motion freezes the rift shimmer and drifting motes.
-    varkhaArena?.update(combatMotion?.matches ? 0 : state.timeSeconds, arenaCamera.camera);
-    renderer.render(scene, arenaCamera.camera);
+    if (entityViews.root.parent !== activeScene) activeScene.add(entityViews.root, aimMarker, impact.root);
+    const arenaView = activeScene === scene ? varkhaArena : finalArena?.arena;
+    arenaView?.update(combatMotion?.matches ? 0 : state.timeSeconds, arenaCamera.camera);
+    renderer.render(activeScene, arenaCamera.camera);
     needsRender = false;
   }
 
@@ -513,7 +529,7 @@ function initializeArena() {
     if (phase === 'intro') {
       if (run.begin()) startPlay();
     } else if (phase === 'rest') {
-      if (run.depart()) refreshPause(true);
+      if (run.depart()) loadRunRoom();
     } else if (phase === 'victory' || phase === 'defeat') resetArena();
   }
 

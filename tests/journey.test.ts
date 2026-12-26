@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { getCombatHealth } from '../src/game/combat';
+import { getBoss } from '../src/game/boss';
 import { createSimulation } from '../src/game/simulation';
 import { getPlayer } from '../src/modules/player';
 import { createRunCombat } from '../src/modules/run-combat';
@@ -32,6 +33,8 @@ test('2B · bốn cổng độc lập, HP xuyên phòng, nghỉ sau phòng năm 
   assert.equal(run.choose('vitality', previous), false);
   assert.equal(run.depart(), true);
   assert.equal(run.depart(), false);
+  assert.equal(run.status().room, 6);
+  assert.equal(run.status().phase, 'intro');
   assert.equal(run.status().hp, 93);
   run.reset();
   assert.equal(run.status().room, 1);
@@ -89,8 +92,35 @@ test('2B · cả 16 tổ hợp cổng, thưởng, đội tinh anh và hồi ph�
     assert.equal(combat.remaining(), 0);
     assert.equal(getCombatHealth(getPlayer(sim.state))!.hp, run.status().maxHp);
     assert.equal(sim.state.entities.size, 1);
+    assert.ok(run.depart());
+    sim.reset();
+    const hero = getPlayer(sim.state)!;
+    const boss = getBoss(sim.state)!;
+    assert.equal(combat.remaining(), 1);
+    assert.equal(sim.state.entities.size, 2);
+    assert.equal(getCombatHealth(hero)!.hp, run.status().maxHp);
+    assert.equal(hero.hammerBonus, Math.floor(rank / 2) * 4);
+    assert.equal(hero.dash.readyTicks.length, rank ? 3 : 2);
+    assert.equal(hero.dash.intervalTicks, rank >= 3 ? 21 : 30);
+    assert.equal(hero.energy, 70);
+    assert.equal(hero.hammerState, 'held');
+    assert.equal(boss.pose.phase, 1);
+    assert.ok(run.begin());
+    for (const damage of [1600, 3000]) {
+      sim.dispatch({ type: 'attack', attack: {
+        id: 'hit-' + damage, sourceId: hero.id, impact: 'heavy', damage,
+        area: { shape: 'circle', center: boss.position, radius: 2 },
+      } });
+      sim.step();
+      assert.equal(boss.pose.phase, 2);
+      if (damage === 1600) assert.equal(combat.result(), 'fighting');
+    }
+    assert.equal(combat.result(), 'cleared');
+    assert.ok(run.finish('cleared', getCombatHealth(hero)!.hp));
+    assert.equal(run.status().phase, 'victory');
     run.reset();
     sim.reset();
+    assert.equal(getBoss(sim.state), undefined);
     assert.equal(getPlayer(sim.state)!.hammerBonus, 0);
     assert.equal(getPlayer(sim.state)!.dash.readyTicks.length, 2);
     assert.equal(getCombatHealth(getPlayer(sim.state))!.hp, 100);
@@ -111,5 +141,19 @@ test('2B · búa sấm cấp cuối trừ 36 rồi 18 HP lên Hộ Vệ và thua
   for (let i = 0; i < 26; i++) sim.step();
   assert.equal(health.hp, 426);
   for (let i = 0; i < 2400; i++) sim.step();
+  assert.equal(combat.result(), 'defeat');
+});
+
+test('2B · vào trận Varkha với HP thấp rồi gục khi đứng yên', () => {
+  const combat = createRunCombat(() => ({
+    room: 6, hp: 7, maxHp: 175, reward: 'vitality', route: 1, dashCapacity: 3, thunderRank: 1,
+  }));
+  const sim = createSimulation(combat.modules.flatMap(mod => mod.simulation ?? []), false);
+  sim.reset();
+  const hp = getCombatHealth(getPlayer(sim.state))!;
+  assert.equal(hp.hp, 7);
+  assert.equal(hp.maxHp, 175);
+  for (let i = 0; i < 900; i++) sim.step();
+  assert.equal(hp.hp, 0);
   assert.equal(combat.result(), 'defeat');
 });

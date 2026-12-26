@@ -1,6 +1,6 @@
 import { playerMaxHp } from './combat';
 
-export type RunRoom = 1 | 2 | 3 | 4 | 5;
+export type RunRoom = 1 | 2 | 3 | 4 | 5 | 6;
 export type RunReward = 'vitality' | 'thunder';
 type RunPhase = 'intro' | 'fighting' | 'choice' | 'rest' | 'victory' | 'defeat';
 
@@ -27,7 +27,7 @@ export const thunderUpgrades = [
 ] as const;
 
 export function nextRoom(room: RunRoom): RunRoom {
-  if (room === 5) throw new Error('Đã tới phòng cuối');
+  if (room >= 5) throw new Error('Đã tới phòng cuối');
   return (room + 1) as RunRoom;
 }
 
@@ -45,7 +45,7 @@ function startRun(choiceId: number, route?: number): RunSnapshot {
 }
 
 export function createRun(mode: '2a' | '2b' = '2a', random = Math.random) {
-  const lastRoom = mode === '2b' ? 5 : 2;
+  const lastRoom = mode === '2b' ? 6 : 2;
   const newRoute = () => mode === '2b' ? Math.floor(random() * 8) : undefined;
   let current = startRun(1, newRoute());
 
@@ -94,7 +94,7 @@ export function createRun(mode: '2a' | '2b' = '2a', random = Math.random) {
     },
     depart(): boolean {
       if (current.phase !== 'rest') return false;
-      current = Object.freeze({ ...current, phase: 'victory' });
+      current = Object.freeze({ ...current, room: 6, phase: 'intro' });
       return true;
     },
     reset(): void {

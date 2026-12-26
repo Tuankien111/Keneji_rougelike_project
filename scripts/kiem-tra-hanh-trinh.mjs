@@ -66,7 +66,7 @@ const probe = `
       getCombatHealth(player).hp = hp;
       player.energy = energy;
       simulation.dispatch({ type: 'attack', attack: {
-        id: 'kiem-tra-don-cuoi', sourceId: player.id,
+        id: 'kiem-tra-don-cuoi-' + state.tick, sourceId: player.id,
         area: { shape: 'circle', center: { x: 0, z: 0 }, radius: 30 }, damage, impact: 'light',
       } });
     },
@@ -153,7 +153,7 @@ async function scenario(t, browser, viewport, title, play) {
 
 async function waitReady(page, room, hp, slots) {
   await textIs(page, '#status', 'Sẵn sàng');
-  await textIs(page, '#resume', `Bắt đầu phòng ${room}`);
+  await textIs(page, '#resume', room === 6 ? 'Bắt đầu trận Varkha' : `Bắt đầu phòng ${room}`);
   await textIs(page, '#hp-readout', `${hp[0]}/${hp[1]} HP`);
   await textIs(page, '#energy-readout', '70/70');
   await textIs(page, '#dash-readout', `${slots}/${slots}`);
@@ -169,7 +169,7 @@ async function waitReady(page, room, hp, slots) {
   assert.equal(state.melee, null);
   assert.equal(state.hammer, 'held');
   assert.deepEqual(state.dash, Array(slots).fill(0));
-  assert.ok(state.kinds.every((kind) => ['player', 'obstacle', 'charger', 'shooter', 'rift'].includes(kind)));
+  assert.ok(state.kinds.every((kind) => ['player', 'obstacle', 'charger', 'shooter', 'rift', 'boss'].includes(kind)));
   assert.equal(await page.locator('.run-gates').isVisible(), false);
   return state;
 }
@@ -181,7 +181,7 @@ async function playJourney(page, url, key) {
   let preview = '';
   for (let room = 1; room <= 5; room++) {
     const entry = await waitReady(page, room, [hp, hp], key === '2' && room > 1 ? 3 : 2);
-    assert.ok((await page.locator('#run-room').textContent()).startsWith(`Phòng ${room}/5`));
+    assert.ok((await page.locator('#run-room').textContent()).startsWith(`Phòng ${room}/6`));
     assert.ok((await page.locator('#overlay-detail').textContent()).startsWith(preview));
     if (room === 5) assert.ok(entry.ids.includes('warden'));
     await page.locator('#resume').click();
@@ -206,9 +206,23 @@ async function playJourney(page, url, key) {
   await textIs(page, '#overlay-title', 'Trạm tiếp tế');
   await textIs(page, '#energy-readout', '70/70');
   await page.locator('#resume').click();
-  await textIs(page, '#overlay-title', 'Hoàn thành Hành trình 2B');
-  await textIs(page, '#run-progress', 'Đã dọn 5/5 phòng');
+  const entry = await waitReady(page, 6, [hp, hp], key === '2' ? 3 : 2);
+  assert.deepEqual(entry.kinds, ['player', 'boss']);
+  await textIs(page, '.boss-hud-phase', 'Pha 1 · Giáp nguyên');
+  await page.locator('#resume').click();
+  await page.evaluate((hp) => {
+    window.runTest.clearRoom({ hp, energy: 70, damage: 1600 });
+    window.runTest.advance(1, true);
+  }, hp);
+  await textIs(page, '.boss-hud-phase', 'Pha 2 · Giáp vỡ');
+  await page.evaluate((hp) => {
+    window.runTest.clearRoom({ hp, energy: 70, damage: hp ? 3000 : 0 });
+    window.runTest.advance(1, true);
+  }, key === '1' ? hp : 0);
+  await textIs(page, '#overlay-title', key === '1' ? 'Hoàn thành Hành trình 2B' : 'Keneji đã gục');
+  await textIs(page, '#run-progress', key === '1' ? 'Đã dọn 6/6 phòng' : 'Đã dọn 5/6 phòng');
   await page.keyboard.press('r');
+  assert.equal(await page.locator('.boss-hud').isVisible(), false);
   await waitReady(page, 1, [100, 100], 2);
   await textIs(page, '#run-reward', 'Thưởng · Chưa chọn');
 }

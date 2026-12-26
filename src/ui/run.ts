@@ -9,7 +9,7 @@ const rewards = {
 };
 
 function runRoomTitle({ room, route }: RunSnapshot) {
-  return `Phòng ${room}/${route === undefined ? 2 : 5} · ${roomName(room, route)}`;
+  return `Phòng ${room}/${route === undefined ? 2 : 6} · ${roomName(room, route)}`;
 }
 
 function describeReward({ reward, route, thunderRank = 0, maxHp }: RunSnapshot) {
@@ -45,11 +45,16 @@ export function runOverlay(snapshot: RunSnapshot) {
     return {
       title: 'Trạm tiếp tế',
       detail: `${healed} · ${Math.ceil(hp)}/${maxHp} HP · 70/70 năng lượng\n${describeReward(snapshot)}`,
-      primary: 'Kết thúc bản thử',
+      primary: 'Đến Giao lộ Khe Nứt',
     };
   }
   if (phase === 'intro') {
     if (route !== undefined) {
+      if (room === 6) return {
+        title: runRoomTitle(snapshot),
+        detail: 'Varkha · Né ngang vệt húc đỏ, rời vòng nứt và Dash qua sóng chấn động. Đánh vào lõi xanh. Dưới 50% HP, cú húc có thêm vụ nổ trễ.',
+        primary: 'Bắt đầu trận Varkha',
+      };
       const tip = [
         'Dụ Húc Giáp đâm tường rồi áp sát Gai Nhãn.',
         'Né ngang khi vệt ngắm chuyển đỏ.',
@@ -80,7 +85,7 @@ export function mountRunHud(stage: HTMLElement, journey = false) {
   const name = journey ? 'Hành trình 2B' : 'Hành trình 2A';
   document.title = 'Keneji · ' + name;
   document.querySelector<HTMLElement>('#arena-mode')!.textContent = name;
-  if (journey) document.querySelector<HTMLElement>('#run-tip h3')!.textContent = 'Bốn phòng và một tinh anh';
+  if (journey) document.querySelector<HTMLElement>('#run-tip h3')!.textContent = 'Hạ Hộ Vệ, tiếp tế và đấu Varkha';
   document.querySelector<HTMLElement>('#training-tip')!.hidden = true;
   document.querySelector<HTMLElement>('#run-tip')!.hidden = false;
   document.querySelector<HTMLElement>('#reset-label')!.textContent = 'Lượt mới';
@@ -98,7 +103,7 @@ export function mountRunHud(stage: HTMLElement, journey = false) {
       const cleared = snapshot.phase === 'victory' || snapshot.phase === 'choice' || snapshot.phase === 'rest' ? snapshot.room : snapshot.room - 1;
       const progressText = snapshot.phase === 'fighting'
         ? remaining ? `Còn ${remaining} quái` : 'Chờ đạn tan'
-        : `Đã dọn ${cleared}/${journey ? 5 : 2} phòng`;
+        : `Đã dọn ${cleared}/${journey ? 6 : 2} phòng`;
       if (room.textContent !== roomText) room.textContent = roomText;
       if (reward.textContent !== rewardText) reward.textContent = rewardText;
       if (progress.textContent !== progressText) progress.textContent = progressText;

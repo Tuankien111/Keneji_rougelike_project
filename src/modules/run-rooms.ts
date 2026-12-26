@@ -89,11 +89,13 @@ export function crossingIndex(room: 3 | 4, route = 0) {
 export function roomName(room: RunRoom, route?: number) {
   if (room === 1) return 'Trạm tiền tiêu';
   if (room === 2) return 'Khu phong tỏa';
+  if (room === 6) return 'Giao lộ Khe Nứt';
   if (room === 5) return 'Chốt Khe Nứt';
   return crossingIndex(room, route) === 0 ? 'Ga đổ nát' : 'Đường vành đai';
 }
 
 export function roomLayout(room: RunRoom, reward: RunReward | null, route?: number): RoomLayout {
+  if (room === 6) return { obstacles: [], chargers: [], shooters: [] };
   if (room === 1) return outpost;
   const right = reward === 'thunder';
   if (room === 2) {
