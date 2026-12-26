@@ -1,13 +1,13 @@
-import { nextRoom, thunderUpgrades } from '../game/run';
-import type { RunRoom, RunSnapshot } from '../game/run';
+import { manaBonus, nextRoom, secondGate, thunderUpgrades } from '../game/run';
+import type { RunReward, RunRoom, RunSnapshot } from '../game/run';
 import { describeEnemies, roomLayout, roomName } from '../modules/run-rooms';
 import { Group, Matrix4, Mesh, Raycaster, Vector2, Vector3 } from 'three';
 import type { Camera, Material, Object3D } from 'three';
 import { buildRunFloor, buildRunGate } from './run-gate-scenery';
-import type { RunReward } from './run-gate-scenery';
 
 type RunGateOptions = {
   viewport: HTMLElement;
+  journey?: boolean;
   onChoose: (reward: RunReward, choiceId: number) => void;
 };
 
@@ -21,9 +21,10 @@ type RunGateFrame = {
   timeSeconds: number;
 };
 
-const choices = [
+const allChoices = [
   { reward: 'vitality', key: '1', name: 'Sinh lực', benefit: '+25 HP hiện tại và +25 HP tối đa', danger: '2 Húc Giáp · 1 Gai Nhãn' },
   { reward: 'thunder', key: '2', name: 'Bước sấm', benefit: '+1 lượt Dash (3 lượt) · HP giữ nguyên', danger: '1 Húc Giáp · 2 Gai Nhãn' },
+  { reward: 'mana', key: '3', name: 'Mana', benefit: `+${manaBonus} năng lượng tối đa`, danger: '' },
 ] as const;
 
 type Target = { reward: RunReward; surface: 'card' | 'gate' };
@@ -45,7 +46,8 @@ function opaqueAt(object: Object3D, faceMaterialIndex: number) {
   return true;
 }
 
-export function createRunGates({ viewport, onChoose }: RunGateOptions) {
+export function createRunGates({ viewport, onChoose, journey = false }: RunGateOptions) {
+  const choices = journey ? allChoices : allChoices.slice(0, 2);
   const doc = viewport.ownerDocument;
   const win = doc.defaultView!;
   const listeners = new AbortController();
@@ -53,7 +55,12 @@ export function createRunGates({ viewport, onChoose }: RunGateOptions) {
   const root = new Group();
   root.name = 'Cổng Hành trình';
   const floors = [buildRunFloor(1), buildRunFloor(2)];
-  const gates = choices.map((choice) => ({ ...choice, ...buildRunGate(choice.reward) }));
+  const gates = choices.map((choice) => ({ ...choice, reward: choice.reward as RunReward, ...buildRunGate(choice.reward) }));
+  if (journey) {
+    gates[0].root.position.x = -6;
+    gates[1].root.position.set(0, 0.012, -7.1);
+    gates[2].root.position.x = 6;
+  }
   const apertures = gates.map((gate) => gate.field);
   floors[1].visible = false;
   for (const gate of gates) gate.root.visible = false;
@@ -110,9 +117,13 @@ export function createRunGates({ viewport, onChoose }: RunGateOptions) {
     const panel = heading.parentElement!;
     panel.setAttribute('aria-label', title);
     panel.classList.add('journey-panel');
-    for (const [index, choice] of choices.entries()) {
+    gates[1].reward = secondGate(snapshot);
+    gates[1].showHammer(gates[1].reward === 'hammer');
+    panel.querySelector('p')!.textContent = 'Nạp đầy năng lượng · Búa về tay · Hồi đủ Dash';
+    for (const [index, choice] of gates.entries()) {
       const card = cards[index];
-      const upgrade = choice.reward === 'thunder' ? thunderUpgrades[snapshot.thunderRank ?? 0] : choice;
+      card.dataset.reward = beacons[index].dataset.reward = choice.reward;
+      const upgrade = index === 1 ? thunderUpgrades[snapshot.thunderRank ?? 0] : choice;
       const danger = describeEnemies(roomLayout(room, choice.reward, snapshot.route));
       card.querySelector<HTMLElement>('.run-gates-reward')!.textContent = upgrade.name;
       card.querySelector<HTMLElement>('.run-gates-benefit')!.textContent = upgrade.benefit;
@@ -265,7 +276,7 @@ export function createRunGates({ viewport, onChoose }: RunGateOptions) {
     const focused = event.key === 'Enter' || event.key === ' ' ? cardReward(event.target) : null;
     const editing = event.target instanceof win.Element &&
       event.target.closest('input:not([type="range"]), textarea, select, [contenteditable]:not([contenteditable="false"])');
-    const reward = focused ?? (editing ? null : choices.find(({ key }) => key === event.key)?.reward);
+    const reward = focused ?? (editing ? null : gates.find(({ key }) => key === event.key)?.reward);
     if (!reward) return;
     event.preventDefault();
     if (event.repeat || keyboard) return;
@@ -306,12 +317,15 @@ export function createRunGates({ viewport, onChoose }: RunGateOptions) {
       point.x = (point.x + 1) * width / 2;
       point.y = (1 - point.y) * height / 2;
     }
-    const [a, b] = projected;
-    if (!beacons[0].hidden && !beacons[1].hidden && Math.abs(a.y - b.y) < 31 && Math.abs(a.x - b.x) < 44) {
-      const middle = (a.x + b.x) / 2;
-      const sign = a.x <= b.x ? 1 : -1;
-      a.x = middle - sign * 22;
-      b.x = middle + sign * 22;
+    for (let i = 0; i < projected.length; i++) {
+      if (beacons[i].hidden) continue;
+      for (let j = 0; j < i; j++) {
+        if (beacons[j].hidden) continue;
+        const a = projected[j], b = projected[i];
+        if (Math.abs(a.y - b.y) < 31 && Math.abs(a.x - b.x) < 44) {
+          b.y = a.y + 32;
+        }
+      }
     }
     for (const [index, point] of projected.entries()) {
       if (!beacons[index].hidden) beacons[index].style.transform = `translate(${Math.round(point.x)}px, ${Math.round(point.y)}px)`;

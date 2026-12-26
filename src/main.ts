@@ -212,7 +212,7 @@ function initializeArena() {
   const arena = isArena ? createArena(parseArenaWave(query.get('wave'))) : undefined;
   const runCombat = run && createRunCombat(run.status);
   const runGates = run && createRunGates({
-    viewport,
+    viewport, journey: isJourney,
     onChoose(reward, choiceId) {
       if (run.choose(reward, choiceId)) loadRunRoom();
     },
@@ -348,7 +348,8 @@ function initializeArena() {
     if (player) {
       combatHud.update(player, state);
       updateDashHud(player, state.tick);
-      setOutput(energyReadout, `${player.energy}/${specialConfig.maxEnergy}`);
+      if (energyBar.max !== player.maxEnergy) energyBar.max = player.maxEnergy;
+      setOutput(energyReadout, `${player.energy}/${player.maxEnergy}`);
       if (energyBar.value !== player.energy) energyBar.value = player.energy;
       const inputTick = state.tick + 1;
       const hasPress = player.primaryPressedTick !== null;
@@ -367,6 +368,10 @@ function initializeArena() {
       else if (melee) strikeLabel = strikeNames[melee.kind];
       else if (player.primaryHeld) strikeLabel = specialPrompts[getSpecialAim(player, state.aim, getObstacles(state)).status];
       else if (hasPress) strikeLabel = 'Đang nhấn chuột';
+      else if (state.tick < player.nextThrowTick) {
+        const tenths = Math.ceil((player.nextThrowTick - state.tick) * simulationConfig.stepSeconds * 10);
+        strikeLabel = 'Ném lại sau ' + (tenths / 10).toFixed(1).replace('.', ',') + ' s';
+      }
       strikeReadout.toggleAttribute('data-strike-ready', strikeReady);
       setOutput(strikeReadout, strikeLabel);
     }

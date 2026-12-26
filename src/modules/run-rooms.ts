@@ -97,7 +97,7 @@ export function roomName(room: RunRoom, route?: number) {
 export function roomLayout(room: RunRoom, reward: RunReward | null, route?: number): RoomLayout {
   if (room === 6) return { obstacles: [], chargers: [], shooters: [] };
   if (room === 1) return outpost;
-  const right = reward === 'thunder';
+  const right = reward === 'thunder' || reward === 'hammer';
   if (room === 2) {
     if (route === undefined || (route & 1) === 0) return right ? thunderBlockade : vitalityBlockade;
     return right ? vitalityBlockade : thunderBlockade;

@@ -1,19 +1,24 @@
 import {
   DoubleSide, Group, Mesh, MeshBasicMaterial, OctahedronGeometry, RingGeometry, Shape, ShapeGeometry,
 } from 'three';
+import { getBoss } from '../game/boss';
 import type { Attack, GameEntity, GameModule, GameState, GroundPoint } from '../game/contracts';
 import type { SpecialLanding } from '../game/special';
 import type { PlayerEntity } from '../modules/player';
 import { impactContact, impactKind } from './impact-contact';
 import type { ImpactKind } from './impact-contact';
 
-type BurstKind = ImpactKind | 'landing';
+type BurstKind = ImpactKind | 'landing' | 'rupture' | 'quake' | 'rush' | 'shatter';
 const styles = {
+  rupture:       { color: 0xff65d7, seconds: 0.34, reach: 1.14, height: 1.58, sparks: 7, dust: 4, bolts: 3, rings: 1 },
+  quake:         { color: 0xffad43, seconds: 0.44, reach: 2.12, height: 1.24, sparks: 8, dust: 5, bolts: 4, rings: 2 },
+  rush:          { color: 0xff764e, seconds: 0.22, reach: 0.85, height: 0.64, sparks: 4, dust: 3, bolts: 0, rings: 0 },
+  shatter:       { color: 0x94fff5, seconds: 0.54, reach: 2.31, height: 2.36, sparks: 8, dust: 5, bolts: 4, rings: 2 },
   tap:           { color: 0xffbd84, seconds: 0.18, reach: 0.63, height: 0.32, sparks: 4, dust: 0, bolts: 0, rings: 0 },
-  cleave:        { color: 0xff9f61, seconds: 0.32, reach: 1.56, height: 1.02, sparks: 8, dust: 5, bolts: 2, rings: 1 },
+  cleave:        { color: 0xff9f61, seconds: 0.32, reach: 1.68, height: 1.19, sparks: 8, dust: 5, bolts: 2, rings: 1 },
   'dash-strike':  { color: 0xe0a8ff, seconds: 0.35, reach: 1.57, height: 0.62, sparks: 6, dust: 3, bolts: 2, rings: 2 },
   special:       { color: 0x79f8ff, seconds: 0.29, reach: 1.12, height: 0.72, sparks: 5, dust: 1, bolts: 3, rings: 0 },
-  landing:       { color: 0x7feeff, seconds: 0.42, reach: 2.02, height: 0.35, sparks: 7, dust: 5, bolts: 4, rings: 2 },
+  landing:       { color: 0x7feeff, seconds: 0.42, reach: 2.02, height: 0.61, sparks: 7, dust: 5, bolts: 4, rings: 2 },
   electric:      { color: 0x64f5ff, seconds: 0.22, reach: 0.84, height: 0.32, sparks: 0, dust: 0, bolts: 3, rings: 0 },
   stun:          { color: 0xffe266, seconds: 0.23, reach: 0.54, height: 0.22, sparks: 0, dust: 0, bolts: 0, rings: 1 },
   hurt:          { color: 0xff706b, seconds: 0.25, reach: 0.95, height: 0.47, sparks: 5, dust: 0, bolts: 0, rings: 0 },
@@ -87,6 +92,9 @@ export function createCombatImpacts(reducedMotion: () => boolean) {
   });
 
   let next = 0;
+  let lastBlast = '';
+  let rushAt = -Infinity;
+  let shattered = false;
   let attack: Attack | undefined;
   const seenLandings = new WeakSet<GameEntity>();
   function emit(kind: BurstKind, at: GroundPoint, yaw: number, height: number, time: number, strength = 1) {
@@ -108,6 +116,9 @@ export function createCombatImpacts(reducedMotion: () => boolean) {
     if (player) hurtByPlayer.delete(player);
     attack = undefined;
     next = 0;
+    lastBlast = '';
+    rushAt = -Infinity;
+    shattered = false;
     for (const burst of pool) {
       burst.start = -Infinity;
       burst.group.visible = false;
@@ -144,7 +155,34 @@ export function createCombatImpacts(reducedMotion: () => boolean) {
     },
   };
 
-  function update({ entities, timeSeconds }: GameState) {
+  // Play the impact at the actual strike, even when Keneji dodges. Never alter the telegraph.
+  function bossImpacts(state: GameState, still: boolean) {
+    const boss = getBoss(state);
+    if (!boss) return;
+    const now = state.timeSeconds;
+    const strength = boss.pose.phase === 2 ? 1.15 : 1;
+    if (boss.pose.stage === 'breaking' && !shattered) {
+      emit('shatter', boss.position, boss.facing, 1.1, now);
+      shattered = true;
+    }
+    for (const zone of boss.telegraphs) {
+      if (zone.state !== 'active') continue;
+      if (zone.area.shape === 'capsule') {
+        if (!still && now - rushAt >= 0.075) {
+          emit('rush', zone.area.from, boss.facing, 0.12, now, strength);
+          rushAt = now;
+        }
+      } else if (lastBlast !== zone.id && zone.area.shape === 'circle') {
+        lastBlast = zone.id;
+        emit(zone.attack === 'fissures' ? 'rupture' : 'quake', zone.area.center, 0, 0.05, now, strength);
+      }
+    }
+  }
+
+  function update(state: GameState) {
+    const { entities, timeSeconds } = state;
+    const still = reducedMotion();
+    bossImpacts(state, still);
     // A landing can miss every target and still touch the floor. It gets a ground effect of its own.
     for (const entity of entities.values()) {
       if (entity.kind !== 'special-landing' || seenLandings.has(entity)) continue;
@@ -152,7 +190,6 @@ export function createCombatImpacts(reducedMotion: () => boolean) {
       seenLandings.add(landing);
       emit('landing', landing.position, landing.facing, 0, landing.createdAt);
     }
-    const still = reducedMotion();
     for (const burst of pool) {
       const { group, kind, start, strength, tint, light, dustInk, waveInk, flash, rings, shards, bolts, dust } = burst;
       const style = styles[kind];
@@ -160,6 +197,7 @@ export function createCombatImpacts(reducedMotion: () => boolean) {
       group.visible = age >= 0 && age < 1;
       if (!group.visible) continue;
       const fade = 1 - age;
+      const eruption = kind === 'rupture' || kind === 'shatter' || kind === 'quake';
       const travel = still ? 0.24 : 1 - fade ** 3;
       const reach = style.reach * strength;
       const height = group.position.y;
@@ -169,7 +207,7 @@ export function createCombatImpacts(reducedMotion: () => boolean) {
       waveInk.opacity = (kind === 'landing' ? 0.56 : 0.79) * fade;
 
       flash.visible = kind !== 'landing' && kind !== 'stun' && kind !== 'electric';
-      flash.scale.set(0.21, kind === 'cleave' ? 0.57 : 0.28, 0.18).multiplyScalar(strength * (0.46 + 0.54 * fade));
+      flash.scale.set(0.21, kind === 'cleave' ? 0.57 : eruption ? 0.78 : 0.28, 0.18).multiplyScalar(strength * (0.46 + 0.54 * fade));
       flash.rotation.z = kind === 'cleave' ? -0.26 : 0.34;
       for (const [index, ring] of rings.entries()) {
         ring.visible = index < style.rings * 4;
@@ -182,10 +220,10 @@ export function createCombatImpacts(reducedMotion: () => boolean) {
         if (!shard.visible) continue;
         const yaw = kind === 'cleave' ? (index - 3.5) * 0.37 : index * 2.4;
         const range = reach * travel * (0.45 + index % 3 * 0.23);
-        const lift = style.height * Math.sin(travel * Math.PI * 0.86) * (0.57 + index % 4 * 0.12);
+        const lift = style.height * Math.sin(eruption && !still ? age * Math.PI : travel * Math.PI * 0.86) * (0.57 + index % 4 * 0.12);
         shard.position.set(Math.sin(yaw) * range, lift - travel * height * 0.3, Math.cos(yaw) * range);
         shard.rotation.set(0.75, yaw, -0.52 + index % 3 * 0.44, 'YXZ');
-        shard.scale.set(0.057, (kind === 'cleave' ? 0.34 : 0.23) * strength, 0.049).multiplyScalar(0.4 + fade * 0.6);
+        shard.scale.set(eruption ? 0.115 : 0.057, (eruption ? 0.42 : kind === 'cleave' ? 0.34 : 0.23) * strength, eruption ? 0.105 : 0.049).multiplyScalar(0.4 + fade * 0.6);
       }
       for (const [index, particle] of dust.entries()) {
         particle.visible = !still && index < style.dust;
@@ -201,7 +239,7 @@ export function createCombatImpacts(reducedMotion: () => boolean) {
         if (!fork.visible) continue;
         const yaw = kind === 'cleave' ? -Math.PI / 2 + (index === 0 ? -0.46 : 0.55)
           : index * (Math.PI * 2 / style.bolts) + 0.56;
-        const ground = kind === 'landing' || kind === 'dash-strike' || kind === 'cleave';
+        const ground = kind === 'quake' || kind === 'landing' || kind === 'dash-strike' || kind === 'cleave';
         const offset = kind === 'landing' ? 0.44 + travel * 0.21 : 0;
         fork.rotation.set(ground ? -Math.PI / 2 : 0, yaw, ground ? 0 : (index - 1) * 0.97, 'YXZ');
         fork.position.set(Math.cos(yaw) * offset, ground ? 0.1 - height : 0.19, -Math.sin(yaw) * offset);

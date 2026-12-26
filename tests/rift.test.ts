@@ -111,7 +111,36 @@ test('Hộ Vệ · ngắt dấu cam, miễn choáng khi dậm và nhận thêm s
   assert.equal(f.state.entities.has(f.enemy.id), false);
 });
 
-test('Hộ Vệ · luân phiên hai đòn, Keneji đứng yên sẽ thua', () => {
+test('Hộ Vệ · vành gai ở tầm trung để trống tâm, tránh được bằng cách lùi xa', () => {
+  for (const [gap, hp] of [[1.5, 84], [2.2, 65], [4, 65], [6.2, 84]]) {
+    const f = duel('warden', -4);
+    f.ticks(120);
+    assert.equal(f.enemy.strike?.innerRadius, 2.4);
+    assert.match(getWarning(f.state)!.text, /Vành gai/);
+    f.player.position = { x: 0, z: gap - 4 };
+    f.ticks(57);
+    assert.equal(f.hp.hp, hp);
+  }
+});
+
+test('Hộ Vệ · dưới nửa máu, dấu nối tiếp khóa hướng di chuyển và có thể ngắt', () => {
+  const f = duel('warden', -6);
+  f.strike(250);
+  f.ticks(180);
+  assert.equal(f.enemy.strike?.innerRadius, 2.4);
+  f.player.position = { x: 0, z: 4 };
+  while (!f.enemy.strike?.followUp && f.state.tick < 500) f.ticks(1);
+  assert.ok(f.enemy.strike?.followUp);
+  f.sim.dispatch({ type: 'move', direction: { x: 1, z: 0 } });
+  f.ticks(54);
+  assert.match(f.enemy.strike!.warning, /lần hai/);
+  assert.ok(f.enemy.strike!.center.x > f.player.position.x);
+  f.strike(1, 0.8);
+  assert.equal(f.enemy.strike, undefined);
+  assert.equal(f.enemy.phase, 'stunned');
+});
+
+test('Hộ Vệ · Keneji đứng yên sẽ thua', () => {
   const f = duel('warden', -6);
   f.ticks(54);
   assert.equal(f.hp.hp, 84);

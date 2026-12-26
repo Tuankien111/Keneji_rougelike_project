@@ -5,8 +5,7 @@ import {
 } from 'three';
 import type { BufferGeometry, Material } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-
-export type RunReward = 'vitality' | 'thunder';
+import type { RunReward } from '../game/run';
 
 type Point = [number, number, number];
 type Outline = ReadonlyArray<readonly [number, number]>;
@@ -18,6 +17,15 @@ const vitalityGlyph: Outline = [
 const thunderGlyph: Outline = [
   [-0.05, 0.51], [0.40, 0.51], [0.12, 0.11], [0.39, 0.11], [-0.28, -0.55],
   [-0.12, -0.09], [-0.40, -0.09],
+];
+
+const manaGlyph: Outline = [
+  [0, 0.56], [0.34, 0], [0.34, -0.22], [0.2, -0.41], [0, -0.49],
+  [-0.2, -0.41], [-0.34, -0.22], [-0.34, 0],
+];
+const hammerGlyph: Outline = [
+  [-0.5, 0.41], [0.5, 0.41], [0.5, 0.02], [0.09, 0.02],
+  [0.09, -0.52], [-0.09, -0.52], [-0.09, 0.02], [-0.5, 0.02],
 ];
 
 function shape(points: Outline) {
@@ -65,7 +73,7 @@ function makeRift(kind: RunReward, accent: number) {
     side: DoubleSide, transparent: true, depthWrite: false,
     uniforms: {
       elapsed: { value: 0 }, glow: { value: 0 }, angled: { value: vitality ? 0 : 1 },
-      tint: { value: new Color(accent) }, shadow: { value: new Color(vitality ? 0x102e31 : 0x291724) },
+      tint: { value: new Color(accent) }, shadow: { value: new Color(vitality ? 0x102e31 : kind === 'mana' ? 0x091d50 : 0x291724) },
     },
     vertexShader: `
       varying vec2 portal;
@@ -97,19 +105,20 @@ function makeRift(kind: RunReward, accent: number) {
 export function buildRunGate(kind: RunReward) {
   const vitality = kind === 'vitality';
   const root = new Group();
-  root.name = vitality ? 'Sinh lực' : 'Bước sấm';
-  root.position.set(vitality ? -4.5 : 4.5, 0.012, -4);
+  const mana = kind === 'mana';
+  root.name = vitality ? 'Sinh lực' : mana ? 'Mana' : kind === 'hammer' ? 'Búa sấm' : 'Bước sấm';
+  root.position.set(vitality ? -4.5 : mana ? 6 : 4.5, 0.012, -4);
   const upper = new Group();
   upper.position.y = 0.24;
   root.add(upper);
 
-  const accent = vitality ? 0x63f5c9 : 0xffb55b;
-  const frame = new MeshStandardMaterial({ color: vitality ? 0x265658 : 0x47364f, roughness: 0.53, metalness: 0.36 });
-  const armor = new MeshStandardMaterial({ color: vitality ? 0x78a69b : 0x997477, roughness: 0.61, metalness: 0.26 });
+  const accent = vitality ? 0x63f5c9 : mana ? 0x58caff : 0xffb55b;
+  const frame = new MeshStandardMaterial({ color: vitality ? 0x265658 : mana ? 0x203c71 : 0x47364f, roughness: 0.53, metalness: 0.36 });
+  const armor = new MeshStandardMaterial({ color: vitality ? 0x78a69b : mana ? 0x6894c5 : 0x997477, roughness: 0.61, metalness: 0.26 });
   const foot = new MeshStandardMaterial({ color: 0x283438, roughness: 0.89 });
   const lumen = new MeshStandardMaterial({ color: accent, emissive: accent, emissiveIntensity: 0.75, roughness: 0.46 });
-  const glyph = new MeshBasicMaterial({ color: vitality ? 0xdcfff2 : 0xfff0b8 });
-  const conduit = new MeshBasicMaterial({ color: vitality ? 0x259582 : 0xa85b37 });
+  const glyph = new MeshBasicMaterial({ color: vitality ? 0xdcfff2 : mana ? 0xe1f7ff : 0xfff0b8 });
+  const conduit = new MeshBasicMaterial({ color: vitality ? 0x259582 : mana ? 0x3286ce : 0xa85b37 });
   const sides = vitality ? 12 : 4;
   const base = mesh(root, new CylinderGeometry(1.45, 1.67, 0.20, sides), foot, [0, 0.10, 0]);
   const rim = mesh(root, new CylinderGeometry(1.35, 1.44, 0.09, sides), frame, [0, 0.23, 0]);
@@ -158,11 +167,21 @@ export function buildRunGate(kind: RunReward) {
     }
   }
 
-  const symbol = extrusion(upper, vitality ? vitalityGlyph : thunderGlyph, 0.15, [0, 1.49, 0.10], [glyph, lumen], 0.025);
+  const hammer = kind === 'thunder' || kind === 'hammer'
+    ? extrusion(upper, hammerGlyph, 0.15, [0, 1.49, 0.10], [glyph, lumen], 0.025) : null;
+  const symbol = extrusion(upper, vitality ? vitalityGlyph : mana ? manaGlyph : thunderGlyph, 0.15, [0, 1.49, 0.10], [glyph, lumen], 0.025);
+  if (hammer) hammer.visible = kind === 'hammer';
+  symbol.visible = kind !== 'hammer';
   const beacon = new Vector3(0, vitality ? 3.50 : 3.63, 0);
 
   return {
     root, field,
+    showHammer(visible: boolean) {
+      if (!hammer) return;
+      hammer.visible = visible;
+      symbol.visible = !visible;
+      root.name = visible ? 'Búa sấm' : 'Bước sấm';
+    },
     orient(toward: Vector3) {
       upper.rotation.set(0, Math.atan2(toward.x, toward.z) - 0.23, 0);
       upper.rotateX(-MathUtils.clamp(Math.atan2(toward.y, Math.hypot(toward.x, toward.z)) * 0.32, 0.12, 0.43));
@@ -173,6 +192,7 @@ export function buildRunGate(kind: RunReward) {
       fieldMaterial.uniforms.glow.value = highlighted ? 1 : 0;
       lumen.emissiveIntensity = highlighted ? 1.65 : 0.75;
       symbol.position.y = 1.49 + (reducedMotion ? 0 : Math.sin(elapsed * 1.6) * 0.08);
+      if (hammer) hammer.position.y = symbol.position.y;
     },
   };
 }

@@ -1,3 +1,4 @@
+import { specialConfig } from '../game/special';
 import { simulationConfig } from '../game/config';
 import { playerMaxHp } from '../game/combat';
 import { thunderUpgrades } from '../game/run';
@@ -19,11 +20,12 @@ function runRoomTitle({ room, route }: RunSnapshot) {
   return `Phòng ${room}/${route === undefined ? 2 : 6} · ${roomName(room, route)}`;
 }
 
-function describeReward({ reward, route, thunderRank = 0, maxHp }: RunSnapshot) {
+function describeReward({ reward, route, thunderRank = 0, maxHp, maxEnergy = specialConfig.maxEnergy }: RunSnapshot) {
   if (!reward) return 'Chưa chọn';
-  if (route === undefined) return `${rewards[reward].name} · ${rewards[reward].effect}`;
+  if (route === undefined && (reward === 'vitality' || reward === 'thunder')) return `${rewards[reward].name} · ${rewards[reward].effect}`;
   const effects = [];
   if (maxHp > playerMaxHp) effects.push(`+${maxHp - playerMaxHp} HP`);
+  if (maxEnergy > specialConfig.maxEnergy) effects.push(`+${maxEnergy - specialConfig.maxEnergy} Mana`);
   if (thunderRank) {
     const { hammerBonus, interval } = thunderUpgrades[thunderRank - 1];
     effects.push('3 Dash');
@@ -48,10 +50,11 @@ export function runOverlay(snapshot: RunSnapshot) {
   const { room, phase, reward, hp, maxHp } = snapshot;
   const { route } = snapshot;
   if (phase === 'rest') {
+    const energy = snapshot.maxEnergy ?? specialConfig.maxEnergy;
     const healed = snapshot.recoveredHp ? `Hồi ${Math.round(snapshot.recoveredHp * 10) / 10} HP` : 'Máu đã đầy';
     return {
       title: 'Trạm tiếp tế',
-      detail: `${healed} · ${Math.ceil(hp)}/${maxHp} HP · 70/70 năng lượng\nThưởng · ${describeReward(snapshot)}`,
+      detail: `${healed} · ${Math.ceil(hp)}/${maxHp} HP · ${energy}/${energy} năng lượng\nThưởng · ${describeReward(snapshot)}`,
       primary: 'Đến Giao lộ Khe Nứt',
     };
   }
@@ -67,7 +70,7 @@ export function runOverlay(snapshot: RunSnapshot) {
         'Né ngang khi vệt ngắm chuyển đỏ.',
         'Liềm Tốc chém trong vòng cam. Dash Strike ngắt được đòn.',
         'Rời vòng tím của Bào Tử trước khi nó phát nổ.',
-        'Ngắt dấu cam, né cú dậm đỏ và phản công khi giáp sáng xanh.',
+        'Ngắt dấu cam, né dậm đỏ. Khi hiện vành gai, vào tâm hoặc ra ngoài. Coi chừng dấu kép khi Hộ Vệ còn nửa máu.',
       ][room - 1];
       return {
         title: runRoomTitle(snapshot),
@@ -77,7 +80,7 @@ export function runOverlay(snapshot: RunSnapshot) {
     }
     return {
       title: runRoomTitle(snapshot),
-      detail: reward ? `${rewards[reward].enemies}. ${describeReward(snapshot)}.` : '1 Húc Giáp · 1 Gai Nhãn. Dùng tường cứng để né đạn và chặn cú húc.',
+      detail: reward === 'vitality' || reward === 'thunder' ? `${rewards[reward].enemies}. ${describeReward(snapshot)}.` : '1 Húc Giáp · 1 Gai Nhãn. Dùng tường cứng để né đạn và chặn cú húc.',
       primary: `Bắt đầu phòng ${room}`,
     };
   }
@@ -102,7 +105,7 @@ export function mountRunHud(stage: HTMLElement, journey = false) {
   document.querySelector<HTMLElement>('#arena-mode')!.textContent = name;
   const tipTitle = document.querySelector<HTMLElement>('#run-tip h3')!;
   const tip = document.querySelector<HTMLElement>('#run-tip p')!;
-  const gateHelp = tip.innerHTML;
+  const gateHelp = journey ? 'Chọn cổng bằng chuột hoặc phím <kbd>1</kbd> / <kbd>2</kbd> / <kbd>3</kbd>. Mana tăng 35 mỗi lần. Nhấn <kbd>R</kbd> để chơi lại.' : tip.innerHTML;
   let lastRoom = 0;
   document.querySelector<HTMLElement>('#training-tip')!.hidden = true;
   document.querySelector<HTMLElement>('#run-tip')!.hidden = false;

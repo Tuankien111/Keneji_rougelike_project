@@ -1,3 +1,5 @@
+import { arenaConfig, wardenRing } from '../game/config';
+import type { PlayerEntity } from './player';
 import { ensureCombatHealth, getCombatHealth, resolveAttackHit } from '../game/combat';
 import type { AttackHits } from '../game/combat';
 import type { GameContext, GameEntity, GameState, GroundPoint } from '../game/contracts';
@@ -21,6 +23,8 @@ export interface RiftSpawn {
 }
 
 interface Strike {
+  innerRadius?: number;
+  followUp?: boolean;
   center: GroundPoint;
   radius: number;
   damage: number;
@@ -37,7 +41,7 @@ export interface RiftEnemy extends GameEntity {
   until: number;
   flashUntil: number;
   strike?: Strike;
-  stompNext: boolean;
+  lastAttack?: 'mark' | 'stomp' | 'ring';
 }
 
 export function spawnRift(state: GameState, spawn: RiftSpawn) {
@@ -45,7 +49,7 @@ export function spawnRift(state: GameState, spawn: RiftSpawn) {
   const enemy: RiftEnemy = {
     id: spawn.id, species: spawn.species, kind: 'rift', position: spawn.position,
     facing: Math.atan2(-spawn.position.x, -spawn.position.z), radius,
-    phase: 'approach', stompNext: false, until: state.timeSeconds + spawn.delay, flashUntil: 0,
+    phase: 'approach', until: state.timeSeconds + spawn.delay, flashUntil: 0,
     get damageTakenMultiplier() {
       return this.species === 'warden' && this.phase === 'recovery' ? 1.5 : 1;
     },
@@ -55,20 +59,41 @@ export function spawnRift(state: GameState, spawn: RiftSpawn) {
   return enemy;
 }
 
-function prepareStrike(enemy: RiftEnemy, player: GameEntity): Strike {
+function predictedTarget(player: PlayerEntity) {
+  const { halfWidth, halfDepth } = arenaConfig;
+  const { position, movement } = player;
+  return {
+    x: Math.max(-halfWidth, Math.min(halfWidth, position.x + movement.x * 1.5)),
+    z: Math.max(-halfDepth, Math.min(halfDepth, position.z + movement.z * 1.5)),
+  };
+}
+
+function prepareStrike(enemy: RiftEnemy, player: PlayerEntity, distance: number): Strike {
   const { x, z } = enemy.position;
   enemy.facing = Math.atan2(player.position.x - x, player.position.z - z);
   if (enemy.species === 'warden') {
-    enemy.stompNext = !enemy.stompNext;
-    if (!enemy.stompNext) {
+    if (enemy.lastAttack && enemy.lastAttack !== 'stomp' && distance <= 2.8) {
+      enemy.lastAttack = 'stomp';
       return {
         center: enemy.position, radius: 3.4, damage: 24, windup: 0.8, recovery: 1.65,
         armored: true, warning: 'Dậm giáp · Né vòng đỏ',
       };
     }
+    if (enemy.lastAttack && enemy.lastAttack !== 'ring' && distance > 2.8 && distance <= wardenRing.outer) {
+      enemy.lastAttack = 'ring';
+      return {
+        center: enemy.position, innerRadius: wardenRing.inner, radius: wardenRing.outer,
+        damage: 19, windup: 0.95, recovery: 1.25, armored: true,
+        warning: 'Vành gai · Vào tâm hoặc ra xa',
+      };
+    }
+    const health = getCombatHealth(enemy)!;
+    const followUp = health.hp <= health.maxHp / 2;
+    const center = enemy.lastAttack ? predictedTarget(player) : { ...player.position };
+    enemy.lastAttack = 'mark';
     return {
-      center: { ...player.position }, radius: 2.55, damage: 16, windup: 0.9, recovery: 1.1,
-      warning: 'Hộ Vệ đánh dấu · Có thể ngắt',
+      center, radius: 2.55, damage: 16, windup: 0.9, recovery: 1.1, followUp,
+      warning: followUp ? 'Dấu kép · Có thể ngắt' : 'Hộ Vệ đánh dấu · Có thể ngắt',
     };
   }
   if (enemy.species === 'spore') {
@@ -83,7 +108,7 @@ function prepareStrike(enemy: RiftEnemy, player: GameEntity): Strike {
   };
 }
 
-function stepEnemy(enemy: RiftEnemy, player: GameEntity, dt: number, context: GameContext) {
+function stepEnemy(enemy: RiftEnemy, player: PlayerEntity, dt: number, context: GameContext) {
   const { state } = context;
   const now = state.timeSeconds;
   if (now + 1e-8 < enemy.until) return;
@@ -91,12 +116,22 @@ function stepEnemy(enemy: RiftEnemy, player: GameEntity, dt: number, context: Ga
   const { strike } = enemy;
   if (strike) {
     const blocked = enemy.species === 'reaper' && firstObstacleContact(enemy.position, player.position, 0, obstacles);
-    if (!blocked) {
+    const safeCore = strike.innerRadius !== undefined &&
+      Math.hypot(player.position.x - strike.center.x, player.position.z - strike.center.z) + player.radius < strike.innerRadius;
+    if (!blocked && !safeCore) {
       resolveAttackHit({
         id: enemy.id + '-strike-' + state.tick, sourceId: enemy.id,
         area: { shape: 'circle', center: strike.center, radius: strike.radius },
         impact: strike.armored ? 'heavy' : 'light', damage: strike.damage,
       }, player, new Map(), context);
+    }
+    if (strike.followUp) {
+      enemy.strike = {
+        center: predictedTarget(player), radius: 1.95, damage: 12, windup: 0.7, recovery: 1.25,
+        warning: 'Dấu kép · Né lần hai',
+      };
+      enemy.until = now + enemy.strike.windup;
+      return;
     }
     enemy.strike = undefined;
     enemy.phase = 'recovery';
@@ -107,14 +142,16 @@ function stepEnemy(enemy: RiftEnemy, player: GameEntity, dt: number, context: Ga
   enemy.phase = 'approach';
   const distance = Math.hypot(player.position.x - enemy.position.x, player.position.z - enemy.position.z);
   const melee = enemy.species === 'reaper';
-  const reach = melee ? 1.5 : enemy.stompNext ? 2.8 : 12;
+  // Briefly pursue ranged players, then switch to leading their movement if they keep kiting.
+  const pursue = enemy.lastAttack === 'mark' && now - enemy.until < 1.1;
+  const reach = melee ? 1.5 : pursue ? wardenRing.outer : 12;
   if (distance > reach || (melee && firstObstacleContact(enemy.position, player.position, 0, obstacles))) {
     const speed = riftTypes[enemy.species].speed * ((enemy.slowUntil ?? 0) > now ? 0.5 : 1);
     advanceToward(enemy, player.position, obstacles, speed * dt);
     return;
   }
   enemy.phase = 'windup';
-  enemy.strike = prepareStrike(enemy, player);
+  enemy.strike = prepareStrike(enemy, player, distance);
   enemy.until = now + enemy.strike.windup;
 }
 

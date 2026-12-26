@@ -26,7 +26,7 @@ Ghép theo thứ tự trên. Mỗi nhánh bổ sung kiểm thử riêng. Mục 0
 
 ## Tiêu chí xuyên suốt
 
-- Giới thiệu từng phòng trước khi giao chiến. HP theo người chơi, sang phòng trả búa về tay, nạp 70 năng lượng và hồi đủ Dash.
+- Giới thiệu từng phòng trước khi giao chiến. HP theo người chơi, sang phòng trả búa về tay, nạp đầy năng lượng theo mức tối đa và hồi đủ Dash.
 - Mỗi bảng cổng có mã riêng. Nhấn lặp, thao tác từ bảng trước hoặc lượt trước đều bị từ chối. Khi hết quái, chờ đạn biến mất. Nếu Keneji gục cùng lúc vẫn tính thua.
 - Thưởng chỉ tồn tại trong lượt. Chơi lại và tải lại đều về phòng đầu. Đo thời lượng chiến đấu qua cả sáu phòng.
 - Kiểm tra kiểu, mô phỏng 60 Hz, build, thao tác cổng trên Chromium và các chế độ đã có.
@@ -35,11 +35,11 @@ Ghép theo thứ tự trên. Mỗi nhánh bổ sung kiểm thử riêng. Mục 0
 
 Mở `?encounter=run2b` hoặc chọn **Hành trình 2B**. Lượt đi qua Trạm tiền tiêu, Khu phong tỏa, hai sân giữa và Chốt Khe Nứt. Năm phòng đầu có sáu bố cục tính cả hai biến thể của Khu phong tỏa. Khi bắt đầu lượt, game chọn một trong tám tổ hợp của ba yếu tố gồm nhánh ở phòng hai, hướng xuất hiện và thứ tự Ga đổ nát – Đường vành đai. Cổng hiển thị đúng đội hình của lựa chọn đó. Hạ cả Hộ Vệ và quái đi cùng để mở trạm. Trạm hồi một lần 30% HP tối đa, giới hạn ở mức đầy. Người chơi tự chọn lúc sang Giao lộ Khe Nứt. Hạ Varkha khi còn HP để thắng toàn khu.
 
-Sinh lực tăng 25 HP mỗi lần. Nhánh sấm lần lượt mở Dash thứ ba, sát thương 32/16 khi ném/thu, khoảng chờ Dash 0,35 giây và sát thương 36/18. Có thể kết hợp hai nhánh theo [hướng dẫn chơi](HUONG-DAN-CHOI.md). Thời gian hồi từng lượt Dash vẫn là 1,5 giây.
+Sau [phản hồi chơi thử](https://github.com/Tuankien111/Keneji_rougelike_project/issues/25), mỗi bảng có ba lựa chọn. Sinh lực tăng 25 HP. Bước sấm mở Dash thứ ba rồi nhường chỗ cho Búa sấm. Các cấp búa tăng sát thương ném/thu lên 32/16, 34/17 và 36/18. Từ cấp II có thêm lợi ích rút khoảng chờ Dash xuống 0,35 giây. Cổng Mana tăng 35 năng lượng tối đa mỗi lần. Xem [hướng dẫn chơi](HUONG-DAN-CHOI.md).
 
 ## Kiểm chứng
 
-- Kiểm tra kiểu, 83 ca Node và đóng gói đạt. Mô phỏng bao gồm đủ 16 tổ hợp cổng, hai pha, HP, nâng cấp, đồng hồ, kết quả và đặt lại.
+- Sau điều chỉnh, mô phỏng bao gồm đủ 81 tổ hợp cổng, hai pha, HP, nâng cấp, đồng hồ, kết quả và đặt lại.
 - Chromium kiểm tra 2B ở 1366×768 và 1280×820 cùng 2A và năm chế độ khác. Bản kiểm tra giao diện 2B điều khiển thời gian và sát thương. Kiểm tra thêm bản đóng gói chạy ở tốc độ thực.
-- Trong 24 lượt mô phỏng chỉ dùng lệnh chơi, 22 lượt thắng trong 78–84 giây chiến đấu. Hai lượt thua ở phòng bốn. Cần người chơi đánh giá độ khó và nhịp độ. Mốc 10–15 phút thuộc demo Phase 5.
+- Ở bản bàn giao ban đầu trước khi thêm thời gian chờ ném búa, trong 24 lượt mô phỏng chỉ dùng lệnh chơi, 22 lượt thắng trong 78–84 giây chiến đấu. Hai lượt thua ở phòng bốn. Cần người chơi đánh giá độ khó và nhịp độ. Mốc 10–15 phút thuộc demo Phase 5.
 - Phase 3 dự kiến bổ sung tiến trình qua các lượt và vũ khí thứ hai theo [thiết kế lưu](SAVE-DESIGN.md).

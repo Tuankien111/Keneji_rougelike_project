@@ -1,7 +1,8 @@
+import { specialConfig } from './special';
 import { playerMaxHp } from './combat';
 
 export type RunRoom = 1 | 2 | 3 | 4 | 5 | 6;
-export type RunReward = 'vitality' | 'thunder';
+export type RunReward = 'vitality' | 'thunder' | 'hammer' | 'mana';
 type RunPhase = 'intro' | 'fighting' | 'choice' | 'rest' | 'victory' | 'defeat';
 
 export type RoomStats = Readonly<{ ticks: number; kills: number }>;
@@ -10,6 +11,7 @@ export type RunSnapshot = Readonly<{
   room: RunRoom;
   route?: number;
   thunderRank?: number;
+  maxEnergy?: number;
   recoveredHp?: number;
   combatTicks?: number;
   kills?: number;
@@ -22,12 +24,17 @@ export type RunSnapshot = Readonly<{
 }>;
 
 const vitalityBonus = 25;
+export const manaBonus = 35;
+
+export function secondGate({ dashCapacity }: RunSnapshot) {
+  return dashCapacity === 3 ? 'hammer' : 'thunder';
+}
 
 export const thunderUpgrades = [
   { name: 'Bước sấm', benefit: '+1 lượt Dash (3 lượt)', hammerBonus: 0, interval: 0.5 },
   { name: 'Búa sấm I', benefit: 'Ném 32 · Thu 16 sát thương', hammerBonus: 4, interval: 0.5 },
-  { name: 'Chớp nhoáng', benefit: 'Chờ giữa hai Dash còn 0,35 giây', hammerBonus: 4, interval: 0.35 },
-  { name: 'Búa sấm II', benefit: 'Ném 36 · Thu 18 sát thương', hammerBonus: 8, interval: 0.35 },
+  { name: 'Búa sấm II', benefit: 'Ném 34 · Thu 17 · Nhịp Dash 0,35 s', hammerBonus: 6, interval: 0.35 },
+  { name: 'Búa sấm III', benefit: 'Ném 36 · Thu 18 sát thương', hammerBonus: 8, interval: 0.35 },
 ] as const;
 
 export function nextRoom(room: RunRoom): RunRoom {
@@ -38,7 +45,7 @@ export function nextRoom(room: RunRoom): RunRoom {
 function startRun(choiceId: number, route?: number): RunSnapshot {
   return Object.freeze({
     room: 1,
-    ...(route === undefined ? {} : { route, thunderRank: 0, combatTicks: 0, kills: 0 }),
+    ...(route === undefined ? {} : { route, maxEnergy: specialConfig.maxEnergy, thunderRank: 0, combatTicks: 0, kills: 0 }),
     phase: 'intro',
     reward: null,
     hp: playerMaxHp,
@@ -88,13 +95,14 @@ export function createRun(mode: '2a' | '2b' = '2a', random = Math.random) {
     },
     choose(reward: RunReward, choiceId: number): boolean {
       if (current.phase !== 'choice' || choiceId !== current.choiceId) return false;
-      if (reward !== 'vitality' && reward !== 'thunder') return false;
+      if (reward !== 'vitality' && reward !== secondGate(current) && !(mode === '2b' && reward === 'mana')) return false;
 
       const bonus = reward === 'vitality' ? vitalityBonus : 0;
-      const thunderRank = (current.thunderRank ?? 0) + (reward === 'thunder' ? 1 : 0);
+      const thunderRank = (current.thunderRank ?? 0) + (reward === secondGate(current) ? 1 : 0);
+      const maxEnergy = (current.maxEnergy ?? specialConfig.maxEnergy) + (reward === 'mana' ? manaBonus : 0);
       current = Object.freeze({
         ...current,
-        ...(mode === '2b' ? { thunderRank } : {}),
+        ...(mode === '2b' ? { thunderRank, maxEnergy } : {}),
         room: nextRoom(current.room),
         phase: 'intro',
         reward,

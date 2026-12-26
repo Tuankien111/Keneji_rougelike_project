@@ -2,7 +2,15 @@
 
 Chọn **Hành trình 2B** hoặc mở `?encounter=run2b`. Lượt thắng có 19 đối thủ trên sáu sân chiến đấu. Điểm nghỉ nằm giữa trận Hộ Vệ và Varkha. [Cách chơi](../../HUONG-DAN-CHOI.md#hành-trình-2b--qua-bốn-cổng-tới-varkha) · [Kế hoạch và các issue](../../PHASE-02B.md)
 
-## Đường đi và độ khó
+## Sau phản hồi Phase 2 · [#25](https://github.com/Tuankien111/Keneji_rougelike_project/issues/25)
+
+[Ảnh ba cổng](ba-cong.png) · Phím 2 đổi sang Búa sấm khi đã có ba Dash. Phím 3 tăng 35 năng lượng. Kiểm tra 81 tổ hợp, kể cả đặt lại. Với 210 năng lượng có thể lao sáu lần. Thử ném búa mỗi bước sau khi thu, 59 lần đầu bị chặn và bước 60 được phép. Kiểm tra vùng an toàn của vành gai, ngắt dấu kép và hiệu ứng Varkha.
+
+Chromium đã kiểm tra chọn Mana bằng phím và thẻ, năng lượng tối đa qua trạm tới phòng 6, con trỏ chữ thập và thời gian chờ ném. Sau ba lượt, số tài nguyên lần lượt là 331 hình học, 6 texture và 26 chương trình WebGL tại mỗi lần về phòng đầu.
+
+Bộ điều khiển thử nghiệm đã bổ sung lao theo búa ở các phòng trước Varkha để thích nghi với thời gian chờ mới. Kết quả 16/24 lượt thắng, 80,7–89,8 giây chiến đấu. Cả tám lần thua đều ở phòng 4. Do đã đổi cách điều khiển, cần thêm phản hồi người chơi để đánh giá độ khó.
+
+## Đường đi và độ khó ở bản gốc trước #25
 
 Ở 60 bước mô phỏng mỗi giây, [bài thử hành trình](../../tests/journey-play.test.ts) chọn đối thủ gần nhất, đọc vị trí và thời điểm ra đòn, di chuyển, Dash, chạm trái và ném/thu búa. Đến phòng 6, bài thử dùng [cùng cách điều khiển như khi đánh boss riêng](../../tests/control-varkha.ts), gồm cả giữ chuột trái và né sóng. HP và sát thương do mô phỏng xử lý. Mỗi chuỗi đi qua tám lộ trình.
 
@@ -14,7 +22,7 @@ Chọn **Hành trình 2B** hoặc mở `?encounter=run2b`. Lượt thắng có 1
 
 Cả hai lượt thua đều ở phòng 4. Thời gian đánh Varkha trong lượt thắng đầu tiên của mỗi nhóm là 51,5 giây. Bộ điều khiển đọc trực tiếp trạng thái mô phỏng và có thể phản ứng rất nhanh. Chưa có dữ liệu từ người chơi để kết luận nhánh nào mạnh hơn. Giữ chỉ số Varkha như trận riêng. Cần đo thêm khả năng đọc đòn ở phòng 4 và tỷ lệ đến được boss khi chơi bằng chuột và bàn phím. Mục tiêu 10–15 phút là của demo Phase 5.
 
-## Hình ảnh và kiểm tra giao diện
+## Hình ảnh và kiểm tra giao diện ở bản gốc
 
 Chromium 1366×768 chọn Sinh lực, đi hết lượt và bấm chơi lại ba lần trong cùng một trang. Chromium 1280×820 chọn nhánh sấm, thua ở pha hai và nhấn R. Kiểm tra cả hai nhánh khi thiếu 74 HP trước trạm, lần lượt hồi 60 và 30 HP. Bản dựng kiểm thử chỉ thêm lệnh dàn dựng trong bộ nhớ để điều khiển số bước và sát thương. Đồng hồ trong ảnh phản ánh kịch bản rút ngắn này.
 
@@ -24,7 +32,7 @@ Chromium 1366×768 chọn Sinh lực, đi hết lượt và bấm chơi lại ba
 
 Đã giảm khoảng cách bảng điều khiển bên phải để các nút nằm trọn màn hình laptop. Kiểm tra vùng hiển thị ở cả hai kích thước. Đã tắt nhịp nhấp nhô của đầu búa khi chọn giảm chuyển động. Kiểm tra hình chiếu của tám cụm cảnh vật tại 37 góc xoay với góc nghiêng 30°.
 
-## Hiệu năng và hồi quy
+## Hiệu năng và hồi quy ở bản gốc
 
 - Sau mỗi lần trở về phòng đầu trong ba lượt 2B trên Chromium SwiftShader, Three.js ghi nhận 311 tài nguyên hình học, 6 texture và 26 chương trình WebGL. Phép đếm ngắn này chưa đánh giá được rò rỉ bộ nhớ khi chơi lâu.
 - Bản đóng gói trên Chromium 156, Intel UHD Graphics qua D3D11, 1366×768, vào phòng đầu rồi Dash. Sau 0,5 giây, đếm 237 khoảng giữa hai lần gọi `requestAnimationFrame` trong 4.001,6 ms, tương đương khoảng 59,2 lần/giây. Phân vị 95 là 16,8 ms. Mẫu chỉ phản ánh phòng đầu trên máy thử.

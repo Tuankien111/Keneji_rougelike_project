@@ -66,22 +66,24 @@ test('2B · bốn cổng độc lập, HP xuyên phòng, nghỉ sau phòng năm 
   assert.equal(run.status().phase, 'defeat');
 });
 
-test('2B · cả 16 tổ hợp cổng, thưởng, đội tinh anh và hồi phục khi chơi lại', () => {
-  for (let path = 0; path < 16; path++) {
+test('2B · cả 81 tổ hợp cổng, thưởng, đội tinh anh và hồi phục khi chơi lại', () => {
+  for (let path = 0; path < 81; path++) {
     const run = createRun('2b', () => (path % 8) / 8);
     const combat = createRunCombat(run.status);
     const sim = createSimulation(combat.modules.flatMap(mod => mod.simulation ?? []), false);
     let rank = 0;
+    let mana = 0;
     for (let room = 1; room <= 5; room++) {
       sim.reset();
       const player = getPlayer(sim.state)!;
-      assert.equal(player.energy, 70);
+      assert.equal(player.maxEnergy, 70 + 35 * mana);
+      assert.equal(player.energy, player.maxEnergy);
       assert.equal(player.hammerState, 'held');
       assert.equal(player.dash.readyTicks.length, rank ? 3 : 2);
       assert.equal(player.dash.intervalTicks, rank >= 3 ? 21 : 30);
-      assert.equal(player.hammerBonus, Math.floor(rank / 2) * 4);
+      assert.equal(player.hammerBonus, [0, 0, 4, 6, 8][rank]);
       const hp = getCombatHealth(player)!;
-      assert.equal(hp.maxHp, 100 + (room - 1 - rank) * 25);
+      assert.equal(hp.maxHp, 100 + (room - 1 - rank - mana) * 25);
       assert.equal(hp.hp, hp.maxHp - (room - 1));
       assert.ok(run.begin());
       function hit(targetId?: string) {
@@ -105,9 +107,15 @@ test('2B · cả 16 tổ hợp cổng, thưởng, đội tinh anh và hồi ph�
       assert.deepEqual(combat.stats(), stats);
       assert.ok(run.finish('cleared', hp.hp - 1, stats));
       if (room < 5) {
-        const thunder = path & (1 << (room - 1));
-        assert.ok(run.choose(thunder ? 'thunder' : 'vitality', run.status().choiceId));
-        if (thunder) rank++;
+        const choice = Math.floor(path / 3 ** (room - 1)) % 3;
+        const second = rank ? 'hammer' : 'thunder';
+        const reward = choice === 0 ? 'vitality' : choice === 1 ? second : 'mana';
+        const { choiceId } = run.status();
+        assert.equal(run.choose(rank ? 'thunder' : 'hammer', choiceId), false);
+        assert.ok(run.choose(reward, choiceId));
+        assert.equal(run.choose(reward, choiceId), false);
+        if (choice === 1) rank++;
+        if (choice === 2) mana++;
       }
     }
     assert.equal(run.status().phase, 'rest');
@@ -124,10 +132,11 @@ test('2B · cả 16 tổ hợp cổng, thưởng, đội tinh anh và hồi ph�
     assert.equal(combat.remaining(), 1);
     assert.equal(sim.state.entities.size, 2);
     assert.equal(getCombatHealth(hero)!.hp, run.status().maxHp);
-    assert.equal(hero.hammerBonus, Math.floor(rank / 2) * 4);
+    assert.equal(hero.hammerBonus, [0, 0, 4, 6, 8][rank]);
     assert.equal(hero.dash.readyTicks.length, rank ? 3 : 2);
     assert.equal(hero.dash.intervalTicks, rank >= 3 ? 21 : 30);
-    assert.equal(hero.energy, 70);
+    assert.equal(hero.energy, 70 + 35 * mana);
+    assert.equal(hero.maxEnergy, hero.energy);
     assert.equal(hero.hammerState, 'held');
     assert.equal(boss.pose.phase, 1);
     assert.ok(run.begin());
@@ -147,8 +156,29 @@ test('2B · cả 16 tổ hợp cổng, thưởng, đội tinh anh và hồi ph�
     sim.reset();
     assert.equal(getBoss(sim.state), undefined);
     assert.equal(getPlayer(sim.state)!.hammerBonus, 0);
+    assert.equal(getPlayer(sim.state)!.maxEnergy, 70);
+    assert.equal(getPlayer(sim.state)!.energy, 70);
     assert.equal(getPlayer(sim.state)!.dash.readyTicks.length, 2);
     assert.equal(getCombatHealth(getPlayer(sim.state))!.hp, 100);
+  }
+});
+
+test('2B · bốn cổng Mana cho phép sáu lần lao, lần thứ bảy không đủ năng lượng', () => {
+  const combat = createRunCombat(() => ({
+    room: 1, hp: 100, maxHp: 100, maxEnergy: 210, reward: 'mana', dashCapacity: 2,
+  }));
+  const sim = createSimulation(combat.modules.flatMap(mod => mod.simulation ?? []), false);
+  sim.reset();
+  const player = getPlayer(sim.state)!;
+  for (let i = 0; i < 7; i++) {
+    const aim = { x: i % 2 ? -1 : 1, z: 0 };
+    sim.dispatch({ type: 'primary', phase: 'pressed', aim });
+    for (let t = 0; t < 14; t++) sim.step();
+    sim.dispatch({ type: 'primary', phase: 'released', gesture: 'hold', aim });
+    sim.step();
+    assert.equal(!!player.specialFlight, i < 6);
+    assert.equal(player.energy, Math.max(0, 210 - (i + 1) * 35));
+    for (let t = 0; t < 9; t++) sim.step();
   }
 });
 

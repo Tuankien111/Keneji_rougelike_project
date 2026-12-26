@@ -327,7 +327,9 @@ test('hạn mức giữ trọn hai chiều búa, bỏ qua mẫu lặp và nạp 
     return hammerDamage(start, events);
   }
   assert.deepEqual(closePair(), armoredPair);
-  assert.deepEqual(closePair(), []);
+  throwHammer(nearAim);
+  step(3);
+  assert.equal(player().hammerState, 'held');
   const throwSample = { damage: 28, delivery: 'thrown-hammer', impact: 'light' } as const;
   const before = enemyHp();
   sample('consumed-while-limited', throwSample);

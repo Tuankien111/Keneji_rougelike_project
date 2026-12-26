@@ -59,7 +59,7 @@ export function createRunCombat(getLoadout: () => RunLoadout): {
   const roomEntry: ArenaModule = {
     simulation: {
       reset({ state }) {
-        const { room, reward, route, hp, maxHp, dashCapacity, thunderRank, phase } = getLoadout();
+        const { room, reward, route, hp, maxHp, maxEnergy, dashCapacity, thunderRank, phase } = getLoadout();
         inFinalRoom = room === 6;
         layout = phase === 'rest' ? { obstacles: [], chargers: [], shooters: [] } : roomLayout(room, reward, route);
         outcome = 'fighting';
@@ -70,6 +70,7 @@ export function createRunCombat(getLoadout: () => RunLoadout): {
         const player = getPlayer(state)!;
         ensureCombatHealth(player, maxHp).hp = hp;
         player.facing = Math.PI;
+        if (maxEnergy !== undefined) player.maxEnergy = maxEnergy;
         enterPlayerRoom(state, `run-room-${room}`);
         if (dashCapacity === 3) {
           const upgrade = thunderUpgrades[(thunderRank ?? 1) - 1];
