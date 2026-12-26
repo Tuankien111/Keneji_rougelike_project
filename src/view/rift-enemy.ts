@@ -15,9 +15,10 @@ export function createRiftView(entity: Readonly<GameEntity>): EntityView {
   const body = new Group();
   const ground = new Group();
   root.add(body, ground);
-  const plates = new MeshStandardMaterial({ color: 0xb83231, roughness: 0.45, metalness: 0.3 });
+  const spore = enemy.species === 'spore';
+  const plates = new MeshStandardMaterial({ color: spore ? 0x7536ac : 0xb83231, roughness: 0.45, metalness: 0.3 });
   const joints = new MeshStandardMaterial({ color: 0x302739 });
-  const glow = new MeshBasicMaterial({ color: 0xffdb7d });
+  const glow = new MeshBasicMaterial({ color: spore ? 0xabff94 : 0xffdb7d });
   const shell = new SphereGeometry(1, 8, 5);
   const spur = new ConeGeometry(1, 1, 5);
 
@@ -34,11 +35,20 @@ export function createRiftView(entity: Readonly<GameEntity>): EntityView {
   part(body, shell, joints, 0, 0.42, 0, 0.34, 0.25, 0.65);
   part(body, shell, plates, 0, 0.57, -0.12, 0.4, 0.25, 0.52);
   part(body, shell, glow, 0, 0.55, 0.48, 0.23, 0.08, 0.12);
+  if (spore) {
+    part(body, shell, plates, 0, 0.82, 0, 0.73, 0.74, 0.73);
+    for (let i = 0; i < 7; i++) {
+      const angle = i * Math.PI * 2 / 7;
+      part(body, shell, glow, Math.sin(angle) * 0.55, 1.23, Math.cos(angle) * 0.55, 0.18, 0.2, 0.18);
+    }
+    part(body, spur, glow, 0, 1.54, 0, 0.3, 0.58, 0.3);
+  }
   const claws: Mesh[] = [];
   for (const side of [-1, 1]) {
     for (const z of [-0.35, 0, 0.35]) {
       part(body, spur, joints, side * 0.42, 0.24, z, 0.11, 0.78, 0.13).rotation.z = side * 2.18;
     }
+    if (spore) continue;
     const claw = part(body, spur, glow, side * 0.47, 0.45, 0.54, 0.12, 0.94, 0.18);
     claw.rotation.set(1.14, 0, side * 0.36);
     claws.push(claw);
@@ -46,8 +56,8 @@ export function createRiftView(entity: Readonly<GameEntity>): EntityView {
 
   const warning = new Group();
   ground.add(warning);
-  const ink = new MeshBasicMaterial({ color: 0xff8835, transparent: true, opacity: 0.25, depthWrite: false, side: DoubleSide });
-  const line = new MeshBasicMaterial({ color: 0xffcd67, side: DoubleSide });
+  const ink = new MeshBasicMaterial({ color: spore ? 0xbb43ff : 0xff8835, transparent: true, opacity: 0.25, depthWrite: false, side: DoubleSide });
+  const line = new MeshBasicMaterial({ color: spore ? 0xfabaff : 0xffcd67, side: DoubleSide });
   const ring = new RingGeometry(0.94, 1, 48);
   part(warning, new CircleGeometry(1, 48), ink, 0, 0.038, 0).rotation.x = -Math.PI / 2;
   part(warning, ring, line, 0, 0.05, 0).rotation.x = -Math.PI / 2;
@@ -56,7 +66,7 @@ export function createRiftView(entity: Readonly<GameEntity>): EntityView {
   const electric = part(ground, ring, new MeshBasicMaterial({ color: 0x72dae4 }), 0, 0.05, 0);
   electric.rotation.x = -Math.PI / 2;
   electric.scale.setScalar(enemy.radius + 0.15);
-  const top = 1.2;
+  const top = spore ? 2 : 1.2;
   const stun = part(ground, new OctahedronGeometry(0.14), glow, 0, top + 0.28, 0);
   const bar = new BoxGeometry(1, 0.09, 0.11);
   part(ground, bar, joints, 0, top, 0, 1.26, 1.5, 1.5);
@@ -77,6 +87,7 @@ export function createRiftView(entity: Readonly<GameEntity>): EntityView {
       stun.visible = enemy.phase === 'stunned';
       body.position.y = combatMotion?.matches || stun.visible ? 0 : Math.sin(now * 11) * 0.035;
       for (const claw of claws) claw.rotation.x = strike ? 0.42 : 1.14;
+      if (spore) body.scale.y = strike ? 1.12 : 1;
       warning.visible = !!strike;
       if (strike) {
         warning.position.set(strike.center.x - position.x, 0, strike.center.z - position.z);

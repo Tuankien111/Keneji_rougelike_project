@@ -55,3 +55,26 @@ test('Liềm Tốc · tiếp cận, ngắt bằng choáng và loại bỏ khi g�
   f.strike(28);
   assert.equal(f.state.entities.has(f.enemy.id), false);
 });
+
+test('Bào Tử · khóa điểm, đi bộ ra khỏi vùng và đứng lại chịu đúng một lần sát thương', () => {
+  const f = duel('spore', -9);
+  assert.deepEqual(f.enemy.strike?.center, { x: 0, z: 0 });
+  f.sim.dispatch({ type: 'move', direction: { x: 1, z: 0 } });
+  f.ticks(60);
+  assert.equal(f.hp.hp, 100);
+  const still = duel('spore', -9);
+  still.ticks(59);
+  assert.equal(still.hp.hp, 100);
+  still.ticks(10);
+  assert.equal(still.hp.hp, 87);
+});
+
+test('Bào Tử · hạ quái hoặc gây choáng hủy vùng nguy hiểm', () => {
+  for (const damage of [20, 100]) {
+    const f = duel('spore', -8);
+    f.strike(damage, 1);
+    assert.equal(getWarning(f.state), undefined);
+    f.ticks(60);
+    assert.equal(f.hp.hp, 100);
+  }
+});
