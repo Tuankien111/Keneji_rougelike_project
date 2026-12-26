@@ -5,14 +5,14 @@
 ### Kế hoạch và phạm vi đã bàn giao trong Demo 3A
 
 1. Ưu tiên Gió và nền tảng chỉ số. Giữ Điện làm mốc đối chiếu.
-2. Thêm đồng hồ, xem trước bốn dạng, biến thân và bắt đầu lượt. Hai ô dấu hỏi giữ chỗ cho hệ tương lai.
+2. Thêm đồng hồ, xem trước bốn dạng, biến thân và bắt đầu lượt. [Đồng hồ mới](docs/3a-dong-ho/README.md) có thêm huy hiệu Cỏ và Đất đang khóa.
 3. Đưa sớm phần cổng của 3B và bộ chiêu Gió của 3C vào cùng bản thử. Dùng một tầng sáu phòng. Kiểm tra nhiều tầng bằng mô phỏng quy tắc rút thưởng.
 4. Thêm bảng chỉnh chỉ số và dọn quái, thử cả bốn hệ đến Varkha. [Hướng dẫn thử từng phòng](HUONG-DAN-CHOI.md). Bản phản hồi [#37](https://github.com/Tuankien111/Keneji_rougelike_project/issues/37) đưa bộ chiêu Băng và Lửa vào demo để cân bằng qua chơi thực tế.
 5. [Bản cập nhật #41](docs/3a-lua/README.md) mở rộng sân phòng 1–5 lên 34 × 26 m. Số địch lần lượt là 3, 5, 6, 7, 8. Bẫy gai báo trước một giây, gây 12 sát thương một lần mỗi đợt và tắt khi hết địch. Khiên Thép xuất hiện từ phòng 1, Phóng Mìn từ phòng 2. Sân Varkha và các chế độ cũ giữ kích thước 26 × 20 m.
 
 ## 1. Trải nghiệm một lượt
 
-1. Trước khi dịch chuyển tới phòng đầu, Keneji mở đồng hồ. Màn hình hiện mặt tròn chia sáu phần bằng nhau, mỗi phần 60°. Bốn phần hiện biểu tượng hệ và hai phần hiện dấu hỏi. Khi trỏ vào một hệ, đồng hồ hiện vai trò, thần binh và chỉ số khởi đầu.
+1. Trước khi dịch chuyển tới phòng đầu, Keneji mở đồng hồ. Sáu huy hiệu cách nhau 60° trên vành tròn. Theo chiều kim đồng hồ từ vị trí 12 giờ lần lượt là Lửa, Gió, Cỏ, Băng, Đất và Điện. Cỏ và Đất có biểu tượng mờ và dấu khóa, chưa thể vào trận. Trước khi chọn, trỏ vào một hệ đã mở để xem vai trò, thần binh và chỉ số khởi đầu. Sau khi chọn, tâm đồng hồ hiển thị huy hiệu và tên hệ.
 2. Chọn hệ để xem Keneji với thần binh tương ứng. Có thể đổi hệ tự do đến khi bấm **Sẵn sàng**. Hệ đã chọn quyết định chỉ số, kỹ năng, tài nguyên và các nâng cấp hợp lệ trong lượt.
 3. Sau mỗi phòng chiến đấu đã vượt qua mà vẫn còn ải tiếp theo, mở **hai cổng mang hai nâng cấp ngẫu nhiên khác nhau**. Chọn đúng một. Phần thưởng có hiệu lực ngay và tiếp tục qua các phòng sau.
 4. Thắng hoặc thua đều kết thúc lượt. Khi chơi lại, mở đồng hồ và bắt đầu từ chỉ số gốc của hệ vừa chọn. Không có tiền nâng cấp, cửa hàng mua chỉ số hay yêu cầu tích lũy để mở hệ. Phối hợp hai nguyên tố là hướng phát triển sau này.

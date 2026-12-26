@@ -16,7 +16,7 @@ Hướng dẫn này dành cho bản chơi trên máy tính. Xem [README](README.
 
 ## Demo 3A · Từ đồng hồ đến Varkha
 
-1. Rê chuột lên biểu tượng để xem chỉ số. Chọn **Gió**, **Điện**, **Băng** hoặc **Lửa**, xem Keneji biến thân và đổi hệ tùy ý. Nhấn **Sẵn sàng** để chốt hệ, sau đó bấm **Bắt đầu phòng 1**. Hai ô dấu hỏi dành cho hệ bí ẩn.
+1. Rê chuột lên biểu tượng để xem chỉ số. Chọn **Gió**, **Điện**, **Băng** hoặc **Lửa**, xem Keneji biến thân và đổi hệ tùy ý. Nhấn **Sẵn sàng** để chốt hệ, sau đó bấm **Bắt đầu phòng 1**. Huy hiệu **Cỏ** và **Đất** hiện mờ kèm khóa. Chạm vào một trong hai chỉ hiện thông báo chưa mở, vẫn giữ hệ đã chọn. Dùng `Tab` để di chuyển giữa các huy hiệu và `Enter` để chọn.
 2. Di chuyển bằng `WASD`, ngắm bằng chuột, lướt bằng `Space`, tạm dừng bằng `Esc`. Nhấn `R` để bỏ lượt và về đồng hồ.
 3. Sau mỗi phòng thường và tinh anh, nhấn `1` / `2` hoặc bấm vào thẻ hay cổng để nhận một nâng cấp. Hai cổng cùng dẫn đến một nơi. Có năm lần chọn trước khi gặp Varkha. Nâng cấp cuối áp dụng trước khi trạm hồi HP.
 
