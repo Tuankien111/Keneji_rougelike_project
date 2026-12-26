@@ -19,7 +19,7 @@ export function attunementScene() {
   const rim = new DirectionalLight(0x64ffea, 4);
   rim.position.set(2, 4, -3);
   const figure = new Group();
-  const body = createKeneji();
+  const body = createKeneji(new Vector3(0.56,0.997,0.465));
   const wings = createWings();
   figure.add(body.root, wings.root);
   scene.add(figure, key, rim, new HemisphereLight(0xdfffff, 0x617899, 1.6));
@@ -39,7 +39,7 @@ export function attunementScene() {
   const disc = ring(0.92, 0.012);
   const rimDisc = ring(1.01, 0.042, muted);
   const pulse = ring(0.91, 0.025);
-  const head = new Vector3(1.01, 1.37, 0.35);
+  const head = new Vector3(0.863, 1.704, 0.572);
   return (renderer: WebGLRenderer, form: Playable | undefined, elapsed: number, t: number) => {
     const { clientWidth, clientHeight } = renderer.domElement;
     const half = 1.76 * Math.max(1, 1.64 * clientHeight / clientWidth);
@@ -53,7 +53,8 @@ export function attunementScene() {
     ink.color.setHex(form === 'storm' ? 0xffd878 : form === 'ice' ? 0x67ccff : form === 'fire' ? 0xff7336 : 0x68f9cd);
     rim.color.copy(ink.color);
     figure.position.x = disc.position.x = rimDisc.position.x = pulse.position.x = -camera.right * 0.48;
-    figure.rotation.y = (form === 'wind' ? 0.4 * (1 - ease) : 0.4) + 0.1 * Math.sin(t * 1.5) + ease * Math.PI * 2;
+    const turn = form === 'wind' ? 0 : form === 'storm' ? 0.14 : 0.4;
+    figure.rotation.y = 0.4 + (turn - 0.4) * ease + 0.1 * Math.sin(t * 1.5) + ease * Math.PI * 2;
     figure.position.y = (form === 'wind' ? ease * 0.21 : 0) + Math.sin(t * 3.1) * 0.025;
     wings.root.visible = form === 'wind';
     // Pull back during the turn so the deployed wings stay inside the watch preview.

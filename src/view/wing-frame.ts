@@ -10,8 +10,8 @@ export const sockets = [
 ];
 
 type Point = [number, number, number];
-const gunmetal = 0x20263e, edge = 0x8ba5cf, steel = 0x46537b, shade = 0x0c122b;
-const cyan = 0x58eaff;
+const gunmetal = 0x12333b, edge = 0x99dfcd, steel = 0x387373, shade = 0x081d26;
+const jade = 0x5ffbc0;
 
 export function wingFrameGeometry() {
   const vertices: number[] = [], colors: number[] = [];
@@ -33,13 +33,13 @@ export function wingFrameGeometry() {
       face(a,c,d,steel); face(c,f,d,gunmetal);
       face(b,c,e,shade); face(c,e,f,steel);
       face(d,f,tip,edge); face(e,f,tip,gunmetal);
-      face(c,point(0.48,0.08,side*0.9),f,cyan);
+      face(c,point(0.48,0.08,side*0.9),f,jade);
       face(d,point(0.56,-0.76,side*0.28),point(0.05,-0.65,0),edge);
     }
   }
   function bearing(x: number, y: number, r: number) {
     const rings = [[1,0],[0.96,0.28],[0.83,0.48],[0.71,0.51],[0.64,0.45],[0.51,0.52],[0.29,0.66],[0,0.72]];
-    const palette = [shade,steel,edge,gunmetal,0x088edd,0x32ceff,0xcaffff];
+    const palette = [shade,steel,edge,gunmetal,0x058c85,0x14c29a,0xcafff2];
     for (const side of [1,-1]) {
       const p = (i: number, j: number): Point => {
         const a = i * Math.PI / 6;

@@ -62,7 +62,7 @@ Khi Gió chỉ còn một lông, **nhấn giữ** để bắn quạt vẫn đư�
 
 ### Điện · Mijonia
 
-Đấu sĩ toàn diện, chuyển linh hoạt giữa cận chiến và đánh xa. Mijonia là cây búa đang gọi là Mjölnir trong mã và hướng dẫn 2B. Sét vàng đánh vào từng địch bị mất máu trực tiếp. Khi lao theo búa, Keneji hóa sét tới điểm đáp rồi hiện lại giữa các nhánh điện. Giữ combo ba đòn, Dash-Strike, ném và thu búa, bãi điện, vận chiêu và lao theo búa.
+Đấu sĩ toàn diện, chuyển linh hoạt giữa cận chiến và đánh xa. Mijonia là cây búa đang gọi là Mjölnir trong mã và hướng dẫn 2B. Đầu búa bằng thép sẫm với họa tiết vàng trên cả hai mặt, cán quấn da và quai đeo. Sét vàng đánh vào từng địch bị mất máu trực tiếp. Khi lao theo búa, Keneji hóa sét tới điểm đáp rồi hiện lại giữa các nhánh điện. Giữ combo ba đòn, Dash-Strike, ném và thu búa, bãi điện, vận chiêu và lao theo búa.
 
 - Búa ném xuống đất tạo bãi có viền sét vàng. Bãi chỉ gây hiệu ứng khống chế. Đòn trượt, đòn bị chặn hết sát thương và nút Dọn quái không gọi sét.
 - Sau cú lao, địch nhiễm điện giữ vòng xanh và hai nhịp điện cũ, có thêm tia vàng chạy quanh thân. Mỗi nhịp sát thương theo thời gian chỉ phát hiệu ứng nhỏ.
@@ -86,7 +86,7 @@ Pyro mặc áo choàng đỏ viền vàng dài tới chân, có mũ trùm đầu
 
 ### Gió · X (tên tạm)
 
-Xạ thủ cơ động, vừa di chuyển vừa tấn công từ xa. Đôi cánh sau lưng giúp Keneji lơ lửng. Khung cơ khí sẫm màu có hai lõi xanh lam và **8 lông vũ** tạo từ gió, mỗi bên bốn lông. Chỉ lông vũ rời khung khi tụ lực hoặc bắn. HUD thể hiện số lông sẵn sàng thay cho thanh Mana.
+Xạ thủ cơ động, vừa di chuyển vừa tấn công từ xa. Đôi cánh sau lưng giúp Keneji lơ lửng. Khung cơ khí sẫm màu ánh xanh ngọc có hai lõi phát sáng và **8 lông vũ** tạo từ gió, mỗi bên bốn lông. Chỉ lông vũ rời khung khi tụ lực hoặc bắn. HUD thể hiện số lông sẵn sàng thay cho thanh Mana.
 
 | Thao tác | Hành vi |
 | --- | --- |
@@ -106,7 +106,7 @@ Từng lông bay từ lưng đến trước mặt và xếp thành quạt. Đủ
 
 **Sát thương.** Mỗi lông lượt đi gây 75% sát thương cơ bản cho cả bắn lẻ và bắn quạt. Ở chỉ số khởi đầu, một lông gây 15 × 0,75 = 11,25 sát thương trước chí mạng và giảm trừ. Cả 8 lông cộng lại bằng 90 nếu đều trúng, tương đương bộ 6 lông cũ. Khi nâng DMG lên 85%, mỗi lông gây 12,75 và cả bộ gây 102. Chỉ bắn thường mới có thể chí mạng.
 
-**Cánh và vệt gió.** Tám lông xanh lam có mũi nhọn, uốn dần từ gốc tới ngọn. Mỗi lông đang bay có một vệt xoáy trắng xanh. Vệt dừng khi lông chạm biên hoặc vật cản, thu ngắn và đảo chiều xoáy khi lông quay về.
+**Cánh và vệt gió.** Tám lông xanh ngọc có mũi nhọn, uốn dần từ gốc tới ngọn. Mỗi lông đang bay có một vệt xoáy trắng và xanh ngọc. Vệt dừng khi lông chạm biên hoặc vật cản, thu ngắn và đảo chiều xoáy khi lông quay về.
 
 **Đường bay và thu hồi.** Lượt đi xuyên qua quái, dừng ở vật cản hoặc biên sân và chờ thu. Trong phòng, chỉ bấm chuột phải mới thu lông. Hết lông thì không bắn được và không tự thu. Sang phòng chiến đấu mới, Keneji có lại đủ 8 lông.
 

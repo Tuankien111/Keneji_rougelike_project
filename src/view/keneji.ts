@@ -1,3 +1,4 @@
+import { buildMijonia } from './mijonia';
 import { pyroCloak } from './pyro-cloak';
 import { createFireStaff } from './fire-staff';
 import { simulationConfig } from '../game/config';
@@ -5,7 +6,7 @@ import type { Form } from '../game/elements';
 import { hookAngle } from '../modules/casting';
 import type { Caster, IceHook } from '../modules/casting';
 import {
-  BoxGeometry, BufferGeometry, Float32BufferAttribute, ConeGeometry, CylinderGeometry, ExtrudeGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial,
+  BoxGeometry, BufferGeometry, Float32BufferAttribute, ConeGeometry, ExtrudeGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial,
   Shape, SphereGeometry, Vector3,
 } from 'three';
 import type { Material } from 'three';
@@ -61,38 +62,10 @@ function createModelParts() {
   return { box, plate, part, dispose };
 }
 
-const suitFinish = { color: 0x28343d, roughness: 0.95 };
-const leatherFinish = { color: 0x7e3b2b, roughness: 0.91 };
-const steelFinish = { color: 0x496b76, metalness: 0.4, roughness: 0.54 };
-const silverFinish = { color: 0xa0c8cc, metalness: 0.22, roughness: 0.53 };
-const lightColor = 0xffec60;
-
 function buildMjolnirParts() {
   const root = new Group();
-  const { box, plate, part, dispose } = createModelParts();
-  const suit = new MeshStandardMaterial(suitFinish);
-  const leather = new MeshStandardMaterial(leatherFinish);
-  const steel = new MeshStandardMaterial(steelFinish);
-  const silver = new MeshStandardMaterial(silverFinish);
-  const light = new MeshBasicMaterial({ color: lightColor });
-
-  part(root, new CylinderGeometry(0.067, 0.057, 1.06, 8), [0, -0.48, 0], steel);
-  part(root, new CylinderGeometry(0.09, 0.09, 0.32, 8), [0, -0.79, 0], leather);
-  for (const y of [-0.99, -0.89, -0.69, -0.18]) {
-    part(root, new CylinderGeometry(0.099, 0.099, 0.044, 8), [0, y, 0], silver);
-  }
-  plate(root, [0.83, 0.32, 0.45], [0, 0, 0], steel);
-  plate(root, [0.36, 0.39, 0.5], [0, 0, 0], suit);
-  for (const side of [-1, 1]) {
-    const rune = box(root, [0.15, 0.15, 0.024], [0, 0, 0.28 * side], light);
-    rune.name = 'Ấn sấm';
-    rune.rotation.z = Math.PI / 4;
-    box(root, [0.046, 0.28, 0.025], [0, 0, 0.282 * side], light).rotation.z = -0.38;
-    plate(root, [0.15, 0.37, 0.53], [side * 0.43, 0, 0], silver);
-    box(root, [0.16, 0.051, 0.48], [side * 0.27, 0.18, 0], light);
-    box(root, [0.24, 0.055, 0.028], [side * 0.24, 0.015, 0.242], light);
-  }
-
+  const { part, dispose } = createModelParts();
+  buildMijonia(root, part);
   return { root, dispose, users: 0 };
 }
 
@@ -117,7 +90,7 @@ export function createMjolnir() {
   };
 }
 
-export function createKeneji() {
+export function createKeneji(previewGrip?: Vector3) {
   const root = new Group();
   const torso = new Group();
   const hammer = createMjolnir();
@@ -272,6 +245,13 @@ export function createKeneji() {
     return { side, sleeve, bracer, joint, glove };
   });
 
+  // This grip belongs only to the held model, never to a thrown hammer.
+  const grip = plate(hammer.root, [0.158,0.151,0.16], [0,-0.78,0.014], boot);
+  grip.rotation.y = 0.14;
+  for (const y of [-0.84,-0.79,-0.74]) {
+    box(hammer.root, [0.141,0.036,0.043], [0,y,0.112], panel);
+  }
+
   const fireStaff = createFireStaff(part);
   const staff = fireStaff.root;
   root.add(staff);
@@ -319,7 +299,7 @@ export function createKeneji() {
       if (hasHammer) {
         hammer.root.position.copy(head);
         // Angle the handle towards Keneji's grip, including overhead and grounded poses.
-        hammerAxis.copy(head).sub(shoulder.set(0.29, 1.13 - drop, 0.045 + torso.position.z)).normalize();
+        hammerAxis.copy(head).sub(previewGrip ?? shoulder.set(0.29, 1.13 - drop, 0.045 + torso.position.z)).normalize();
         hammer.root.quaternion.setFromUnitVectors(up, hammerAxis);
       }
 
@@ -351,6 +331,7 @@ export function createKeneji() {
           staff.rotateY(-0.32);
         }
         if (watch && side > 0) hand.lerp(limb.set(0.02, 1.19, 0.55), watch);
+        if (watch && side > 0 && hasHammer) hammer.root.position.copy(hand).addScaledVector(hammerAxis, 0.78);
         if (staff.visible && side > 0) staff.position.copy(hand);
         elbow.copy(shoulder).lerp(hand, 0.52).add(limb.set(side * 0.13, -0.11, -0.13));
         joint.position.copy(elbow);

@@ -12,7 +12,8 @@ Game hành động roguelite 3D trên trình duyệt PC. Keneji chọn nguyên t
 
 Chọn **Demo 3A** trong bảng Chế độ hoặc mở `?encounter=run3a`. Đường dẫn cũ `?encounter=run2b` cũng mở demo. Trong [đợt 3A](https://github.com/Tuankien111/Keneji_rougelike_project/issues/35), phần cổng và Gió dự kiến ban đầu cho 3B và 3C đã được đưa vào bản chơi thử.
 
-- [Áo choàng Pyro và cánh Aero #53](docs/3a-pyro-aero/README.md) thêm áo choàng dài trùm đầu cho Lửa. Gió mang khung cơ khí với tám lông xanh lam. Giữ trái 1,75 giây để xếp đủ tám lông trước mặt. Quạt rộng hơn và tổng sát thương khi cả tám cùng trúng vẫn bằng bộ sáu lông cũ.
+- [Aero xanh ngọc và Mijonia của Thunder #55](docs/3a-aero-thunder/README.md) khôi phục màu lông và vệt gió đầu 3A, phối khung cơ khí cùng tông. Búa có đầu thép vát, hoa văn sét vàng hai mặt, cán quấn da và quai đeo.
+- [Áo choàng Pyro và cánh Aero #53](docs/3a-pyro-aero/README.md) thêm áo choàng dài trùm đầu cho Lửa. Gió mang khung cơ khí với tám lông vũ. Giữ trái 1,75 giây để xếp đủ tám lông trước mặt. Quạt rộng hơn và tổng sát thương khi cả tám cùng trúng vẫn bằng bộ sáu lông cũ.
 - [FireStaff của Pyro #51](docs/3a-firestaff/README.md) có thân gỗ cháy, hai nhánh ôm tinh thể đỏ cam và ngọn lửa bùng cao khi vận chiêu. Chọn **Lửa** trên đồng hồ để xem gậy.
 - [Đồng hồ nguyên tố #47](docs/3a-dong-ho/README.md) có sáu huy hiệu riêng trên vành tròn. Chọn **Điện**, **Gió**, **Băng** hoặc **Lửa** để biến thân. **Cỏ** và **Đất** là hai hệ tiếp theo, hiện mờ kèm khóa.
 - [Bản cập nhật #39](https://github.com/Tuankien111/Keneji_rougelike_project/issues/39) thêm tạo hình giáp góc cạnh. Bấm từng hệ để xem trang bị và chỉ số. Đổi hệ tùy ý rồi nhấn **Sẵn sàng** để vào phòng 1.

@@ -2,6 +2,8 @@
 
 [Thay đổi #53](https://github.com/Tuankien111/Keneji_rougelike_project/issues/53) · [Cách chơi](../../HUONG-DAN-CHOI.md) · [Thông số](../../PHASE-03.md)
 
+Ảnh bên dưới ghi lại bản #53. [Bản #55](../3a-aero-thunder/README.md) đổi màu cánh và lông vũ Aero sang xanh ngọc.
+
 | Pyro · Lửa | Aero · Gió |
 | --- | --- |
 | ![Pyro với áo choàng dài và mũ trùm](pyro.png) | ![Aero với bốn lông vũ mỗi bên](aero.png) |
