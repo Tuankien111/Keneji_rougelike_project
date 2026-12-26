@@ -1,6 +1,6 @@
 # Keneji · Trạng thái trong một lượt chơi
 
-[Phase 3](PHASE-03.md) bỏ kế hoạch tích lũy nguyên liệu và mua sức mạnh vĩnh viễn. Mỗi lượt bắt đầu bằng việc chọn hệ trên đồng hồ. Mọi nâng cấp chỉ tồn tại trong bộ nhớ của lượt đó. Demo 3A giữ cả chỉ số chỉnh bằng bảng test. Nâng cấp từ cổng cộng tiếp trên các giá trị này. Chơi lại xóa cả phần đã chỉnh và phần thưởng.
+[Phase 3](PHASE-03.md) bỏ kế hoạch tích lũy nguyên liệu và mua sức mạnh vĩnh viễn. Đổi hệ trên đồng hồ chỉ cập nhật phần xem trước. Nút **Sẵn sàng** chốt hệ và khởi tạo lượt. Mọi nâng cấp chỉ tồn tại trong bộ nhớ của lượt đó. Demo 3A giữ cả chỉ số chỉnh bằng bảng test. Nâng cấp từ cổng cộng tiếp trên các giá trị này. Chơi lại xóa cả phần đã chỉnh và phần thưởng.
 
 ## Vòng đời dữ liệu
 
@@ -29,6 +29,6 @@ Không cần tài khoản, máy chủ hay bản lưu sức mạnh trên máy. N�
 1. Tầng 1 hiện Rare thêm Dash và HP. Chọn HP. Vẫn tính một lần HP, hết suất Rare tầng 1 và loại Rare thêm Dash ở tầng 2. Tầng 3 xét lại nếu chưa đạt trần.
 2. Bỏ qua cùng một Uncommon ba lần trong tầng. Từ lần thứ tư không được đưa nó vào hai cổng. Sang tầng mới xét lại từ 0.
 3. Chọn +35 Mana cho Điện khi đã tiêu gần hết Mana. Phòng kế tiếp bắt đầu với 110/110. Bắt đầu lượt khác bằng Gió phải mất cả chỉ số lẫn cổng Mana.
-4. Dùng Gió nâng A.SPD từ 1,5 lên 2,5 qua bốn lần chọn. Qua phòng hoặc tầng vẫn giữ 2,5 và không hiện lại cổng A.SPD. Thử cổng CR ở 73% và 74%. Nếu bỏ qua, giữ nguyên CR và cho phép rút lại. Nếu chọn, cả hai trường hợp đều đạt 75% và cổng CR biến mất từ lần rút kế tiếp, kể cả khi sang tầng.
+4. Dùng Gió nâng A.SPD từ 1,2 lên 2,45 qua năm lần chọn. Lần thứ sáu ở tầng sau hoặc trong mô phỏng sẽ chạm trần 2,5. Qua phòng hoặc tầng vẫn giữ 2,5 và không hiện lại cổng A.SPD. Thử cổng CR ở 73% và 74%. Nếu bỏ qua, giữ nguyên CR và cho phép rút lại. Nếu chọn, cả hai trường hợp đều đạt 75% và cổng CR biến mất từ lần rút kế tiếp, kể cả khi sang tầng.
 5. Bắn hết 6 lông trong một phòng. Chờ không tự thu. Kiểm tra chuột phải thu được lông và khi chuyển phòng không còn lông cũ bay về làm tăng số lông quá 6. Kiểm tra Băng vực, trứng và sát thương đốt cũng được xóa khi chơi lại.
 6. Thử thua, thắng, chơi lại giữa trận, tải lại khi đang chọn thưởng và đổi hệ. Kiểm tra không mang HP, nâng cấp, lịch xuất hiện Rare hay mã chọn cũ sang lượt mới.

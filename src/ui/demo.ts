@@ -28,17 +28,18 @@ export function mountWatch(viewport: HTMLElement, transform: (form: Playable) =>
         <span>${key ? '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="' + symbols[key] + '"/></svg>' : '?'}</span>
       </button>`).join('')}<i aria-hidden="true"></i></div>
     <div class="form-copy"><strong></strong><span></span></div>
-    <p role="status"></p>`;
+    <p role="status"></p>
+    <button type="button" id="ready-form" disabled>Sẵn sàng</button>`;
   viewport.append(layer);
   const message = layer.querySelector('p')!;
   const name = layer.querySelector('.form-copy strong')!;
   const info = layer.querySelector('.form-copy span')!;
-  const buttons = [...layer.querySelectorAll('button')];
+  const buttons = [...layer.querySelectorAll<HTMLButtonElement>('.sector')];
+  const ready = layer.querySelector<HTMLButtonElement>('#ready-form')!;
   let selected: Playable | undefined;
   let since = performance.now();
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   function preview(key: Form) {
-    if (selected) return;
     const form = forms[key];
     previewStats.innerHTML = `<h2>${form.name} · ${form.weapon}</h2>
       <dl>${(Object.keys(controls) as Stat[]).map(stat => `
@@ -46,7 +47,7 @@ export function mountWatch(viewport: HTMLElement, transform: (form: Playable) =>
           form[stat].toLocaleString('vi-VN') + controls[stat][4]}</dd>`).join('')}</dl>
       <p>${key === 'wind' ? 'Bắn xuyên quái, thu lông để hất nhẹ kẻ địch.' :
          key === 'storm' ? 'Quật búa cận chiến, ném búa và lao theo sét.' : key === 'ice'
-           ? 'Dựng cột băng. Giữ trái 3 giây để đóng băng chiến trường.'
+           ? 'Móc bằng găng băng, dựng dãy băng. Giữ trái 3 giây để vào cuồng nộ.'
            : 'Bắn cầu lửa, đốt kẻ địch và hồi Mana khi đánh trúng.'}</p>`;
     name.textContent = form.name + ' · ' + form.role;
     info.textContent = form.hp + ' HP   /   ' + (form.mana ? form.mana + ' Mana' : '6 lông vũ') + '   /   ' + form.dmg + '% DMG';
@@ -54,25 +55,34 @@ export function mountWatch(viewport: HTMLElement, transform: (form: Playable) =>
   for (const [i, button] of buttons.entries()) {
     const key = order[i];
     if (!key) {
-      button.onclick = () => { if (!selected) message.textContent = 'Hệ bí ẩn chưa thức tỉnh. Hãy chọn một biểu tượng khác.'; };
+      button.onclick = () => { message.textContent = 'Hệ bí ẩn chưa thức tỉnh.'; };
       continue;
     }
-    button.onmouseenter = button.onfocus = () => preview(key);
+    button.onmouseenter = button.onfocus = () => { if (!selected) preview(key); };
     button.onclick = () => {
-      if (selected) return;
-      preview(key);
+      if (key !== selected) since = performance.now();
       selected = key;
-      since = performance.now();
-      layer.classList.add('transforming');
-      message.textContent = 'Biến thân · ' + forms[key].weapon;
+      preview(key);
+      for (const sector of buttons) sector.setAttribute('aria-pressed', String(sector === button));
+      ready.disabled = false;
+      ready.textContent = 'Sẵn sàng · ' + forms[key].name;
+      message.textContent = '';
     };
   }
+  ready.onclick = () => {
+    if (!selected || layer.hidden) return;
+    layer.hidden = true;
+    previewStats.hidden = true;
+    transform(selected);
+  };
   function open() {
     selected = undefined;
     since = performance.now();
     layer.hidden = false;
     previewStats.hidden = false;
-    layer.classList.remove('transforming');
+    for (const sector of buttons) sector.setAttribute('aria-pressed', 'false');
+    ready.disabled = true;
+    ready.textContent = 'Sẵn sàng';
     message.textContent = 'Chọn một hệ để biến thân';
     preview('wind');
   }
@@ -83,11 +93,6 @@ export function mountWatch(viewport: HTMLElement, transform: (form: Playable) =>
       const time = performance.now() / 1000;
       const elapsed = time - since / 1000;
       draw(renderer, selected, reduced.matches ? 1 : elapsed, reduced.matches ? 0 : time);
-      if (selected && elapsed > (reduced.matches ? 0.3 : 1.3)) {
-        layer.hidden = true;
-        previewStats.hidden = true;
-        transform(selected);
-      }
     },
   };
 }
@@ -121,7 +126,7 @@ export function mountTesting(edit: (key: Stat, value: number) => void, clear: ()
   const hints = [...panel.querySelectorAll('.controls dd')];
   const original = hints.map(hint => hint.textContent);
   const wind = ['Bắn một lông', 'Bắn quạt · Tối đa 2 giây', 'Thu tất cả lông', 'Lướt né'];
-  const ice = ['Móc trái, phải · Cột băng', 'Băng vực · Giữ 3 giây', 'Khối băng · Tầm 13 m', 'Lướt + chạm trái để đập đất'];
+  const ice = ['Móc trái, phải luân phiên', 'Băng vực · Giữ 3 giây', 'Dãy băng · Tầm 13 m', 'Lướt + chạm trái để đập đất'];
   const fire = ['Cầu lửa · Đốt và hồi Mana', 'Mặt trời · 1,25 giây · 30 Mana', 'Bùng lửa · 15 Mana', 'Lướt né'];
   const history = testing.querySelector('p')!;
   let last: RunSnapshot | undefined;

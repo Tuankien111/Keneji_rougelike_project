@@ -6,6 +6,7 @@ import type { Playable } from '../src/game/elements';
 import { getHammer } from '../src/game/hammer';
 import { createRun } from '../src/game/run';
 import { createSimulation } from '../src/game/simulation';
+import { createChargerModule } from '../src/modules/charger';
 import { getPlayer } from '../src/modules/player';
 import { clearTestRoom, createRunCombat } from '../src/modules/run-combat';
 import { chargeSize, createWing, readyFeathers, windSimulation } from '../src/modules/wind';
@@ -106,6 +107,42 @@ function windArena() {
   const release = () => sim.dispatch({ type: 'primary', phase: 'released', gesture: 'hold', aim });
   return { sim, wing, player, steps, press, release };
 }
+
+test('Gió · nhịp đánh 1,2 và tốc độ chạy 150% độc lập', () => {
+  const { sim, wing, player, steps, press } = windArena();
+  assert.equal(player.hero!.haste, 1.2);
+  assert.equal(player.hero!.spd, 150);
+  press();
+  sim.dispatch({ type: 'primary', phase: 'released', gesture: 'tap', aim });
+  steps(1);
+  assert.equal(wing.nextShot - sim.state.tick, 11);
+});
+
+test('Gió · hai đường thu lệch thời gian chỉ hất mỗi địch một lần mỗi đợt', () => {
+  const spawns = [-1.5, -3].map((z, i) => ({ id: 'dummy-' + i, position: { x: 0, z }, startDelaySeconds: 10 }));
+  const hits: string[] = [];
+  const sim = createSimulation([createPlayerModule().simulation!, windSimulation,
+    createChargerModule(spawns).simulation!, { event(e) {
+      if (e.type !== 'hit') return;
+      assert.equal(e.damage, 0);
+      assert.equal(e.stunSeconds, 0.24);
+      hits.push(e.targetId);
+    } }], false);
+  sim.reset();
+  const wing = getPlayer(sim.state)!.wing = createWing();
+  for (let round = 1; round <= 2; round++) {
+    for (const z of [-4, -10]) {
+      wing.feathers.push({ id: 'quill-' + ++wing.serial, phase: 'waiting', angle: 0, damage: 15, position: { x: 0, z } });
+    }
+    sim.dispatch({ type: 'secondary', aim });
+    for (let i = 0; i < 25; i++) {
+      if (i === 12) sim.dispatch({ type: 'secondary', aim });
+      sim.step();
+    }
+    assert.equal(readyFeathers(wing), 6);
+    for (const { id } of spawns) assert.equal(hits.filter(target => target === id).length, round);
+  }
+});
 
 test('3A · giữ 1,25 giây đủ sáu, 2 giây tự bắn một lần, chỉ thu khi bấm phải', () => {
   const { sim, wing, steps, press, release } = windArena();

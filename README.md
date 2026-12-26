@@ -7,11 +7,13 @@ Game hành động roguelite 3D trên trình duyệt PC. Keneji dùng Mjölnir �
 Chọn **Demo 3A** trong bảng Chế độ hoặc mở `?encounter=run3a`. Đường dẫn cũ `?encounter=run2b` cũng mở demo. Trong [đợt 3A](https://github.com/Tuankien111/Keneji_rougelike_project/issues/35), phần cổng và Gió dự kiến ban đầu cho 3B và 3C đã được đưa vào bản chơi thử.
 
 - Đồng hồ có sáu phần. Chọn **Điện**, **Gió**, **Băng** hoặc **Lửa** để biến thân. Hai ô dấu hỏi dành cho hệ tương lai.
-- [Bản cập nhật #37](https://github.com/Tuankien111/Keneji_rougelike_project/issues/37) thêm Keneji với mũ cam và áo khoác đỏ, sáu lông vũ xếp quạt, găng tay tạo cột băng và gậy lửa gây đốt. Varkha ngủ đông ở 50% HP. Bạn có 5 giây để phá ba trứng trước khi quái nở.
+- [Bản cập nhật #39](https://github.com/Tuankien111/Keneji_rougelike_project/issues/39) thêm tạo hình giáp góc cạnh. Bấm từng hệ để xem trang bị và chỉ số. Đổi hệ tùy ý rồi nhấn **Sẵn sàng** để vào phòng 1.
+- Gió khởi đầu với A.SPD ×1,2. Thu nhiều lông chỉ hất mỗi địch một lần. Băng móc bằng găng, dựng dãy tinh thể bằng chuột phải và vào cuồng nộ trong Băng vực. Lửa dùng gậy gây đốt, Điện giữ Mijonia.
+- Varkha ngủ đông ở 50% HP. Bạn có 5 giây để phá ba trứng trước khi quái nở.
 - **Bảng test** cho chỉnh chỉ số ngay trước hoặc trong trận. **Dọn quái** gây 9.999 sát thương trong phòng để thử hai cổng. Chọn một nâng cấp sau mỗi phòng 1–5, vào trạm tiếp tế rồi đánh Varkha.
 - Nhấn `R` để trở về đồng hồ. Sức mạnh và chỉnh sửa chỉ có hiệu lực trong lượt.
 
-[Ảnh và kiểm thử bốn hệ](docs/phan-hoi-3a/README.md) · [Demo đầu tiên](docs/kiem-tra-3a/README.md) · [Hướng dẫn chơi](HUONG-DAN-CHOI.md) · [Lộ trình](KE-HOACH-ROGUELITE-WEB.md) · [Checklist](CHECKLIST-PHASE.md) · [Trạng thái lượt](SAVE-DESIGN.md)
+[Ảnh chọn hệ và đòn Băng](docs/3a-gang-bang/README.md) · [Bản bốn hệ đầu tiên](docs/phan-hoi-3a/README.md) · [Demo đầu tiên](docs/kiem-tra-3a/README.md) · [Hướng dẫn chơi](HUONG-DAN-CHOI.md) · [Lộ trình](KE-HOACH-ROGUELITE-WEB.md) · [Checklist](CHECKLIST-PHASE.md) · [Trạng thái lượt](SAVE-DESIGN.md)
 
 ## [Hồ sơ Hành trình 2B](PHASE-02B.md)
 

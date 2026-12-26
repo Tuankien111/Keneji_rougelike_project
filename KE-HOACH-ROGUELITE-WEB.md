@@ -7,7 +7,7 @@ Bản 2.0 • [Thiết kế Phase 3](PHASE-03.md) · [Checklist](CHECKLIST-PHASE
 ## 1. Những quyết định đã có
 
 - Ưu tiên chơi đơn ngoại tuyến trên trình duyệt PC/laptop, điều khiển bằng chuột và bàn phím. Hình ảnh 3D, camera từ trên cao có góc cố định. Bản phát hành cần mở được khi mất Internet sau khi tải về, không yêu cầu tài khoản hay dịch vụ trực tuyến.
-- Mỗi lượt bắt đầu khi Keneji mở đồng hồ. Đồng hồ có sáu phần bằng nhau, bốn biểu tượng Điện, Băng, Lửa, Gió và hai dấu hỏi. Keneji trang bị thần binh của hệ đã chọn rồi mới dịch chuyển tới phòng đầu.
+- Mỗi lượt bắt đầu khi Keneji mở đồng hồ. Đồng hồ có sáu phần bằng nhau, bốn biểu tượng Điện, Băng, Lửa, Gió và hai dấu hỏi. Người chơi có thể đổi hệ để xem trang bị. Chọn **Sẵn sàng** để chốt hệ và vào phòng đầu.
 - Sức mạnh đến từ chỉ số xuất phát của hệ và các nâng cấp nhặt trong lượt. Thắng hay thua đều kết thúc lượt. Lần sau chọn lại hệ từ đầu, không có tài nguyên để mua chỉ số hay mở thần binh.
 - Sau mỗi phòng chiến đấu còn ải tiếp theo, chọn một trong hai cổng thưởng ngẫu nhiên khác nhau. Tính cả tinh anh, bỏ qua trạm nghỉ và trận cuối. Hai cổng cùng dẫn tới một nơi, lựa chọn thưởng không ảnh hưởng đội hình quái. Lọc thưởng theo hệ, giới hạn chỉ số và độ hiếm. Hướng mở rộng sau này là phối hợp hai hệ để tạo hiệu ứng đặc biệt.
 - Giữ phong cách đồ họa, cách di chuyển và vòng ngắm xanh của 2B. Tiếp tục cải thiện cảm giác va chạm và độ rõ của đòn boss.

@@ -6,14 +6,32 @@ import { firstObstacleContact, getObstacles, pointAlong } from '../game/obstacle
 import { canUsePrimary, getPlayer } from './player';
 import type { PlayerEntity } from './player';
 
-type Cast = 'left' | 'right' | 'slam' | 'spire' | 'bolt' | 'flare' | 'sun';
+type Hook = 'left' | 'right';
+type Cast = Hook | 'slam' | 'ridge' | 'bolt' | 'flare' | 'sun';
 type Zone = { type: Cast; center: GroundPoint; radius: number; start: number; end: number };
+type Sweep = { id: string; start: number; ticks: number; damage: number };
+export type IceHook = Sweep & { type: Hook; facing: number };
+export type IceRidge = Sweep & { from: GroundPoint; to: GroundPoint };
+export const ridgeRadius = 0.82;
+export const ridgeLife = 36;
+export const hookRadius = 0.74;
+
+export function hookAngle(type: Hook, progress: number) {
+  return (type === 'left' ? -1 : 1) * (1.06 - 1.92 * progress);
+}
+
+function hookPoint(center: GroundPoint, hook: IceHook, progress: number) {
+  const angle = hook.facing + hookAngle(hook.type, progress);
+  return { x: center.x + 1.24 * Math.sin(angle), z: center.z + 1.24 * Math.cos(angle) };
+}
+
 type Spark = { position: GroundPoint; angle: number; damage: number; end: number };
 type Burn = { next: number; end: number; strongUntil: number };
 
 export function createCaster() {
   return {
     pressed: null as number | null, next: 0, secondary: 0, ultimate: 0, dashUntil: 0, dashSpent: false,
+    ridge: null as IceRidge | null, hook: null as IceHook | null,
     left: true, serial: 0, pose: null as null | { type: Cast; start: number },
     zones: [] as Zone[], sparks: [] as Spark[], burns: new Map<GameEntity, Burn>(),
   };
@@ -80,7 +98,11 @@ function cast(ctx: GameContext, action: 'tap' | 'secondary' | 'hold', aim: Groun
     if (tick < c.secondary || c.pressed !== null) return;
     if (ice) {
       c.secondary = tick + 180;
-      erupt('spire', target, 1.6, base * 0.45, 0.55);
+      const from = player.position;
+      const distance = Math.hypot(target.x - from.x, target.z - from.z);
+      c.pose = { type: 'ridge', start: tick };
+      c.ridge = { id: 'ridge:' + ++c.serial, start: tick, from, to: target,
+        ticks: Math.max(1, Math.ceil(distance / 0.85)), damage: base * 0.45 };
     } else if (player.energy >= 15) {
       player.energy -= 15;
       c.secondary = tick + 240;
@@ -98,15 +120,45 @@ function cast(ctx: GameContext, action: 'tap' | 'secondary' | 'hold', aim: Groun
     c.dashUntil = 0;
     erupt('slam', player.position, 2.4, damage * 1.25, 0.55);
   } else if (ice) {
-    const angle = Math.atan2(target.x - player.position.x, target.z - player.position.z);
-    const front = { x: player.position.x + 1.52 * Math.sin(angle), z: player.position.z + 1.52 * Math.cos(angle) };
-    erupt(c.left ? 'left' : 'right', front, 1.12, damage);
+    const dx = target.x - player.position.x, dz = target.z - player.position.z;
+    const type = c.left ? 'left' : 'right';
+    c.pose = { type, start: tick };
+    c.hook = { type, id: type + ':' + ++c.serial, start: tick, damage,
+      ticks: Math.min(8, c.next - tick), facing: dx || dz ? Math.atan2(dx, dz) : player.facing };
     c.left = !c.left;
   } else {
     const dx = target.x - player.position.x, dz = target.z - player.position.z;
     c.pose = { type: 'bolt', start: tick };
     c.sparks.push({ position: player.position, angle: dx || dz ? Math.atan2(dx, dz) : player.facing,
       damage: damage * 0.65, end: tick + 95 });
+  }
+}
+
+// Consecutive capsules share one hit record, even when the ridge is several metres long.
+function iceStep(ctx: GameContext, player: PlayerEntity, c: Caster) {
+  const tick = ctx.state.tick;
+  function sweep(move: Sweep, from: GroundPoint, to: GroundPoint, radius: number, lift = 0) {
+    ctx.dispatch({ type: 'attack', attack: {
+      id: move.id, sourceId: player.id, area: { shape: 'capsule', from, to, radius },
+      impact: lift ? 'heavy' : 'light', damage: move.damage, stunSeconds: lift, lift,
+    } });
+    if (tick - move.start + 1 === move.ticks) ctx.dispatch({ type: 'attack-ended', attackId: move.id });
+  }
+  const hook = c.hook;
+  if (hook) {
+    const elapsed = tick - hook.start;
+    if (elapsed < hook.ticks) {
+      sweep(hook, hookPoint(player.position, hook, elapsed / hook.ticks),
+        hookPoint(player.position, hook, (elapsed + 1) / hook.ticks), hookRadius);
+    } else if (elapsed >= hook.ticks + 6) c.hook = null;
+  }
+  const ridge = c.ridge;
+  if (ridge) {
+    const elapsed = tick - ridge.start;
+    if (elapsed < ridge.ticks) {
+      sweep(ridge, pointAlong(ridge.from, ridge.to, elapsed / ridge.ticks),
+        pointAlong(ridge.from, ridge.to, (elapsed + 1) / ridge.ticks), ridgeRadius, 0.55);
+    } else if (elapsed >= ridge.ticks + ridgeLife) c.ridge = null;
   }
 }
 
@@ -195,7 +247,8 @@ export const casting: GameModule = {
       cast(ctx, 'hold', state.aim);
     }
     c.zones = c.zones.filter(zone => zone.end > state.tick);
-    if (!ice) fireStep(ctx, c, dt);
+    if (ice) iceStep(ctx, p, c);
+    else fireStep(ctx, c, dt);
   },
 };
 
@@ -209,7 +262,7 @@ export function castHint(p: PlayerEntity, state: GameState) {
     if (p.energy < (ice ? 1 : 30)) return 'Thiếu Mana';
     return (ice ? 'Băng vực ' : 'Mặt trời ') + Math.floor((state.tick - c.pressed) * 100 / duration) + '%';
   }
-  if (state.frost) return 'Băng vực ' + time(state.frost.end) + ' s · +' + state.frost.bonus + ' DMG';
+  if (state.frost) return 'Cuồng nộ ' + time(state.frost.end) + ' s · +' + state.frost.bonus + ' DMG';
   if (ice && c.dashUntil > state.tick) return 'Chạm trái · Đập đất';
   return (c.secondary > state.tick ? 'Phải ' + time(c.secondary) + ' s' : 'Phải sẵn sàng') +
     (c.ultimate > state.tick ? ' · Giữ ' + time(c.ultimate) + ' s' : ' · Giữ sẵn sàng');

@@ -211,7 +211,10 @@ export function createPlayerView(player: PlayerEntity): EntityView {
         }
       }
       head.set(pose[0], pose[1] + (still || melee || dashing || flying ? 0 : stride * 0.036), pose[2]);
-      keneji.pose(head, pose[3], pose[4], pose[5], still || wings ? 0 : stride, hasHammer && !flying, 0, player.hero?.form, player.caster?.pose, state.tick, player.caster?.pressed != null);
+      const hook = player.caster?.hook;
+      if (hook && !dashing) stance.rotation.y = hook.facing - player.facing;
+      keneji.pose(head, pose[3], pose[4], pose[5], still || wings ? 0 : stride, hasHammer && !flying, 0,
+        player.hero?.form, player.caster?.pose, state.tick, player.caster?.pressed != null, !!state.frost, hook);
     },
     dispose() {
       spells?.dispose();

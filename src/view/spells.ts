@@ -3,12 +3,14 @@ import { BufferGeometry, ConeGeometry, DoubleSide, Group, Mesh, MeshBasicMateria
 import { arenaConfig } from '../game/config';
 import type { GameState } from '../game/contracts';
 import type { PlayerEntity } from '../modules/player';
+import { iceEffects } from './ice';
 import { channelTicks } from '../modules/casting';
 
 export function createSpellView(ice: boolean) {
   const root = new Group();
   const ground = new Group();
   root.add(ground);
+  const frostEffects = ice ? iceEffects(ground) : undefined;
   const color = ice ? 0x81eaff : 0xff7134;
   const bright = new MeshBasicMaterial({ color: ice ? 0xe1ffff : 0xffed87 });
   const glow = new MeshBasicMaterial({ color, side: DoubleSide, transparent: true, opacity: 0.82, depthWrite: false });
@@ -62,6 +64,7 @@ export function createSpellView(ice: boolean) {
   }
   function update(player: PlayerEntity, state: GameState) {
     const c = player.caster!;
+    frostEffects?.update(player, state);
     const t = state.timeSeconds;
     ground.rotation.y = -player.facing;
     ground.position.set(-player.position.x, 0, -player.position.z).applyAxisAngle(up, -player.facing);
@@ -105,7 +108,7 @@ export function createSpellView(ice: boolean) {
       z.position.set(item.center.x, 0.08, item.center.z);
       const age = (state.tick - item.start) / (item.end - item.start);
       const rise = Math.min(1, 6 * age, (1 - age) * 1.9);
-      const height = item.type === 'spire' || item.type === 'sun' ? 2.5 : 1.65;
+      const height = item.type === 'sun' ? 2.5 : 1.65;
       z.scale.set(item.radius, Math.max(0.01, rise * height), item.radius);
       if (!ice) {
         z.rotation.y = t * 2;
@@ -139,6 +142,7 @@ export function createSpellView(ice: boolean) {
   }
   const up = new Vector3(0, 1, 0);
   return { root, update, dispose() {
+    frostEffects?.dispose();
     for (const resource of [bright, glow, crystal, prism, ember, circle, line, surface, frostInk, flakes.material, snow]) resource.dispose();
   } };
 }

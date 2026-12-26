@@ -16,20 +16,20 @@ Hướng dẫn này dành cho bản chơi trên máy tính. Xem [README](README.
 
 ## Demo 3A · Từ đồng hồ đến Varkha
 
-1. Rê chuột lên biểu tượng để xem chỉ số. Chọn **Gió**, **Điện**, **Băng** hoặc **Lửa**, chờ Keneji biến thân rồi bấm **Bắt đầu phòng 1**. Hai ô dấu hỏi dành cho hệ bí ẩn.
+1. Rê chuột lên biểu tượng để xem chỉ số. Chọn **Gió**, **Điện**, **Băng** hoặc **Lửa**, xem Keneji biến thân và đổi hệ tùy ý. Nhấn **Sẵn sàng** để chốt hệ, sau đó bấm **Bắt đầu phòng 1**. Hai ô dấu hỏi dành cho hệ bí ẩn.
 2. Di chuyển bằng `WASD`, ngắm bằng chuột, lướt bằng `Space`, tạm dừng bằng `Esc`. Nhấn `R` để bỏ lượt và về đồng hồ.
 3. Sau mỗi phòng thường và tinh anh, nhấn `1` / `2` hoặc bấm vào thẻ hay cổng để nhận một nâng cấp. Hai cổng cùng dẫn đến một nơi. Có năm lần chọn trước khi gặp Varkha. Nâng cấp cuối áp dụng trước khi trạm hồi HP.
 
 | Hệ | Chạm trái | Giữ trái | Chuột phải |
 | --- | --- | --- | --- |
-| Gió | Bắn một lông xuyên quái tới vật cản hoặc biên sân | Bắn quạt khi thả. Từ một lông, thêm một mỗi 0,25 giây. Sau 2 giây tự bắn toàn bộ lông sẵn sàng. | Thu tất cả lông về. Lông về hất nhẹ quái và không gây sát thương. |
-| Băng | Móc trái, phải luân phiên để dựng cột ngay trước mặt. Chạm sau Dash để đập đất hất tung quái. | Giữ 3 giây để tiêu hết Mana, tạo Băng vực trong 10 giây. | Dựng khối băng hất tung tại điểm ngắm, xa nhất 13 m. Hồi 3 giây. |
+| Gió | Bắn một lông xuyên quái tới vật cản hoặc biên sân | Bắn quạt khi thả. Từ một lông, thêm một mỗi 0,25 giây. Sau 2 giây tự bắn toàn bộ lông sẵn sàng. | Thu tất cả lông về. Mỗi đợt thu chỉ hất nhẹ từng quái một lần, không gây sát thương. |
+| Băng | Móc trái, phải luân phiên bằng găng băng theo hướng ngắm. Chạm sau Dash để đập đất hất tung quái. | Giữ 3 giây để tiêu hết Mana, tạo Băng vực trong 10 giây. | Dựng dãy băng từ chân Keneji tới điểm ngắm, xa nhất 13 m. Mỗi địch trên đường chỉ bị hất một lần. Hồi 3 giây. |
 | Lửa | Bắn cầu lửa gây đốt | Giữ 1,25 giây tạo Mặt trời tại điểm ngắm, đốt mạnh 5 giây. Tốn 30 Mana, hồi 7 giây. | Nổ lửa diện rộng tại điểm ngắm. Tốn 15 Mana, hồi 4 giây. |
 | Điện | Combo ba đòn hoặc đập ngay sau Dash | Thả để lao theo búa, tốn 35 trong 75 Mana ban đầu | Ném và thu búa. Chờ 1 giây sau khi thu mới ném tiếp. |
 
-Gió không dùng Mana. Hết lông thì bấm phải để thu. Sang phòng mới có đủ sáu lông. Khi giữ, từng lông di chuyển từ lưng ra trước mặt. Chỉ chạm nhanh chuột trái mới được xét chí mạng và hưởng tốc độ đánh.
+Gió khởi đầu với A.SPD ×1,2 và tốc chạy 150%. Gió không dùng Mana. Hết lông thì bấm phải để thu. Sang phòng mới có đủ sáu lông. Khi giữ, từng lông di chuyển từ lưng ra trước mặt. Chỉ chạm nhanh chuột trái mới được xét chí mạng và hưởng tốc độ đánh.
 
-**Băng** giảm một nửa sát thương nhận vào khi vận chiêu. Thả sớm sẽ hủy. Băng vực làm chậm di chuyển và nhịp đánh của địch từ 30% lên 90%, nhân đôi tốc độ đánh thường và cộng sát thương bằng nửa Mana đã tiêu. Tiêu 100 Mana nâng đòn cơ bản từ 30 lên 80.
+**Băng** giảm một nửa sát thương nhận vào khi vận chiêu. Thả sớm sẽ hủy. Trong 10 giây Băng vực, Keneji chuyển sang trạng thái cuồng nộ với giáp trắng xanh và tinh thể xoáy quanh người. Băng vực làm chậm di chuyển và nhịp đánh của địch từ 30% lên 90%, nhân đôi tốc độ đánh thường và cộng sát thương bằng nửa Mana đã tiêu. Tiêu 100 Mana nâng đòn cơ bản từ 30 lên 80.
 
 **Lửa** hồi 3 Mana cho mỗi mục tiêu trúng đòn trực tiếp. Đốt gây sát thương mỗi 0,5 giây, không hồi Mana. Đánh tiếp làm mới thời lượng đốt, không cộng dồn nhiều lần đốt trên cùng mục tiêu.
 
