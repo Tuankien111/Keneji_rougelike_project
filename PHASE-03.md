@@ -105,7 +105,16 @@ Ví dụ từ tầng 1 đến tầng 3, nếu tầng 1 đã hiện #1 và ngư�
 
 Vào trạm rồi tới Varkha, giữ đủ năm lần tăng chỉ số. Đổi một lần chọn trong ví dụ phải giữ nguyên đội hình phòng sau. Chơi lại bằng Điện thì DMG trở về 100%, CR 2%, SPD 100%, Mana 75 và mọi bộ đếm xuất hiện bắt đầu lại.
 
-## 5. Thứ tự thực hiện và nghiệm thu
+## 5. Các quyết định còn mở trước khi lập trình
+
+| Mốc cần chốt | Chi tiết còn thiếu |
+| --- | --- |
+| 3A · Chiến đấu | Cách xét chí mạng cho từng mục tiêu, từng lượt đi và về, hiệu ứng theo thời gian. Phạm vi tác động của SPD và A.SPD, giới hạn CR. |
+| 3B · Cổng | Cách phân bố xác suất giữa các nâng cấp Common và Uncommon sau khi lọc. Giữ nguyên quy tắc bảo đảm Rare ở phần 4. |
+| 3C · Gió | Đường bay khi gặp quái hoặc vật cản, sát thương lượt về, cách tính số lông khi thả sớm, hành vi khi hết lông và khi chuyển phòng. |
+| 3D–3E · Băng và Lửa | Chủ dự án sẽ mô tả bộ chiêu sau. Chốt từng hệ trước khi triển khai hệ đó. |
+
+## 6. Thứ tự thực hiện và nghiệm thu
 
 | Mốc đề xuất | Việc chính | Kiểm tra trước khi chuyển bước |
 | --- | --- | --- |
