@@ -1,12 +1,11 @@
 import type { RunRoom } from '../game/run';
 import { ensureCombatHealth, getCombatHealth } from '../game/combat';
 import type { GameEntity, GroundPoint } from '../game/contracts';
-import type { ObstacleEntity } from '../game/obstacles';
+import { roomLayout } from './run-rooms';
 import { createShooterSimulation, spawnShooter } from '../game/shooter';
 import { createShooterProjectileView, createShooterView } from '../view/shooter';
 import { attacksModule } from './attacks';
 import { createChargerModule, spawnCharger } from './charger';
-import type { ChargerSpawn } from './charger';
 import type { ArenaModule } from './extension';
 import { hammerModule } from './hammer';
 import { createObstaclesModule } from './obstacles';
@@ -16,6 +15,7 @@ import { createSpecialModule } from './special';
 
 interface RunLoadout {
   readonly room: RunRoom;
+  readonly route?: number;
   readonly reward: 'vitality' | 'thunder' | null;
   readonly hp: number;
   readonly maxHp: number;
@@ -23,63 +23,6 @@ interface RunLoadout {
 }
 
 type RunCombatResult = 'fighting' | 'cleared' | 'defeat';
-
-interface RoomLayout {
-  readonly obstacles: readonly ObstacleEntity[];
-  readonly chargers: readonly ChargerSpawn[];
-  readonly shooters: readonly {
-    id: string;
-    position: GroundPoint;
-    firstAimSeconds: number;
-  }[];
-}
-
-const barrierHalf = { x: 1.65, z: 0.26 };
-const wallHalf = { x: 2.8, z: 0.4 };
-const pillarHalf = { x: 0.7, z: 0.7 };
-
-function obstacle(id: string, position: GroundPoint, halfExtents: GroundPoint, breakable = false): ObstacleEntity {
-  return { id, kind: 'obstacle', position, halfExtents, breakable, facing: 0,
-    radius: Math.hypot(halfExtents.x, halfExtents.z) };
-}
-
-const outpost: RoomLayout = {
-  obstacles: [
-    obstacle('run-outpost-barrier', { x: 0, z: 1.9 }, barrierHalf, true),
-    obstacle('run-outpost-wall', { x: 0, z: 5.2 }, wallHalf),
-    obstacle('run-outpost-pillar', { x: 5, z: -0.8 }, pillarHalf),
-  ],
-  chargers: [{ id: 'run-outpost-charger', position: { x: 0, z: -5.5 }, startDelaySeconds: 0.25 }],
-  shooters: [{ id: 'run-outpost-shooter', position: { x: 8.5, z: -7 }, firstAimSeconds: 0.85 }],
-};
-
-const vitalityBlockade: RoomLayout = {
-  obstacles: [
-    obstacle('run-vitality-barrier', { x: -2.6, z: 2.3 }, barrierHalf, true),
-    obstacle('run-vitality-wall', { x: -4.6, z: 5.1 }, wallHalf),
-    obstacle('run-vitality-pillar', { x: 4.8, z: 1.9 }, pillarHalf),
-  ],
-  chargers: [
-    { id: 'run-vitality-charger-left', position: { x: -3, z: -6 }, startDelaySeconds: 0.65 },
-    { id: 'run-vitality-charger-right', position: { x: 7, z: -2.5 }, startDelaySeconds: 1.8 },
-  ],
-  shooters: [{ id: 'run-vitality-shooter', position: { x: -9, z: -7.5 }, firstAimSeconds: 2.65 }],
-};
-
-const thunderBlockade: RoomLayout = {
-  obstacles: [
-    obstacle('run-thunder-barrier', { x: 4, z: 2 }, barrierHalf, true),
-    obstacle('run-thunder-wall', { x: 4.8, z: 4.7 }, wallHalf),
-    obstacle('run-thunder-pillar', { x: -3.8, z: -0.8 }, pillarHalf),
-  ],
-  chargers: [{ id: 'run-thunder-charger', position: { x: 3.6, z: -6.2 }, startDelaySeconds: 0.55 }],
-  shooters: [
-    { id: 'run-thunder-shooter-left', position: { x: -8.5, z: -5.5 }, firstAimSeconds: 1.25 },
-    { id: 'run-thunder-shooter-right', position: { x: 9.3, z: -3.8 }, firstAimSeconds: 2.7 },
-  ],
-};
-
-const chargerSpawns = [outpost, vitalityBlockade, thunderBlockade].flatMap((room) => room.chargers);
 
 function facing(from: GroundPoint, to: GroundPoint) {
   return Math.atan2(to.x - from.x, to.z - from.z);
@@ -90,14 +33,14 @@ export function createRunCombat(getLoadout: () => RunLoadout): {
   result: () => RunCombatResult;
 } {
   let outcome: RunCombatResult = 'fighting';
-  let layout = outpost;
+  let layout = roomLayout(1, null);
   let enemies: GameEntity[] = [];
 
   const roomEntry: ArenaModule = {
     simulation: {
       reset({ state }) {
-        const { room, reward, hp, maxHp, dashCapacity } = getLoadout();
-        layout = room === 1 ? outpost : reward === 'thunder' ? thunderBlockade : vitalityBlockade;
+        const { room, reward, route, hp, maxHp, dashCapacity } = getLoadout();
+        layout = roomLayout(room, reward, route);
         outcome = 'fighting';
         enemies = [];
 
@@ -155,7 +98,7 @@ export function createRunCombat(getLoadout: () => RunLoadout): {
 
   const modules = [
     createPlayerModule(), roomEntry, createObstaclesModule(() => layout.obstacles), attacksModule, hammerModule,
-    createSpecialModule(), createChargerModule(chargerSpawns, { spawnOnReset: false }),
+    createSpecialModule(), createChargerModule(() => layout.chargers, { spawnOnReset: false }),
     {
       simulation: createShooterSimulation(getPlayer),
       views: { shooter: createShooterView, projectile: createShooterProjectileView },

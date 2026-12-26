@@ -1,0 +1,109 @@
+import type { GroundPoint } from '../game/contracts';
+import type { ObstacleEntity } from '../game/obstacles';
+import type { RunReward, RunRoom } from '../game/run';
+import type { ChargerSpawn } from './charger';
+
+interface RoomLayout {
+  readonly obstacles: readonly ObstacleEntity[];
+  readonly chargers: readonly ChargerSpawn[];
+  readonly shooters: readonly {
+    id: string;
+    position: GroundPoint;
+    firstAimSeconds: number;
+  }[];
+}
+
+const barrierHalf = { x: 1.65, z: 0.26 };
+const wallHalf = { x: 2.8, z: 0.4 };
+const pillarHalf = { x: 0.7, z: 0.7 };
+
+function obstacle(id: string, position: GroundPoint, halfExtents: GroundPoint, breakable = false): ObstacleEntity {
+  return { id, kind: 'obstacle', position, halfExtents, breakable, facing: 0,
+    radius: Math.hypot(halfExtents.x, halfExtents.z) };
+}
+
+const outpost: RoomLayout = {
+  obstacles: [
+    obstacle('run-outpost-barrier', { x: 0, z: 1.9 }, barrierHalf, true),
+    obstacle('run-outpost-wall', { x: 0, z: 5.2 }, wallHalf),
+    obstacle('run-outpost-pillar', { x: 5, z: -0.8 }, pillarHalf),
+  ],
+  chargers: [{ id: 'run-outpost-charger', position: { x: 0, z: -5.5 }, startDelaySeconds: 0.25 }],
+  shooters: [{ id: 'run-outpost-shooter', position: { x: 8.5, z: -7 }, firstAimSeconds: 0.85 }],
+};
+
+const vitalityBlockade: RoomLayout = {
+  obstacles: [
+    obstacle('run-vitality-barrier', { x: -2.6, z: 2.3 }, barrierHalf, true),
+    obstacle('run-vitality-wall', { x: -4.6, z: 5.1 }, wallHalf),
+    obstacle('run-vitality-pillar', { x: 4.8, z: 1.9 }, pillarHalf),
+  ],
+  chargers: [
+    { id: 'run-vitality-charger-left', position: { x: -3, z: -6 }, startDelaySeconds: 0.65 },
+    { id: 'run-vitality-charger-right', position: { x: 7, z: -2.5 }, startDelaySeconds: 1.8 },
+  ],
+  shooters: [{ id: 'run-vitality-shooter', position: { x: -9, z: -7.5 }, firstAimSeconds: 2.65 }],
+};
+
+const thunderBlockade: RoomLayout = {
+  obstacles: [
+    obstacle('run-thunder-barrier', { x: 4, z: 2 }, barrierHalf, true),
+    obstacle('run-thunder-wall', { x: 4.8, z: 4.7 }, wallHalf),
+    obstacle('run-thunder-pillar', { x: -3.8, z: -0.8 }, pillarHalf),
+  ],
+  chargers: [{ id: 'run-thunder-charger', position: { x: 3.6, z: -6.2 }, startDelaySeconds: 0.55 }],
+  shooters: [
+    { id: 'run-thunder-shooter-left', position: { x: -8.5, z: -5.5 }, firstAimSeconds: 1.25 },
+    { id: 'run-thunder-shooter-right', position: { x: 9.3, z: -3.8 }, firstAimSeconds: 2.7 },
+  ],
+};
+
+
+const crossings = [
+  [
+    obstacle('tram-left', { x: -5, z: 1 }, pillarHalf),
+    obstacle('tram-right', { x: 5, z: 1 }, pillarHalf),
+    obstacle('tram-rail', { x: 0, z: 5 }, barrierHalf, true),
+  ],
+  [
+    obstacle('ring-west', { x: -6, z: 4 }, wallHalf),
+    obstacle('ring-east', { x: 5, z: 2 }, barrierHalf, true),
+    obstacle('ring-north', { x: 0, z: -4 }, pillarHalf),
+    obstacle('ring-south', { x: 1, z: 6 }, pillarHalf),
+  ],
+];
+const checkpoint = [
+  obstacle('rift-west', { x: -7, z: 1 }, pillarHalf),
+  obstacle('rift-east', { x: 7, z: 1 }, pillarHalf),
+  obstacle('rift-south', { x: 0, z: 6 }, barrierHalf, true),
+];
+
+export const roomNames = ['Trạm tiền tiêu', 'Khu phong tỏa', 'Ga đổ nát', 'Đường vành đai', 'Chốt Khe Nứt'];
+
+export function roomLayout(room: RunRoom, reward: RunReward | null, route?: number): RoomLayout {
+  if (room === 1) return outpost;
+  const right = reward === 'thunder';
+  if (room === 2) {
+    if (route === undefined || (route & 1) === 0) return right ? thunderBlockade : vitalityBlockade;
+    return right ? vitalityBlockade : thunderBlockade;
+  }
+
+  // The same route is used for the gate preview and the actual encounter.
+  const flank = (route ?? 0) & 2 ? -1 : 1;
+  const left = { x: -9 * flank, z: -7 };
+  const east = { x: 9 * flank, z: -7 };
+  const chargers = [{ id: 'run-lead', position: left, startDelaySeconds: 0.4 }];
+  const shooters = [{ id: 'run-rear', position: east, firstAimSeconds: 1.45 }];
+  const support = { x: -8 * flank, z: 7 };
+  if (right) shooters.push({ id: 'run-support', position: support, firstAimSeconds: 2.5 });
+  else chargers.push({ id: 'run-wing', position: support, startDelaySeconds: 1.65 });
+  if (room >= 4) shooters.push({ id: 'run-lookout', position: { x: 9 * flank, z: 7 }, firstAimSeconds: 3.2 });
+
+  const first = ((route ?? 0) >> 2) & 1;
+  const obstacles = room === 5 ? checkpoint : crossings[room === 3 ? first : 1 - first];
+  return { obstacles, chargers, shooters };
+}
+
+export function describeEnemies(layout: RoomLayout) {
+  return [layout.chargers.length + ' Húc Giáp', layout.shooters.length + ' Gai Nhãn'].join(' · ');
+}
