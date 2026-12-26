@@ -1,6 +1,12 @@
 # Keneji
 
-Game hành động roguelite 3D trên trình duyệt PC. Keneji dùng Mjölnir để vượt qua những cổng không gian trên Trái Đất sau cuộc xâm lăng.
+Game hành động roguelite 3D trên trình duyệt PC. Keneji chọn nguyên tố trên đồng hồ, vượt phòng và nhận nâng cấp trong từng lượt chơi.
+
+## [Thiết kế tiếp theo · Sáu hệ và bốn tầng](HE-KY-NANG-VA-HANH-TRINH.md)
+
+[Bản thiết kế #49](https://github.com/Tuankien111/Keneji_rougelike_project/issues/49) quy định tên **Pyro, Thunder, Galacier, Aero, Earth, Nature** và cách gọi **Strike, Dash-Strike, Omega Strike, Special**. Hành trình dự kiến đi từ mặt đất qua chiến hạm và tổng căn cứ tới trận DomoGon hai giai đoạn. Omega Special, triệu hồi Q và Elemental Zone F là các kỹ năng tương lai. F chỉ dùng một lần mỗi tầng.
+
+**Demo 3A vẫn dùng tên hệ tiếng Việt và kết thúc ở Varkha.** Xem [lộ trình](KE-HOACH-ROGUELITE-WEB.md) để theo dõi các phần chưa triển khai.
 
 ## [Demo 3A · Bốn hệ](PHASE-03.md)
 
