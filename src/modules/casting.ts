@@ -47,11 +47,11 @@ const holdThreshold = Math.ceil(primaryHoldSeconds * 60);
 export const rainRadius = 3.15, rainDelay = 24, rainGap = 48, flameRadius = 2.95;
 
 function strike(ctx: GameContext, type: Cast | 'burn', center: GroundPoint, radius: number, damage: number,
-  lift = 0, target?: GameEntity) {
+  lift = 0, target?: GameEntity, origin?: GroundPoint) {
   const player = getPlayer(ctx.state)!;
   const id = type + ':' + ++player.caster!.serial;
   ctx.dispatch({ type: 'attack', attack: {
-    id, sourceId: player.id, targetId: target?.id, area: { shape: 'circle', center, radius },
+    id, sourceId: player.id, targetId: target?.id, origin, area: { shape: 'circle', center, radius },
     impact: lift ? 'heavy' : 'light', stunSeconds: lift, lift, damage,
   } });
   ctx.dispatch({ type: 'attack-ended', attackId: id });
@@ -185,7 +185,8 @@ function closeRing(p: PlayerEntity, c: Caster, tick: number, release: boolean) {
   if (!c.ring) return;
   c.ring = false;
   c.ultimate = tick + 420;
-  if (!release) return;
+  // Dash starts immediately, but its cancellation event arrives at the end of the tick.
+  if (!release || !canUsePrimary(p, tick)) return;
   c.pose = { type: 'wave', start: tick };
   c.wave = { center: { ...p.position }, radius: flameRadius, damage: directDamage(p.hero, 20) * 1.4, hit: new Set() };
 }
@@ -214,7 +215,7 @@ function fireStep(ctx: GameContext, c: Caster, dt: number) {
         const inner = wave.radius === flameRadius ? 0 : wave.radius - 0.65;
         if (d + enemy.radius >= inner && d - enemy.radius <= wave.radius) {
           wave.hit.add(enemy);
-          strike(ctx, 'wave', enemy.position, 0.1, wave.damage, 0, enemy);
+          strike(ctx, 'wave', enemy.position, 0.1, wave.damage, 0, enemy, wave.center);
         }
       }
     }
@@ -232,7 +233,7 @@ function fireStep(ctx: GameContext, c: Caster, dt: number) {
     for (const enemy of state.entities.values()) {
       if (enemy.kind === 'player' || !getCombatHealth(enemy)?.hp ||
           !attackOverlaps({ shape: 'capsule', from, to, radius: 0.18 }, enemy)) continue;
-      strike(ctx, 'bolt', enemy.position, 0.2, spark.damage, 0, enemy);
+      strike(ctx, 'bolt', enemy.position, 0.2, spark.damage, 0, enemy, from);
       return false;
     }
     return !block && tick < spark.end && Math.abs(to.x) < bounds.halfWidth && Math.abs(to.z) < bounds.halfDepth;

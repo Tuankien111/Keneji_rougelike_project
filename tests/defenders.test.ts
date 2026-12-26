@@ -3,13 +3,15 @@ import test from 'node:test';
 import { ensureCombatHealth, getCombatHealth } from '../src/game/combat';
 import { districtConfig } from '../src/game/config';
 import type { Attack } from '../src/game/contracts';
+import { newHero } from '../src/game/elements';
+import { createWing, windSimulation } from '../src/modules/wind';
 import { createSimulation } from '../src/game/simulation';
 import { createPlayerModule, getPlayer } from '../src/modules/player';
 import { createRiftModule, spawnRift } from '../src/modules/rift-enemy';
 import { createRiftView } from '../src/view/rift-enemy';
 
 function encounter(species: 'shield' | 'miner', x = 0) {
-  const sim = createSimulation([createPlayerModule().simulation!, createRiftModule().simulation!], false);
+  const sim = createSimulation([createPlayerModule().simulation!, windSimulation, createRiftModule().simulation!], false);
   sim.reset();
   const { state } = sim;
   state.bounds = districtConfig;
@@ -31,7 +33,7 @@ function encounter(species: 'shield' | 'miner', x = 0) {
     advance(1);
   }
   advance(1);
-  return { hp, health, player, enemy, advance, attack, view };
+  return { sim, hp, health, player, enemy, advance, attack, view };
 }
 
 test('Khiên Thép chặn cả choáng khi thủ, hở lưng và hạ khiên sau cú húc', () => {
@@ -70,6 +72,33 @@ test('Khiên tính hướng đường bay, không cản mưa tên, sát thương
   assert.equal(f.health.hp, 50);
   f.attack('test-clear-5', { damage: 9999 });
   assert.equal(f.health.hp, 0);
+  f.view.dispose?.();
+});
+
+test('Khiên Thép chặn lông lượt đi nhưng bị hất khi thu từ sau lưng', () => {
+  const f = encounter('shield');
+  f.player.hero = newHero('wind');
+  f.player.wing = createWing();
+  const aim = { x: 0, z: -10 };
+  f.sim.dispatch({ type: 'primary', phase: 'pressed', aim });
+  f.sim.dispatch({ type: 'primary', phase: 'released', gesture: 'tap', aim });
+  f.advance(14);
+  assert.equal(f.health.hp, 90);
+  assert.equal(f.enemy.phase, 'windup');
+  f.sim.dispatch({ type: 'secondary', aim });
+  f.advance(15);
+  assert.equal(f.health.hp, 90);
+  assert.equal(f.enemy.launch?.duration, 0.24);
+  f.view.dispose?.();
+});
+
+test('Khiên xét hướng phát sóng kể cả khi Keneji đã di chuyển', () => {
+  const f = encounter('shield');
+  f.attack('wave:1', { origin: { x: 0, z: -3 } });
+  assert.equal(f.health.hp, 80);
+  f.player.position = { x: 0, z: -3 };
+  f.attack('wave:2', { origin: { x: 0, z: 0 } });
+  assert.equal(f.health.hp, 80);
   f.view.dispose?.();
 });
 

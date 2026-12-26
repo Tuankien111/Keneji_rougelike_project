@@ -97,7 +97,7 @@ export const windSimulation: GameModule = {
         firstObstacleContact(from, end, 0.08, obstacles)?.fraction ?? Infinity);
       f.position = pointAlong(from, end, Math.max(0, Math.min(1, fraction)));
       context.dispatch({ type: 'attack', attack: {
-        id: f.id + '-' + f.phase, sourceId: player.id, impact: 'light',
+        id: f.id + '-' + f.phase, sourceId: player.id, impact: 'light', delivery: 'feather',
         area: { shape: 'capsule', from, to: f.position, radius: 0.13 }, damage: back ? 0 : f.damage,
         ...(back && { lift: 0.24, stunSeconds: 0.24 }),
       } });

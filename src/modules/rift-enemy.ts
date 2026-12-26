@@ -72,9 +72,10 @@ function shieldBlocks(enemy: RiftEnemy, attack: Attack, player: PlayerEntity) {
   const { id, area } = attack;
   if (id.startsWith('test-clear-') || id.startsWith('burn:') || id.includes('-tick-') || id.startsWith('rain:')) return false;
   // Returning feathers and hammers can hit the back even if Keneji is in front.
-  const projectile = area.shape === 'capsule' && (attack.delivery === 'thrown-hammer' || id.startsWith('quill-'));
-  const dx = projectile ? area.from.x - area.to.x : player.position.x - enemy.position.x;
-  const dz = projectile ? area.from.z - area.to.z : player.position.z - enemy.position.z;
+  const projectile = area.shape === 'capsule' && (attack.delivery === 'thrown-hammer' || attack.delivery === 'feather');
+  const origin = attack.origin ?? player.position;
+  const dx = projectile ? area.from.x - area.to.x : origin.x - enemy.position.x;
+  const dz = projectile ? area.from.z - area.to.z : origin.z - enemy.position.z;
   return Math.sin(enemy.facing) * dx + Math.cos(enemy.facing) * dz > 0.5 * Math.hypot(dx, dz);
 }
 

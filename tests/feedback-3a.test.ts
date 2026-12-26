@@ -216,6 +216,24 @@ test('Lửa · thả sớm phát sóng từ vị trí thả tới góc đối di
   assert.equal(p.energy, 73);
 });
 
+test('Lửa · Dash trước khi thả hoặc đúng lúc tự quét sẽ hủy vòng, thả trước Dash vẫn quét', () => {
+  for (const order of ['auto', 'dash-first', 'release-first']) {
+    const { p, c, sim, step, press } = practice('fire');
+    press();
+    step(order === 'auto' ? 240 : 30);
+    assert.ok(c.ring);
+    const release = () => sim.dispatch({ type: 'primary', phase: 'released', gesture: 'hold', aim: null });
+    if (order === 'release-first') release();
+    sim.dispatch({ type: 'dash' });
+    if (order === 'dash-first') release();
+    step();
+    assert.equal(c.ring, false);
+    assert.equal(p.damageTakenMultiplier, 0);
+    assert.equal(c.ultimate, sim.state.tick + 420);
+    assert.equal(!!c.wave, order === 'release-first');
+  }
+});
+
 for (const destroyed of [0, 1, 3]) {
   test('Varkha · ngủ đúng 300 bước kể cả trong vùng Băng, số trứng phá ' + destroyed, () => {
     let roll = 0;
