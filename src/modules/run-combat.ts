@@ -15,7 +15,7 @@ import { createPlayerModule, enterPlayerRoom, getPlayer, upgradePlayerDash } fro
 import { hasShooterProjectiles } from './shooter-encounter';
 import { createSpecialModule } from './special';
 
-type RunLoadout = Omit<RunSnapshot, 'phase' | 'choiceId'>;
+type RunLoadout = Omit<RunSnapshot, 'phase' | 'choiceId'> & { phase?: RunSnapshot['phase'] };
 
 type RunCombatResult = 'fighting' | 'cleared' | 'defeat';
 
@@ -35,8 +35,8 @@ export function createRunCombat(getLoadout: () => RunLoadout): {
   const roomEntry: ArenaModule = {
     simulation: {
       reset({ state }) {
-        const { room, reward, route, hp, maxHp, dashCapacity, thunderRank } = getLoadout();
-        layout = roomLayout(room, reward, route);
+        const { room, reward, route, hp, maxHp, dashCapacity, thunderRank, phase } = getLoadout();
+        layout = phase === 'rest' ? { obstacles: [], chargers: [], shooters: [] } : roomLayout(room, reward, route);
         outcome = 'fighting';
         enemies = [];
 

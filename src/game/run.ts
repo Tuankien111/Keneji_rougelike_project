@@ -2,12 +2,13 @@ import { playerMaxHp } from './combat';
 
 export type RunRoom = 1 | 2 | 3 | 4 | 5;
 export type RunReward = 'vitality' | 'thunder';
-type RunPhase = 'intro' | 'fighting' | 'choice' | 'victory' | 'defeat';
+type RunPhase = 'intro' | 'fighting' | 'choice' | 'rest' | 'victory' | 'defeat';
 
 export type RunSnapshot = Readonly<{
   room: RunRoom;
   route?: number;
   thunderRank?: number;
+  recoveredHp?: number;
   phase: RunPhase;
   reward: RunReward | null;
   hp: number;
@@ -62,6 +63,11 @@ export function createRun(mode: '2a' | '2b' = '2a', random = Math.random) {
       if (!Number.isFinite(hp) || hp < 0 || hp > current.maxHp) return false;
 
       const cleared = result === 'cleared' && hp > 0;
+      if (cleared && mode === '2b' && current.room === 5) {
+        const recoveredHp = Math.min(current.maxHp - hp, Math.round(current.maxHp * 0.3));
+        current = Object.freeze({ ...current, phase: 'rest', hp: hp + recoveredHp, recoveredHp });
+        return true;
+      }
       const clearedPhase = current.room === lastRoom ? 'victory' : 'choice';
       const phase = cleared ? clearedPhase : 'defeat';
       const choiceId = current.choiceId + (phase === 'choice' && current.room > 1 ? 1 : 0);
@@ -84,6 +90,11 @@ export function createRun(mode: '2a' | '2b' = '2a', random = Math.random) {
         maxHp: current.maxHp + bonus,
         dashCapacity: reward === 'thunder' ? 3 : current.dashCapacity,
       });
+      return true;
+    },
+    depart(): boolean {
+      if (current.phase !== 'rest') return false;
+      current = Object.freeze({ ...current, phase: 'victory' });
       return true;
     },
     reset(): void {

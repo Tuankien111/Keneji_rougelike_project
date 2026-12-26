@@ -17,6 +17,13 @@
   outline-offset: 3px;
 }
 
+.overlay[data-phase='rest'] {
+  background: radial-gradient(ellipse at center, #0b2d2bec, #081518ab);
+}
+.overlay[data-phase='rest'] h2 { color: #a1f6cc; }
+.overlay[data-phase='rest'] p { white-space: pre-line; color: #e9f5e9; line-height: 1.8; }
+.overlay[data-phase='rest'] .primary-button { background: #a1f6cc; border-color: #cbffe5; }
+
 .run-hud {
   display: flex;
   flex-wrap: wrap;

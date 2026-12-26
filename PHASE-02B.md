@@ -2,6 +2,17 @@
 
 Phạm vi đợt này gồm 2B.01–06. Mỗi lượt có bốn phòng thường, bốn lần chọn cổng và một trận tinh anh. Hạ Hộ Vệ để thắng bản thử. Phòng nghỉ và trận Varkha trong hành trình thuộc các phần sau. Giữ đường dẫn `?encounter=run` để chơi lại bản 2A.
 
+## Kế hoạch 2B.07–12
+
+- [2B.07 · Điểm nghỉ sau trận tinh anh](https://github.com/Tuankien111/Keneji_rougelike_project/issues/13) — Hồi 30% HP tối đa một lần, giới hạn ở mức đầy. Xem thưởng, chủ động đi tiếp hoặc đặt lại, chặn thao tác lặp.
+- [2B.08 · Môi trường thành phố hậu tận thế](https://github.com/Tuankien111/Keneji_rougelike_project/issues/14) — Phân biệt các sân bằng vạch đường, phế tích, phương tiện và dấu vết Khe Nứt. Giữ lối đi, vùng báo và cổng rõ ở góc thấp.
+- [2B.09 · Tạo hình Keneji, Mjölnir và quái](https://github.com/Tuankien111/Keneji_rougelike_project/issues/15) — Tăng độ rõ của giáp, búa, chân và dấu hiệu chuẩn bị tấn công. Chia sẻ tài nguyên và kiểm tra giảm chuyển động.
+- [2B.10 · Đưa Varkha vào cuối Hành trình](https://github.com/Tuankien111/Keneji_rougelike_project/issues/16) — Từ điểm nghỉ sang Giao lộ Khe Nứt, mang theo HP và nâng cấp. Hai pha, điều kiện thắng thua, đặt lại và hồi quy trận đấu riêng.
+- [2B.11 · HUD và tổng kết hành trình](https://github.com/Tuankien111/Keneji_rougelike_project/issues/17) — Hiển thị tiến độ, thưởng, thời gian chiến đấu và kết quả. Phối hợp thanh boss, màn nghỉ và điều khiển chơi lại.
+- [2B.12 · Kiểm thử và bàn giao toàn khu](https://github.com/Tuankien111/Keneji_rougelike_project/issues/18) — Thử chiến đấu từ đầu tới cuối, cả hai kết quả, 16 chuỗi thưởng, hiệu năng, hình ảnh, cập nhật hướng dẫn và checklist.
+
+Thứ tự ghép từ 07 đến 12. Sau khi tích hợp Varkha, lượt gồm sáu phòng chiến đấu và một trạm nghỉ giữa tinh anh và boss. Mỗi phần được kiểm thử và review độc lập trước khi tích hợp.
+
 ## Kế hoạch tích hợp
 
 - [2B.01 · Quản lý hành trình nhiều phòng](https://github.com/Tuankien111/Keneji_rougelike_project/issues/1) — Đi qua bốn phòng thường và một phòng tinh anh. Giữ HP, chống chọn lại cổng cũ, xử lý thắng/thua và đặt lại. Duy trì chế độ 2A.

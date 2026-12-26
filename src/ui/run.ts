@@ -30,6 +30,7 @@ export function runStatusText(phase: RunSnapshot['phase'], paused: boolean) {
   switch (phase) {
     case 'intro': return 'Sẵn sàng';
     case 'fighting': return paused ? 'Tạm dừng' : 'Đang đấu';
+    case 'rest': return 'Đang nghỉ';
     case 'choice': return 'Chọn cổng';
     case 'victory': return 'Chiến thắng';
     case 'defeat': return 'Thất bại';
@@ -39,6 +40,14 @@ export function runStatusText(phase: RunSnapshot['phase'], paused: boolean) {
 export function runOverlay(snapshot: RunSnapshot) {
   const { room, phase, reward, hp, maxHp } = snapshot;
   const { route } = snapshot;
+  if (phase === 'rest') {
+    const healed = snapshot.recoveredHp ? `Hồi ${Math.round(snapshot.recoveredHp * 10) / 10} HP` : 'Máu đã đầy';
+    return {
+      title: 'Trạm tiếp tế',
+      detail: `${healed} · ${Math.ceil(hp)}/${maxHp} HP · 70/70 năng lượng\n${describeReward(snapshot)}`,
+      primary: 'Kết thúc bản thử',
+    };
+  }
   if (phase === 'intro') {
     if (route !== undefined) {
       const tip = [
@@ -84,9 +93,9 @@ export function mountRunHud(stage: HTMLElement, journey = false) {
 
   return {
     update(snapshot: RunSnapshot, remaining: number) {
-      const roomText = runRoomTitle(snapshot);
+      const roomText = snapshot.phase === 'rest' ? 'Trạm tiếp tế' : runRoomTitle(snapshot);
       const rewardText = `Thưởng · ${describeReward(snapshot)}`;
-      const cleared = snapshot.phase === 'victory' || snapshot.phase === 'choice' ? snapshot.room : snapshot.room - 1;
+      const cleared = snapshot.phase === 'victory' || snapshot.phase === 'choice' || snapshot.phase === 'rest' ? snapshot.room : snapshot.room - 1;
       const progressText = snapshot.phase === 'fighting'
         ? remaining ? `Còn ${remaining} quái` : 'Chờ đạn tan'
         : `Đã dọn ${cleared}/${journey ? 5 : 2} phòng`;
