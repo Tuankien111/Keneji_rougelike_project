@@ -52,6 +52,8 @@ Phòng 1–5 rộng 34 × 26 m, lần lượt có 3, 5, 6, 7 và 8 địch. Khi 
 | Hộ Vệ Khe Nứt | Ngắt dấu cam hoặc đổi hướng để tránh đòn đón đầu. Né cú dậm khi đứng gần. Với vành gai đỏ, chạy vào tâm trống hoặc ra hẳn ngoài vòng. Khi Hộ Vệ còn nửa máu, để ý dấu thứ hai. Phản công khi giáp chuyển xanh. Hạ cả quái đi cùng để mở trạm. |
 | Varkha | Né ngang vệt húc đỏ, rời các vòng tím, Dash qua mép sóng vàng. Đánh vào lõi khi nó mở. Ở 50% HP, phá ba trứng trong 5 giây. Sau đó chú ý vụ nổ trễ cuối cú húc. |
 
+**Điện** · Mỗi địch mất máu trực tiếp do búa đều bị sét vàng đánh xuống. Bấm phải để ném búa, tạo bãi điện viền vàng. Giữ trái rồi thả để hóa sét lao theo búa. Khi đáp, Keneji hiện lại và các nhánh điện bật lên quanh điểm đáp. Địch bị nhiễm điện có thêm các dòng điện vàng chạy quanh thân trong 2 giây.
+
 **Ngắm và ném búa** · Rê chuột trên sân để ngắm bằng vòng xanh. Vòng vẫn hiện khi trỏ vào Varkha hoặc vùng báo đòn. Con trỏ chuột hiện lại khi ra khỏi sân hoặc dùng giao diện. Sau khi thu, chờ đúng 1 giây từ lúc búa về tay mới ném lại được. Trong lúc chờ vẫn có thể đánh gần và dùng chiêu lao. Tạm dừng cũng dừng bộ đếm.
 
 **Trạm tiếp tế** tự hồi một lần 30% HP tối đa, làm tròn tới đơn vị gần nhất và giới hạn ở mức đầy. Nếu có 126/200 HP, bạn sẽ rời trạm với 186/200 HP. Kiểm tra thưởng rồi chọn **Đến Giao lộ Khe Nứt** và **Bắt đầu trận Varkha**.
@@ -100,18 +102,18 @@ Chọn **Varkha · Trận trùm** rồi nhấn **Bắt đầu** để vào Giao 
 
 1. Chạy `npm ci` rồi `npm run dev` trong thư mục repo. Mở địa chỉ Vite in ra. Nếu sân đang tạm dừng, chọn **Tiếp tục**.
 2. Rê chuột vào khoảng giữa hai đích đứng cạnh nhau. Từ vị trí đầu, nhấn `Space` khi đứng yên.
-3. Chạm nhanh chuột trái ngay khi vệt lướt tắt và HUD hiện **Chạm trái để đập**. Tìm vòng tím của Dash Strike, thanh máu tụt và dấu choáng vàng trên hai đích. Đích đơn ở xa dùng để đối chiếu.
+3. Chạm nhanh chuột trái ngay khi vệt lướt tắt và HUD hiện **Chạm trái để đập**. Tìm vòng vàng của Dash Strike, thanh máu tụt và dấu choáng vàng trên hai đích. Đích đơn ở xa dùng để đối chiếu.
 
 - Dùng `WASD` để di chuyển Keneji theo màn hình. Rê chuột trên mặt sân để xoay Keneji và di chuyển vòng ngắm xanh. Tọa độ XZ xuất hiện dưới sân.
 - Nhấn `Space` để lướt theo hướng di chuyển. Khi đứng yên, Keneji lướt theo hướng nhìn. Vòng và vệt xanh ngọc báo đang lướt.
 - HUD **Dash** có thanh hồi và thời gian cho từng lượt. Bạn bắt đầu với 2 lượt và có thể lướt cách nhau 0,5 giây. Mỗi lượt hồi sau 1,5 giây riêng. Nếu lướt ở giây 0 và 0,5 thì lượt đầu hồi ở giây 1,5, lượt sau ở giây 2.
 - Chạm nhanh chuột trái khi cầm búa để đánh. Giữ đủ 180 ms để xoay búa và chuẩn bị lao theo búa, xem phần bên dưới.
 - HUD dưới sân hiện **Máu Keneji**, số lượt **Dash**, năng lượng **Mjölnir** và **Báo đòn**. Khi bị thương, giáp Keneji sáng đỏ và ô máu hiện lượng HP vừa mất. Ô báo đòn hiện vàng khi quái chuẩn bị và đỏ khi quái khóa hướng hoặc tấn công. Hãy xem vệt trên sân để biết hướng né.
-- Chỉnh độ xoay, độ nghiêng và mức thu phóng trong bảng **Camera**. Nút **Đặt lại** đưa camera về góc nhìn toàn sân mặc định. Bật **Giảm chuyển động** trong hệ điều hành để bớt vệt búa, vệt lướt và bụi.
+- Chỉnh độ xoay, độ nghiêng và mức thu phóng trong bảng **Camera**. Nút **Đặt lại** đưa camera về góc nhìn toàn sân mặc định. Bật **Giảm chuyển động** trong hệ điều hành để giảm chuyển động của tia sét, vệt lướt và bụi.
 - Nhấn `Esc` để tạm dừng. Sân cũng tự dừng khi bạn đổi tab hoặc chuyển cửa sổ. Trong lúc tạm dừng, đồng hồ hồi Dash đứng yên. Quay lại rồi nhấn `Esc` hoặc **Tiếp tục**. Nhả rồi bấm lại các nút đang giữ.
 - Hai đích đứng cạnh nhau và một đích đứng xa hơn. Thanh xanh phía trên cho biết máu còn lại. Nhấn `R` hoặc **Đặt lại sân** để khôi phục cả ba, đưa Keneji về giữa sân, nạp đủ 2 lượt Dash và 70 năng lượng.
 
-Tia cam và bụi báo đòn bổ trúng. Tia và vòng tím tại đích báo Dash Strike trúng. Các dấu vàng trên đầu báo choáng. Viền xanh quanh chân báo nhiễm điện. Đích cạn máu hồi đầy sau 2 giây khi sân đang chạy.
+Sét vàng đánh xuống báo đòn búa trúng và gây sát thương. Các dấu vàng trên đầu báo choáng. Viền xanh quanh chân báo nhiễm điện. Đích cạn máu hồi đầy sau 2 giây khi sân đang chạy.
 
 ## Combo và Dash Strike
 
@@ -119,13 +121,13 @@ Tia cam và bụi báo đòn bổ trúng. Tia và vòng tím tại đích báo D
 | --- | --- |
 | WASD | Di chuyển theo hướng màn hình. |
 | Rê chuột | Ngắm vào vị trí trên mặt sân. |
-| Chạm chuột trái | Đòn 1 quét ngang vùng cam, đòn 2 quét rộng ngược chiều trong vùng xanh, đòn 3 nhấc búa lên rồi bổ thẳng trong vùng đỏ. Chạm lần thứ tư để trở lại đòn đầu. |
+| Chạm chuột trái | Đòn 1 quét ngang, đòn 2 quét rộng ngược chiều, đòn 3 nhấc búa lên rồi bổ thẳng. Vùng vàng báo phạm vi của từng đòn. Chạm lần thứ tư để trở lại đòn đầu. |
 | Space | Lướt né. Miễn sát thương suốt cú lướt. |
-| Chạm chuột trái ngay sau khi lướt | Dash Strike đánh trong vòng tím và làm choáng đích 0,5 giây. Đòn này mạnh bằng đòn đầu combo. Lần bấm sau bắt đầu lại từ đòn 1. |
+| Chạm chuột trái ngay sau khi lướt | Dash Strike đánh trong vòng vàng và làm choáng đích 0,5 giây. Đòn này mạnh bằng đòn đầu combo. Lần bấm sau bắt đầu lại từ đòn 1. |
 
 Bắt đầu nhấn trong vòng 0,25 giây kể từ lúc Dash kết thúc. Hãy nhả nút cũ rồi chạm lại nếu đã nhấn trong lúc lướt.
 
-Thử nhấn `Space` khi vùng cam hoặc xanh vừa hiện để ngắt đòn 1 hoặc 2. Nếu đã bắt đầu đòn 3, đợi vùng đỏ tắt rồi nhấn lại. Nhấn quá sớm ở đòn 3 giữ nguyên số lượt Dash. Chạm từng lần theo nhịp vùng sáng để đánh trọn combo, vì sân chỉ nhớ tối đa một lần chạm trong lúc đang vung.
+Thử nhấn `Space` khi vùng đánh vừa hiện để ngắt đòn 1 hoặc 2. Nếu đã bắt đầu đòn 3, đợi vùng đánh tắt rồi nhấn lại. Nhấn quá sớm ở đòn 3 giữ nguyên số lượt Dash. Chạm từng lần theo nhịp vùng sáng để đánh trọn combo, vì sân chỉ nhớ tối đa một lần chạm trong lúc đang vung.
 
 Đích tập đứng yên. Phế tích chỉ xuất hiện ngoài phần mặt sân di chuyển. Sân 1A dùng cấu hình Dash ban đầu. Hệ thống hỗ trợ tăng sức chứa lên 3 lượt hoặc rút ngắn khoảng cách giữa hai cú, với thời gian hồi của từng lượt vẫn là 1,5 giây khi có nâng cấp.
 
@@ -134,7 +136,7 @@ Thử nhấn `Space` khi vùng cam hoặc xanh vừa hiện để ngắt đòn 1
 1. Rê chuột lên mặt sân và bấm chuột phải để ném, tối đa 8 m tính từ Keneji. Tường và trụ bê tông chặn lượt ném, búa đáp ngay tại tường. Lượt bay về đi xuyên vật cản. Nếu đang đánh cận chiến, đợi hết đòn rồi bấm phải. Búa đang bay đi sẽ giữ điểm đáp ban đầu.
 2. Khi HUD báo **Bấm phải để thu búa**, bấm chuột phải lần nữa. Đi bộ hoặc nhấn `Space` theo hướng ngang trong lúc búa bay về để đổi quỹ đạo. Khi búa rời tay, bạn vẫn có thể đi và né. Muốn đánh hoặc giữ chuột trái để chuẩn bị, hãy đợi búa về tay rồi nhấn lại.
 3. Thử ném xuyên qua một đích. Mỗi chiều bay tính tối đa một lần trên mỗi đích, trừ 28 HP ở lượt đi và 14 HP ở lượt về. Để thấy riêng hiệu ứng của bãi điện, đặt lại sân và từ giữa sân ném đến khoảng `X 0 · Z -2.3`. Hai đích gần nằm trong bãi và hiện dấu choáng mà không mất máu.
-4. Thu búa ngay, chờ 1 giây sau khi búa về tay rồi ném sang một bên khi bãi xanh còn sáng. Bãi đầu vẫn nằm ở điểm cũ cho tới khi đủ 3 giây mô phỏng. Nếu búa đã đáp lần hai trước khi bãi tắt, búa vẫn nằm chờ thu về. Hãy thu rồi ném lại để lần đáp kế tiếp tạo bãi mới.
+4. Thu búa ngay, chờ 1 giây sau khi búa về tay rồi ném sang một bên khi bãi điện vàng còn sáng. Bãi đầu vẫn nằm ở điểm cũ cho tới khi đủ 3 giây mô phỏng. Nếu búa đã đáp lần hai trước khi bãi tắt, búa vẫn nằm chờ thu về. Hãy thu rồi ném lại để lần đáp kế tiếp tạo bãi mới.
 
 Lần đầu mỗi mục tiêu chạm một bãi sẽ bị choáng 0,35 giây, dù đứng sẵn lúc búa đáp hay đi vào sau. Giảm tốc chỉ kéo dài đến lần đầu rời bãi hoặc lúc bãi tắt. Nếu mục tiêu quay lại cùng bãi, nó tiếp tục di chuyển bình thường. Bãi mới có thể làm choáng và làm chậm mục tiêu đó lần nữa. Đích tập đứng yên nên chỉ thấy dấu choáng. Bãi điện không trừ máu hay gây nhiễm điện như chiêu lao chuột trái. Ném và thu không tốn năng lượng. Tạm dừng cũng dừng đồng hồ của bãi. Nhấn `R` để dọn bãi và đưa búa về tay.
 

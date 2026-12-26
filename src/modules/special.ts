@@ -125,7 +125,8 @@ export function createSpecialModule(): ArenaModule {
           target, damage: health.maxHp * electricDamageRatio,
           nextTick: state.tick + ticksPerSecond, ticksLeft: electricTickCount,
         });
-        target.electrifiedUntil = state.timeSeconds + electricTickCount;
+        // Match the simulation clock exactly at the final tick, avoiding a one-frame residue.
+        target.electrifiedUntil = (state.tick + electricTickCount * ticksPerSecond) * simulationConfig.stepSeconds;
       },
     },
     views: { 'special-landing': createSpecialLandingView },

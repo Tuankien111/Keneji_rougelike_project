@@ -5,6 +5,7 @@ import { getBoss } from '../game/boss';
 import type { Attack, GameEntity, GameModule, GameState, GroundPoint } from '../game/contracts';
 import type { SpecialLanding } from '../game/special';
 import type { PlayerEntity } from '../modules/player';
+import { lightning, thunderGold } from './lightning';
 import { impactContact, impactKind } from './impact-contact';
 import type { ImpactKind } from './impact-contact';
 
@@ -18,7 +19,7 @@ const styles = {
   cleave:        { color: 0xff9f61, seconds: 0.32, reach: 1.68, height: 1.19, sparks: 8, dust: 5, bolts: 2, rings: 1 },
   'dash-strike':  { color: 0xe0a8ff, seconds: 0.35, reach: 1.57, height: 0.62, sparks: 6, dust: 3, bolts: 2, rings: 2 },
   special:       { color: 0x79f8ff, seconds: 0.29, reach: 1.12, height: 0.72, sparks: 5, dust: 1, bolts: 3, rings: 0 },
-  landing:       { color: 0x7feeff, seconds: 0.42, reach: 2.02, height: 0.61, sparks: 7, dust: 5, bolts: 4, rings: 2 },
+  landing:       { color: thunderGold, seconds: 0.42, reach: 2.02, height: 0.61, sparks: 7, dust: 5, bolts: 4, rings: 2 },
   electric:      { color: 0x64f5ff, seconds: 0.22, reach: 0.84, height: 0.32, sparks: 0, dust: 0, bolts: 3, rings: 0 },
   stun:          { color: 0xffe266, seconds: 0.23, reach: 0.54, height: 0.22, sparks: 0, dust: 0, bolts: 0, rings: 1 },
   hurt:          { color: 0xff706b, seconds: 0.25, reach: 0.95, height: 0.47, sparks: 5, dust: 0, bolts: 0, rings: 0 },
@@ -88,6 +89,8 @@ export function createCombatImpacts(reducedMotion: () => boolean) {
     return {
       group, tint, light, dustInk, waveInk, shards, dust, bolts, rings, flash,
       start: -Infinity, kind: 'tap' as BurstKind, strength: 1,
+      bolt: undefined as ReturnType<typeof lightning> | undefined,
+      target: undefined as GameEntity | undefined,
     };
   });
 
@@ -97,7 +100,7 @@ export function createCombatImpacts(reducedMotion: () => boolean) {
   let shattered = false;
   let attack: Attack | undefined;
   const seenLandings = new WeakSet<GameEntity>();
-  function emit(kind: BurstKind, at: GroundPoint, yaw: number, height: number, time: number, strength = 1) {
+  function emit(kind: BurstKind, at: GroundPoint, yaw: number, height: number, time: number, strength = 1, target?: GameEntity) {
     const burst = pool[next];
     next = (next + 1) % pool.length;
     burst.kind = kind;
@@ -106,7 +109,10 @@ export function createCombatImpacts(reducedMotion: () => boolean) {
     burst.start = time;
     burst.group.position.set(at.x, height, at.z);
     burst.group.rotation.y = yaw;
-    const { color } = styles[kind];
+    burst.target = target;
+    if (target) burst.bolt ??= lightning(burst.group, 'lightning-strike');
+    else if (burst.bolt) burst.bolt.root.visible = false;
+    const color = target ? thunderGold : styles[kind].color;
     burst.tint.color.setHex(color);
     burst.waveInk.color.setHex(color);
     burst.light.color.setHex(0xfff3db).lerp(burst.tint.color, 0.26);
@@ -121,6 +127,8 @@ export function createCombatImpacts(reducedMotion: () => boolean) {
     shattered = false;
     for (const burst of pool) {
       burst.start = -Infinity;
+      burst.target = undefined;
+      if (burst.bolt) burst.bolt.root.visible = false;
       burst.group.visible = false;
     }
   }
@@ -148,7 +156,13 @@ export function createCombatImpacts(reducedMotion: () => boolean) {
       const contact = impactContact(target, sample, incoming);
       const height = kind === 'stun' ? 0.08 : kind === 'electric' ? 0.65 : target.kind === 'target' ? 0.94 : target.kind === 'boss' ? 1.18 : 0.62;
       const strength = kind === 'electric' || kind === 'stun' ? 1 : 0.63 + 0.37 * Math.min(1, event.damage / 20);
-      emit(kind, contact, contact.yaw, height, state.timeSeconds, strength);
+      // Legacy arenas equip Mijonia without an elemental loadout. Status ticks,
+      // blocked hits and the debug clear must never call down a sky bolt.
+      const storm = source?.kind === 'player' && ((source as PlayerEntity).hero?.form ?? 'storm') === 'storm';
+      const strike = storm && event.damage > 0 && kind !== 'electric' && kind !== 'hurt' &&
+        !event.attackId.startsWith('test-clear-');
+      emit(kind, strike ? target.position : contact, contact.yaw, height, state.timeSeconds, strength,
+        strike ? target : undefined);
       if (kind === 'hurt') {
         hurtByPlayer.set(target as PlayerEntity, { start: state.timeSeconds, damage: event.damage });
       }
@@ -195,7 +209,16 @@ export function createCombatImpacts(reducedMotion: () => boolean) {
       const style = styles[kind];
       const age = (timeSeconds - start) / style.seconds;
       group.visible = age >= 0 && age < 1;
-      if (!group.visible) continue;
+      if (!group.visible) {
+        burst.target = undefined;
+        if (burst.bolt) burst.bolt.root.visible = false;
+        continue;
+      }
+      if (burst.target && burst.bolt) {
+        const { x, z } = burst.target.position;
+        group.position.set(x, group.position.y, z);
+        burst.bolt.strike(timeSeconds, age, still, kind !== 'tap');
+      }
       const fade = 1 - age;
       const eruption = kind === 'rupture' || kind === 'shatter' || kind === 'quake';
       const travel = still ? 0.24 : 1 - fade ** 3;
@@ -235,7 +258,7 @@ export function createCombatImpacts(reducedMotion: () => boolean) {
         particle.scale.set(0.32, 0.16, 0.27).multiplyScalar(0.43 + travel * 0.75);
       }
       for (const [index, fork] of bolts.entries()) {
-        fork.visible = index < style.bolts;
+        fork.visible = !burst.target && kind !== 'landing' && index < style.bolts;
         if (!fork.visible) continue;
         const yaw = kind === 'cleave' ? -Math.PI / 2 + (index === 0 ? -0.46 : 0.55)
           : index * (Math.PI * 2 / style.bolts) + 0.56;

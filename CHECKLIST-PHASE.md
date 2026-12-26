@@ -68,6 +68,7 @@
   - [x] **3C.02** — Vận chiêu hình quạt từ 1 lông, thêm 1 mỗi 0,25 giây. Kiểm tra đủ 6 ở giây 1,25, tự bắn đúng một lần ở giây thứ 2, giới hạn theo số còn sẵn. Thử giữ khi chỉ còn một lông, xác nhận đòn vẫn không chí mạng và không hưởng A.SPD. Thử hết lông, vào phòng mới đủ 6 và chơi tới Varkha không cần Mana.
   - [x] **3D** — GalacGuanlet, móc trực tiếp, đập đất, dãy băng hất tung và cuồng nộ trong Băng vực.
   - [x] **3E** — FireStaff, đốt theo HP, hồi Mana theo đòn trực tiếp và giới hạn dùng chiêu.
+  - [x] **[Phản hồi #45](docs/3a-set-vang/README.md)** — Sét vàng trên mục tiêu trúng đòn trực tiếp, bãi điện, hóa sét khi lao, tiếp đất và dòng điện quanh địch trong hai nhịp nhiễm điện.
   - [x] **[Phản hồi #43](docs/3a-gio-bang/README.md)** — Kiểm tra vệt gió khi bắn đơn, bắn quạt và thu lông. Kiểm tra độ rộng, sát thương và thời điểm dùng dãy Băng ở bước cuối cuồng nộ.
   - [x] **[Phản hồi #41](docs/3a-lua/README.md)** — Móc Băng xa hơn, sét trên búa, mưa tên hai đợt và vòng lửa phát sóng. Kiểm tra sân 34 × 26 m ở phòng 1–5, bẫy gai, Khiên Thép, Phóng Mìn và giới hạn sân Varkha.
   - [x] **Varkha** — Kiểm tra miễn sát thương 5 giây, phá trứng, nở quái và tăng số đợt đánh.

@@ -4,20 +4,20 @@ import {
   BoxGeometry, BufferGeometry, Group, LineBasicMaterial, LineLoop, Mesh, MeshBasicMaterial, RingGeometry,
   Shape, ShapeGeometry, Vector3,
 } from 'three';
+import type { SpecialLanding } from '../game/special';
 import type { HitArea } from '../game/contracts';
 import type { ActiveMelee } from '../modules/attacks';
 import type { PlayerEntity } from '../modules/player';
 import type { EntityView } from './entities';
-import { createHammerArc } from './hammer-arc';
 import { combatMotion, playerHurt } from './impact';
-import { lightning } from './lightning';
+import { thunderGold } from './lightning';
 import { createKeneji } from './keneji';
 import { createSpecialPlayerEffects } from './special';
 
-const meleeColors = { 1: 0xffb75e, 2: 0x79e5ff, 3: 0xff7662, 'dash-strike': 0xdbabff };
 type Pose = [x: number, y: number, z: number, yaw: number, lean: number, drop: number];
 
 const ready: Pose = [0.88, 1.14, 0.37, 0, 0, 0];
+const touchdown: Pose = [0.29, 0.28, 0.89, 0.04, 0.49, 0.26];
 const dash: Pose = [0.74, 0.88, -0.69, 0.16, 0.44, 0.16];
 const windup: Record<ActiveMelee['kind'], Pose> = {
   1: [-1.06, 1.29, 0.04, -0.63, -0.08, 0.03],
@@ -89,11 +89,9 @@ export function createPlayerView(player: PlayerEntity): EntityView {
   const spells = player.caster ? createSpellView(player.hero?.form === 'ice') : undefined;
   if (spells) root.add(spells.root);
   const trail = new Group();
-  const hammerArc = createHammerArc();
-  const bolts = !player.caster && !wings ? lightning(stance) : undefined;
   const special = createSpecialPlayerEffects();
   root.add(stance, trail, special.root);
-  stance.add(keneji.root, hammerArc.mesh);
+  stance.add(keneji.root);
 
   const gold = new MeshBasicMaterial({ color: 0xffe6ae });
   const dashInk = new MeshBasicMaterial({ color: 0x61ffda, transparent: true, opacity: 0.72, depthWrite: false });
@@ -154,7 +152,8 @@ export function createPlayerView(player: PlayerEntity): EntityView {
     root,
     update(_entity, state) {
       const dashing = player.damageTakenMultiplier === 0;
-      const flying = player.specialFlight !== null;
+      const flying = !!player.specialFlight && state.tick < player.specialFlight.landingTick;
+      stance.visible = !flying;
       const staggered = state.tick < player.staggerUntilTick;
       const still = combatMotion?.matches ?? false;
       keneji.setHurt(playerHurt(player, state.timeSeconds)?.fade ?? 0);
@@ -176,11 +175,17 @@ export function createPlayerView(player: PlayerEntity): EntityView {
       const melee = hasHammer ? player.melee : null;
       stance.rotation.y = melee ? melee.facing - player.facing : dashing ? dashYaw : 0;
       meleeMarker.visible = melee !== null;
-      hammerArc.mesh.visible = false;
       let pose: Pose = dashing || flying ? dash : ready;
       const moving = player.movement.x !== 0 || player.movement.z !== 0;
       const stride = dashing || flying ? 0.85 : moving && !melee && !staggered
         ? Math.sin(state.timeSeconds * (player.primaryHeld ? 8 : 14)) : 0;
+      if (hasHammer && !flying && !dashing && !melee && !still) {
+        for (const effect of state.entities.values()) {
+          if (effect.kind !== 'special-landing') continue;
+          const age = state.timeSeconds - (effect as SpecialLanding).createdAt;
+          if (age < 0.24) pose = mix(touchdown, ready, Math.max(0, (age - 0.08) / 0.16));
+        }
+      }
       if (player.primaryHeld) {
         const spin = state.timeSeconds * 17;
         pose = [0.26 + Math.cos(spin) * 0.91, 1.82, Math.sin(spin) * 0.91, 0.06, 0.04, 0.08];
@@ -200,28 +205,13 @@ export function createPlayerView(player: PlayerEntity): EntityView {
         const decay = (durationTicks - elapsed) / (durationTicks - lastSampleTick);
         fill.geometry = shape.fill;
         border.geometry = shape.border;
-        const color = meleeColors[melee.kind];
+        const color = thunderGold;
         areaInk.color.setHex(color);
         edgeInk.color.setHex(color);
         areaInk.opacity = active ? 0.22 : elapsed < impactTick ? 0.08 : 0.15 * decay;
         edgeInk.opacity = active ? 0.86 : elapsed < impactTick ? 0.48 : 0.68 * decay + 0.1;
-        const swingStart = Math.floor(impactTick * 0.57);
-        const vertical = melee.kind === 3 || melee.kind === 'dash-strike';
-        if (!still && elapsed > swingStart && elapsed <= lastSampleTick + 1) {
-          hammerArc.draw(color, vertical, elapsed, Math.min(elapsed - swingStart, vertical ? 4 : 3.5),
-            (tick) => attackPose(melee, tick));
-        }
       }
       head.set(pose[0], pose[1] + (still || melee || dashing || flying ? 0 : stride * 0.036), pose[2]);
-      if (bolts) {
-        const age = melee ? state.tick - melee.startTick - melee.profile.impactTick : -100;
-        const slam = melee?.kind === 3 || melee?.kind === 'dash-strike';
-        const strike = age >= -1 && age <= 8;
-        if (strike && slam) bolts.root.position.set(0,0.14,melee.kind === 3 ? 1.86 : 0.93);
-        else bolts.root.position.copy(head);
-        bolts.flash(still ? 0 : state.timeSeconds, strike && slam ? 4.4 : 0,
-          strike ? (slam ? 1.85 : 1.04) : 0.76, strike ? Math.min(1,(9-age)/5) : flying || player.primaryHeld ? 0.8 : 0);
-      }
       const hook = player.caster?.hook;
       if (hook && !dashing) stance.rotation.y = hook.facing - player.facing;
       keneji.pose(head, pose[3], pose[4], pose[5], still || wings ? 0 : stride, hasHammer && !flying, 0,
@@ -231,8 +221,6 @@ export function createPlayerView(player: PlayerEntity): EntityView {
       spells?.dispose();
       wings?.dispose();
       keneji.dispose();
-      bolts?.dispose();
-      hammerArc.dispose();
       special.dispose();
       for (const geometry of geometries) geometry.dispose();
       for (const { fill, border } of shapes.values()) {
