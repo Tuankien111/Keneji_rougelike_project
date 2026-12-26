@@ -12,6 +12,8 @@ Game hành động roguelite 3D trên trình duyệt PC. Keneji dùng Mjölnir �
 
 2B.04 · Bào Tử (70 HP) khóa một vùng bán kính 2,25 m tại vị trí Keneji. Rời vòng tím trước khi hết một giây để tránh 13 sát thương. Vụ nổ xuyên vật cản. Choáng hoặc hạ Bào Tử sẽ hủy vòng.
 
+2B.05 · Hộ Vệ Khe Nứt (480 HP) đi cùng một hộ vệ nhỏ ở phòng năm. Ngắt dấu cam hoặc rời vùng. Cú dậm đỏ miễn choáng, gây 24 sát thương nặng. Khi giáp sáng xanh, phản công để gây 150% sát thương.
+
 ## Bàn giao Phase 1.5
 
 Đã tích hợp [7/7 phần](CHECKLIST-PHASE.md) vào `main` qua [PR #22](https://github.com/bwv-kien-lmt/rougelike_project/pull/22) và các PR #29–34. GPT-6.3-Astra đã duyệt bản cuối `3a74be4` của [PR #34](https://github.com/bwv-kien-lmt/rougelike_project/pull/34). Bản đã ghép `a526ce0` vượt qua kiểm tra kiểu, 50/50 kiểm thử và bước đóng gói.

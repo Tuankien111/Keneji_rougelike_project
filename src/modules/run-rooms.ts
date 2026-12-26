@@ -94,6 +94,15 @@ export function roomLayout(room: RunRoom, reward: RunReward | null, route?: numb
 
   // The same route is used for the gate preview and the actual encounter.
   const flank = (route ?? 0) & 2 ? -1 : 1;
+  if (room === 5) {
+    const escort: RiftSpawn = right
+      ? { id: 'escort', species: 'spore', position: { x: 8 * flank, z: -7 }, delay: 2 }
+      : { id: 'escort', species: 'reaper', position: { x: -8 * flank, z: -7 }, delay: 0.6 };
+    return {
+      obstacles: checkpoint, chargers: [], shooters: [],
+      rift: [{ id: 'warden', species: 'warden', position: { x: 0, z: -6 }, delay: 0.5 }, escort],
+    };
+  }
   const left = { x: -9 * flank, z: -7 };
   const east = { x: 9 * flank, z: -7 };
   const chargers = [{ id: 'run-lead', position: left, startDelaySeconds: 0.4 }];
@@ -103,7 +112,7 @@ export function roomLayout(room: RunRoom, reward: RunReward | null, route?: numb
   else chargers.push({ id: 'run-wing', position: support, startDelaySeconds: 1.65 });
 
   const first = ((route ?? 0) >> 2) & 1;
-  const obstacles = room === 5 ? checkpoint : crossings[room === 3 ? first : 1 - first];
+  const obstacles = crossings[room === 3 ? first : 1 - first];
   const rift: RiftSpawn[] = [
     { id: 'sickle-west', species: 'reaper', position: { x: -3, z: -8 }, delay: 0.2 },
     { id: 'sickle-east', species: 'reaper', position: { x: 3, z: -8 }, delay: 1.2 },

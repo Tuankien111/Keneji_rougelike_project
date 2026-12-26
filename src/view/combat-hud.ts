@@ -62,7 +62,7 @@ export function getWarning(state: GameState, extra?: CombatWarning) {
       if (phase === 'aiming' || phase === 'locked' || phase === 'volley') candidate = shooterWarnings[phase];
     } else if (enemy.kind === 'rift') {
       const { strike } = enemy as RiftEnemy;
-      if (strike) candidate = { text: strike.warning, phase: 'preparing' };
+      if (strike) candidate = { text: strike.warning, phase: strike.armored ? 'locked' : 'preparing' };
     } else if (enemy.kind === 'boss') {
       candidate = getBossWarning(enemy as BossEntity);
     }
