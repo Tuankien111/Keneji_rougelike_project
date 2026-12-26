@@ -1,3 +1,4 @@
+import { getPlayer } from '../modules/player';
 import { bossBreakRatio, bossMaxHp, bossName, getBoss } from '../game/boss';
 import type { BossAttack, BossPose, BossResult } from '../game/boss';
 import { getCombatHealth } from '../game/combat';
@@ -100,7 +101,7 @@ export function mountBossBar(viewport: HTMLElement) {
       if (hud.dataset.phase !== phaseText) hud.dataset.phase = phaseText;
       hud.toggleAttribute('data-opening', pose.exposedCore || pose.interruptible);
       write(phase, pose.phase === 1 ? 'Pha 1 · Giáp nguyên' : 'Pha 2 · Giáp vỡ');
-      write(action, describe(pose));
+      write(action, pose.interruptible && getPlayer(state)?.wing ? 'Lấy đà · Né ngang' : describe(pose));
       write(bossHp, `Varkha ${Math.ceil(health.hp)}/${health.maxHp} HP`);
       if (bossBar.value !== health.hp) bossBar.value = health.hp;
     },

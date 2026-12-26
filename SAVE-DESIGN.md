@@ -1,6 +1,6 @@
 # Keneji · Trạng thái trong một lượt chơi
 
-[Phase 3](PHASE-03.md) bỏ kế hoạch tích lũy nguyên liệu và mua sức mạnh vĩnh viễn. Mỗi lượt bắt đầu bằng việc chọn hệ trên đồng hồ. Mọi nâng cấp chỉ tồn tại trong bộ nhớ của lượt đó. Bản 2B hiện cũng giữ trạng thái trong bộ nhớ nhưng chưa có chọn hệ hoặc giới hạn độ hiếm.
+[Phase 3](PHASE-03.md) bỏ kế hoạch tích lũy nguyên liệu và mua sức mạnh vĩnh viễn. Mỗi lượt bắt đầu bằng việc chọn hệ trên đồng hồ. Mọi nâng cấp chỉ tồn tại trong bộ nhớ của lượt đó. Demo 3A giữ cả chỉ số chỉnh bằng bảng test. Nâng cấp từ cổng cộng tiếp trên các giá trị này. Chơi lại xóa cả phần đã chỉnh và phần thưởng.
 
 ## Vòng đời dữ liệu
 

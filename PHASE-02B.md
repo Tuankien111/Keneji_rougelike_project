@@ -1,6 +1,6 @@
 # Hành trình 2B · Từ tiền tiêu đến Varkha
 
-Mở `?encounter=run2b`. Dọn bốn phòng, chọn cổng sau từng phòng, hạ đội tinh anh và ghé trạm tiếp tế trước trận Varkha hai pha. Giữ đường dẫn `?encounter=run` để chơi lại bản 2A. Xem [hướng dẫn](HUONG-DAN-CHOI.md) và [ảnh cùng báo cáo kiểm thử](docs/kiem-tra-2b/README.md).
+**Hồ sơ bản cũ.** Đường dẫn `?encounter=run2b` hiện mở [Demo 3A](PHASE-03.md). Mô tả sau áp dụng cho bản 2B trước khi thay thế. Dọn bốn phòng, chọn cổng sau từng phòng, hạ đội tinh anh và ghé trạm tiếp tế trước trận Varkha hai pha. Giữ đường dẫn `?encounter=run` để chơi lại bản 2A. Xem [hướng dẫn](HUONG-DAN-CHOI.md) và [ảnh cùng báo cáo kiểm thử](docs/kiem-tra-2b/README.md).
 
 ## Kế hoạch 2B.07–12
 

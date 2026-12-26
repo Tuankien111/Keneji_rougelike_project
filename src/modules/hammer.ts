@@ -1,3 +1,4 @@
+import { directDamage } from '../game/elements';
 import type { RiftEnemy } from './rift-enemy';
 import { attackOverlaps, getCombatHealth } from '../game/combat';
 import { getBoss } from '../game/boss';
@@ -92,7 +93,7 @@ function advanceHammer(hammer: HammerEntity, player: PlayerEntity, dt: number, c
         id: attackId,
         sourceId: player.id,
         area: { shape: 'capsule', from, to, radius: hammer.radius },
-        damage: outbound ? throwDamage + player.hammerBonus : returnDamage + player.hammerBonus / 2,
+        damage: directDamage(player.hero, outbound ? throwDamage + player.hammerBonus : returnDamage + player.hammerBonus / 2),
         impact: 'light',
         delivery: 'thrown-hammer',
       },
@@ -158,7 +159,7 @@ export const hammerModule: ArenaModule = {
       if (command.type !== 'secondary') return;
       const { state } = context;
       const player = getPlayer(state);
-      if (!player) return;
+      if (!player || player.wing) return;
       const hammer = getHammer(state);
       if (hammer?.phase === 'grounded') setPhase(hammer, 'returning', state.timeSeconds);
       else if (!hammer && state.tick >= player.nextThrowTick && command.aim && !isMeleeActive(state) && player.primaryPressedTick === null &&

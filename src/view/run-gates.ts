@@ -1,3 +1,4 @@
+import { upgrades } from '../game/elements';
 import { manaBonus, nextRoom, secondGate, thunderUpgrades } from '../game/run';
 import type { RunReward, RunRoom, RunSnapshot } from '../game/run';
 import { describeEnemies, roomLayout, roomName } from '../modules/run-rooms';
@@ -8,7 +9,8 @@ import { buildRunFloor, buildRunGate } from './run-gate-scenery';
 type RunGateOptions = {
   viewport: HTMLElement;
   journey?: boolean;
-  onChoose: (reward: RunReward, choiceId: number) => void;
+  randomized?: boolean;
+  onChoose: (reward: RunReward, choiceId: number, index: number) => void;
 };
 
 type RunGateFrame = {
@@ -46,7 +48,7 @@ function opaqueAt(object: Object3D, faceMaterialIndex: number) {
   return true;
 }
 
-export function createRunGates({ viewport, onChoose, journey = false }: RunGateOptions) {
+export function createRunGates({ viewport, onChoose, journey = false, randomized = false }: RunGateOptions) {
   const choices = journey ? allChoices : allChoices.slice(0, 2);
   const doc = viewport.ownerDocument;
   const win = doc.defaultView!;
@@ -55,7 +57,7 @@ export function createRunGates({ viewport, onChoose, journey = false }: RunGateO
   const root = new Group();
   root.name = 'Cổng Hành trình';
   const floors = [buildRunFloor(1), buildRunFloor(2)];
-  const gates = choices.map((choice) => ({ ...choice, reward: choice.reward as RunReward, ...buildRunGate(choice.reward) }));
+  const gates = choices.map((choice) => ({ ...choice, reward: choice.reward as RunReward, ...buildRunGate(choice.reward, randomized) }));
   if (journey) {
     gates[0].root.position.x = -6;
     gates[1].root.position.set(0, 0.012, -7.1);
@@ -67,7 +69,7 @@ export function createRunGates({ viewport, onChoose, journey = false }: RunGateO
   root.add(...floors, ...gates.map((gate) => gate.root));
 
   const layer = doc.createElement('div');
-  layer.className = 'run-gates';
+  layer.className = randomized ? 'run-gates random-gates' : 'run-gates';
   layer.hidden = true;
   layer.innerHTML = `
     <section class="run-gates-panel" aria-label="Chọn cổng đến Khu phong tỏa">
@@ -111,6 +113,26 @@ export function createRunGates({ viewport, onChoose, journey = false }: RunGateO
   let focused: RunReward | null = null;
 
   function showPreview(snapshot: RunSnapshot) {
+    if (snapshot.offers && snapshot.hero) {
+      const title = 'Chọn một nâng cấp · ' + snapshot.room + '/5';
+      const panel = heading.parentElement!;
+      heading.textContent = title;
+      panel.setAttribute('aria-label', title);
+      panel.querySelector('p')!.textContent = 'Tiếp theo · ' + (snapshot.room === 5
+        ? 'Trạm tiếp tế' : roomName(nextRoom(snapshot.room), snapshot.route));
+      for (const [index, key] of snapshot.offers.entries()) {
+        const card = cards[index];
+        const [rarity, name, benefit] = upgrades[key];
+        card.dataset.upgrade = key;
+        card.dataset.rarity = rarity;
+        card.querySelector<HTMLElement>('.run-gates-reward')!.textContent = name;
+        card.querySelector<HTMLElement>('.run-gates-benefit')!.textContent = key === 'cr'
+          ? '+' + Math.min(3, 75 - snapshot.hero.cr) + '% CR' : key === 'haste' && snapshot.hero.haste > 2.25
+          ? 'Tốc độ đánh lên 2,5' : benefit;
+        card.querySelector<HTMLElement>('.run-gates-threat')!.textContent = rarity;
+      }
+      return;
+    }
     const room = nextRoom(snapshot.room);
     const title = 'Chọn cổng đến ' + roomName(room, snapshot.route);
     heading.textContent = title;
@@ -180,7 +202,7 @@ export function createRunGates({ viewport, onChoose, journey = false }: RunGateO
     committed = true;
     setVisible(false);
     clearInput();
-    onChoose(reward, id);
+    onChoose(reward, id, gates.findIndex(gate => gate.reward === reward));
   }
 
   function cardReward(target: EventTarget | null) {

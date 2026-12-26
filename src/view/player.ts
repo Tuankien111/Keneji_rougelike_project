@@ -1,3 +1,4 @@
+import { createWings } from './wings';
 import {
   BoxGeometry, BufferGeometry, Group, LineBasicMaterial, LineLoop, Mesh, MeshBasicMaterial, RingGeometry,
   Shape, ShapeGeometry, Vector3,
@@ -81,6 +82,8 @@ export function createPlayerView(player: PlayerEntity): EntityView {
   const root = new Group();
   const stance = new Group();
   const keneji = createKeneji();
+  const wings = player.wing ? createWings() : undefined;
+  if (wings) root.add(wings.root);
   const trail = new Group();
   const hammerArc = createHammerArc();
   const special = createSpecialPlayerEffects();
@@ -155,8 +158,13 @@ export function createPlayerView(player: PlayerEntity): EntityView {
       trail.visible = dashing && !still;
       const dashYaw = Math.atan2(player.dash.direction.x, player.dash.direction.z) - player.facing;
       trail.rotation.y = dashYaw;
-      const hasHammer = player.hammerState === 'held';
-      primaryRing.visible = hasHammer && player.primaryPressedTick !== null;
+      const hasHammer = !wings && player.hammerState === 'held';
+      if (wings) {
+        const t = still ? 0 : state.timeSeconds;
+        stance.position.y = 0.29 + 0.08 * Math.sin(t * 3.8);
+        wings.update(t, player.wing, player);
+      }
+      primaryRing.visible = wings ? player.wing?.pressed != null : hasHammer && player.primaryPressedTick !== null;
       primaryInk.opacity = player.primaryHeld ? 0.94 : 0.46;
 
       const melee = hasHammer ? player.melee : null;
@@ -199,9 +207,10 @@ export function createPlayerView(player: PlayerEntity): EntityView {
         }
       }
       head.set(pose[0], pose[1] + (still || melee || dashing || flying ? 0 : stride * 0.036), pose[2]);
-      keneji.pose(head, pose[3], pose[4], pose[5], still ? 0 : stride, hasHammer && !flying);
+      keneji.pose(head, pose[3], pose[4], pose[5], still || wings ? 0 : stride, hasHammer && !flying);
     },
     dispose() {
+      wings?.dispose();
       keneji.dispose();
       hammerArc.dispose();
       special.dispose();

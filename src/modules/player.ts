@@ -1,3 +1,5 @@
+import type { Hero } from '../game/elements';
+import type { Wing } from './wind';
 import { arenaConfig, simulationConfig } from '../game/config';
 import type { GameContext, GameEntity, GameState, GroundPoint } from '../game/contracts';
 import { getHammer } from '../game/hammer';
@@ -26,6 +28,8 @@ export interface PlayerEntity extends GameEntity {
   readonly kind: 'player';
   readonly damageTakenMultiplier: 0 | 0.3 | 1;
   readonly hammerState: 'held' | HammerPhase;
+  hero?: Hero;
+  wing?: Wing;
   energy: number;
   maxEnergy: number;
   nextThrowTick: number;
@@ -206,7 +210,7 @@ function movePlayer(player: PlayerEntity, dt: number, tick: number) {
   const direction = dashing ? player.dash.direction : player.movement;
   if (direction === stop) return;
 
-  const speed = dashing ? dashSpeed : player.primaryHeld ? specialConfig.windupSpeed : walkSpeed;
+  const speed = dashing ? dashSpeed : player.primaryHeld ? specialConfig.windupSpeed : walkSpeed * (player.hero?.spd ?? 100) / 100;
   const distance = speed * dt;
   const limitX = arenaConfig.halfWidth - player.radius;
   const limitZ = arenaConfig.halfDepth - player.radius;
@@ -241,6 +245,7 @@ export function createPlayerModule(): ArenaModule {
             if (startDash(player, context)) controls?.cancelPrimary();
             break;
           case 'primary':
+            if (player.wing) break;
             if (command.phase !== 'pressed') {
               if (command.phase === 'released' && command.gesture === 'hold' && player.primaryPressedTick !== null) {
                 startSpecial(player, command.aim, context.state);

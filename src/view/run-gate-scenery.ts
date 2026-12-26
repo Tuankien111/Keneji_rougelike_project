@@ -102,7 +102,7 @@ function makeRift(kind: RunReward, accent: number) {
   });
 }
 
-export function buildRunGate(kind: RunReward) {
+export function buildRunGate(kind: RunReward, randomized = false) {
   const vitality = kind === 'vitality';
   const root = new Group();
   const mana = kind === 'mana';
@@ -169,7 +169,8 @@ export function buildRunGate(kind: RunReward) {
 
   const hammer = kind === 'thunder' || kind === 'hammer'
     ? extrusion(upper, hammerGlyph, 0.15, [0, 1.49, 0.10], [glyph, lumen], 0.025) : null;
-  const symbol = extrusion(upper, vitality ? vitalityGlyph : mana ? manaGlyph : thunderGlyph, 0.15, [0, 1.49, 0.10], [glyph, lumen], 0.025);
+  const gem: Outline = [[0, 0.49], [0.36, 0], [0, -0.49], [-0.36, 0]];
+  const symbol = extrusion(upper, randomized ? gem : vitality ? vitalityGlyph : mana ? manaGlyph : thunderGlyph, 0.15, [0, 1.49, 0.10], [glyph, lumen], 0.025);
   if (hammer) hammer.visible = kind === 'hammer';
   symbol.visible = kind !== 'hammer';
   const beacon = new Vector3(0, vitality ? 3.50 : 3.63, 0);

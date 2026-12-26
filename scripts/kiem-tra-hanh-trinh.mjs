@@ -218,90 +218,79 @@ async function checkBossAim(page) {
   assert.equal(await page.evaluate(() => window.aimTest.sample().visible), false);
 }
 
-async function playJourney(page, url, key) {
-  if (!page.url().includes('run2b')) await page.goto(`${url}?encounter=run2b&thu-nhap`);
-  await page.evaluate(() => window.runTest.advance(0, true));
-  async function capture(name) {
-    if (process.env.ANH_2B && key === '1') {
-      await page.screenshot({ path: `${process.env.ANH_2B}/${name}.png` });
+async function playDemo(page, url, form) {
+  const air = form === 'wind';
+  await page.goto(url + (air ? '?encounter=run3a' : '?encounter=run2b'));
+  const click = selector => page.locator(selector).click();
+  const stat = key => page.locator('#stat-' + key);
+  for (const locked of ['fire', 'ice']) {
+    await click('[data-form=' + locked + ']');
+    assert.match(await page.locator('.attune p').textContent(), /Hãy chọn Gió hoặc Điện/);
+  }
+  await click('[data-form=' + form + ']');
+  await page.locator('#resume').waitFor();
+  assert.equal(await stat('mana').isVisible(), !air);
+  assert.equal(await stat('hp').inputValue(), air ? '75' : '100');
+  await stat('hp').fill('450');
+  await stat('dmg').fill('201');
+  await stat('cr').fill('75');
+  await stat('haste').fill('2.5');
+  await click('.test-stats summary');
+  assert(!await page.locator('#clear-room').isVisible());
+  await click('.test-stats summary');
+  let dmg = 201;
+  let rare = 0;
+  for (let room = 1; room <= 6; room++) {
+    await page.locator('#pause-overlay[data-phase=intro]').waitFor();
+    assert.equal(await stat('dmg').inputValue(), String(dmg));
+    await click('#resume');
+    if (room === 1) {
+      await stat('spd').fill('200');
+      assert.equal(await stat('spd').inputValue(), '200');
+      if (air) {
+        const b = await page.locator('#arena').boundingBox();
+        const x = b.x + b.width * 0.54, y = b.y + b.height * 0.33;
+        await page.mouse.click(x, y);
+        await textIs(page, '#energy-readout', '7/8');
+        await page.mouse.click(x, y, { button: 'right' });
+        await textIs(page, '#energy-readout', '8/8');
+      }
+    }
+    if (room === 6) await checkBossAim(page);
+    await click('#clear-room');
+    if (room === 6) break;
+    const cards = page.locator('.run-gates-card');
+    await cards.first().waitFor();
+    const pair = await cards.evaluateAll(nodes => nodes.map(c => [c.dataset.upgrade, c.dataset.rarity]));
+    assert.equal(pair.length, 2);
+    assert.notEqual(pair[0][0], pair[1][0]);
+    for (const [key, rarity] of pair) {
+      assert(!['cr', 'haste'].includes(key));
+      if (air) assert.notEqual(key, 'mana');
+      if (rarity === 'Rare') rare++;
+    }
+    const index = room % 2;
+    if (pair[index][0] === 'dmg') dmg += 10;
+    if (index) await cards.nth(index).click();
+    else await page.keyboard.press('1');
+    if (room === 5) {
+      await page.locator('#pause-overlay[data-phase=rest]').waitFor();
+      await click('#resume');
     }
   }
-  let hp = 100;
-  let energy = 70;
-  let preview = '';
-  for (let room = 1; room <= 5; room++) {
-    const entry = await waitReady(page, room, [hp, hp], key === '2' && room > 1 ? 3 : 2, energy);
-    assert.ok((await page.locator('#run-room').textContent()).startsWith(`Phòng ${room}/6`));
-    assert.ok((await page.locator('#overlay-detail').textContent()).startsWith(preview));
-    if (room === 5) assert.ok(entry.ids.includes('warden'));
-    await page.locator('#resume').click();
-    await page.evaluate(() => window.runTest.advance(1, true));
-    const count = entry.kinds.filter(kind => ['charger', 'shooter', 'rift'].includes(kind)).length;
-    await textIs(page, '#run-progress', `Còn ${count} quái`);
-    await page.evaluate(() => window.runTest.advance(75, true));
-    if (room === 4) await capture('pho-do-nat');
-    if (room === 5) await capture('ho-ve');
-    await page.evaluate(({ hp, room }) => {
-      window.runTest.clearRoom({ hp: room === 5 ? hp - 74 : hp, energy: 0, damage: 600 });
-      window.runTest.advance(1, true);
-    }, { hp, room });
-    if (room === 5) break;
-    await textIs(page, '#status', 'Chọn cổng');
-    assert.equal(await page.locator('.run-gates-card').count(), 3);
-    const hammer = key === '2' && room > 1;
-    assert.equal(await page.locator('.run-gates-card[data-reward="thunder"]').count(), hammer ? 0 : 1);
-    assert.equal(await page.locator('.run-gates-beacon[data-reward="hammer"]').count(), hammer ? 1 : 0);
-    if (room === 1) await capture('ba-cong');
-    const card = page.locator('.run-gates-card').nth(Number(key) - 1);
-    preview = await card.locator('.run-gates-threat').textContent();
-    assert.ok(preview);
-    const expected = key === '1' ? 'Sinh lực' : key === '3' ? 'Mana' : ['Bước sấm', 'Búa sấm I', 'Búa sấm II', 'Búa sấm III'][room - 1];
-    assert.equal(await card.locator('.run-gates-reward').textContent(), expected);
-    if (room % 2 === 0) await card.click();
-    else await page.keyboard.press(key);
-    if (key === '1') hp += 25;
-    if (key === '3') energy += 35;
-  }
-  await textIs(page, '#overlay-title', 'Trạm tiếp tế');
-  await textIs(page, '#summary-kills', '18');
-  await textIs(page, '#summary-rooms', '5/6');
-  await textIs(page, '#energy-readout', `${energy}/${energy}`);
-  assert.ok((await page.locator('#overlay-detail').textContent()).includes(`${energy}/${energy}`));
-  const maxHp = hp;
-  hp = hp - 74 + Math.round(hp * 0.3);
-  await textIs(page, '#run-time', '00:06');
-  await capture('tiep-te');
-  await page.locator('#resume').click();
-  const entry = await waitReady(page, 6, [hp, maxHp], key === '2' ? 3 : 2, energy);
-  assert.deepEqual(entry.kinds, ['player', 'boss']);
-  await textIs(page, '.boss-hud-phase', 'Pha 1 · Giáp nguyên');
-  await page.locator('#resume').click();
-  await page.evaluate(() => window.runTest.advance(83, true));
-  await checkBossAim(page);
-  assert.ok(await page.locator('.actions').evaluate(node => node.getBoundingClientRect().bottom <= innerHeight));
-  await capture('varkha');
-  await page.evaluate((hp) => {
-    window.runTest.clearRoom({ hp, energy: 70, damage: 1600 });
-    window.runTest.advance(1, true);
-  }, hp);
-  await textIs(page, '.boss-hud-phase', 'Pha 2 · Giáp vỡ');
-  await page.evaluate((hp) => {
-    window.runTest.clearRoom({ hp, energy: 70, damage: hp ? 3000 : 0 });
-    window.runTest.advance(1, true);
-  }, key === '1' ? hp : 0);
-  await textIs(page, '#overlay-title', key === '1' ? 'Hoàn thành Hành trình 2B' : 'Keneji đã gục');
-  await textIs(page, '#summary-kills', key === '1' ? '19' : '18');
-  await textIs(page, '#summary-rooms', key === '1' ? '6/6' : '5/6');
-  assert.equal(await page.locator('#run-summary').isVisible(), true);
-  await textIs(page, '#run-progress', key === '1' ? 'Đã dọn 6/6 phòng' : 'Đã dọn 5/6 phòng');
-  await capture('ket-qua');
-  if (key === '1') await page.locator('#resume').click();
-  else await page.keyboard.press('r');
-  assert.equal(await page.locator('.boss-hud').isVisible(), false);
-  assert.equal(await page.locator('#run-summary').isVisible(), false);
-  await textIs(page, '#run-time', '00:00');
-  await waitReady(page, 1, [100, 100], 2);
-  await textIs(page, '#run-reward', 'Thưởng · Chưa chọn');
+  await page.locator('#pause-overlay[data-phase=victory]').waitFor();
+  assert.equal(rare, 1);
+  await click('#resume');
+  await page.locator('.attune').waitFor();
+  await click('[data-form=wind]');
+  await page.locator('#resume').waitFor();
+  assert.equal(await stat('dmg').inputValue(), '75');
+  await click('#resume');
+  await click('#clear-room');
+  await page.locator('.run-gates-card').first().waitFor();
+  await page.keyboard.press('r');
+  await page.locator('.attune').waitFor();
+  assert(!await page.locator('.run-gates-card').first().isVisible());
 }
 
 async function playRun(page, url, reward, viewport) {
@@ -593,19 +582,8 @@ test('Chromium kiểm tra Hành trình và năm chế độ cũ', async (t) => {
     const url = `http://127.0.0.1:${server.address().port}/`;
     browser = await chromium.launch({ channel: 'chromium', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
     for (const viewport of viewports) {
-      await scenario(t, browser, viewport, '2B · qua bốn cổng, tiếp tế, đấu Varkha và chơi lại',
-        async (page) => {
-          if (viewport.width !== 1366) return playJourney(page, url, '2');
-          const samples = [];
-          for (let i = 0; i < 3; i++) {
-            await playJourney(page, url, i === 1 ? '3' : '1');
-            samples.push(await page.evaluate(() => window.runTest.resources()));
-          }
-          t.diagnostic('2B · tài nguyên sau ba lượt ' + JSON.stringify(samples));
-          assert.equal(samples[2].textures, samples[1].textures);
-          assert.equal(samples[2].programs, samples[1].programs);
-          assert.ok(Math.abs(samples[2].geometries - samples[1].geometries) <= 2);
-        });
+      await scenario(t, browser, viewport, '3A · biến thân, chỉnh chỉ số, dọn quái, năm cổng và Varkha',
+        page => playDemo(page, url, viewport.width === 1366 ? 'wind' : 'storm'));
       await scenario(t, browser, viewport, 'Lời nhắc khi búa nằm đất ở cổng và màn kết quả',
         (page) => groundedHammerHud(page, url, viewport.width === 1366));
       await scenario(t, browser, viewport, 'Vật che trên sân khi xoay camera', (page) => rotatedCover(page, url));

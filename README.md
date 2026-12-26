@@ -2,15 +2,19 @@
 
 Game hành động roguelite 3D trên trình duyệt PC. Keneji dùng Mjölnir để vượt qua những cổng không gian trên Trái Đất sau cuộc xâm lăng.
 
-**[Kế hoạch Phase 3](PHASE-03.md) · Chưa triển khai.** Trước khi vào phòng đầu, mở đồng hồ để chọn Keneji hệ Điện, Băng, Lửa hoặc Gió. Sau mỗi phòng chiến đấu còn ải kế tiếp, chọn một trong hai cổng nâng cấp ngẫu nhiên. Mọi nâng cấp chỉ có hiệu lực trong lượt đó.
+## [Demo 3A · Gió và Điện](PHASE-03.md)
 
-Theo [quy tắc chiến đấu và cổng thưởng](https://github.com/Tuankien111/Keneji_rougelike_project/issues/31), CR tối đa 75% và A.SPD tối đa 2,5. Chỉ đòn đánh bằng thao tác chạm nhanh chuột trái được xét chí mạng và hưởng A.SPD. [Thiết kế Phase 3](PHASE-03.md) nêu cách tính lần nâng CR cuối và sát thương thu lông của Gió theo [phản hồi #33](https://github.com/Tuankien111/Keneji_rougelike_project/issues/33).
+Chọn **Demo 3A** trong bảng Chế độ hoặc mở `?encounter=run3a`. Đường dẫn cũ `?encounter=run2b` cũng mở demo. Trong [đợt 3A](https://github.com/Tuankien111/Keneji_rougelike_project/issues/35), phần cổng và Gió dự kiến ban đầu cho 3B và 3C đã được đưa vào bản chơi thử.
 
-Bản chơi hiện tại vẫn là 2B với búa, 70 Mana và bốn lần chọn thưởng. Xem [lộ trình](KE-HOACH-ROGUELITE-WEB.md), [checklist](CHECKLIST-PHASE.md) và [quy tắc giữ trạng thái](SAVE-DESIGN.md).
+- Chọn Gió để bắn và thu tám lông vũ hoặc Điện để dùng Mijonia với 75 Mana. Băng và Lửa chỉ cho xem trước.
+- **Bảng test** cho chỉnh chỉ số ngay trước hoặc trong trận. **Dọn quái** gây 9.999 sát thương trong phòng để thử hai cổng. Chọn một nâng cấp sau mỗi phòng 1–5, vào trạm tiếp tế rồi đánh Varkha.
+- Nhấn `R` để trở về đồng hồ. Sức mạnh và chỉnh sửa chỉ có hiệu lực trong lượt.
 
-## [Hành trình 2B](PHASE-02B.md)
+[Ảnh và kiểm thử 3A](docs/kiem-tra-3a/README.md) · [Hướng dẫn chơi](HUONG-DAN-CHOI.md) · [Lộ trình](KE-HOACH-ROGUELITE-WEB.md) · [Checklist](CHECKLIST-PHASE.md) · [Trạng thái lượt](SAVE-DESIGN.md)
 
-Chọn **Hành trình 2B** hoặc mở `?encounter=run2b` để chơi bốn phòng thường, một trận tinh anh, một trạm tiếp tế và trận Varkha hai pha. [Hướng dẫn cổng và đối thủ](HUONG-DAN-CHOI.md#hành-trình-2b--qua-bốn-cổng-tới-varkha)
+## [Hồ sơ Hành trình 2B](PHASE-02B.md)
+
+Phần dưới ghi lại các mốc 2B trước khi Demo 3A thay thế chế độ này.
 
 2B.01 · Bộ điều khiển lượt hỗ trợ sáu phòng chiến đấu, mã chọn riêng cho từng cổng và đặt lại toàn bộ lượt. Chế độ 2A vẫn dùng hai phòng.
 
