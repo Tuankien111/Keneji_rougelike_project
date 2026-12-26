@@ -66,8 +66,8 @@ function hardCover(state: GameState, from: GroundPoint, to: GroundPoint, radius:
   return { fraction: contact?.fraction ?? Infinity, obstacle: contact?.obstacle as ObstacleEntity | undefined };
 }
 
-function arenaExitDistance(position: GroundPoint, direction: GroundPoint) {
-  const { halfWidth, halfDepth } = arenaConfig;
+function arenaExitDistance(position: GroundPoint, direction: GroundPoint, bounds = arenaConfig) {
+  const { halfWidth, halfDepth } = bounds;
   const x = direction.x === 0 ? Infinity : (Math.sign(direction.x) * halfWidth - position.x) / direction.x;
   const z = direction.z === 0 ? Infinity : (Math.sign(direction.z) * halfDepth - position.z) / direction.z;
   return Math.max(0, Math.min(x, z));
@@ -103,8 +103,8 @@ export function spawnShooter(state: GameState, id: EntityId, position: GroundPoi
 
 function moveShooter(shooter: Shooter, facing: number, dt: number, state: GameState, awayFrom?: GroundPoint) {
   const speed = state.timeSeconds < (shooter.slowUntil ?? 0) ? moveSpeed * 0.55 : moveSpeed;
-  const limitX = arenaConfig.halfWidth - shooter.radius;
-  const limitZ = arenaConfig.halfDepth - shooter.radius;
+  const limitX = (state.bounds ?? arenaConfig).halfWidth - shooter.radius;
+  const limitZ = (state.bounds ?? arenaConfig).halfDepth - shooter.radius;
   for (const turn of movementAngles) {
     const step = offset(shooter.position, directionAt(facing + turn), speed * dt);
     const next = {
@@ -124,7 +124,7 @@ function moveShooter(shooter: Shooter, facing: number, dt: number, state: GameSt
 
 function updateAimLength(shooter: Shooter, state: GameState) {
   const direction = directionAt(shooter.facing);
-  const distanceToEdge = arenaExitDistance(shooter.position, direction);
+  const distanceToEdge = arenaExitDistance(shooter.position, direction, state.bounds);
   const end = offset(shooter.position, direction, distanceToEdge);
   const cover = hardCover(state, shooter.position, end, projectileRadius);
   shooter.aimLength = distanceToEdge * Math.min(1, cover.fraction);
@@ -244,7 +244,7 @@ function stepProjectile(projectile: ShooterProjectile, player: GameEntity, previ
   const from = projectile.position;
   const to = offset(from, projectile.direction, step);
   const { state } = context;
-  const boundary = arenaExitDistance(from, projectile.direction) / step;
+  const boundary = arenaExitDistance(from, projectile.direction, state.bounds) / step;
   const stop = Math.min(boundary, hardCover(state, from, to, projectile.radius).fraction);
 
   // Sweep in the player's frame so moving across a shot between samples still counts.

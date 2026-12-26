@@ -69,11 +69,11 @@ function face(charger: GameEntity, point: GroundPoint) {
   }
 }
 
-function insideArena(point: GroundPoint, radius: number) {
-  return Math.abs(point.x) <= arenaConfig.halfWidth - radius && Math.abs(point.z) <= arenaConfig.halfDepth - radius;
+function insideArena(point: GroundPoint, radius: number, bounds: typeof arenaConfig) {
+  return Math.abs(point.x) <= bounds.halfWidth - radius && Math.abs(point.z) <= bounds.halfDepth - radius;
 }
 
-function approachPoint(charger: GameEntity, goal: GroundPoint, obstacles: readonly ObstacleEntity[]) {
+function approachPoint(charger: GameEntity, goal: GroundPoint, obstacles: readonly ObstacleEntity[], bounds: typeof arenaConfig) {
   const from = charger.position;
   const blocked = firstObstacleContact(from, goal, charger.radius, obstacles);
   if (!blocked) return goal;
@@ -90,7 +90,7 @@ function approachPoint(charger: GameEntity, goal: GroundPoint, obstacles: readon
         z: obstacle.position.z + z * (half.z + margin),
       };
       const toCorner = distance(from, corner);
-      if (toCorner < 0.08 || !insideArena(corner, charger.radius) ||
+      if (toCorner < 0.08 || !insideArena(corner, charger.radius, bounds) ||
           firstObstacleContact(from, corner, charger.radius, obstacles)) continue;
       // Prefer a corner that opens a straight route around the blocking obstacle.
       const obstructed = sweepObstacle(corner, goal, charger.radius, obstacle) !== undefined;
@@ -104,8 +104,8 @@ function approachPoint(charger: GameEntity, goal: GroundPoint, obstacles: readon
   return waypoint ?? goal;
 }
 
-export function advanceToward(charger: GameEntity, goal: GroundPoint, obstacles: readonly ObstacleEntity[], travel: number) {
-  const waypoint = approachPoint(charger, goal, obstacles);
+export function advanceToward(charger: GameEntity, goal: GroundPoint, obstacles: readonly ObstacleEntity[], travel: number, bounds = arenaConfig) {
+  const waypoint = approachPoint(charger, goal, obstacles, bounds);
   face(charger, waypoint);
   const left = distance(charger.position, waypoint);
   if (left <= roundoff) return;
@@ -126,8 +126,9 @@ function charge(charger: ChargerEntity, player: GameEntity, travel: number, cont
   const from = charger.position;
   const dx = Math.sin(charger.facing);
   const dz = Math.cos(charger.facing);
-  const limitX = arenaConfig.halfWidth - charger.radius;
-  const limitZ = arenaConfig.halfDepth - charger.radius;
+  const bounds = state.bounds ?? arenaConfig;
+  const limitX = bounds.halfWidth - charger.radius;
+  const limitZ = bounds.halfDepth - charger.radius;
   const xEdge = Math.abs(dx) > roundoff ? (Math.sign(dx) * limitX - from.x) / dx : Infinity;
   const zEdge = Math.abs(dz) > roundoff ? (Math.sign(dz) * limitZ - from.z) / dz : Infinity;
   const run = Math.min(phase.remaining, travel);
@@ -202,7 +203,7 @@ function stepCharger(charger: ChargerEntity, player: GameEntity, dt: number, con
     timedPhase(charger, 'windup', now, trackSeconds);
   } else if (charger.lastSeen) {
     if (phase.kind === 'idle') charger.phase = { kind: 'approach', began: now };
-    advanceToward(charger, charger.lastSeen, obstacles, approachSpeed * pace * dt);
+    advanceToward(charger, charger.lastSeen, obstacles, approachSpeed * pace * dt, context.state.bounds);
   }
 }
 

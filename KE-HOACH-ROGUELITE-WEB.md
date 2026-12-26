@@ -65,7 +65,7 @@ Keneji phải đánh vào hang ổ DomoGon, hạ hắn, đoạt viên đá thờ
 
 ## 4. Nhịp chơi và tiêu chí cho demo
 
-**Bản mốc.** [2B](PHASE-02B.md) đã có bốn phòng thường, một tinh anh, một trạm tiếp tế và Varkha hai giai đoạn. Giữ tuyến này để so sánh từng hệ. [Demo 3A](PHASE-03.md) thay cách khởi đầu và cách nhận sức mạnh. [Trạng thái lượt](SAVE-DESIGN.md) mô tả những gì được giữ qua phòng, qua tầng và xóa khi chơi lại.
+**Bản mốc.** [2B](PHASE-02B.md) đã có bốn phòng thường, một tinh anh, một trạm tiếp tế và Varkha hai giai đoạn. Giữ tuyến này để so sánh từng hệ. [Demo 3A](PHASE-03.md) thay cách khởi đầu và cách nhận sức mạnh. [Đợt #41](docs/3a-lua/README.md) tăng dần số địch trong năm phòng đầu từ 3 lên 8, bổ sung bẫy gai và hai loại quái trên sân rộng hơn. [Trạng thái lượt](SAVE-DESIGN.md) mô tả những gì được giữ qua phòng, qua tầng và xóa khi chơi lại.
 
 **Ngân sách thời gian đề xuất.** Bốn phòng thường × 75 giây, tinh anh 105 giây, trạm nghỉ 45 giây, boss 150 giây. Dành thêm khoảng 90 giây cho chọn hệ, năm lần chọn cổng và chuyển phòng. Tổng khoảng 11 phút 30 giây. Đo lại khi chơi thử, không đặt giới hạn đếm ngược.
 

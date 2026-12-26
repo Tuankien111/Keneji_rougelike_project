@@ -9,6 +9,7 @@ Chọn **Demo 3A** trong bảng Chế độ hoặc mở `?encounter=run3a`. Đư
 - Đồng hồ có sáu phần. Chọn **Điện**, **Gió**, **Băng** hoặc **Lửa** để biến thân. Hai ô dấu hỏi dành cho hệ tương lai.
 - [Bản cập nhật #39](https://github.com/Tuankien111/Keneji_rougelike_project/issues/39) thêm tạo hình giáp góc cạnh. Bấm từng hệ để xem trang bị và chỉ số. Đổi hệ tùy ý rồi nhấn **Sẵn sàng** để vào phòng 1.
 - Gió khởi đầu với A.SPD ×1,2. Thu nhiều lông chỉ hất mỗi địch một lần. Băng móc bằng găng, dựng dãy tinh thể bằng chuột phải và vào cuồng nộ trong Băng vực. Lửa dùng gậy gây đốt, Điện giữ Mijonia.
+- [Cập nhật #41 và ảnh chơi thử](docs/3a-lua/README.md) mở rộng phòng 1–5, thêm bẫy gai, Khiên Thép và Phóng Mìn. Băng móc xa hơn, búa Điện có sét phân nhánh. Lửa gọi hai đợt mưa tên bằng chuột phải, giữ trái để đốt quanh người rồi thả cho sóng quét toàn sân.
 - Varkha ngủ đông ở 50% HP. Bạn có 5 giây để phá ba trứng trước khi quái nở.
 - **Bảng test** cho chỉnh chỉ số ngay trước hoặc trong trận. **Dọn quái** gây 9.999 sát thương trong phòng để thử hai cổng. Chọn một nâng cấp sau mỗi phòng 1–5, vào trạm tiếp tế rồi đánh Varkha.
 - Nhấn `R` để trở về đồng hồ. Sức mạnh và chỉnh sửa chỉ có hiệu lực trong lượt.

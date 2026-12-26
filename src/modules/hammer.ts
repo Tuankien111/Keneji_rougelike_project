@@ -28,8 +28,9 @@ const fieldStunSeconds = 0.35;
 const slowableKinds: ReadonlySet<string> = new Set(['target', 'charger', 'shooter', 'boss', 'rift']);
 
 function launchHammer(player: PlayerEntity, aim: GroundPoint, { state }: GameContext) {
-  const x = Math.max(-arenaConfig.halfWidth, Math.min(arenaConfig.halfWidth, aim.x)) - player.position.x;
-  const z = Math.max(-arenaConfig.halfDepth, Math.min(arenaConfig.halfDepth, aim.z)) - player.position.z;
+  const bounds = state.bounds ?? arenaConfig;
+  const x = Math.max(-bounds.halfWidth, Math.min(bounds.halfWidth, aim.x)) - player.position.x;
+  const z = Math.max(-bounds.halfDepth, Math.min(bounds.halfDepth, aim.z)) - player.position.z;
   const distance = Math.hypot(x, z);
   if (!Number.isFinite(distance) || distance < 0.001) return;
   const reach = Math.min(1, throwRange / distance);

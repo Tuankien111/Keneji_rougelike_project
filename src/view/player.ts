@@ -10,6 +10,7 @@ import type { PlayerEntity } from '../modules/player';
 import type { EntityView } from './entities';
 import { createHammerArc } from './hammer-arc';
 import { combatMotion, playerHurt } from './impact';
+import { lightning } from './lightning';
 import { createKeneji } from './keneji';
 import { createSpecialPlayerEffects } from './special';
 
@@ -89,6 +90,7 @@ export function createPlayerView(player: PlayerEntity): EntityView {
   if (spells) root.add(spells.root);
   const trail = new Group();
   const hammerArc = createHammerArc();
+  const bolts = !player.caster && !wings ? lightning(stance) : undefined;
   const special = createSpecialPlayerEffects();
   root.add(stance, trail, special.root);
   stance.add(keneji.root, hammerArc.mesh);
@@ -211,6 +213,15 @@ export function createPlayerView(player: PlayerEntity): EntityView {
         }
       }
       head.set(pose[0], pose[1] + (still || melee || dashing || flying ? 0 : stride * 0.036), pose[2]);
+      if (bolts) {
+        const age = melee ? state.tick - melee.startTick - melee.profile.impactTick : -100;
+        const slam = melee?.kind === 3 || melee?.kind === 'dash-strike';
+        const strike = age >= -1 && age <= 8;
+        if (strike && slam) bolts.root.position.set(0,0.14,melee.kind === 3 ? 1.86 : 0.93);
+        else bolts.root.position.copy(head);
+        bolts.flash(still ? 0 : state.timeSeconds, strike && slam ? 4.4 : 0,
+          strike ? (slam ? 1.85 : 1.04) : 0.76, strike ? Math.min(1,(9-age)/5) : flying || player.primaryHeld ? 0.8 : 0);
+      }
       const hook = player.caster?.hook;
       if (hook && !dashing) stance.rotation.y = hook.facing - player.facing;
       keneji.pose(head, pose[3], pose[4], pose[5], still || wings ? 0 : stride, hasHammer && !flying, 0,
@@ -220,6 +231,7 @@ export function createPlayerView(player: PlayerEntity): EntityView {
       spells?.dispose();
       wings?.dispose();
       keneji.dispose();
+      bolts?.dispose();
       hammerArc.dispose();
       special.dispose();
       for (const geometry of geometries) geometry.dispose();

@@ -11,6 +11,7 @@ export function createArenaCamera(canvas: HTMLCanvasElement) {
   const cursor = new Vector2();
   const intersection = new Vector3();
   let aspect = 1;
+  let bounds = arenaConfig;
 
   function updateCamera() {
     const azimuth = MathUtils.degToRad(settings.azimuth);
@@ -22,7 +23,7 @@ export function createArenaCamera(canvas: HTMLCanvasElement) {
     camera.lookAt(0, 0, 0);
     camera.updateMatrixWorld();
 
-    const { halfWidth, halfDepth } = arenaConfig;
+    const { halfWidth, halfDepth } = bounds;
     const cos = Math.abs(Math.cos(azimuth));
     const sin = Math.abs(Math.sin(azimuth));
     const spanX = halfWidth * cos + halfDepth * sin + 1.55;
@@ -40,6 +41,10 @@ export function createArenaCamera(canvas: HTMLCanvasElement) {
 
   return {
     camera,
+    setBounds(next = arenaConfig) {
+      bounds = next;
+      updateCamera();
+    },
     resize(width: number, height: number) {
       aspect = width / height;
       updateCamera();
@@ -62,7 +67,7 @@ export function createArenaCamera(canvas: HTMLCanvasElement) {
       raycaster.setFromCamera(cursor, camera);
       if (!raycaster.ray.intersectPlane(ground, intersection)) return null;
       const { x, z } = intersection;
-      if (Math.abs(x) > arenaConfig.halfWidth || Math.abs(z) > arenaConfig.halfDepth) return null;
+      if (Math.abs(x) > bounds.halfWidth || Math.abs(z) > bounds.halfDepth) return null;
       return { x, z };
     },
   };

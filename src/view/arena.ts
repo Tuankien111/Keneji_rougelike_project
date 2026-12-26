@@ -3,7 +3,7 @@ import {
   MeshStandardMaterial, PlaneGeometry, RingGeometry, SRGBColorSpace,
 } from 'three';
 import type { Material, Scene } from 'three';
-import { arenaConfig } from '../game/config';
+import { arenaConfig, districtConfig } from '../game/config';
 
 function seededRandom() {
   let seed = 129733;
@@ -81,7 +81,7 @@ function makeAsphalt(width: number, depth: number) {
 }
 
 export function buildArena(scene: Scene, district = false) {
-  const { halfWidth, halfDepth, spawn } = arenaConfig;
+  const { halfWidth, halfDepth, spawn } = district ? districtConfig : arenaConfig;
   const width = halfWidth * 2;
   const depth = halfDepth * 2;
   const structure = new Group();

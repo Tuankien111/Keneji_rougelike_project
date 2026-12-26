@@ -1,3 +1,4 @@
+import { arenaConfig, districtConfig } from '../game/config';
 import { casting, createCaster } from './casting';
 import { createWing, windSimulation } from './wind';
 import { getBoss } from '../game/boss';
@@ -7,7 +8,8 @@ import type { RoomStats, RunSnapshot } from '../game/run';
 import { ensureCombatHealth, getCombatHealth } from '../game/combat';
 import type { GameCommand, GameEntity, GameState, GroundPoint } from '../game/contracts';
 import { createRiftModule, spawnRift } from './rift-enemy';
-import { roomLayout } from './run-rooms';
+import { spawnTraps, trapModule } from './traps';
+import { districtLayout, roomLayout } from './run-rooms';
 import { createShooterSimulation, spawnShooter } from '../game/shooter';
 import { createShooterProjectileView, createShooterView } from '../view/shooter';
 import { attacksModule } from './attacks';
@@ -83,7 +85,9 @@ export function createRunCombat(getLoadout: () => RunLoadout, hatchRandom = Math
       reset({ state }) {
         const { room, reward, route, hp, maxHp, maxEnergy, dashCapacity, thunderRank, phase, hero } = getLoadout();
         inFinalRoom = room === 6;
-        layout = phase === 'rest' ? { obstacles: [], chargers: [], shooters: [] } : roomLayout(room, reward, route);
+        state.bounds = hero && !inFinalRoom ? districtConfig : arenaConfig;
+        layout = phase === 'rest' ? { obstacles: [], chargers: [], shooters: [] } : (hero ? districtLayout : roomLayout)(room, reward, route);
+        if (hero && !inFinalRoom && phase !== 'rest') spawnTraps(state, room);
         outcome = 'fighting';
         ticks = 0;
         enemies = [];
@@ -156,6 +160,7 @@ export function createRunCombat(getLoadout: () => RunLoadout, hatchRandom = Math
         else if ((inFinalRoom && boss.result() === 'victory') || (remaining() === 0 && !hasShooterProjectiles(state))) {
           // Downed chargers can cover the gate apertures while the scene is paused.
           if (!inFinalRoom) for (const enemy of enemies) state.entities.delete(enemy.id);
+          for (const entity of state.entities.values()) if (entity.kind === 'trap') state.entities.delete(entity.id);
           outcome = 'cleared';
         }
       },
@@ -169,7 +174,7 @@ export function createRunCombat(getLoadout: () => RunLoadout, hatchRandom = Math
       simulation: createShooterSimulation(getPlayer),
       views: { shooter: createShooterView, projectile: createShooterProjectileView },
     },
-    finalRoom,
+    trapModule(remaining), finalRoom,
   ].map(whileFighting);
   return {
     boss, modules: [...modules, endDetector], result: () => outcome, remaining,

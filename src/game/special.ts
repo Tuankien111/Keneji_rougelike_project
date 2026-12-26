@@ -33,18 +33,18 @@ export interface SpecialLanding extends GameEntity {
   readonly createdAt: number;
 }
 
-function clampedAimOffset({ position, radius }: Pick<GameEntity, 'position' | 'radius'>, aim: GroundPoint) {
-  const limitX = arenaConfig.halfWidth - radius;
-  const limitZ = arenaConfig.halfDepth - radius;
+function clampedAimOffset({ position, radius }: Pick<GameEntity, 'position' | 'radius'>, aim: GroundPoint, bounds = arenaConfig) {
+  const limitX = bounds.halfWidth - radius;
+  const limitZ = bounds.halfDepth - radius;
   const x = Math.max(-limitX, Math.min(limitX, aim.x)) - position.x;
   const z = Math.max(-limitZ, Math.min(limitZ, aim.z)) - position.z;
   return { x, z, distance: Math.hypot(x, z) };
 }
 
 export function getSpecialTrajectory(player: Pick<GameEntity, 'position' | 'radius'>, aim: GroundPoint,
-  obstacles: readonly ObstacleEntity[]) {
+  obstacles: readonly ObstacleEntity[], bounds = arenaConfig) {
   const { position, radius } = player;
-  const { x, z, distance: aimedDistance } = clampedAimOffset(player, aim);
+  const { x, z, distance: aimedDistance } = clampedAimOffset(player, aim, bounds);
   if (!Number.isFinite(aimedDistance) || aimedDistance < minimumFlightDistance) return null;
   const reach = Math.min(1, specialConfig.range / aimedDistance);
   const target = { x: position.x + x * reach, z: position.z + z * reach };
@@ -58,11 +58,11 @@ export type SpecialAimStatus = 'no-energy' | 'no-aim' | 'blocked' | 'ready';
 
 /** One decision shared by the landing preview, the HUD prompt and the release. */
 export function getSpecialAim(player: Pick<GameEntity, 'position' | 'radius'> & { readonly energy: number },
-  aim: GroundPoint | null, obstacles: readonly ObstacleEntity[]):
+  aim: GroundPoint | null, obstacles: readonly ObstacleEntity[], bounds = arenaConfig):
   { status: Exclude<SpecialAimStatus, 'ready'>; trajectory: null } | { status: 'ready'; trajectory: SpecialTrajectory } {
   if (player.energy < specialConfig.cost) return { status: 'no-energy', trajectory: null };
   // An aim resting on Keneji gives no direction, so it counts as a missing aim rather than a blocked path.
-  if (!aim || !(clampedAimOffset(player, aim).distance >= minimumFlightDistance)) return { status: 'no-aim', trajectory: null };
-  const trajectory = getSpecialTrajectory(player, aim, obstacles);
+  if (!aim || !(clampedAimOffset(player, aim, bounds).distance >= minimumFlightDistance)) return { status: 'no-aim', trajectory: null };
+  const trajectory = getSpecialTrajectory(player, aim, obstacles, bounds);
   return trajectory ? { status: 'ready', trajectory } : { status: 'blocked', trajectory: null };
 }

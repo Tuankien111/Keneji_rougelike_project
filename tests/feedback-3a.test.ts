@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { districtConfig } from '../src/game/config';
 import { bossMaxHp, getBoss } from '../src/game/boss';
 import { ensureCombatHealth, getCombatHealth } from '../src/game/combat';
 import type { Attack, GameEntity } from '../src/game/contracts';
@@ -131,7 +132,7 @@ test('Lửa · đạn nhẹ, hồi Mana khi trúng, làm mới đốt không ch�
   const next = c.burns.get(target)!.next;
   secondary();
   secondary();
-  assert.equal(p.energy, 31);
+  assert.equal(p.energy, 28);
   assert.equal(c.burns.get(target)!.next, next);
   assert.equal(c.burns.size, 1);
   step(30);
@@ -141,19 +142,78 @@ test('Lửa · đạn nhẹ, hồi Mana khi trúng, làm mới đốt không ch�
   assert.equal(p.energy, 31);
 });
 
-test('Lửa · giữ 1,25 giây, chỉ tiêu 30 Mana một lần, đốt mạnh có hạn, hồi 7 giây', () => {
-  const { p, c, target, sim, step, press, attacks } = practice('fire');
-  press();
-  step(75);
-  assert.equal(p.energy, 100);
+test('Băng · cú móc quét trúng mục tiêu ở 2,9 m', () => {
+  const { target, step, tap } = practice('ice');
+  target.position = { x: 0, z: -2.9 };
+  tap();
+  step(15);
+  assert.equal(getCombatHealth(target)!.hp, 170);
+});
+
+test('Lửa · mưa tên khóa tâm, hai lần trúng cách nhau 48 bước, không thể gọi liên tục', () => {
+  const { p, sim, step, secondary, attacks } = practice('fire');
+  const center = { x: 0, z: -1.5 };
+  secondary(center);
+  p.position = { x: -7, z: 0 };
+  sim.setAim({ x: 10, z: -5 });
+  secondary({ x: 10, z: -5 });
+  const arrows = () => attacks.filter(a => a.id.startsWith('rain:'));
+  step(23);
+  assert.equal(arrows().length, 0);
   step();
+  assert.equal(arrows().length, 1);
+  step(47);
+  assert.equal(arrows().length, 1);
+  step();
+  assert.equal(arrows().length, 2);
+  assert.equal(p.energy, 91);
+  assert.ok(arrows().every(a => a.area.shape === 'circle' && a.area.center.z === center.z && a.area.center.x === center.x));
+  step(60);
+  assert.equal(arrows().length, 2);
+});
+
+test('Lửa · vòng đốt theo người, trả 30 Mana một lần, tự quét sau 4 giây, hồi 7 giây', () => {
+  const { p, c, target, sim, step, press, attacks } = practice('fire');
+  p.position = { x: -8, z: 0 };
+  press();
+  step(30);
+  assert.equal(c.ring, true);
   assert.equal(p.energy, 70);
+  assert.equal(c.burns.size, 0);
+  p.position = { x: 0, z: 0 };
+  step(210);
+  assert.equal(p.energy, 70);
+  assert.equal(c.burns.size, 1);
+  assert.ok(getCombatHealth(target)!.hp < 200);
+  assert.equal(c.wave, null);
+  step();
+  assert.equal(c.ring, false);
   assert.equal(c.ultimate, sim.state.tick + 420);
   step();
   assert.equal(c.burns.get(target)?.strongUntil, sim.state.tick + 300);
   press();
   step(80);
-  assert.equal(attacks.filter(a => a.id.startsWith('sun:')).length, 1);
+  assert.equal(c.ring, false);
+  assert.equal(attacks.filter(a => a.id.startsWith('wave:')).length, 1);
+});
+
+test('Lửa · thả sớm phát sóng từ vị trí thả tới góc đối diện, chỉ trúng một lần', () => {
+  const { p, c, target, sim, step, press, attacks } = practice('fire');
+  sim.state.bounds = districtConfig;
+  target.position = { x: 16, z: 12 };
+  press();
+  step(30);
+  p.position = { x: -16, z: -12 };
+  sim.dispatch({ type: 'primary', phase: 'released', gesture: 'hold', aim: null });
+  step();
+  assert.deepEqual(c.wave?.center, p.position);
+  assert.equal(c.ultimate, sim.state.tick + 420);
+  step(65);
+  assert.equal(getCombatHealth(target)!.hp, 200);
+  step(45);
+  assert.equal(attacks.filter(a => a.id.startsWith('wave:')).length, 1);
+  assert.equal(c.wave, null);
+  assert.equal(p.energy, 73);
 });
 
 for (const destroyed of [0, 1, 3]) {

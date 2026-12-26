@@ -4,6 +4,8 @@ import type { GameState } from '../game/contracts';
 import type { RiftEnemy } from '../modules/rift-enemy';
 import type { Shooter } from '../game/shooter';
 import type { ChargerEntity } from '../modules/charger';
+import { getPlayer } from '../modules/player';
+import type { SpikeTrap } from '../modules/traps';
 import type { PlayerEntity } from '../modules/player';
 import { playerHurt } from './impact';
 
@@ -60,6 +62,10 @@ export function getWarning(state: GameState, extra?: CombatWarning) {
     } else if (enemy.kind === 'shooter') {
       const { phase } = enemy as Shooter;
       if (phase === 'aiming' || phase === 'locked' || phase === 'volley') candidate = shooterWarnings[phase];
+    } else if (enemy.kind === 'trap' && (enemy as SpikeTrap).warning) {
+      const p = getPlayer(state);
+      if (p && Math.hypot(p.position.x - enemy.position.x, p.position.z - enemy.position.z) <= enemy.radius + p.radius)
+        candidate = { text: 'Rời bẫy gai!', phase: 'locked' };
     } else if (enemy.kind === 'rift') {
       const { strike } = enemy as RiftEnemy;
       if (strike) candidate = { text: strike.warning, phase: strike.armored ? 'locked' : 'preparing' };

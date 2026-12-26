@@ -2,6 +2,7 @@ import { CircleGeometry, Group, Mesh, MeshBasicMaterial, RingGeometry } from 'th
 import type { GameEntity } from '../game/contracts';
 import type { ElectricFieldEntity, HammerEntity } from '../game/hammer';
 import type { EntityView } from './entities';
+import { lightning } from './lightning';
 import { createMjolnir } from './keneji';
 
 export function createHammerView(entity: Readonly<GameEntity>): EntityView {
@@ -9,16 +10,19 @@ export function createHammerView(entity: Readonly<GameEntity>): EntityView {
   const root = new Group();
   const model = createMjolnir();
   root.add(model.root);
+  const bolts = lightning(root);
 
   return {
     root,
     update(_entity, { timeSeconds }) {
       const grounded = hammer.phase === 'grounded';
       const elapsed = timeSeconds - hammer.phaseStartedAt;
+      bolts.root.position.y = grounded ? 0.12 : 1;
+      bolts.flash(timeSeconds, grounded ? 3.8 : 0, grounded ? 1.4 : 0.76, grounded ? Math.max(0,1-elapsed*4) : 1);
       model.root.position.y = grounded ? 0.29 : 1.12;
       model.root.rotation.x = grounded ? -Math.PI / 2 : -Math.PI / 2 + elapsed * 16;
     },
-    dispose: model.dispose,
+    dispose() { bolts.dispose(); model.dispose(); },
   };
 }
 
