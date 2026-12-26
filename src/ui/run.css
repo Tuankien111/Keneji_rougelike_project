@@ -44,3 +44,33 @@
   .stage[data-mode='run'] .viewport { height: clamp(360px, calc(100vh - 247px), 800px); }
   .stage[data-mode='run'] .boss-hud:not([hidden]) ~ .viewport { height: clamp(340px, calc(100vh - 305px), 800px); }
 }
+
+#run-time {
+  border-left: 1px solid #607974;
+  padding-left: 12px;
+  color: #b6e9e2;
+  font-variant-numeric: tabular-nums;
+}
+[data-journey] .overlay { overflow: auto; justify-content: safe center; }
+[data-journey] .overlay p { white-space: pre-line; line-height: 1.5; }
+[data-journey] .overlay[data-phase='victory'] { background: radial-gradient(ellipse, #142e31f5, #091014ce); }
+[data-journey] .overlay[data-phase='victory'] h2 { color: #ffdb9e; }
+[data-journey] .overlay[data-phase='defeat'] h2 { color: #ffab95; }
+#run-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: min(420px, 100%);
+  margin: 0 0 20px;
+  padding: 10px 0;
+  border-block: 1px solid #89b1aa66;
+  background: #09181dc2;
+  font-variant-numeric: tabular-nums;
+}
+#run-summary div + div { border-left: 1px solid #89b1aa44; }
+#run-summary dt { color: #b3cecf; font-size: 0.78rem; }
+#run-summary dd { margin: 3px 0 0; font-size: 1.25rem; font-weight: 650; }
+@media (max-height: 700px), (max-width: 760px) {
+  [data-journey] .overlay { padding: 10px; font-size: 0.89rem; }
+  [data-journey] .overlay p, #run-summary { margin-bottom: 10px; }
+  #run-summary { padding: 5px 0; }
+}

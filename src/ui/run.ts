@@ -1,3 +1,4 @@
+import { simulationConfig } from '../game/config';
 import { playerMaxHp } from '../game/combat';
 import { thunderUpgrades } from '../game/run';
 import type { RunSnapshot } from '../game/run';
@@ -7,6 +8,12 @@ const rewards = {
   vitality: { name: 'Sinh lực', effect: '+25 HP hiện tại và tối đa', enemies: '2 Húc Giáp · 1 Gai Nhãn' },
   thunder: { name: 'Bước sấm', effect: '3 lượt Dash · HP giữ nguyên khi vào phòng', enemies: '1 Húc Giáp · 2 Gai Nhãn' },
 };
+
+export function runTime(snapshot: RunSnapshot, tick: number) {
+  const ticks = (snapshot.combatTicks ?? 0) + (snapshot.phase === 'fighting' ? tick : 0);
+  const seconds = Math.floor(ticks * simulationConfig.stepSeconds);
+  return [Math.floor(seconds / 60), seconds % 60].map(n => String(n).padStart(2, '0')).join(':');
+}
 
 function runRoomTitle({ room, route }: RunSnapshot) {
   return `Phòng ${room}/${route === undefined ? 2 : 6} · ${roomName(room, route)}`;
@@ -74,8 +81,16 @@ export function runOverlay(snapshot: RunSnapshot) {
       primary: `Bắt đầu phòng ${room}`,
     };
   }
+  if (route !== undefined) {
+    const result = phase === 'victory' ? 'Đã hạ Varkha' : 'Dừng ở ' + roomName(room, route);
+    return {
+      title: phase === 'victory' ? 'Hoàn thành Hành trình 2B' : 'Keneji đã gục',
+      detail: `${result} · ${Math.ceil(hp)}/${maxHp} HP\nThưởng · ${describeReward(snapshot)}`,
+      primary: 'Chơi lại từ đầu',
+    };
+  }
   return {
-    title: phase === 'victory' ? `Hoàn thành Hành trình ${route === undefined ? '2A' : '2B'}` : 'Keneji đã gục',
+    title: phase === 'victory' ? 'Hoàn thành Hành trình 2A' : 'Keneji đã gục',
     detail: `${runRoomTitle(snapshot)} · ${Math.ceil(hp)}/${maxHp} HP. Thưởng · ${describeReward(snapshot)}.`,
     primary: 'Chơi lại từ đầu',
   };
@@ -92,15 +107,33 @@ export function mountRunHud(stage: HTMLElement, journey = false) {
   stage.dataset.mode = 'run';
   stage.setAttribute('aria-label', name + ' 3D');
   stage.querySelector<HTMLElement>('.run-hud')!.hidden = false;
+  const timer = stage.querySelector<HTMLElement>('#run-time')!;
+  const summary = stage.querySelector<HTMLElement>('#run-summary')!;
+  const rooms = summary.querySelector<HTMLElement>('#summary-rooms')!;
+  const kills = summary.querySelector<HTMLElement>('#summary-kills')!;
+  const time = summary.querySelector<HTMLElement>('#summary-time')!;
+  timer.hidden = !journey;
+  stage.toggleAttribute('data-journey', journey);
   const room = stage.querySelector<HTMLElement>('#run-room')!;
   const reward = stage.querySelector<HTMLElement>('#run-reward')!;
   const progress = stage.querySelector<HTMLElement>('#run-progress')!;
 
   return {
-    update(snapshot: RunSnapshot, remaining: number) {
+    update(snapshot: RunSnapshot, remaining: number, tick: number) {
       const roomText = snapshot.phase === 'rest' ? 'Trạm tiếp tế' : runRoomTitle(snapshot);
       const rewardText = `Thưởng · ${describeReward(snapshot)}`;
       const cleared = snapshot.phase === 'victory' || snapshot.phase === 'choice' || snapshot.phase === 'rest' ? snapshot.room : snapshot.room - 1;
+      if (journey) {
+        const clock = runTime(snapshot, tick);
+        if (timer.textContent !== clock) timer.textContent = clock;
+        const show = snapshot.phase === 'rest' || snapshot.phase === 'victory' || snapshot.phase === 'defeat';
+        if (show && summary.hidden) {
+          rooms.textContent = cleared + '/6';
+          kills.textContent = String(snapshot.kills);
+          time.textContent = clock;
+        }
+        if (summary.hidden === show) summary.hidden = !show;
+      }
       const progressText = snapshot.phase === 'fighting'
         ? remaining ? `Còn ${remaining} quái` : 'Chờ đạn tan'
         : `Đã dọn ${cleared}/${journey ? 6 : 2} phòng`;

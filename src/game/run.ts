@@ -4,11 +4,15 @@ export type RunRoom = 1 | 2 | 3 | 4 | 5 | 6;
 export type RunReward = 'vitality' | 'thunder';
 type RunPhase = 'intro' | 'fighting' | 'choice' | 'rest' | 'victory' | 'defeat';
 
+export type RoomStats = Readonly<{ ticks: number; kills: number }>;
+
 export type RunSnapshot = Readonly<{
   room: RunRoom;
   route?: number;
   thunderRank?: number;
   recoveredHp?: number;
+  combatTicks?: number;
+  kills?: number;
   phase: RunPhase;
   reward: RunReward | null;
   hp: number;
@@ -34,7 +38,7 @@ export function nextRoom(room: RunRoom): RunRoom {
 function startRun(choiceId: number, route?: number): RunSnapshot {
   return Object.freeze({
     room: 1,
-    ...(route === undefined ? {} : { route, thunderRank: 0 }),
+    ...(route === undefined ? {} : { route, thunderRank: 0, combatTicks: 0, kills: 0 }),
     phase: 'intro',
     reward: null,
     hp: playerMaxHp,
@@ -58,10 +62,18 @@ export function createRun(mode: '2a' | '2b' = '2a', random = Math.random) {
       current = Object.freeze({ ...current, phase: 'fighting' });
       return true;
     },
-    finish(result: 'cleared' | 'defeat', hp: number): boolean {
+    finish(result: 'cleared' | 'defeat', hp: number, stats: RoomStats = { ticks: 0, kills: 0 }): boolean {
       if (current.phase !== 'fighting' || (result !== 'cleared' && result !== 'defeat')) return false;
       if (!Number.isFinite(hp) || hp < 0 || hp > current.maxHp) return false;
 
+      if (mode === '2b') {
+        if (![stats.ticks, stats.kills].every(value => Number.isSafeInteger(value) && value >= 0)) return false;
+        current = Object.freeze({
+          ...current,
+          combatTicks: current.combatTicks! + stats.ticks,
+          kills: current.kills! + stats.kills,
+        });
+      }
       const cleared = result === 'cleared' && hp > 0;
       if (cleared && mode === '2b' && current.room === 5) {
         const recoveredHp = Math.min(current.maxHp - hp, Math.round(current.maxHp * 0.3));

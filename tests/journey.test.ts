@@ -5,7 +5,28 @@ import { getBoss } from '../src/game/boss';
 import { createSimulation } from '../src/game/simulation';
 import { getPlayer } from '../src/modules/player';
 import { createRunCombat } from '../src/modules/run-combat';
+import { runTime } from '../src/ui/run';
 import { createRun } from '../src/game/run';
+
+test('2B · thời gian và số quái chỉ cộng một lần mỗi phòng, kể cả khi thua', () => {
+  const run = createRun('2b');
+  assert.equal(runTime(run.status(), 90), '00:00');
+  run.begin();
+  assert.equal(runTime(run.status(), 3599), '00:59');
+  assert.equal(run.finish('cleared', 75, { ticks: -1, kills: 2 }), false);
+  assert.ok(run.finish('cleared', 75, { ticks: 3600, kills: 2 }));
+  assert.equal(run.finish('cleared', 75, { ticks: 3600, kills: 2 }), false);
+  assert.equal(runTime(run.status(), 3600), '01:00');
+  assert.ok(run.choose('thunder', run.status().choiceId));
+  run.begin();
+  assert.equal(runTime(run.status(), 120), '01:02');
+  assert.ok(run.finish('defeat', 0, { ticks: 123, kills: 1 }));
+  assert.equal(runTime(run.status(), 125), '01:02');
+  assert.equal(run.status().kills, 3);
+  run.reset();
+  assert.equal(run.status().kills, 0);
+  assert.equal(run.status().combatTicks, 0);
+});
 
 test('2B · bốn cổng độc lập, HP xuyên phòng, nghỉ sau phòng năm và xóa thưởng khi chơi lại', () => {
   const run = createRun('2b', () => 0);
@@ -79,7 +100,10 @@ test('2B · cả 16 tổ hợp cổng, thưởng, đội tinh anh và hồi ph�
       hit();
       assert.equal(combat.result(), 'cleared');
       assert.ok([...sim.state.entities.values()].every(entity => entity.kind !== 'charger'));
-      assert.ok(run.finish('cleared', hp.hp - 1));
+      const stats = combat.stats();
+      sim.step();
+      assert.deepEqual(combat.stats(), stats);
+      assert.ok(run.finish('cleared', hp.hp - 1, stats));
       if (room < 5) {
         const thunder = path & (1 << (room - 1));
         assert.ok(run.choose(thunder ? 'thunder' : 'vitality', run.status().choiceId));
@@ -87,6 +111,7 @@ test('2B · cả 16 tổ hợp cổng, thưởng, đội tinh anh và hồi ph�
       }
     }
     assert.equal(run.status().phase, 'rest');
+    assert.equal(run.status().kills, 18);
     assert.equal(run.status().recoveredHp, 5);
     sim.reset();
     assert.equal(combat.remaining(), 0);

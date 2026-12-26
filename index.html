@@ -26,12 +26,18 @@
             <h2 id="run-room"></h2>
             <span id="run-reward"></span>
             <span id="run-progress"></span>
+            <span id="run-time" role="timer" aria-label="Thời gian chiến đấu" hidden></span>
           </section>
           <div class="viewport" id="viewport">
             <canvas id="arena" tabindex="0" aria-label="Mặt sân 3D"></canvas>
             <div class="overlay" id="pause-overlay" hidden>
               <h2 id="overlay-title">Sân đang tạm dừng</h2>
               <p id="overlay-detail">Chọn tiếp tục để quay lại sân.</p>
+              <dl id="run-summary" hidden>
+                <div><dt>Phòng đã dọn</dt><dd id="summary-rooms"></dd></div>
+                <div><dt>Quái đã hạ</dt><dd id="summary-kills"></dd></div>
+                <div><dt>Chiến đấu</dt><dd id="summary-time"></dd></div>
+              </dl>
               <div class="overlay-actions">
                 <button class="primary-button" id="resume" type="button">Tiếp tục</button>
                 <button class="secondary-button" id="replay-wave" type="button" hidden>Chơi lại đợt</button>
