@@ -3,14 +3,14 @@ import type { createRun } from '../game/run';
 type RunSnapshot = ReturnType<ReturnType<typeof createRun>['status']>;
 type RunHudSnapshot = Pick<RunSnapshot, 'room' | 'phase' | 'reward'>;
 
-const roomNames = { 1: 'Trạm tiền tiêu', 2: 'Khu phong tỏa', 3: 'Ga đổ nát', 4: 'Đường vành đai', 5: 'Chốt Khe Nứt' };
+import { roomNames } from '../modules/run-rooms';
 const rewards = {
   vitality: { name: 'Sinh lực', effect: '+25 HP hiện tại và tối đa', enemies: '2 Húc Giáp · 1 Gai Nhãn' },
   thunder: { name: 'Bước sấm', effect: '3 lượt Dash · HP giữ nguyên khi vào phòng', enemies: '1 Húc Giáp · 2 Gai Nhãn' },
 };
 
 export function runRoomTitle(room: RunSnapshot['room']) {
-  return `Phòng ${room}/2 · ${roomNames[room]}`;
+  return `Phòng ${room}/2 · ${roomNames[room - 1]}`;
 }
 
 function describeReward(reward: RunSnapshot['reward']) {

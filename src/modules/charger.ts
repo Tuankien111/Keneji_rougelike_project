@@ -217,12 +217,14 @@ export function spawnCharger(state: GameState, { id, position, facing = 0, start
 }
 
 // Wave controllers pass spawnOnReset: false and call spawnCharger with ids from spawns.
-export function createChargerModule(spawns: readonly ChargerSpawn[], { spawnOnReset = true } = {}): ArenaModule {
+export function createChargerModule(source: readonly ChargerSpawn[] | (() => readonly ChargerSpawn[]), { spawnOnReset = true } = {}): ArenaModule {
+  let spawns: readonly ChargerSpawn[] = [];
   const hits: AttackHits = new Map();
   return {
     simulation: {
       reset({ state }) {
         hits.clear();
+        spawns = typeof source === 'function' ? source() : source;
         const player = getPlayer(state);
         if (player) ensureCombatHealth(player, playerMaxHp);
         if (spawnOnReset) for (const spawn of spawns) spawnCharger(state, spawn);
