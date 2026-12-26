@@ -80,7 +80,7 @@ function makeAsphalt(width: number, depth: number) {
   return texture;
 }
 
-export function buildArena(scene: Scene) {
+export function buildArena(scene: Scene, district = false) {
   const { halfWidth, halfDepth, spawn } = arenaConfig;
   const width = halfWidth * 2;
   const depth = halfDepth * 2;
@@ -174,9 +174,11 @@ export function buildArena(scene: Scene) {
     rubble(x + 0.53, z + facing * 1.52);
   }
 
-  façade(-8.7, -halfDepth - 4.25, 3.75);
-  façade(2.2, -halfDepth - 4.3, 2.76);
-  façade(10.2, halfDepth + 4.8, 2.45);
+  if (!district) {
+    façade(-8.7, -halfDepth - 4.25, 3.75);
+    façade(2.2, -halfDepth - 4.3, 2.76);
+    façade(10.2, halfDepth + 4.8, 2.45);
+  }
   rubble(-8.3, halfDepth + 2.45);
   rubble(2.7, halfDepth + 2.55);
   rubble(10.3, -halfDepth - 2.55);

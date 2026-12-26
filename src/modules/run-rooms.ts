@@ -81,7 +81,7 @@ const checkpoint = [
   obstacle('rift-south', { x: 0, z: 6 }, barrierHalf, true),
 ];
 
-function crossingIndex(room: 3 | 4, route = 0) {
+export function crossingIndex(room: 3 | 4, route = 0) {
   const stationFirst = (route & 4) === 0;
   return (room === 3) === stationFirst ? 0 : 1;
 }

@@ -28,6 +28,7 @@ import { mountRunHud, runOverlay, runStatusText } from './ui/run';
 import { buildAimIndicator, buildArena } from './view/arena';
 import { createArenaCamera } from './view/camera';
 import { createCombatHud } from './view/combat-hud';
+import { buildDistrict } from './view/district';
 import { createEntityViews } from './view/entities';
 import { combatMotion, createCombatImpacts } from './view/impact';
 import { createRunGates } from './view/run-gates';
@@ -200,7 +201,8 @@ function initializeArena() {
   const scene = new Scene();
   scene.background = new Color(0x10181a);
   const varkhaArena = isBoss ? buildVarkhaArena(scene, query.get('bong') === 'nhe' ? 1024 : 2048) : undefined;
-  if (!varkhaArena) buildArena(scene);
+  if (!varkhaArena) buildArena(scene, isJourney);
+  const district = isJourney ? buildDistrict(scene) : undefined;
   const aimMarker = buildAimIndicator();
   scene.add(aimMarker);
   const arenaCamera = createArenaCamera(canvas);
@@ -358,6 +360,7 @@ function initializeArena() {
     impact.update(state);
     if (run && runGates) {
       const { room, reward, phase, choiceId } = run.status();
+      district?.update(run.status(), arenaCamera.camera);
       runGates.update({ room, reward, snapshot: run.status(), choiceId: phase === 'choice' ? choiceId : null, camera: arenaCamera.camera,
         reducedMotion: combatMotion?.matches ?? false, timeSeconds: performance.now() / 1000 });
     }

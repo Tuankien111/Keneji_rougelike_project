@@ -9,7 +9,7 @@ import { arenaConfig } from '../game/config';
 type Point = readonly [number, number];
 type XYZ = readonly [number, number, number];
 
-function edgeHeight(min: number, max: number, half: number, slope: number) {
+export function edgeHeight(min: number, max: number, half: number, slope: number) {
   if (min > half) return slope < 0 ? (min - half) / -slope : Infinity;
   if (max < -half) return slope > 0 ? (-half - max) / slope : Infinity;
   return 0;
