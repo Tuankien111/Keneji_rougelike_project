@@ -1,6 +1,6 @@
 # Hướng dẫn chơi Keneji
 
-**Hành trình 2A và 2B chỉ giữ tiến độ trong lượt.** Tải lại trang hoặc đóng game sẽ kết thúc lượt hiện tại. [Kế hoạch chơi đơn ngoại tuyến](SAVE-DESIGN.md) dự kiến giữ nguyên liệu và cấp nâng cấp đã mua khi các tính năng này ra mắt.
+**Hành trình 2A và 2B chỉ giữ tiến độ trong lượt.** Tải lại trang hoặc đóng game sẽ kết thúc lượt hiện tại. [Kế hoạch Phase 3](PHASE-03.md) sẽ thêm bước chọn hệ trước phòng đầu. Hướng dẫn dưới đây mô tả bản đang chơi.
 
 Hướng dẫn này dành cho bản chơi trên máy tính. Xem [README](README.md) để biết cách mở game và tiến độ của từng phần.
 
@@ -183,8 +183,8 @@ Muốn so sánh một đợt cụ thể, mở `?encounter=arena&wave=2` hoặc `
 
 ## Giới hạn bản thử
 
-- Chưa có âm thanh, boon hay nâng cấp Dash và năng lượng vĩnh viễn.
-- Tải lại trang sẽ mở trận từ đầu. Tính năng lưu lâu dài thuộc Phase 3.
+- Chưa có âm thanh và màn chọn hệ.
+- Tải lại trang sẽ mở trận từ đầu. Các nâng cấp mất khi kết thúc lượt.
 - Lượt bay về của Mjölnir và bãi điện không bị vật cản chặn. Bãi điện sát một bức tường có thể chạm quái ở phía bên kia.
 - Thông số quái, sát thương và nhịp đợt vẫn là bản thử. [Số đo và giới hạn kiểm chứng](docs/kiem-tra-28/README.md)
 - Góc camera cuối chờ ảnh tham khảo.

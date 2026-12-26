@@ -1,8 +1,8 @@
 # Keneji — Checklist phát triển game
 
-**Đã tích hợp 7/7 phần của Phase 1.5. Đã có Hành trình 2A và Hành trình 2B với sáu phòng chiến đấu và một trạm tiếp tế.** Mục tiêu của bản demo web là một lượt chơi 10–15 phút trên PC với hai vũ khí, nhiều cách kết hợp boon và phần thưởng tích lũy kể cả khi thua.
+**Hiện tại đã hoàn thành Phase 2B.** Tuyến chơi có sáu phòng chiến đấu và một trạm tiếp tế. [Phase 3](PHASE-03.md) sẽ thêm bốn dạng Keneji và hai cổng ngẫu nhiên sau mỗi phòng chiến đấu còn ải tiếp theo. Sức mạnh chỉ tồn tại trong lượt.
 
-Đánh dấu từng việc khi hoàn thành. Đánh dấu cả phase khi đã kiểm tra được kết quả bàn giao. Các số lượng nội dung sau Phase 1 là mục tiêu dự kiến để cân bằng qua chơi thử.
+Đánh dấu từng việc khi hoàn thành. Đánh dấu cả phase khi đã kiểm tra được kết quả bàn giao. Các mục từ Phase 3 trở đi là kế hoạch, thứ tự có thể điều chỉnh theo phản hồi chơi thử.
 
 ## Từ bản thử chiến đấu đến demo web
 
@@ -55,31 +55,37 @@
   - [x] Thử một phòng mang dấu ấn hậu tận thế với mặt đường nứt, vạch sơn cũ, mảnh vỡ ở rìa sân và dấu tích cổng không gian. Giữ rõ đường đạn, vệt báo đòn và lối né.
   - [x] Nâng cấp tạo hình Keneji, Mjölnir, giáp và chân côn trùng. Phân biệt Húc Giáp và Gai Nhãn qua dáng đứng và động tác chuẩn bị tấn công từ góc nhìn trên cao.
 
-- [ ] **Phase 3 — Tích lũy sức mạnh và mở vũ khí thứ hai**
-  - [ ] Trao tài nguyên sau mỗi lượt có giao chiến, kể cả khi thua. Cho phép mua nâng cấp vĩnh viễn tại căn cứ.
-  - [ ] Mở khóa thần binh thứ hai với cách đánh và giữ khoảng cách khác Mjölnir.
-  - [ ] Tự lưu số dư nguyên liệu và cấp nâng cấp đã mua bằng `localStorage`. Khi có mở khóa vũ khí, lưu thêm mã vũ khí đã mở. Kiểm tra nhận thưởng, mua nâng cấp, thua trận, tải lại và lỗi ghi theo [thiết kế chơi đơn](SAVE-DESIGN.md).
+- [ ] **[Phase 3 — Chọn hệ và xây dựng sức mạnh trong lượt](PHASE-03.md)**
+  - [ ] **3A.01** — Tạo dữ liệu bốn hệ và [trạng thái lượt](SAVE-DESIGN.md). Kiểm tra HP, Mana, DMG, CR, CD, SPD và A.SPD của từng hệ.
+  - [ ] **3A.02** — Mở đồng hồ trước phòng đầu, hiển thị bốn phần bằng nhau. Chọn hệ, chuyển sang thế chiến đấu và trang bị thần binh trước khi dịch chuyển.
+  - [ ] **3A.03** — Dùng Điện làm mốc. Đối chiếu sát thương, chí mạng, tốc độ, Dash, năng lượng 75 và thời gian chờ ném lại búa. Kiểm tra chơi lại đưa về đồng hồ.
+  - [ ] **3B.01** — Khai báo chín nâng cấp và ba độ hiếm. Lọc theo hệ và giới hạn trước khi rút hai nâng cấp khác nhau.
+  - [ ] **3B.02** — Quản lý lượt xuất hiện Rare, Uncommon và danh sách loại trừ từ tầng trước. Thử nhiều tầng bằng dữ liệu kiểm thử.
+  - [ ] **3B.03** — Hiện hai cổng, chỉ nhận một thưởng. Hoàn thành bốn phòng thường và tinh anh có năm lần chọn. Vào trạm và kết thúc lượt không phát sinh lần chọn khác.
+  - [ ] **3B.04** — Kiểm tra bấm liên tiếp, tạm dừng, cập nhật HUD, chuyển phòng và xóa toàn bộ nâng cấp khi chơi lại.
+  - [ ] **3C.01** — Gió lơ lửng, HUD tám lông vũ, bắn theo vòng ngắm và thu về vị trí Keneji.
+  - [ ] **3C.02** — Vận chiêu hình quạt, tự bắn ở giây thứ hai. Kiểm tra đếm lông và chơi tới Varkha mà không cần Mana.
+  - [ ] **3D** — Chốt bộ chiêu Băng, làm cặp găng GalacGuanlet, thử nhịp đánh chậm và khả năng đỡ đòn.
+  - [ ] **3E** — Chốt bộ chiêu Lửa, làm FireStaff, kiểm tra đốt theo % HP và hồi Mana khi đánh trúng.
+  - [ ] **Bàn giao** — Chơi đủ bốn hệ từ đồng hồ đến kết quả, thử thua rồi đổi hệ. Kiểm tra vòng ngắm trên Varkha, tín hiệu báo đòn và các chế độ cũ. Cập nhật hướng dẫn theo bản thực tế.
 
-- [ ] **Phase 4 — Đa dạng lối chơi bằng boon**
-  - [ ] Thử 12 boon thuộc 3 hệ Sét, Gió và Lửa. Mỗi lần nhận thưởng cho người chơi chọn 1 trong 3.
-  - [ ] Bổ sung tương tác nguyên tố và boon hồi năng lượng trong phòng. Mặc định năng lượng vẫn không tự hồi.
-  - [ ] Xác nhận mỗi vũ khí có ít nhất hai lối chơi khác biệt và boon của lượt cũ được xóa khi bắt đầu lượt mới.
+- [ ] **Phase 4 — Nâng cấp riêng theo hệ và nhiều tầng**
+  - [ ] Chốt danh sách nâng cấp bổ sung cho từng thần binh và điều kiện xuất hiện. Kiểm tra cổng luôn có tác dụng cho hệ đang chơi.
+  - [ ] Chuyển tầng, giữ các nâng cấp của lượt, đặt lại giới hạn theo tầng và chặn Rare đã xuất hiện ở tầng liền trước.
+  - [ ] Đo tốc độ dọn phòng và khả năng sống sót từng hệ trên cùng đội hình quái.
 
 - [ ] **Phase 5 — Phát hành demo web**
-  - [ ] Hoàn thiện menu, chọn vũ khí, nâng cấp, cài đặt, hình ảnh và âm thanh.
-  - [ ] Tối ưu tải tài nguyên theo khu vực, nén và lưu đệm tệp. Đo hiệu năng với mục tiêu 60 FPS trên PC mục tiêu.
-  - [ ] Đóng gói bản web chơi đơn kèm tài nguyên trên máy. Ngắt Internet trước khi mở game, chơi thử cả hai vũ khí và mở lại để kiểm tra tiến độ. Đo thời lượng một lượt thắng, hướng tới 10–15 phút.
+  - [ ] Hoàn thiện đồng hồ, cổng thưởng, HUD, cài đặt, hình ảnh, âm thanh và hiệu ứng của boss.
+  - [ ] Tối ưu tải tài nguyên, nén và lưu đệm tệp. Đo hiệu năng với mục tiêu 60 FPS trên PC mục tiêu.
+  - [ ] Đóng gói bản chơi đơn, ngắt Internet trước khi mở game và chơi thử đủ bốn hệ. Hướng tới lượt thắng dài 10–15 phút.
 
 ## Sau demo
 
-- [ ] **Phase 6 — Nhiệm vụ ẩn và biến thể vũ khí**
-  - [ ] Thử một nhiệm vụ ẩn mở khóa biến thể làm thay đổi bộ đòn của vũ khí.
-  - [ ] Thêm boon hiếm và boon đôi. Kiểm tra điều kiện kích hoạt và cân bằng các tổ hợp mạnh.
+- [ ] **Phase 6 — Kết hợp hai hệ**
+  - [ ] Thử một cặp nguyên tố. Xác định cách nhận hệ thứ hai, điều kiện tạo hiệu ứng đặc biệt và giới hạn kích hoạt.
 
 - [ ] **Phase 7 — Mở rộng thế giới và hoàn thiện cốt truyện**
-  - [ ] Mở rộng từng khu vực, nhóm quái, tinh anh và boss. Hướng đến 6 thần binh, mỗi loại có 4 dạng gồm 1 dạng ẩn.
+  - [ ] Mở rộng khu vực, nhóm quái, tinh anh và boss.
   - [ ] Phát triển NPC, hội thoại và hành trình của Keneji từ khi được Thor hồi sinh đến trận chiến với DomoGon để giành lại viên đá thời gian.
 
-**Hạ tầng tùy nhu cầu sau demo.** Cân nhắc backend và PostgreSQL khi cần tài khoản, đồng bộ bản lưu giữa các thiết bị hoặc bảng xếp hạng trực tuyến.
-
-[Kế hoạch tổng thể](KE-HOACH-ROGUELITE-WEB.md) · [Chi tiết Phase 1](PHASE-01-PARTS.md) · [Hướng dẫn chơi](HUONG-DAN-CHOI.md)
+[Kế hoạch tổng thể](KE-HOACH-ROGUELITE-WEB.md) · [Chi tiết Phase 3](PHASE-03.md) · [Hướng dẫn chơi](HUONG-DAN-CHOI.md)

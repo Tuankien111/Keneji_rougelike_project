@@ -2,6 +2,10 @@
 
 Game hành động roguelite 3D trên trình duyệt PC. Keneji dùng Mjölnir để vượt qua những cổng không gian trên Trái Đất sau cuộc xâm lăng.
 
+**[Kế hoạch Phase 3](PHASE-03.md) · Chưa triển khai.** Trước khi vào phòng đầu, mở đồng hồ để chọn Keneji hệ Điện, Băng, Lửa hoặc Gió. Sau mỗi phòng chiến đấu còn ải kế tiếp, chọn một trong hai cổng nâng cấp ngẫu nhiên. Mọi nâng cấp chỉ có hiệu lực trong lượt đó.
+
+Bản chơi hiện tại vẫn là 2B với búa, 70 Mana và bốn lần chọn thưởng. Xem [lộ trình](KE-HOACH-ROGUELITE-WEB.md), [checklist](CHECKLIST-PHASE.md) và [quy tắc giữ trạng thái](SAVE-DESIGN.md).
+
 ## [Hành trình 2B](PHASE-02B.md)
 
 Chọn **Hành trình 2B** hoặc mở `?encounter=run2b` để chơi bốn phòng thường, một trận tinh anh, một trạm tiếp tế và trận Varkha hai pha. [Hướng dẫn cổng và đối thủ](HUONG-DAN-CHOI.md#hành-trình-2b--qua-bốn-cổng-tới-varkha)
@@ -48,7 +52,7 @@ Trong năm lượt đo với bóng mặc định, Chromium chạy ẩn trên Int
 
 Chọn **Hành trình 2A** trong bảng **Chế độ** ở bất kỳ trang nào hoặc mở `?encounter=run`. Dọn **Trạm tiền tiêu**, chọn **Sinh lực** hoặc **Bước sấm**, rồi bắt đầu phòng **Khu phong tỏa** ngay trên trang đó. Thanh trên sân hiện phòng, thưởng và tiến độ. HUD dưới sân hiện HP hiện tại/tối đa, từng lượt Dash và năng lượng. Khi đang đấu, `Esc` tạm dừng hoặc tiếp tục. Mất tiêu điểm tự dừng và bạn chủ động tiếp tục khi quay lại. `R` hoặc **Lượt mới** quay về màn giới thiệu phòng 1 với chỉ số ban đầu. Xem [hướng dẫn chơi Hành trình](HUONG-DAN-CHOI.md#hành-trình-2a--qua-hai-phòng) và [kế hoạch Phase 2A](PHASE-02A.md).
 
-Lượt chơi chỉ tồn tại trong bộ nhớ. Tự lưu nguyên liệu và nâng cấp vĩnh viễn thuộc [Phase 3](SAVE-DESIGN.md).
+Lượt chơi chỉ tồn tại trong bộ nhớ. Khi chơi lại, Keneji trở về chỉ số khởi đầu.
 
 Xem [báo cáo #42 và ảnh HUD](docs/kiem-tra-42/README.md) để tái chạy bản đóng gói trên Chromium. Phase 2B phụ trách mở rộng khu vực, điểm nghỉ và đội hình quái.
 
@@ -102,7 +106,7 @@ Bộ kiểm thử tại mốc bàn giao Phase 1.5 có 50 ca. `tests/aim.test.ts`
 
 Để thêm ca, đặt tệp `*.test.ts` trực tiếp trong `tests/`, dùng `node:test`, `node:assert/strict` và import mô-đun TypeScript thật. Gửi lệnh trước tick muốn nhận lệnh rồi gọi `simulation.step()`. Chạy một tệp bằng `node --import tsx --test tests/combat.test.ts`.
 
-Các ca chạy bằng Node chủ yếu xác nhận trạng thái mô phỏng và dữ liệu view. Xem phần kiểm thử Phase 2A bên dưới để thử HUD và thao tác trong Chromium. [Thiết kế bản lưu](SAVE-DESIGN.md) đã được thu gọn theo mục tiêu chơi đơn.
+Các ca chạy bằng Node chủ yếu xác nhận trạng thái mô phỏng và dữ liệu view. Xem phần kiểm thử Phase 2A bên dưới để thử HUD và thao tác trong Chromium. [Thiết kế trạng thái lượt](SAVE-DESIGN.md) đã được cập nhật theo hướng chọn hệ ở Phase 3.
 
 ## Kiểm thử Phase 2A
 
