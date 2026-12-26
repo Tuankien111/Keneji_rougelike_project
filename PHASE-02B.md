@@ -1,6 +1,6 @@
-# Hành trình 2B · Từ tiền tiêu đến Hộ Vệ
+# Hành trình 2B · Từ tiền tiêu đến Varkha
 
-Phạm vi đợt này gồm 2B.01–06. Mỗi lượt có bốn phòng thường, bốn lần chọn cổng và một trận tinh anh. Hạ Hộ Vệ để thắng bản thử. Phòng nghỉ và trận Varkha trong hành trình thuộc các phần sau. Giữ đường dẫn `?encounter=run` để chơi lại bản 2A.
+Mở `?encounter=run2b`. Dọn bốn phòng, chọn cổng sau từng phòng, hạ đội tinh anh và ghé trạm tiếp tế trước trận Varkha hai pha. Giữ đường dẫn `?encounter=run` để chơi lại bản 2A. Xem [hướng dẫn](HUONG-DAN-CHOI.md) và [ảnh cùng báo cáo kiểm thử](docs/kiem-tra-2b/README.md).
 
 ## Kế hoạch 2B.07–12
 
@@ -28,18 +28,18 @@ Ghép theo thứ tự trên. Mỗi nhánh bổ sung kiểm thử riêng. Mục 0
 
 - Giới thiệu từng phòng trước khi giao chiến. HP theo người chơi, sang phòng trả búa về tay, nạp 70 năng lượng và hồi đủ Dash.
 - Mỗi bảng cổng có mã riêng. Nhấn lặp, thao tác từ bảng trước hoặc lượt trước đều bị từ chối. Khi hết quái, chờ đạn biến mất. Nếu Keneji gục cùng lúc vẫn tính thua.
-- Thưởng chỉ tồn tại trong lượt. Chơi lại và tải lại đều về phòng đầu. Đo lại thời lượng sau khi có phòng nghỉ và boss.
+- Thưởng chỉ tồn tại trong lượt. Chơi lại và tải lại đều về phòng đầu. Đo thời lượng chiến đấu qua cả sáu phòng.
 - Kiểm tra kiểu, mô phỏng 60 Hz, build, thao tác cổng trên Chromium và các chế độ đã có.
 
-## Cách chơi bản 2B.01–06
+## Cách chơi toàn khu
 
-Mở `?encounter=run2b` hoặc chọn **Hành trình 2B**. Lượt đi qua Trạm tiền tiêu, Khu phong tỏa, hai sân giữa và Chốt Khe Nứt. Có sáu bố cục tính cả hai biến thể của Khu phong tỏa. Khi bắt đầu lượt, game chọn một trong tám tổ hợp của ba yếu tố gồm nhánh ở phòng hai, hướng xuất hiện và thứ tự Ga đổ nát – Đường vành đai. Cổng hiển thị đúng đội hình của lựa chọn đó. Cả Hộ Vệ lẫn quái đi cùng phải gục mới thắng.
+Mở `?encounter=run2b` hoặc chọn **Hành trình 2B**. Lượt đi qua Trạm tiền tiêu, Khu phong tỏa, hai sân giữa và Chốt Khe Nứt. Năm phòng đầu có sáu bố cục tính cả hai biến thể của Khu phong tỏa. Khi bắt đầu lượt, game chọn một trong tám tổ hợp của ba yếu tố gồm nhánh ở phòng hai, hướng xuất hiện và thứ tự Ga đổ nát – Đường vành đai. Cổng hiển thị đúng đội hình của lựa chọn đó. Hạ cả Hộ Vệ và quái đi cùng để mở trạm. Trạm hồi một lần 30% HP tối đa, giới hạn ở mức đầy. Người chơi tự chọn lúc sang Giao lộ Khe Nứt. Hạ Varkha khi còn HP để thắng toàn khu.
 
 Sinh lực tăng 25 HP mỗi lần. Nhánh sấm lần lượt mở Dash thứ ba, sát thương 32/16 khi ném/thu, khoảng chờ Dash 0,35 giây và sát thương 36/18. Có thể kết hợp hai nhánh theo [hướng dẫn chơi](HUONG-DAN-CHOI.md). Thời gian hồi từng lượt Dash vẫn là 1,5 giây.
 
 ## Kiểm chứng
 
-- `npm run test:types`, `npm test` và `npm run build` đạt. 78 ca Node gồm đủ 16 chuỗi chọn cổng ở bốn lần rẽ. Kiểm tra riêng sát thương hai chiều của Búa sấm II, ngắt đòn, miễn choáng và thua khi đứng yên.
-- Dùng [môi trường Playwright của #42](docs/kiem-tra-42/README.md#tái-hiện). Chạy `node scripts/kiem-tra-cong.mjs` và `node scripts/kiem-tra-hanh-trinh.mjs`. Ca 2B ở 1366×768 chọn Sinh lực, ca 1280×820 chọn nhánh sấm. Bản kiểm tra dùng một đòn dàn dựng để dọn từng phòng, dùng chuột và bàn phím Chromium để kiểm tra cổng, dự báo, HP, số quái, Dash, kết quả và lượt mới.
-- Một phép thử mô phỏng riêng điều khiển bằng di chuyển, Dash, chạm trái và ném/thu búa. Chạy ba chuỗi chọn cổng trên tám lộ trình, thắng 22 lượt, thua hai lượt ở phòng bốn. Điều khiển tự động kiểm tra khả năng đi hết lượt. Độ khó và thời lượng thực tế cần người chơi đánh giá.
-- Phần tiếp theo theo kế hoạch là điểm nghỉ 2B.07.
+- Kiểm tra kiểu, 83 ca Node và đóng gói đạt. Mô phỏng bao gồm đủ 16 tổ hợp cổng, hai pha, HP, nâng cấp, đồng hồ, kết quả và đặt lại.
+- Chromium kiểm tra 2B ở 1366×768 và 1280×820 cùng 2A và năm chế độ khác. Bản kiểm tra giao diện 2B điều khiển thời gian và sát thương. Kiểm tra thêm bản đóng gói chạy ở tốc độ thực.
+- Trong 24 lượt mô phỏng chỉ dùng lệnh chơi, 22 lượt thắng trong 78–84 giây chiến đấu. Hai lượt thua ở phòng bốn. Cần người chơi đánh giá độ khó và nhịp độ. Mốc 10–15 phút thuộc demo Phase 5.
+- Phase 3 dự kiến bổ sung tiến trình qua các lượt và vũ khí thứ hai theo [thiết kế lưu](SAVE-DESIGN.md).

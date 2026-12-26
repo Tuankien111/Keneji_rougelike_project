@@ -51,7 +51,7 @@ export function runOverlay(snapshot: RunSnapshot) {
     const healed = snapshot.recoveredHp ? `Hồi ${Math.round(snapshot.recoveredHp * 10) / 10} HP` : 'Máu đã đầy';
     return {
       title: 'Trạm tiếp tế',
-      detail: `${healed} · ${Math.ceil(hp)}/${maxHp} HP · 70/70 năng lượng\n${describeReward(snapshot)}`,
+      detail: `${healed} · ${Math.ceil(hp)}/${maxHp} HP · 70/70 năng lượng\nThưởng · ${describeReward(snapshot)}`,
       primary: 'Đến Giao lộ Khe Nứt',
     };
   }
@@ -100,7 +100,10 @@ export function mountRunHud(stage: HTMLElement, journey = false) {
   const name = journey ? 'Hành trình 2B' : 'Hành trình 2A';
   document.title = 'Keneji · ' + name;
   document.querySelector<HTMLElement>('#arena-mode')!.textContent = name;
-  if (journey) document.querySelector<HTMLElement>('#run-tip h3')!.textContent = 'Hạ Hộ Vệ, tiếp tế và đấu Varkha';
+  const tipTitle = document.querySelector<HTMLElement>('#run-tip h3')!;
+  const tip = document.querySelector<HTMLElement>('#run-tip p')!;
+  const gateHelp = tip.innerHTML;
+  let lastRoom = 0;
   document.querySelector<HTMLElement>('#training-tip')!.hidden = true;
   document.querySelector<HTMLElement>('#run-tip')!.hidden = false;
   document.querySelector<HTMLElement>('#reset-label')!.textContent = 'Lượt mới';
@@ -124,6 +127,13 @@ export function mountRunHud(stage: HTMLElement, journey = false) {
       const rewardText = `Thưởng · ${describeReward(snapshot)}`;
       const cleared = snapshot.phase === 'victory' || snapshot.phase === 'choice' || snapshot.phase === 'rest' ? snapshot.room : snapshot.room - 1;
       if (journey) {
+        if (snapshot.room !== lastRoom) {
+          lastRoom = snapshot.room;
+          tipTitle.textContent = lastRoom === 6 ? 'Hạ Varkha' : lastRoom === 5 ? 'Mở trạm tiếp tế' : 'Qua bốn cổng';
+          if (lastRoom === 6) tip.textContent = 'Né ngang vệt đỏ, rời vòng tím, Dash qua sóng vàng. Phản công khi lõi mở. Pha 2 có nổ trễ sau cú húc.';
+          else if (lastRoom === 5) tip.textContent = 'Hạ cả Hộ Vệ và quái đi cùng. Trạm hồi tối đa 30% máu trước trận Varkha.';
+          else tip.innerHTML = gateHelp;
+        }
         const clock = runTime(snapshot, tick);
         if (timer.textContent !== clock) timer.textContent = clock;
         const show = snapshot.phase === 'rest' || snapshot.phase === 'victory' || snapshot.phase === 'defeat';
