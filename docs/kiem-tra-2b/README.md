@@ -6,7 +6,7 @@ Chọn **Hành trình 2B** hoặc mở `?encounter=run2b`. Lượt thắng có 1
 
 [Ảnh ba cổng](ba-cong.png) · Phím 2 đổi sang Búa sấm khi đã có ba Dash. Phím 3 tăng 35 năng lượng. Kiểm tra 81 tổ hợp, kể cả đặt lại. Với 210 năng lượng có thể lao sáu lần. Thử ném búa mỗi bước sau khi thu, 59 lần đầu bị chặn và bước 60 được phép. Kiểm tra vùng an toàn của vành gai, ngắt dấu kép và hiệu ứng Varkha.
 
-Chromium đã kiểm tra chọn Mana bằng phím và thẻ, năng lượng tối đa qua trạm tới phòng 6, con trỏ chữ thập và thời gian chờ ném. Sau ba lượt, số tài nguyên lần lượt là 331 hình học, 6 texture và 26 chương trình WebGL tại mỗi lần về phòng đầu.
+Chromium đã kiểm tra chọn Mana bằng phím và thẻ, năng lượng tối đa qua trạm tới phòng 6, con trỏ chữ thập và thời gian chờ ném. [Bản sửa #27](https://github.com/Tuankien111/Keneji_rougelike_project/issues/27) sau đó ẩn con trỏ hệ thống khi ngắm và kiểm tra trực tiếp màu vòng ngắm trên Varkha trong phòng 6 và trận riêng. [Ảnh vòng ngắm nằm trên Varkha và vùng báo đòn](vong-ngam-varkha.png). Sau ba lượt, số tài nguyên lần lượt là 331 hình học, 6 texture và 26 chương trình WebGL tại mỗi lần về phòng đầu.
 
 Bộ điều khiển thử nghiệm đã bổ sung lao theo búa ở các phòng trước Varkha để thích nghi với thời gian chờ mới. Kết quả 16/24 lượt thắng, 80,7–89,8 giây chiến đấu. Cả tám lần thua đều ở phòng 4. Do đã đổi cách điều khiển, cần thêm phản hồi người chơi để đánh giá độ khó.
 
