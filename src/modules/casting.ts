@@ -142,9 +142,9 @@ function cast(ctx: GameContext, action: 'tap' | 'secondary' | 'hold', aim: Groun
 // Consecutive capsules share one hit record, even when the ridge is several metres long.
 function iceStep(ctx: GameContext, player: PlayerEntity, c: Caster) {
   const tick = ctx.state.tick;
-  function sweep(move: Sweep, from: GroundPoint, to: GroundPoint, radius: number, lift = 0) {
+  function sweep(move: Sweep, from: GroundPoint, to: GroundPoint, radius: number, lift = 0, origin?: GroundPoint) {
     ctx.dispatch({ type: 'attack', attack: {
-      id: move.id, sourceId: player.id, area: { shape: 'capsule', from, to, radius },
+      id: move.id, sourceId: player.id, origin, area: { shape: 'capsule', from, to, radius },
       impact: lift ? 'heavy' : 'light', damage: move.damage, stunSeconds: lift, lift,
     } });
     if (tick - move.start + 1 === move.ticks) ctx.dispatch({ type: 'attack-ended', attackId: move.id });
@@ -162,7 +162,7 @@ function iceStep(ctx: GameContext, player: PlayerEntity, c: Caster) {
     const elapsed = tick - ridge.start;
     if (elapsed < ridge.ticks) {
       sweep(ridge, pointAlong(ridge.from, ridge.to, elapsed / ridge.ticks),
-        pointAlong(ridge.from, ridge.to, (elapsed + 1) / ridge.ticks), ridgeRadius, 0.55);
+        pointAlong(ridge.from, ridge.to, (elapsed + 1) / ridge.ticks), ridgeRadius, 0.55, ridge.from);
     } else if (elapsed >= ridge.ticks + ridgeLife) c.ridge = null;
   }
 }
