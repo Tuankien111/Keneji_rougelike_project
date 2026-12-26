@@ -42,4 +42,4 @@ Sau [phản hồi chơi thử](https://github.com/Tuankien111/Keneji_rougelike_p
 - Sau điều chỉnh, mô phỏng bao gồm đủ 81 tổ hợp cổng, hai pha, HP, nâng cấp, đồng hồ, kết quả và đặt lại.
 - Chromium kiểm tra 2B ở 1366×768 và 1280×820 cùng 2A và năm chế độ khác. Bản kiểm tra giao diện 2B điều khiển thời gian và sát thương. Kiểm tra thêm bản đóng gói chạy ở tốc độ thực.
 - Ở bản bàn giao ban đầu trước khi thêm thời gian chờ ném búa, trong 24 lượt mô phỏng chỉ dùng lệnh chơi, 22 lượt thắng trong 78–84 giây chiến đấu. Hai lượt thua ở phòng bốn. Cần người chơi đánh giá độ khó và nhịp độ. Mốc 10–15 phút thuộc demo Phase 5.
-- Phase 3 dự kiến bổ sung tiến trình qua các lượt và vũ khí thứ hai theo [thiết kế lưu](SAVE-DESIGN.md).
+- [Phase 3](PHASE-03.md) dự kiến cho chọn hệ trước trận và chọn một trong hai cổng ngẫu nhiên sau mỗi phòng thường và tinh anh. Nâng cấp chỉ có hiệu lực trong lượt.

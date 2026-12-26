@@ -1,0 +1,120 @@
+# Phase 3 · Bốn dạng của Keneji
+
+**Kế hoạch sau [2B](PHASE-02B.md) · Chưa triển khai** · [Lộ trình](KE-HOACH-ROGUELITE-WEB.md) · [Checklist](CHECKLIST-PHASE.md) · [Trạng thái lượt](SAVE-DESIGN.md)
+
+## 1. Trải nghiệm một lượt
+
+1. Trước khi dịch chuyển tới phòng đầu, Keneji mở đồng hồ. Màn hình hiện mặt tròn chia bốn phần bằng nhau, mỗi phần 90° ứng với Điện, Băng, Lửa hoặc Gió. Khi trỏ vào một hệ, đề xuất hiện vai trò, thần binh và chỉ số khởi đầu.
+2. Chọn một hệ. Keneji chuyển sang thế chiến đấu với thần binh tương ứng rồi dịch chuyển. Hệ đã chọn quyết định chỉ số, kỹ năng, tài nguyên và các nâng cấp hợp lệ trong lượt.
+3. Sau mỗi phòng chiến đấu đã vượt qua mà vẫn còn ải tiếp theo, mở **hai cổng mang hai nâng cấp ngẫu nhiên khác nhau**. Chọn đúng một. Phần thưởng có hiệu lực ngay và tiếp tục qua các phòng sau.
+4. Thắng hoặc thua đều kết thúc lượt. Khi chơi lại, mở đồng hồ và bắt đầu từ chỉ số gốc của hệ vừa chọn. Không có tiền nâng cấp, cửa hàng mua chỉ số hay yêu cầu tích lũy để mở hệ. Phối hợp hai nguyên tố là hướng phát triển sau này.
+
+| Mốc trên tuyến hiện có | Bản 2B | Kế hoạch Phase 3 |
+| --- | --- | --- |
+| Trước phòng 1 | Mặc định dùng búa, 70 Mana | Chọn hệ trên đồng hồ, trang bị thần binh |
+| Sau từng phòng 1–4 | Ba cổng theo các nhánh cố định | Mỗi phòng rút hai nâng cấp, chọn một |
+| Sau tinh anh phòng 5 | Vào thẳng trạm tiếp tế | Chọn một trong hai cổng rồi vào trạm |
+| Trạm tiếp tế | Hồi HP một lần | Giữ trạm hồi HP, không mở thêm cổng thưởng |
+| Hạ Varkha ở cuối lượt hoặc gục | Tổng kết | Tổng kết, chơi lại từ đồng hồ |
+
+Mỗi phòng chiến đấu là một round. Một tầng gồm nhiều phòng. Một lượt có thể đi qua nhiều tầng. Dùng tuyến 2B làm tầng đầu để kiểm tra. Hai cổng chỉ quyết định nâng cấp. Phòng và đội hình quái tiếp theo được xác định độc lập.
+
+Trên tuyến này, một lượt thắng có **5 lần chọn, 10 lần hiển thị nâng cấp và 5 nâng cấp được nhận**. Nếu sau này boss kết thúc một tầng nhưng vẫn còn ải trong cùng lượt, phòng đó vẫn có thưởng. Khi ấy tính lần xuất hiện vào tầng vừa đánh xong.
+
+## 2. Chỉ số khởi đầu
+
+| Hệ | HP | Mana | DMG | Sát thương cơ bản | CR | CD | SPD | Tốc độ đi | A.SPD |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Điện | 100 | 75 | 100% | 20 | 2% | ×1,5 | 100% | 5 m/s | 1 |
+| Băng | 150 | 75 | 150% | 30 | 2% | ×1,5 | 75% | 3,75 m/s | 0,75 |
+| Lửa | 75 | 75 | 75% | 15 | 2% | ×1,5 | 100% | 5 m/s | 1 |
+| Gió | 75 | Không dùng | 75% | 15 | 4% | ×1,5 | 150% | 7,5 m/s | 1,5 |
+
+- **DMG** lấy 100% bằng 1/3 HP Gai Nhãn. [Gai Nhãn hiện có 60 HP](src/game/shooter.ts), nên giá trị chuẩn **cố định là 20 ở mọi tầng**, kể cả khi quái ở tầng sau mạnh hơn. Sát thương cơ bản trong bảng chưa gồm hệ số chiêu, chí mạng hoặc giảm sát thương của mục tiêu.
+- **CR** là xác suất chí mạng. **CD** nhân sát thương khi chí mạng. Ví dụ đòn cơ bản của Điện gây 20, chí mạng gây 30 trước giảm sát thương.
+- **SPD** tính theo [tốc độ đi hiện tại](src/modules/player.ts). **A.SPD** lấy [nhịp đánh hiện tại](src/modules/attacks.ts) làm 1. Hệ số 1,5 của Gió đã có trong bảng, không nhân lần thứ hai khi trang bị cánh.
+
+## 3. Thần binh và lối đánh
+
+### Điện · Mijonia
+
+Đấu sĩ toàn diện, chuyển linh hoạt giữa cận chiến và đánh xa. Mijonia là cây búa đang gọi là Mjölnir trong mã và hướng dẫn 2B. Giữ combo ba đòn, Dash Strike, ném và thu búa, bãi điện, vận chiêu và lao theo búa.
+
+- Khi chưa nâng cấp và không chí mạng, đối chiếu combo 20/25/35, Dash Strike 20, ném đi 28, thu về 14 và vùng mạnh của cú lao 40. Giữ tỉ lệ sát thương của từng chiêu khi DMG thay đổi.
+- Chờ 1 giây từ khi búa về tay mới ném lại. Lao tốn 35 Mana, dùng hai lần từ 75 còn 5. Giữ vòng ngắm xanh khi trỏ lên Varkha.
+
+### Băng · GalacGuanlet
+
+Đấu sĩ đỡ đòn dùng một cặp găng tay băng. Đánh chậm, mỗi đòn có uy lực lớn. Bộ chiêu chi tiết sẽ được chủ dự án mô tả sau. Chưa quy định các chiêu chủ động hay hiệu ứng khống chế.
+
+### Lửa · FireStaff
+
+Pháp sư đánh xa dùng gậy phép tạo chiêu lửa. Đốt theo phần trăm máu kẻ địch, hồi một lượng nhỏ Mana khi đánh trúng. Cần chốt bộ chiêu, mốc HP dùng để tính đốt, thời lượng, cộng dồn, lượng hồi và cách xử lý khi một chiêu trúng nhiều mục tiêu hoặc gây sát thương theo thời gian.
+
+### Gió · X (tên tạm)
+
+Xạ thủ cơ động, vừa di chuyển vừa tấn công từ xa. Đôi cánh sau lưng giúp Keneji lơ lửng và có thể tách thành **8 lông vũ**. HUD thể hiện số lông sẵn sàng thay cho thanh Mana.
+
+| Thao tác | Hành vi |
+| --- | --- |
+| Chạm chuột trái | Tốn một lông, bắn theo hướng vòng ngắm, tầm bắn toàn bản đồ. |
+| Chuột phải | Thu tất cả lông đã bắn. Mỗi lông liên tục đổi hướng theo vị trí hiện tại của Keneji như lúc thu Mijonia. |
+| Giữ rồi thả chuột trái | Vận chiêu để bắn nhiều lông cùng lúc theo hình quạt. |
+| Giữ đủ 2 giây | Tự bắn toàn bộ lông còn sẵn sàng một lần. Thả nút sau đó không phát sinh đợt bắn thứ hai. |
+
+Mỗi lông chỉ ở một trạng thái tại một thời điểm. Tổng số lông sẵn sàng, đang bay ra, chờ thu và đang bay về luôn bằng 8. Thử thu khi đang chạy hoặc Dash, thu liên tiếp và bắn lúc hết lông.
+
+## 4. Chín nâng cấp dùng chung
+
+Cả bốn hệ dùng chung danh sách dưới đây. Lọc bỏ Mana cho Gió và mọi nâng cấp đã đạt trần trước khi rút. Các tên #1–4 là ký hiệu tạm. Nâng cấp riêng từng hệ sẽ được bổ sung sau.
+
+| Độ hiếm | Nâng cấp | Hiệu lực khi nhận |
+| --- | --- | --- |
+| Rare | #1 · Thêm lượt Dash | +1 lượt, từ 2 lên tối đa 3. |
+| Rare | #2 · Bỏ khoảng chờ Dash | Từ 0,5 giây xuống 0. Phải hoàn thành cú lướt trước, từng lượt vẫn hồi độc lập sau 1,5 giây. |
+| Uncommon | #3 · HP | +25 HP hiện có và +25 HP tối đa. |
+| Uncommon | #4 · Mana | +35 Mana tối đa. Hồi đầy theo mức mới khi vào phòng chiến đấu tiếp theo. |
+| Common | DMG | +10 điểm phần trăm sát thương cơ bản, tương đương +2 trước hệ số chiêu. |
+| Common | CR | +3 điểm phần trăm xác suất chí mạng. |
+| Common | CD | +0,25 vào hệ số sát thương chí mạng. |
+| Common | SPD | +25 điểm phần trăm tốc độ di chuyển, tương đương +1,25 m/s theo mốc hiện tại. |
+| Common | A.SPD | +0,25 vào hệ số tốc độ đánh. |
+
+Cộng thẳng từng nâng cấp vào chỉ số. Ví dụ nếu Gió lần lượt nhận mỗi Common một lần qua năm phòng, DMG từ 75% lên 85% (15 lên 17 sát thương), CR từ 4% lên 7%, CD từ ×1,5 lên ×1,75, SPD từ 150% lên 175% và A.SPD từ 1,5 lên 1,75.
+
+### Cách tạo đúng hai cổng
+
+1. **Khi vào tầng**, liệt kê các phòng chiến đấu có thưởng. Loại Rare đã hiện ở tầng liền trước, kể cả khi người chơi bỏ qua. Nếu còn Rare hợp lệ và có phòng thưởng, chọn ngẫu nhiên một phòng để hiện đúng **một** Rare trong toàn tầng. Nếu hết Rare hợp lệ, bỏ suất đó. Không thay bằng một nâng cấp đã chạm trần.
+2. **Khi dọn phòng**, nếu đến phòng đã định thì dành một trong hai vị trí cho một Rare hợp lệ. Các vị trí còn lại lấy từ Common và Uncommon. Mỗi Uncommon được xuất hiện tối đa **ba lần riêng cho từng nâng cấp trong một tầng**. Common luôn tham gia danh sách rút khi hợp lệ, không giới hạn số lần theo tầng.
+3. **Khi mở cổng**, hai nâng cấp phải khác nhau. Một nâng cấp có thể lặp lại ở phòng sau nếu còn hợp lệ. Ghi nhận cả hai lần xuất hiện, kể cả nâng cấp không được chọn. Không rút lại khi tạm dừng hoặc mở lại giao diện.
+4. **Khi chọn**, áp dụng đúng một thưởng. Không thay đổi đường đi hoặc đội hình. Sau tinh anh, tính HP mới rồi mới hồi ở trạm. Khi sang tầng, giữ sức mạnh và đặt lại các giới hạn theo [vòng đời dữ liệu](SAVE-DESIGN.md).
+
+Ví dụ từ tầng 1 đến tầng 3, nếu tầng 1 đã hiện #1 và người chơi chọn thưởng khác, tầng 2 chỉ có thể hiện #2. Tầng 3 có thể hiện lại #1 vì vẫn còn hai lượt Dash. Nếu đã nhận cả hai Rare, những tầng sau chỉ rút Common và Uncommon.
+
+### Ví dụ kiểm thử trên tuyến hiện tại
+
+Điện vào tầng với 100 HP tối đa, 75 Mana và hai lượt Dash. Đây là một kết quả rút hợp lệ để kiểm thử, không ấn định thứ tự thưởng trong game.
+
+| Sau phòng | Cổng trái | Cổng phải | Người chơi chọn | Điều cần kiểm tra |
+| --- | --- | --- | --- | --- |
+| 1 | HP | DMG | DMG | DMG lên 110%, HP đã xuất hiện một lần. |
+| 2 | CR | HP | CR | CR lên 5%, HP đã xuất hiện hai lần. |
+| 3 | Thêm Dash | SPD | SPD | SPD lên 125%. Vẫn có hai Dash nhưng đã hết suất Rare. |
+| 4 | HP | Mana | Mana | Mana tối đa lên 110. HP đã xuất hiện đủ ba lần dù chưa từng chọn. |
+| 5 · Tinh anh | CD | DMG | DMG | DMG lên 120%, sát thương cơ bản 24. HP và Rare đều không còn hợp lệ. |
+
+Vào trạm rồi tới Varkha, giữ đủ năm lần tăng chỉ số. Đổi một lần chọn trong ví dụ phải giữ nguyên đội hình phòng sau. Chơi lại bằng Điện thì DMG trở về 100%, CR 2%, SPD 100%, Mana 75 và mọi bộ đếm xuất hiện bắt đầu lại.
+
+## 5. Thứ tự thực hiện và nghiệm thu
+
+| Mốc đề xuất | Việc chính | Kiểm tra trước khi chuyển bước |
+| --- | --- | --- |
+| 3A · Nền tảng và Điện | Dữ liệu bốn hệ, đồng hồ, trang bị và vòng đời lượt. Dùng Điện làm hệ chơi thử đầu tiên. | Kiểm tra cả bốn hàng chỉ số. Giữ nhịp combo, ném, thu và chi phí lao. Chơi lại về đồng hồ. |
+| 3B · Hai cổng | Thay thưởng cố định bằng chín nâng cấp. Tách đội hình khỏi cổng. Thêm bước chọn trước trạm. | Thử nhiều tầng giả lập, đủ và hết Rare, bỏ qua Uncommon, đạt trần Dash, Gió không có Mana, nhấp đúp và chuyển phòng. Cùng hành trình cho ra cùng đội hình dù chọn cổng khác nhau. |
+| 3C · Gió | Cánh, HUD, tấn công và thu lông. | Chơi đến Varkha. Kiểm tra 0/1/8 lông, thả ngay trước và sau mốc 2 giây, thu khi di chuyển, không nhân đôi lông. |
+| 3D · Băng | Chốt kỹ năng rồi triển khai GalacGuanlet. | Kiểm tra 150 HP, 30 sát thương cơ bản, tốc độ đi 3,75 m/s, A.SPD 0,75 và khả năng đánh chậm trước tinh anh. |
+| 3E · Lửa | Chốt kỹ năng rồi triển khai FireStaff. | Kiểm tra đốt theo % HP, Mana hồi mỗi lần trúng, giới hạn Mana và tương tác với boss. Kiểm thử lại cả bốn hệ. |
+
+**Điểm cần sửa khi triển khai.** [Quản lý lượt](src/game/run.ts) hiện chuyển thẳng từ phòng 5 sang trạm và dùng nhánh thưởng Bước sấm → Búa sấm. Phase 3 bỏ nhánh cố định này cùng mốc chờ Dash 0,35 giây của 2B. Tách [bố trí phòng](src/modules/run-rooms.ts) khỏi loại thưởng, truyền chỉ số đã tính sang [chiến đấu](src/modules/run-combat.ts) và dùng cùng cặp thưởng cho [cổng](src/view/run-gates.ts) lẫn [giao diện](src/ui/run.ts).
+
+**Bàn giao.** Chơi đủ bốn hệ từ đồng hồ tới Varkha, kiểm tra thắng, thua, đổi hệ và khởi động lại. Giữ vòng ngắm, phong cách hình ảnh và tín hiệu báo đòn đã có. [Checklist](CHECKLIST-PHASE.md) theo dõi từng việc. Chỉ cập nhật hướng dẫn thao tác mới khi có bản chơi được.

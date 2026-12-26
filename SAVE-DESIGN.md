@@ -1,35 +1,32 @@
-# Keneji · Lưu tiến độ chơi đơn ngoại tuyến
+# Keneji · Trạng thái trong một lượt chơi
 
-Đây là kế hoạch cho Phase 2–3. Bản thử Phase 1.5 chưa có hệ thống lưu.
+[Phase 3](PHASE-03.md) bỏ kế hoạch tích lũy nguyên liệu và mua sức mạnh vĩnh viễn. Mỗi lượt bắt đầu bằng việc chọn hệ trên đồng hồ. Mọi nâng cấp chỉ tồn tại trong bộ nhớ của lượt đó. Bản 2B hiện cũng giữ trạng thái trong bộ nhớ nhưng chưa có chọn hệ hoặc giới hạn độ hiếm.
 
-## Người chơi giữ được gì?
+## Vòng đời dữ liệu
 
-| Dữ liệu | Khi thua hoặc mở lại game |
-| --- | --- |
-| Nguyên liệu đã nhận | Giữ số dư sau khi trừ chi phí mua nâng cấp. |
-| Nâng cấp vĩnh viễn | Giữ cấp đã mua. Game tính chỉ số từ cấp và bảng thông số gốc để tránh cộng dồn khi tải lại. |
-| Thần binh đã mở | Thêm mã vũ khí vào bản lưu khi tính năng mở khóa ra mắt. |
-| Phòng, vị trí, HP hiện tại, năng lượng, boon và tiền tạm thời | Bắt đầu lại theo quy tắc của lượt mới. |
+| Thời điểm | Giữ lại | Khởi tạo hoặc thay đổi |
+| --- | --- | --- |
+| Bắt đầu lượt | Không mang theo sức mạnh của lượt trước | Chọn hệ, nhận thần binh, chỉ số gốc, hai lượt Dash và tài nguyên tương ứng. |
+| Bắt đầu tầng | Hệ, chỉ số và nâng cấp đã nhận trong lượt | Đặt bộ đếm từng Uncommon về 0. Chặn Rare đã hiện ở tầng ngay trước. Nếu còn Rare hợp lệ, chọn ngẫu nhiên một phòng có thưởng để hiện Rare. |
+| Dọn phòng còn ải tiếp theo | HP còn lại, nâng cấp, đường đi và đội hình kế tiếp | Rút hai thưởng khác nhau, ghi nhận cả hai lần xuất hiện ngay khi mở cổng. Gắn một mã cho lần chọn. |
+| Chọn cổng | Thông tin về cả hai thưởng đã hiện | Chỉ áp dụng nâng cấp được chọn một lần. Cả hai cổng cùng dẫn tới nơi đã định. |
+| Vào phòng chiến đấu tiếp theo | HP sau thưởng hoặc hồi ở trạm, các chỉ số, nâng cấp và giới hạn theo tầng | Nạp đầy Dash theo sức chứa. Hồi đầy Mana cho Điện, Băng, Lửa. Trả búa về tay Điện. Xóa đạn, hiệu ứng phòng cũ và thao tác đang giữ. |
+| Hạ tinh anh trên tuyến 2B | Áp dụng nâng cấp thứ năm trước khi vào trạm | Hồi 30% HP tối đa như trạm 2B một lần, làm tròn và không vượt HP tối đa. Rời trạm để vào trận Varkha. |
+| Kết thúc lượt | Chỉ giữ thông tin để hiển thị kết quả lượt vừa chơi | Thắng trận cuối hoặc gục không mở cổng. Chơi lại, khởi động lại hoặc tải lại sẽ bắt đầu lượt mới từ đồng hồ. |
 
-Ví dụ, Keneji nhặt 12 nguyên liệu rồi thua. Giả sử lần nâng máu tối đa lên cấp 1 tốn 5 nguyên liệu. Mức giá này chỉ minh họa phép trừ khi lưu số dư. Khi mở lại game, người chơi còn 7 nguyên liệu và nâng cấp máu cấp 1. Tải lại lần nữa vẫn giữ nguyên hai giá trị đó.
+Không cần tài khoản, máy chủ hay bản lưu sức mạnh trên máy. Nếu sau này lưu cài đặt hình ảnh hoặc âm thanh, tách chúng khỏi dữ liệu chiến đấu.
 
-## Cách lưu tối giản
+## Các quy tắc cần bảo vệ
 
-- **Phase 2A.** Giữ phòng và phần thưởng của lượt hiện tại trong bộ nhớ. Sau khi chọn cửa, đánh dấu đã nhận để thao tác lặp không cộng thưởng lần nữa. Đóng hoặc tải lại trang sẽ kết thúc lượt.
-- **Phase 3.** Dùng một khóa `keneji.progress` trong `localStorage`, chứa một bản JSON gồm phiên bản định dạng, số dư từng loại nguyên liệu và cấp từng nâng cấp. Chỉ ghi khi các giá trị này thay đổi.
-- Khi nhận nguyên liệu, ghi số dư mới ngay. Nếu trận kết thúc có thưởng riêng, chỉ cộng phần thưởng mới. Màn tổng kết chỉ hiển thị phần đã nhận.
-- Khi mua nâng cấp, kiểm tra đủ nguyên liệu và chưa đạt cấp tối đa. Ghi số dư mới cùng cấp mới trong một lần, sau đó mới xác nhận giao dịch.
-- Nếu chưa từng lưu, dùng giá trị ban đầu. Nếu bản lưu hỏng, phiên bản lạ hoặc trình duyệt từ chối ghi, thông báo rõ cho người chơi. Giữ bản cũ và không tự ghi đè bằng dữ liệu mặc định.
+- **Phân biệt xuất hiện và nhận.** Mở cổng là lúc ghi nhận cả hai nâng cấp đã xuất hiện. Chỉ cộng chỉ số khi chọn. Tạm dừng, vẽ lại giao diện hay đổi kích thước cửa sổ phải hiện đúng cặp cũ và không tăng bộ đếm.
+- **Chống nhận hai lần.** Chỉ chấp nhận một trong hai lựa chọn của đúng lần đang mở. Sau khi xác nhận, bỏ qua sự kiện nhấp đúp, phím bấm lặp và yêu cầu từ phòng trước.
+- **Qua tầng.** Dùng hai giá trị riêng cho Rare đã hiện tầng trước và Rare đã hiện tầng này. Nếu tầng này không có Rare, tầng kế tiếp không bị chặn bởi Rare từ hai tầng trước. Nâng cấp đã đạt trần vẫn bị loại suốt lượt.
+- **Qua phòng.** Tính chỉ số từ dữ liệu gốc và số lần đã nhận. Tránh cộng thưởng lại khi dựng phòng hoặc mở HUD. Ví dụ Điện còn 40/100 HP, nhận +25 HP thành 65/125. Nếu chọn ngay sau tinh anh, trạm hồi 38 để vào trận cuối ở 103/125.
+- **Tách thưởng và đường đi.** Xác định phòng và đội hình độc lập với lựa chọn thưởng. Khi dùng cùng dữ liệu kiểm thử cho hành trình, đổi lựa chọn hoặc đổi hệ không được làm thay đổi kết quả rút đội hình do số lần rút thưởng khác nhau.
 
-## Chơi khi không có Internet
+## Kiểm tra chuyển trạng thái
 
-Bản phát hành dự kiến đi kèm mã game và tài nguyên trên máy. Mở game từ cùng một địa chỉ cục bộ cố định, gồm cả cổng, trên cùng hồ sơ trình duyệt. Không cần tài khoản hay máy chủ trực tuyến. Tách kiểm tra mở game ngoại tuyến khỏi kiểm tra lưu dữ liệu.
-
-Xóa dữ liệu trang có thể làm mất tiến độ. Hồ sơ hoặc địa chỉ khác có vùng lưu riêng. Có thể bổ sung xuất và nhập tệp sao lưu nếu người chơi cần chuyển máy.
-
-## Kiểm tra trước khi bàn giao
-
-- [ ] Chạy ví dụ 12 → 7 nguyên liệu, thua trận, mua nâng cấp, đóng và mở lại hai lần.
-- [ ] Nhận thưởng rồi thoát giữa phòng. Khi mở lại, giữ nguyên liệu đã nhận và bắt đầu lượt mới.
-- [ ] Bấm chọn cửa hai lần, mua khi thiếu nguyên liệu và thử ghi khi bộ nhớ bị chặn. Không nhân đôi thưởng hoặc trừ nguyên liệu khi mua thất bại.
-- [ ] Sau khi cài bản phát hành, ngắt Internet trước khi khởi động. Chơi, nâng cấp rồi mở lại khi vẫn ngoại tuyến.
+1. Tầng 1 hiện Rare thêm Dash và HP. Chọn HP. Vẫn tính một lần HP, hết suất Rare tầng 1 và loại Rare thêm Dash ở tầng 2. Tầng 3 xét lại nếu chưa đạt trần.
+2. Bỏ qua cùng một Uncommon ba lần trong tầng. Từ lần thứ tư không được đưa nó vào hai cổng. Sang tầng mới xét lại từ 0.
+3. Chọn +35 Mana cho Điện khi đã tiêu gần hết Mana. Phòng kế tiếp bắt đầu với 110/110. Bắt đầu lượt khác bằng Gió phải mất cả chỉ số lẫn cổng Mana.
+4. Thử thua, thắng, chơi lại giữa trận, tải lại khi đang chọn thưởng và đổi hệ. Kiểm tra không mang HP, nâng cấp, lịch xuất hiện Rare hay mã chọn cũ sang lượt mới.

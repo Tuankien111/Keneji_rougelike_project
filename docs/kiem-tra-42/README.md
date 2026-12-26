@@ -1,6 +1,6 @@
 # Bàn giao kiểm thử Phase 2A · #42
 
-Kiểm thử từ bản tích hợp `2c00c79` của `main`. Hành trình có hai phòng, hai lựa chọn thưởng một lần và màn kết quả. Phase 2B phụ trách mở rộng khu vực, điểm nghỉ, quái thường, tinh anh và boss. Nguyên liệu, nâng cấp vĩnh viễn và bản lưu thuộc Phase 3.
+Kiểm thử từ bản tích hợp `2c00c79` của `main`. Hành trình có hai phòng, hai lựa chọn thưởng một lần và màn kết quả. Phase 2B phụ trách mở rộng khu vực, điểm nghỉ, quái thường, tinh anh và boss. Định hướng sau 2B được cập nhật tại [kế hoạch Phase 3](../../PHASE-03.md).
 
 ## Kết quả
 

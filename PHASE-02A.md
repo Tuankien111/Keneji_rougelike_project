@@ -40,4 +40,4 @@ Sol A, B, C phát triển song song. Sol D ghép sau khi ba phần đầu vào m
 - Chọn được cả hai cửa. Trước khi dọn phòng, bấm liên tiếp, giữ phím, mất tiêu điểm hoặc thao tác từ lượt cũ đều không thể nhận sai hay nhận thêm thưởng.
 - Không còn đạn, vệt đòn, bãi điện, vật cản cũ hay thao tác chờ từ phòng trước. Không hồi năng lượng giữa các đợt cùng phòng. HP chỉ tăng nếu chọn đúng thưởng.
 - Kiểm tra thắng, thua, tạm dừng, chơi lại và tải lại. Thử cả sáu chế độ ở 1366×768 và 1280×820. Kiểm tra kiểu, bộ kiểm thử, build và hình ảnh trên trình duyệt.
-- Phase 2B mở rộng khu vực và quái. Phase 3 lưu nguyên liệu, cấp nâng vĩnh viễn và vũ khí đã mở theo [thiết kế chơi đơn](SAVE-DESIGN.md). Phase 2A chưa triển khai bản lưu hoặc boon.
+- Phase 2B mở rộng khu vực và quái. [Phase 3](PHASE-03.md) dự kiến thêm chọn hệ và đổi cách tạo hai cổng thưởng.
