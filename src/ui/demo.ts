@@ -1,3 +1,4 @@
+import { capacity as wingCapacity } from '../modules/wind';
 import { controls, forms, upgrades } from '../game/elements';
 import type { Form, Playable, Stat } from '../game/elements';
 import type { RunSnapshot } from '../game/run';
@@ -49,7 +50,7 @@ export function mountWatch(viewport: HTMLElement, transform: (form: Playable) =>
            ? 'Móc bằng găng băng, dựng dãy băng. Giữ trái 3 giây để vào cuồng nộ.'
            : 'Gọi hai đợt mưa tên. Giữ vòng lửa tối đa 4 giây, thả để quét toàn sân.'}</p>`;
     name.textContent = form.name + ' · ' + form.role;
-    info.textContent = form.hp + ' HP   /   ' + (form.mana ? form.mana + ' Mana' : '6 lông vũ') + '   /   ' + form.dmg + '% DMG';
+    info.textContent = form.hp + ' HP   /   ' + (form.mana ? form.mana + ' Mana' : `${wingCapacity} lông vũ`) + '   /   ' + form.dmg + '% DMG';
   }
   for (const [i, button] of buttons.entries()) {
     const key = order[i];

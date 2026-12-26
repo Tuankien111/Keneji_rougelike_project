@@ -1,3 +1,4 @@
+import { pyroCloak } from './pyro-cloak';
 import { createFireStaff } from './fire-staff';
 import { simulationConfig } from '../game/config';
 import type { Form } from '../game/elements';
@@ -206,17 +207,22 @@ export function createKeneji() {
   face.position.set(0,0.892,0.035);
   face.rotation.x = -0.14;
   sculpt(face,skin,[[-0.17,0.067,0.086,0.047],[-0.095,0.129,0.124,0.024],[0.088,0.155,0.142],[0.181,0.123,0.115]]);
-  sculpt(face,hair,[[0.055,0.158,0.136,-0.026],[0.147,0.18,0.167,-0.01],[0.23,0.134,0.129,-0.044]]);
+  const spikes = new Group();
+  face.add(spikes);
+  sculpt(spikes,hair,[[0.055,0.158,0.136,-0.026],[0.147,0.18,0.167,-0.01],[0.23,0.134,0.129,-0.044]]);
   for (const s of [-1,1]) {
     facet(face,boot,[0,0.03,0.166],[s*0.158,0.077,0.095],[s*0.13,-0.018,0.125],[0,-0.054,0.165]);
     facet(face,light,[s*0.017,0,0.168],[s*0.118,0.029,0.14],[s*0.083,-0.012,0.15],[s*0.035,-0.017,0.165]);
-    facet(face,hair,[s*0.152,0.123,0.105],[s*0.174,0.087,-0.097],[s*0.134,-0.086,0.028]);
+    facet(spikes,hair,[s*0.152,0.123,0.105],[s*0.174,0.087,-0.097],[s*0.134,-0.086,0.028]);
     facet(face,trim,[s*0.095,0.034,0.146],[s*0.183,0.12,-0.038],[s*0.161,0.042,0.019]);
   }
   facet(face,skin,[-0.027,-0.056,0.149],[0,0.01,0.163],[0.026,-0.054,0.15],[0,-0.064,0.181]);
   box(face,[0.074,0.009,0.01],[0,-0.102,0.149],boot);
+  const cloak = pyroCloak();
+  const hood = part(face, cloak.hood, [0,0,0], cloak.fabric);
+  const robe = part(torso, cloak.cape, [0,0.705,0], cloak.fabric);
   for (let i=-2;i<=2;i++) {
-    const spike=part(face,new ConeGeometry(0.098,0.246-0.027*Math.abs(i),5),
+    const spike=part(spikes,new ConeGeometry(0.098,0.246-0.027*Math.abs(i),5),
       [i*0.067,0.192-0.012*Math.abs(i),0.066-0.017*Math.abs(i)],i%2 ? hair : fringe);
     spike.rotation.set(-0.47,0,-0.57+i*0.06);
     spike.scale.z=1.37;
@@ -291,7 +297,12 @@ export function createKeneji() {
     pose(head: Vector3, yaw: number, lean: number, drop: number, stride: number, hasHammer: boolean, watch = 0,
       form?: Form, cast?: Caster['pose'], tick = 0, charging = false, rage = false, hook?: IceHook | null) {
       recolor(form, rage);
-      cape.visible = form !== 'wind';
+      const pyro = form === 'fire';
+      hood.visible = robe.visible = pyro;
+      spikes.visible = !pyro;
+      cape.visible = form !== 'wind' && !pyro;
+      robe.rotation.x = Math.abs(stride) * 0.29 + drop * 0.8;
+      robe.scale.y = 1 - drop * 0.75;
       cape.rotation.x = 0.12 + Math.abs(stride) * 0.4 + drop * 0.6;
       torso.position.set(0, 0.68 - drop, drop * 1.2);
       torso.rotation.set(lean, yaw, 0, 'YXZ');

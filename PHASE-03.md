@@ -78,13 +78,15 @@ Khi Gió chỉ còn một lông, **nhấn giữ** để bắn quạt vẫn đư�
 
 ### Lửa · FireStaff
 
+Pyro mặc áo choàng đỏ viền vàng dài tới chân, có mũ trùm đầu. Giữ mặt nạ, áo giáp bên trong và gậy FireStaff.
+
 - Chạm trái bắn cầu lửa gây ×0,65 sát thương trực tiếp. Chuột phải khóa một vùng bán kính 3,15 m tại điểm ngắm. Mưa tên rơi ở giây 0,4 và 1,2. Mỗi đợt gây ×0,65 sát thương. Cả chiêu tốn 15 Mana và hồi 4 giây.
 - Giữ trái tiêu 30 Mana một lần, tạo vòng lửa bán kính 2,95 m di chuyển cùng Keneji và đốt địch ở gần. Thả hoặc giữ đủ 4 giây để phát sóng từ vị trí hiện tại. Sóng quét toàn sân với tốc độ 24 m/s, gây ×1,4 sát thương một lần mỗi địch. Hồi 7 giây từ khi phát sóng. Dash hoặc đòn nặng ngắt vòng đang hoạt động và bắt đầu hồi chiêu.
 - Đòn trực tiếp hồi 3 Mana mỗi mục tiêu trúng. Đốt thường kéo dài 3 giây, gây 2 cộng 1,2% HP tối đa mỗi 0,5 giây, tối đa 14 mỗi nhịp trước giảm sát thương. Sóng lửa tăng mức đốt lên ×1,75 trong 5 giây. Đốt không cộng dồn, không hồi Mana, không chí mạng. Bắn thường chỉ làm mới thời lượng đốt thường.
 
 ### Gió · X (tên tạm)
 
-Xạ thủ cơ động, vừa di chuyển vừa tấn công từ xa. Đôi cánh sau lưng giúp Keneji lơ lửng và có thể tách thành **6 lông vũ**. HUD thể hiện số lông sẵn sàng thay cho thanh Mana.
+Xạ thủ cơ động, vừa di chuyển vừa tấn công từ xa. Đôi cánh sau lưng giúp Keneji lơ lửng. Khung cơ khí sẫm màu có hai lõi xanh lam và **8 lông vũ** tạo từ gió, mỗi bên bốn lông. Chỉ lông vũ rời khung khi tụ lực hoặc bắn. HUD thể hiện số lông sẵn sàng thay cho thanh Mana.
 
 | Thao tác | Hành vi |
 | --- | --- |
@@ -97,18 +99,20 @@ Xạ thủ cơ động, vừa di chuyển vừa tấn công từ xa. Đôi cánh
 
 | Thời gian giữ (giây) | 0 | 0,25 | 0,50 | 0,75 | 1,00 | 1,25 | 1,50 | 1,75 | 2,00 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Có đủ 6 lông | 1 | 2 | 3 | 4 | 5 | 6 | 6 | 6 | Tự bắn 6 |
+| Có đủ 8 lông | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | Tự bắn 8 |
 | Còn 3 lông | 1 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | Tự bắn 3 |
 
-Từng lông bay từ lưng đến trước mặt và xếp thành quạt. Đủ 6 lông ở giây 1,25, có thể thả ngay hoặc chờ đến giây thứ 2.
+Từng lông bay từ lưng đến trước mặt và xếp thành quạt. Đủ 8 lông ở giây 1,75, có thể thả ngay hoặc chờ đến giây thứ 2. Giữ góc giữa hai lông liên tiếp là 0,15 radian. Quạt đủ 8 lông rộng 1,05 radian (khoảng 60°).
 
-**Cánh và vệt gió.** Sáu lông uốn dần từ gốc tới ngọn. Mỗi lông đang bay có một vệt xoáy trắng xanh. Vệt dừng khi lông chạm biên hoặc vật cản, thu ngắn và đảo chiều xoáy khi lông quay về.
+**Sát thương.** Mỗi lông lượt đi gây 75% sát thương cơ bản cho cả bắn lẻ và bắn quạt. Ở chỉ số khởi đầu, một lông gây 15 × 0,75 = 11,25 sát thương trước chí mạng và giảm trừ. Cả 8 lông cộng lại bằng 90 nếu đều trúng, tương đương bộ 6 lông cũ. Khi nâng DMG lên 85%, mỗi lông gây 12,75 và cả bộ gây 102. Chỉ bắn thường mới có thể chí mạng.
 
-**Đường bay và thu hồi.** Lượt đi xuyên qua quái, dừng ở vật cản hoặc biên sân và chờ thu. Trong phòng, chỉ bấm chuột phải mới thu lông. Hết lông thì không bắn được và không tự thu. Sang phòng chiến đấu mới, Keneji có lại đủ 6 lông.
+**Cánh và vệt gió.** Tám lông xanh lam có mũi nhọn, uốn dần từ gốc tới ngọn. Mỗi lông đang bay có một vệt xoáy trắng xanh. Vệt dừng khi lông chạm biên hoặc vật cản, thu ngắn và đảo chiều xoáy khi lông quay về.
+
+**Đường bay và thu hồi.** Lượt đi xuyên qua quái, dừng ở vật cản hoặc biên sân và chờ thu. Trong phòng, chỉ bấm chuột phải mới thu lông. Hết lông thì không bắn được và không tự thu. Sang phòng chiến đấu mới, Keneji có lại đủ 8 lông.
 
 **Thu lông.** Lông về không gây sát thương. Mỗi đợt thu hất nhẹ mỗi quái có thể bị khống chế một lần trong 0,24 giây, kể cả khi lông chạm lần lượt.
 
-Mỗi lông chỉ ở một trạng thái tại một thời điểm. Tổng số lông sẵn sàng, đang bay ra, chờ thu và đang bay về luôn bằng 6. Thử thu khi đang chạy hoặc Dash, thu liên tiếp và bắn lúc hết lông.
+Mỗi lông chỉ ở một trạng thái tại một thời điểm. Tổng số lông sẵn sàng, đang bay ra, chờ thu và đang bay về luôn bằng 8. Thử thu khi đang chạy hoặc Dash, thu liên tiếp và bắn lúc hết lông.
 
 ## 4. Chín nâng cấp dùng chung
 
@@ -126,7 +130,7 @@ Cả bốn hệ dùng chung danh sách dưới đây. Lọc bỏ Mana cho Gió v
 | Common | SPD | +25 điểm phần trăm tốc độ di chuyển, tương đương +1,25 m/s theo mốc hiện tại. |
 | Common | A.SPD | +0,25 vào hệ số tốc độ đánh thường, tối đa 2,5. |
 
-Cộng thẳng từng nâng cấp vào chỉ số. Ví dụ nếu Gió lần lượt nhận mỗi Common một lần qua năm phòng, DMG từ 75% lên 85% (15 lên 17 sát thương), CR từ 4% lên 7%, CD từ ×1,5 lên ×1,75, SPD từ 150% lên 175% và A.SPD từ 1,2 lên 1,45.
+Cộng thẳng từng nâng cấp vào chỉ số. Ví dụ nếu Gió lần lượt nhận mỗi Common một lần qua năm phòng, DMG từ 75% lên 85% (sát thương cơ bản từ 15 lên 17, mỗi lông từ 11,25 lên 12,75), CR từ 4% lên 7%, CD từ ×1,5 lên ×1,75, SPD từ 150% lên 175% và A.SPD từ 1,2 lên 1,45.
 
 Khi A.SPD đạt 2,5, loại nâng cấp này khỏi các lần rút sau trong lượt. Từ chỉ số ban đầu, Gió, Điện và Lửa cần 6 lần nâng, Băng cần 7 lần. Gió đạt 2,45 sau 5 lần chọn và chạm trần 2,5 ở lần thứ 6. Muốn thử đủ số lần cần mô phỏng nhiều tầng hoặc dùng bảng test.
 
@@ -167,7 +171,7 @@ Húc xa tối đa 12 m. Hai pha lần lượt tạo 5 và 7 bãi nổ, 2 và 3 �
 | --- | --- | --- |
 | 3A · Nền tảng và Điện | Dữ liệu bốn hệ, đồng hồ, trang bị và vòng đời lượt. Ưu tiên Gió, dùng Điện để đối chiếu. | Kiểm tra cả bốn hàng chỉ số. Giữ nhịp combo, ném, thu và chi phí lao. Chơi lại về đồng hồ. |
 | 3B · Hai cổng | Thay thưởng cố định bằng chín nâng cấp. Tách đội hình khỏi cổng. Thêm bước chọn trước trạm. | Thử nhiều tầng giả lập, đủ và hết Rare, bỏ qua Uncommon, hai cổng HP và Mana cùng lúc, đạt trần Dash, CR và A.SPD, Gió không có Mana, nhấp đúp và chuyển phòng. Cùng hành trình cho ra cùng đội hình dù chọn cổng khác nhau. |
-| 3C · Gió | Cánh, HUD, tấn công và thu lông. | Chơi đến Varkha. Kiểm tra 0/1/6 lông, thả ngay trước và sau mốc 2 giây, thu khi di chuyển, không nhân đôi lông. |
+| 3C · Gió | Cánh, HUD, tấn công và thu lông. | Chơi đến Varkha. Kiểm tra 0/1/8 lông, thả ngay trước và sau mốc 2 giây, thu khi di chuyển, không nhân đôi lông. |
 | 3D · Băng | GalacGuanlet và Băng vực. | Kiểm tra 150 HP, 30 sát thương cơ bản, tốc độ đi 3,75 m/s, A.SPD 0,75 và khả năng đánh chậm trước tinh anh. |
 | 3E · Lửa | FireStaff và đốt theo thời gian. | Kiểm tra đốt theo % HP, Mana hồi mỗi lần trúng, giới hạn Mana và tương tác với boss. Kiểm thử lại cả bốn hệ. |
 

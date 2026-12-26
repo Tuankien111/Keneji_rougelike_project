@@ -53,12 +53,12 @@ export function attunementScene() {
     ink.color.setHex(form === 'storm' ? 0xffd878 : form === 'ice' ? 0x67ccff : form === 'fire' ? 0xff7336 : 0x68f9cd);
     rim.color.copy(ink.color);
     figure.position.x = disc.position.x = rimDisc.position.x = pulse.position.x = -camera.right * 0.48;
-    figure.rotation.y = 0.4 + 0.1 * Math.sin(t * 1.5) + ease * Math.PI * 2;
+    figure.rotation.y = (form === 'wind' ? 0.4 * (1 - ease) : 0.4) + 0.1 * Math.sin(t * 1.5) + ease * Math.PI * 2;
     figure.position.y = (form === 'wind' ? ease * 0.21 : 0) + Math.sin(t * 3.1) * 0.025;
     wings.root.visible = form === 'wind';
     // Pull back during the turn so the deployed wings stay inside the watch preview.
-    figure.scale.setScalar(1 - (form === 'wind' ? 0.27 : 0.08) * ease);
-    wings.root.scale.set(ease, ease * 0.68, ease);
+    figure.scale.setScalar(1 - (form === 'wind' ? 0.34 : 0.08) * ease);
+    wings.root.scale.set(ease, ease * 0.76, ease);
     wings.root.position.y = 0.26;
     wings.update(t);
     const lift = Math.min(1, elapsed * 3) * (1 - ease);

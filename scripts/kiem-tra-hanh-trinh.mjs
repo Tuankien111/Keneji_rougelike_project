@@ -273,9 +273,9 @@ async function playDemo(page, url, form) {
         const b = await page.locator('#arena').boundingBox();
         const x = b.x + b.width * 0.54, y = b.y + b.height * 0.33;
         await page.mouse.click(x, y);
-        await textIs(page, '#energy-readout', '5/6');
+        await textIs(page, '#energy-readout', '7/8');
         await page.mouse.click(x, y, { button: 'right' });
-        await textIs(page, '#energy-readout', '6/6');
+        await textIs(page, '#energy-readout', '8/8');
       }
     }
     assert.equal(await page.locator('#ground-size').textContent(), room === 6 ? 'Mặt sân 26 × 20 m' : 'Mặt sân 34 × 26 m');

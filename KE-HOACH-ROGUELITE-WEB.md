@@ -67,7 +67,7 @@ Phase là mốc phát triển. Các tầng 0–3 là địa điểm trong một 
 | 2 • Một lượt hoàn chỉnh | Một khu, phòng dựng sẵn, cửa có thưởng, 4 loại quái thường, 1 tinh anh và 1 boss có hai giai đoạn. | Có thể thắng, thua, bắt đầu lại. Người chơi biết cách đối phó từng loại quái và có lý do chọn cửa. |
 | 3A • Chọn hệ | Ưu tiên Gió, giữ Điện. Tích hợp sớm 3B và 3C, thêm bảng test và dọn quái 9.999 sát thương. | Điện giữ cách đánh hiện tại, bắt đầu với 75 Mana. Chơi lại đưa về đồng hồ. |
 | 3B • Cổng nâng cấp | Hai cổng ngẫu nhiên mỗi lần, ba độ hiếm và bộ lọc theo hệ. | Tuyến 2B có năm lần chọn. Thưởng sau tinh anh áp dụng trước khi vào trạm. |
-| 3C • Gió | Cánh, sáu lông vũ xếp quạt, bắn thường, vận chiêu và thu hồi. | Chơi trọn tuyến bằng Gió, HUD và cổng phù hợp với hệ không dùng Mana. |
+| 3C • Gió | Cánh, tám lông vũ xếp quạt, bắn thường, vận chiêu và thu hồi. | Chơi trọn tuyến bằng Gió, HUD và cổng phù hợp với hệ không dùng Mana. |
 | 3D • Băng | GalacGuanlet, đấu sĩ đỡ đòn. | Đã có trong Demo 3A. Kiểm thử lối đánh chậm, mạnh trước quái thường, tinh anh và boss. |
 | 3E • Lửa | FireStaff, đánh xa, đốt theo % HP và hồi Mana khi trúng. | Đã có trong Demo 3A. Kiểm tra sát thương đốt và lượng hồi trước nhóm quái và boss. Hoàn tất bốn lựa chọn đầu lượt. |
 | 4 • Nâng cấp theo hệ | Mở rộng danh sách riêng từng hệ. Thử tuyến từ tầng 0 sang tầng 1 và đòn bắn tơ của Varkha. | Trong bản thử nhiều tầng, hạ Varkha cho chọn thưởng rồi mới chuyển tầng. Giữ nâng cấp và tính đúng giới hạn xuất hiện. |

@@ -74,7 +74,7 @@ for (const form of ['wind', 'storm', 'fire', 'ice'] as const) {
       const player = getPlayer(sim.state)!;
       assert.equal(player.hero?.dmg, dmg);
       assert.equal(player.energy, form === 'wind' ? 0 : 75);
-      if (form === 'wind') assert.equal(readyFeathers(player.wing!), 6);
+      if (form === 'wind') assert.equal(readyFeathers(player.wing!), 8);
       const before = getCombatHealth(player)!.hp;
       clearTestRoom(sim.state, sim.dispatch);
       sim.step();
@@ -146,23 +146,29 @@ function windArena() {
 test('Gió · từng lông có vệt khi bắn, tắt lúc dừng và thu gọn khi bay về', () => {
   const { sim, wing, player, steps, press, release } = windArena();
   const view = createWings();
-  const trails = view.root.children.map(blade => blade.children[0]);
+  const frames = view.root.children.filter(child => child.name === 'Aero frame');
+  const feathers = view.root.children.filter(child => child.name === 'Aero feather');
+  const trails = feathers.map(blade => blade.children[0]);
+  assert.equal(frames.length, 2);
+  assert.equal(feathers.length, 8);
   function render(n: number) {
     steps(n);
     view.update(sim.state.timeSeconds, wing, player, sim.state.tick);
+    assert.ok(frames.every(frame => frame.visible && frame.parent === view.root && frame.position.z < 0));
     return trails.filter(t => t.visible).length;
   }
   press();
-  assert.equal(render(95), 0);
+  assert.equal(render(117), 0);
+  assert.ok(feathers.every(blade => blade.position.z > 1));
   release();
-  assert.equal(render(12), 6);
+  assert.equal(render(12), 8);
   const length = trails[0].scale.y;
   const rotation = trails[0].rotation.y;
-  assert.equal(render(3), 6);
+  assert.equal(render(3), 8);
   assert.notEqual(trails[0].rotation.y, rotation);
   assert.equal(render(20), 0);
   sim.dispatch({ type: 'secondary', aim });
-  assert.equal(render(11), 6);
+  assert.equal(render(11), 8);
   assert.ok(trails.every(t => t.scale.y < length));
   assert.equal(render(23), 0);
   press();
@@ -195,41 +201,54 @@ test('Gió · hai đường thu lệch thời gian chỉ hất mỗi địch m�
   const wing = getPlayer(sim.state)!.wing = createWing();
   for (let round = 1; round <= 2; round++) {
     for (const z of [-4, -10]) {
-      wing.feathers.push({ id: 'quill-' + ++wing.serial, phase: 'waiting', legStart: 0, angle: 0, damage: 15, position: { x: 0, z } });
+      wing.feathers.push({ id: 'quill-' + ++wing.serial, phase: 'waiting', legStart: 0, angle: 0, damage: 11.25, position: { x: 0, z } });
     }
     sim.dispatch({ type: 'secondary', aim });
     for (let i = 0; i < 25; i++) {
       if (i === 12) sim.dispatch({ type: 'secondary', aim });
       sim.step();
     }
-    assert.equal(readyFeathers(wing), 6);
+    assert.equal(readyFeathers(wing), 8);
     for (const { id } of spawns) assert.equal(hits.filter(target => target === id).length, round);
   }
 });
 
-test('3A · giữ 1,25 giây đủ sáu, 2 giây tự bắn một lần, chỉ thu khi bấm phải', () => {
+test('3A · giữ 1,75 giây đủ tám, 2 giây tự bắn một lần, chỉ thu khi bấm phải', () => {
   const { sim, wing, steps, press, release } = windArena();
   press();
   steps(1);
   for (let i = 0; i < 8; i++) {
-    assert.equal(chargeSize(wing, sim.state.tick), Math.min(6, i + 1));
+    assert.equal(chargeSize(wing, sim.state.tick), i + 1);
     steps(15);
   }
   assert.equal(readyFeathers(wing), 0);
   release();
   steps(60);
-  assert.equal(wing.serial, 6);
-  assert.ok(wing.feathers.every(f => f.phase === 'waiting' && f.damage === 15));
+  assert.equal(wing.serial, 8);
+  assert.equal(wing.feathers.reduce((sum, f) => sum + f.damage, 0), 90);
+  for (let i = 1; i < 8; i++) {
+    assert.ok(Math.abs(wing.feathers[i].angle - wing.feathers[i - 1].angle - 0.15) < 1e-9);
+  }
+  assert.ok(wing.feathers.every(f => f.phase === 'waiting' && f.damage === 11.25));
   sim.dispatch({ type: 'secondary', aim });
   sim.dispatch({ type: 'secondary', aim });
   sim.dispatch({ type: 'move', direction: { x: 1, z: 0 } });
   steps(48);
-  assert.equal(readyFeathers(wing), 6);
+  assert.equal(readyFeathers(wing), 8);
   press();
   steps(31);
   release();
   steps(1);
-  assert.equal(readyFeathers(wing), 3);
+  assert.equal(readyFeathers(wing), 5);
+});
+
+test('Aero · tăng DMG vẫn giữ tổng sát thương của bộ sáu lông cũ', () => {
+  const { player, wing, steps, press } = windArena();
+  player.hero = { ...player.hero!, dmg: 85, cr: 75 };
+  press();
+  steps(121);
+  assert.equal(wing.feathers.length, 8);
+  assert.equal(wing.feathers.reduce((sum, f) => sum + f.damage, 0), 6 * 17);
 });
 
 test('3A · bắn xuyên quái đến biên, thu hất nhẹ không gây sát thương và không ném búa', () => {
@@ -243,13 +262,13 @@ test('3A · bắn xuyên quái đến biên, thu hất nhẹ không gây sát th
   sim.dispatch({ type: 'primary', phase: 'pressed', aim });
   sim.dispatch({ type: 'primary', phase: 'released', aim, gesture: 'tap' });
   for (let i = 0; i < 34; i++) sim.step();
-  assert.equal(hp.hp, start - 15);
+  assert.equal(hp.hp, start - 11.25);
   assert.equal(player.wing!.feathers[0].position.z, -13);
   sim.dispatch({ type: 'secondary', aim });
   for (let i = 0; i < 34; i++) sim.step();
-  assert.equal(hp.hp, start - 15);
+  assert.equal(hp.hp, start - 11.25);
   assert.ok(enemy.launch);
-  assert.equal(readyFeathers(player.wing!), 6);
+  assert.equal(readyFeathers(player.wing!), 8);
   assert.equal(getHammer(sim.state), undefined);
 });
 
@@ -287,11 +306,11 @@ test('3A · cản lông ở tường và hủy vận chiêu khi tạm dừng', (
   assert.equal(wing.feathers.length, 1);
 });
 
-test('3A · giữ khi chỉ còn một lông không thể chí mạng, đổi phòng nhận đủ 6', () => {
+test('3A · giữ khi chỉ còn một lông không thể chí mạng, đổi phòng nhận đủ 8', () => {
   const { player, press, release, wing, steps } = windArena();
   player.hero = { ...player.hero!, cr: 75, haste: 2.5 };
   press();
-  steps(60);
+  steps(91);
   release();
   steps(15);
   assert.equal(readyFeathers(wing), 1);
@@ -299,17 +318,17 @@ test('3A · giữ khi chỉ còn một lông không thể chí mạng, đổi ph
   steps(64);
   release();
   steps(1);
-  assert.equal(wing.feathers.length, 6);
-  assert.ok(wing.feathers.every(f => f.damage === 15));
+  assert.equal(wing.feathers.length, 8);
+  assert.ok(wing.feathers.every(f => f.damage === 11.25));
   const { run, sim: journey } = setup('wind');
   run.begin();
   journey.reset();
   journey.dispatch({ type: 'primary', phase: 'pressed', aim });
   journey.dispatch({ type: 'primary', phase: 'released', gesture: 'tap', aim });
   journey.step();
-  assert.equal(readyFeathers(getPlayer(journey.state)!.wing!), 5);
+  assert.equal(readyFeathers(getPlayer(journey.state)!.wing!), 7);
   run.finish('cleared', 75);
   run.chooseGate(0, run.status().choiceId);
   journey.reset();
-  assert.equal(readyFeathers(getPlayer(journey.state)!.wing!), 6);
+  assert.equal(readyFeathers(getPlayer(journey.state)!.wing!), 8);
 });
