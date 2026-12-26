@@ -58,13 +58,13 @@
 - [ ] **[Phase 3 — Chọn hệ và xây dựng sức mạnh trong lượt](PHASE-03.md)**
   - [ ] **3A.01** — Tạo dữ liệu bốn hệ và [trạng thái lượt](SAVE-DESIGN.md). Kiểm tra HP, Mana, DMG, CR, CD, SPD và A.SPD của từng hệ.
   - [ ] **3A.02** — Mở đồng hồ trước phòng đầu, hiển thị bốn phần bằng nhau. Chọn hệ, chuyển sang thế chiến đấu và trang bị thần binh trước khi dịch chuyển.
-  - [ ] **3A.03** — Dùng Điện làm mốc. Chỉ đánh thường được chí mạng và tăng nhịp theo A.SPD. SPD chỉ đổi tốc độ di chuyển. Kiểm tra 75 Mana, thời gian vận chiêu, Dash và chờ ném lại búa khi nâng tốc độ. Kiểm tra chơi lại đưa về đồng hồ.
-  - [ ] **3B.01** — Khai báo chín nâng cấp và ba độ hiếm. Loại các mục đã đạt trần, gồm CR 75% và A.SPD 2,5. Sau khi dành chỗ cho Rare, rút đều từng nâng cấp Common và Uncommon hợp lệ, không lặp trong cặp. Thử cặp HP và Mana, loại Mana cho Gió.
+  - [ ] **3A.03** — Dùng Điện làm mốc. Chỉ chạm nhanh chuột trái mới cho phép chí mạng và tăng nhịp theo A.SPD. Thử combo, Dash Strike, bắn lẻ và đối chiếu với đòn chuột phải hoặc nhấn giữ. SPD chỉ đổi tốc độ di chuyển. Kiểm tra 75 Mana, thời gian vận chiêu, Dash và chờ ném lại búa khi nâng tốc độ. Kiểm tra chơi lại đưa về đồng hồ.
+  - [ ] **3B.01** — Khai báo chín nâng cấp và ba độ hiếm. Cho phép nhận CR ở 73% và 74%, chỉ cộng đến 75%. Từ lần rút sau, loại các mục đã đạt trần, gồm CR 75% và A.SPD 2,5. Sau khi dành chỗ cho Rare, rút đều từng nâng cấp Common và Uncommon hợp lệ, không lặp trong cặp. Thử cặp HP và Mana, loại Mana cho Gió.
   - [ ] **3B.02** — Quản lý lượt xuất hiện Rare, Uncommon và danh sách loại trừ từ tầng trước. Thử nhiều tầng bằng dữ liệu kiểm thử.
   - [ ] **3B.03** — Hiện hai cổng, chỉ nhận một thưởng. Hoàn thành bốn phòng thường và tinh anh có năm lần chọn. Vào trạm và kết thúc lượt không phát sinh lần chọn khác.
   - [ ] **3B.04** — Kiểm tra bấm liên tiếp, tạm dừng, cập nhật HUD, chuyển phòng và xóa toàn bộ nâng cấp khi chơi lại.
-  - [ ] **3C.01** — Gió lơ lửng, HUD tám lông vũ. Bắn xuyên quái tới vật cản hoặc biên sân. Chỉ thu bằng chuột phải, lông bám theo vị trí Keneji và gây 50% sát thương khi về.
-  - [ ] **3C.02** — Vận chiêu hình quạt từ 1 lông, thêm 1 mỗi 0,25 giây. Kiểm tra đủ 8 ở giây 1,75, tự bắn đúng một lần ở giây thứ 2, giới hạn theo số còn sẵn. Thử hết lông, vào phòng mới đủ 8 và chơi tới Varkha không cần Mana.
+  - [ ] **3C.01** — Gió lơ lửng, HUD tám lông vũ. Bắn xuyên quái tới vật cản hoặc biên sân. Chỉ thu bằng chuột phải, lông bám theo vị trí Keneji. Kiểm tra lượt về luôn gây 50% sát thương lượt đi trước chí mạng và không thể chí mạng.
+  - [ ] **3C.02** — Vận chiêu hình quạt từ 1 lông, thêm 1 mỗi 0,25 giây. Kiểm tra đủ 8 ở giây 1,75, tự bắn đúng một lần ở giây thứ 2, giới hạn theo số còn sẵn. Thử giữ khi chỉ còn một lông, xác nhận đòn vẫn không chí mạng và không hưởng A.SPD. Thử hết lông, vào phòng mới đủ 8 và chơi tới Varkha không cần Mana.
   - [ ] **3D** — Chốt bộ chiêu Băng, làm cặp găng GalacGuanlet, thử nhịp đánh chậm và khả năng đỡ đòn.
   - [ ] **3E** — Chốt bộ chiêu Lửa, làm FireStaff, kiểm tra đốt theo % HP và hồi Mana khi đánh trúng.
   - [ ] **Bàn giao** — Chơi đủ bốn hệ từ đồng hồ đến kết quả, thử thua rồi đổi hệ. Kiểm tra vòng ngắm trên Varkha, tín hiệu báo đòn và các chế độ cũ. Cập nhật hướng dẫn theo bản thực tế.

@@ -35,6 +35,19 @@ Trên tuyến này, một lượt thắng có **5 lần chọn, 10 lần hiển 
 - **SPD** chỉ thay đổi [tốc độ di chuyển](src/modules/player.ts). **A.SPD** chỉ thay đổi [nhịp đánh thường](src/modules/attacks.ts), lấy nhịp hiện tại làm 1 và giới hạn ở **2,5**. Hệ số 1,5 của Gió đã có trong bảng, không nhân lần thứ hai khi trang bị cánh.
 - Nâng SPD hay A.SPD vẫn giữ nguyên thời gian vận chiêu, khoảng chờ ném lại búa 1 giây và các thông số Dash. Hai nâng cấp Rare về Dash hoạt động riêng.
 
+### Phân loại đòn theo thao tác
+
+Chỉ đòn tấn công bằng **một lần chạm nhanh chuột trái** mới được xét chí mạng và tăng nhịp đánh theo A.SPD. Áp dụng cùng quy tắc cho cả bốn hệ.
+
+| Thao tác | Ví dụ | Có thể chí mạng | Hưởng A.SPD |
+| --- | --- | --- | --- |
+| Chạm chuột trái | Từng đòn quật búa trong combo Điện, bắn lẻ một lông của Gió | Có | Có |
+| Chạm chuột trái ngay sau Dash | Cú đập Dash Strike của Điện | Có | Có, chỉ với cú đập |
+| Nhấn giữ chuột trái | Vận chiêu lao theo búa, bắn quạt của Gió khi thả hoặc tự bắn | Không | Không |
+| Chuột phải | Ném và thu búa, thu lông vũ | Không | Không |
+
+Khi Gió chỉ còn một lông, **nhấn giữ** để bắn quạt vẫn được tính là vận chiêu. Đòn này không thể chí mạng và không hưởng A.SPD. Với Dash Strike, A.SPD không thay đổi thời gian lướt, hồi Dash hay khoảng thời gian cho phép chạm trái sau Dash.
+
 ## 3. Thần binh và lối đánh
 
 ### Điện · Mijonia
@@ -72,7 +85,9 @@ Xạ thủ cơ động, vừa di chuyển vừa tấn công từ xa. Đôi cánh
 
 Đủ 8 lông từ giây 1,75 vẫn có thể giữ đến giây thứ 2. Nếu thả ở giây 1,74 với đủ lông thì bắn 7. Nếu thả ở giây 1,75 thì bắn 8. Đạt số lông tối đa sớm không kích hoạt tự bắn.
 
-**Đường bay và thu hồi.** Lượt đi xuyên qua quái, dừng ở vật cản hoặc biên sân và chờ thu. Lượt về gây 50% sát thương lượt đi. Trong phòng, chỉ bấm chuột phải mới thu lông. Hết lông thì không bắn được và không tự thu. Sang phòng chiến đấu mới, Keneji có lại đủ 8 lông.
+**Đường bay và thu hồi.** Lượt đi xuyên qua quái, dừng ở vật cản hoặc biên sân và chờ thu. Trong phòng, chỉ bấm chuột phải mới thu lông. Hết lông thì không bắn được và không tự thu. Sang phòng chiến đấu mới, Keneji có lại đủ 8 lông.
+
+**Sát thương khi thu.** Mỗi lông bay về gây **50% sát thương lượt đi trước khi nhân CD**. Lượt về không thể chí mạng. Ví dụ nếu sát thương ban đầu của một lông là 15 và CD là ×1,5, lượt đi đánh thường gây 15 hoặc 22,5 khi chí mạng. Lượt về đều gây 7,5 trong cả hai trường hợp, trước khi tính giảm sát thương của mục tiêu.
 
 Mỗi lông chỉ ở một trạng thái tại một thời điểm. Tổng số lông sẵn sàng, đang bay ra, chờ thu và đang bay về luôn bằng 8. Thử thu khi đang chạy hoặc Dash, thu liên tiếp và bắn lúc hết lông.
 
@@ -94,7 +109,9 @@ Cả bốn hệ dùng chung danh sách dưới đây. Lọc bỏ Mana cho Gió v
 
 Cộng thẳng từng nâng cấp vào chỉ số. Ví dụ nếu Gió lần lượt nhận mỗi Common một lần qua năm phòng, DMG từ 75% lên 85% (15 lên 17 sát thương), CR từ 4% lên 7%, CD từ ×1,5 lên ×1,75, SPD từ 150% lên 175% và A.SPD từ 1,5 lên 1,75.
 
-Khi A.SPD đạt 2,5, loại nâng cấp này khỏi các lần rút sau trong lượt. Từ chỉ số ban đầu, Gió cần 4 lần nâng, Điện và Lửa cần 6 lần, Băng cần 7 lần. Loại cổng CR khi đạt 75%.
+Khi A.SPD đạt 2,5, loại nâng cấp này khỏi các lần rút sau trong lượt. Từ chỉ số ban đầu, Gió cần 4 lần nâng, Điện và Lửa cần 6 lần, Băng cần 7 lần.
+
+**Cổng CR.** Khi CR dưới 75%, cổng CR vẫn có thể xuất hiện. Nếu được chọn, tính `CR mới = min(75%, CR hiện tại + 3 điểm phần trăm)`. Gió từ 73% lên 75% (+2 điểm), Điện, Băng và Lửa từ 74% lên 75% (+1 điểm). Khi đã đạt 75%, loại cổng CR từ lần rút tiếp theo đến hết lượt. Nếu người chơi bỏ qua cổng khi còn dưới trần, cổng vẫn có thể xuất hiện lại.
 
 ### Cách tạo đúng hai cổng
 
@@ -121,14 +138,9 @@ Ví dụ từ tầng 1 đến tầng 3, nếu tầng 1 đã hiện #1 và ngư�
 
 Vào trạm rồi tới Varkha, giữ đủ năm lần tăng chỉ số. Đổi một lần chọn trong ví dụ phải giữ nguyên đội hình phòng sau. Chơi lại bằng Điện thì DMG trở về 100%, CR 2%, SPD 100%, Mana 75 và mọi bộ đếm xuất hiện bắt đầu lại.
 
-## 5. Các quyết định còn mở trước khi lập trình
+## 5. Bộ chiêu còn chờ thiết kế
 
-| Mốc cần chốt | Chi tiết còn thiếu |
-| --- | --- |
-| 3A · Đòn đánh thường | Xác nhận phạm vi áp dụng chí mạng và A.SPD cho Dash Strike và bắn quạt. |
-| 3B · Trần CR | Với bước tăng 3 điểm, Điện, Băng và Lửa có thể đạt 74%, Gió đạt 73%. Cần chốt cách xử lý lần nâng cuối vượt 75%. |
-| 3C · Thu lông | Nếu lượt đi chí mạng, cần chốt cách tính 50% sát thương lượt về trước hay sau hệ số chí mạng. |
-| 3D–3E · Băng và Lửa | Chủ dự án sẽ mô tả bộ chiêu sau. Chốt từng hệ trước khi triển khai hệ đó. |
+Chủ dự án sẽ mô tả bộ chiêu Băng và Lửa trước khi triển khai lần lượt 3D và 3E. Khi bổ sung từng chiêu, ghi rõ thao tác kích hoạt để áp dụng quy tắc đánh thường ở mục 2.
 
 ## 6. Thứ tự thực hiện và nghiệm thu
 
