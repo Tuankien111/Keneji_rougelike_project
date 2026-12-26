@@ -1,3 +1,5 @@
+import { getBoss } from '../game/boss';
+import { createBossEncounter } from './boss';
 import { thunderUpgrades } from '../game/run';
 import type { RunSnapshot } from '../game/run';
 import { ensureCombatHealth, getCombatHealth } from '../game/combat';
@@ -25,17 +27,38 @@ function facing(from: GroundPoint, to: GroundPoint) {
 
 export function createRunCombat(getLoadout: () => RunLoadout): {
   modules: ArenaModule[];
+  boss: ReturnType<typeof createBossEncounter>;
   result: () => RunCombatResult;
   remaining: () => number;
 } {
   let outcome: RunCombatResult = 'fighting';
   let layout = roomLayout(1, null);
   let enemies: GameEntity[] = [];
+  let inFinalRoom = false;
+  const boss = createBossEncounter();
+  const bossSimulation = boss.module.simulation!;
+  const finalRoom: ArenaModule = {
+    views: boss.module.views,
+    simulation: {
+      reset(context) {
+        if (!inFinalRoom) return;
+        bossSimulation.reset?.(context);
+        enemies.push(getBoss(context.state)!);
+      },
+      command(command, context) {
+        if (inFinalRoom) bossSimulation.command?.(command, context);
+      },
+      step(dt, context) {
+        if (inFinalRoom) bossSimulation.step?.(dt, context);
+      },
+    },
+  };
 
   const roomEntry: ArenaModule = {
     simulation: {
       reset({ state }) {
         const { room, reward, route, hp, maxHp, dashCapacity, thunderRank, phase } = getLoadout();
+        inFinalRoom = room === 6;
         layout = phase === 'rest' ? { obstacles: [], chargers: [], shooters: [] } : roomLayout(room, reward, route);
         outcome = 'fighting';
         enemies = [];
@@ -100,7 +123,7 @@ export function createRunCombat(getLoadout: () => RunLoadout): {
         if (getCombatHealth(getPlayer(state))?.hp === 0) outcome = 'defeat';
         else if (remaining() === 0 && !hasShooterProjectiles(state)) {
           // Downed chargers can cover the gate apertures while the scene is paused.
-          for (const enemy of enemies) state.entities.delete(enemy.id);
+          if (!inFinalRoom) for (const enemy of enemies) state.entities.delete(enemy.id);
           outcome = 'cleared';
         }
       },
@@ -114,6 +137,7 @@ export function createRunCombat(getLoadout: () => RunLoadout): {
       simulation: createShooterSimulation(getPlayer),
       views: { shooter: createShooterView, projectile: createShooterProjectileView },
     },
+    finalRoom,
   ].map(whileFighting);
-  return { modules: [...modules, endDetector], result: () => outcome, remaining };
+  return { boss, modules: [...modules, endDetector], result: () => outcome, remaining };
 }

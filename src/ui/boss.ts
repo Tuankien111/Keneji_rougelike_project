@@ -63,6 +63,10 @@ export function mountBossHud(viewport: HTMLElement) {
     </ul>`;
   document.querySelector<HTMLElement>('.modes')!.after(document.querySelector<HTMLElement>('.actions')!, guide);
 
+  return mountBossBar(viewport);
+}
+
+export function mountBossBar(viewport: HTMLElement) {
   const hud = document.createElement('section');
   hud.className = 'boss-hud';
   hud.setAttribute('aria-labelledby', 'boss-hud-name');
@@ -86,6 +90,7 @@ export function mountBossHud(viewport: HTMLElement) {
   const bossBar = hud.querySelector<HTMLProgressElement>('.boss-hud-track progress')!;
 
   return {
+    element: hud,
     update(state: GameState) {
       const boss = getBoss(state);
       const health = getCombatHealth(boss);
