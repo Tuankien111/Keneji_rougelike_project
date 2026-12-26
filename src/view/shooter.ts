@@ -67,6 +67,15 @@ export function createShooterView(): EntityView {
     oval(body, shell, side * 0.235, 0.47, 0.68, 0.07, 0.075, 0.24);
   }
 
+  const fins = [-1, 1].map(side => {
+    const joint = new Group();
+    joint.position.set(side * 0.28, 0.56, 0.09);
+    body.add(joint);
+    oval(joint, rim, 0, 0, -0.38, 0.146, 0.06, 0.58);
+    oval(joint, shell, 0, 0.031, -0.35, 0.11, 0.068, 0.46);
+    return { joint, side };
+  });
+
   const legs: Array<{ joint: Group; side: number; row: number }> = [];
   function legSegment(parent: Group, material: Material, from: Vector3, to: Vector3, width: number) {
     const axis = to.clone().sub(from);
@@ -127,16 +136,20 @@ export function createShooterView(): EntityView {
       stars.visible = stunned;
       stars.rotation.y = still ? 0 : now * 6;
 
-      body.position.y = -0.05 * charge + 0.025 * Math.sin(now * 5);
+      body.position.y = -0.05 * charge + (still ? 0 : 0.025 * Math.sin(now * 5));
       body.position.z = -0.14 * recoil;
       body.rotation.x = 0.12 * recoil + (stunned && !still ? 0.16 * Math.sin(now * 32) : 0);
       shell.emissive.setHex(hit ? 0xa75628 : 0x000000);
       shell.emissiveIntensity = hit ? 0.85 : 0;
       eye.emissiveIntensity = 0.46 + charge * 1.5 + recoil * 1.1;
       lens.scale.y = 0.15 + 0.035 * charge;
+      for (const { joint, side } of fins) {
+        joint.rotation.y = -side * (0.16 + 0.93 * charge);
+        joint.rotation.x = 0.1 + charge * 0.36;
+      }
       for (const { joint, side, row } of legs) {
-        const phase = shooter.stride * 8 + (row + (side > 0 ? 1 : 0)) * Math.PI;
-        joint.rotation.y = side * (Math.sin(phase) * 0.23 + charge * 0.16);
+        const phase = still ? Math.PI / 2 : shooter.stride * 8 + (row + (side > 0 ? 1 : 0)) * Math.PI;
+        joint.rotation.y = side * ((still ? 0 : Math.sin(phase) * 0.23) + charge * 0.16);
         joint.rotation.z = side * (Math.max(0, Math.cos(phase)) * 0.12 - recoil * 0.13);
       }
       for (const [index, spine] of spines.entries()) {

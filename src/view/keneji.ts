@@ -78,6 +78,10 @@ function buildMjolnirParts() {
   plate(root, [0.83, 0.32, 0.45], [0, 0, 0], steel);
   plate(root, [0.36, 0.39, 0.5], [0, 0, 0], suit);
   for (const side of [-1, 1]) {
+    const rune = box(root, [0.15, 0.15, 0.024], [0, 0, 0.28 * side], light);
+    rune.name = 'Ấn sấm';
+    rune.rotation.z = Math.PI / 4;
+    box(root, [0.046, 0.28, 0.025], [0, 0, 0.282 * side], light).rotation.z = -0.38;
     plate(root, [0.15, 0.37, 0.53], [side * 0.43, 0, 0], silver);
     box(root, [0.16, 0.051, 0.48], [side * 0.27, 0.18, 0], light);
     box(root, [0.24, 0.055, 0.028], [side * 0.24, 0.015, 0.242], light);
@@ -141,6 +145,18 @@ export function createKeneji() {
   plate(helmet, [0.36, 0.085, 0.04], [0, 0.015, 0.235], light);
   box(helmet, [0.087, 0.032, 0.32], [0, 0.194, 0], armor);
 
+  const fabric = new MeshStandardMaterial({ color: 0xc03a27, roughness: 0.95 });
+  const scarf = new Group();
+  scarf.position.set(0, 0.62, -0.3);
+  torso.add(scarf);
+  for (const side of [-1, 1]) {
+    const fin = plate(helmet, [0.086, 0.37, 0.17], [side * 0.286, 0.12, -0.07], silver);
+    fin.rotation.set(-0.54, 0, side * -0.47);
+    box(helmet, [0.067, 0.21, 0.085], [side * 0.205, -0.07, 0.19], armor);
+    const fold = plate(scarf, [0.275, side < 0 ? 0.78 : 0.61, 0.042], [side * 0.16, -0.32, 0], fabric);
+    fold.rotation.z = side * 0.19;
+  }
+
   const legs = [-1, 1].map((side) => {
     const leg = new Group();
     root.add(leg);
@@ -187,6 +203,7 @@ export function createKeneji() {
     pose(head: Vector3, yaw: number, lean: number, drop: number, stride: number, hasHammer: boolean) {
       torso.position.set(0, 0.68 - drop, drop * 1.2);
       torso.rotation.set(lean, yaw, 0, 'YXZ');
+      scarf.rotation.x = 0.42 + drop * 0.9 + Math.abs(stride) * 0.38;
       hammer.root.visible = hasHammer;
       if (hasHammer) {
         hammer.root.position.copy(head);

@@ -55,10 +55,19 @@ export function createRiftView(entity: Readonly<GameEntity>): EntityView {
       part(body, spur, glow, crest * 0.2, 0.98, -0.26, 0.09, 0.42, 0.12).rotation.x = -0.63;
     }
   }
+  const legs: { hip: Group; side: number; offset: number }[] = [];
   const claws: Mesh[] = [];
   for (const side of [-1, 1]) {
     for (const z of [-0.35, 0, 0.35]) {
-      part(body, spur, joints, side * 0.42, 0.24, z, 0.11, 0.78, 0.13).rotation.z = side * 2.18;
+      const hip = new Group();
+      hip.name = 'Khớp chân';
+      hip.position.set(side * 0.24, 0.37, z);
+      body.add(hip);
+      const upper = part(hip, shell, plates, side * 0.17, 0.058, 0, 0.23, 0.1, 0.11);
+      upper.rotation.z = side * 0.37;
+      const shin = part(hip, spur, joints, side * 0.43, -0.12, 0, 0.093, 0.55, 0.096);
+      shin.rotation.z = side * 3.54;
+      legs.push({ hip, side, offset: (z === 0 ? Math.PI : 0) + (side > 0 ? Math.PI : 0) });
     }
     if (spore) continue;
     const claw = part(body, spur, glow, side * 0.47, 0.45, 0.54, 0.12, 0.94, 0.18);
@@ -97,7 +106,15 @@ export function createRiftView(entity: Readonly<GameEntity>): EntityView {
       plates.emissive.setHex(now < enemy.flashUntil ? 0xffb875 : 0);
       electric.visible = (enemy.electrifiedUntil ?? 0) > now;
       stun.visible = enemy.phase === 'stunned';
-      body.position.y = combatMotion?.matches || stun.visible ? 0 : Math.sin(now * 11) * 0.035;
+      const walking = !combatMotion?.matches && enemy.phase === 'approach' && now >= enemy.until;
+      const cadence = now * (elite ? 8 : spore ? 6 : 16);
+      body.position.y = walking ? Math.sin(cadence * 2) * 0.022 : 0;
+      for (const { hip, side, offset } of legs) {
+        const step = cadence + offset;
+        hip.rotation.y = side * (strike ? 0.18 : walking ? Math.sin(step) * 0.45 : 0);
+        hip.rotation.z = walking ? side * Math.max(0, Math.cos(step)) * 0.32 : 0;
+      }
+      if (elite) body.rotation.x = strike ? -0.18 : enemy.phase === 'recovery' ? 0.24 : 0;
       for (const claw of claws) claw.rotation.x = strike ? 0.42 : 1.14;
       if (elite) {
         const exposed = enemy.phase === 'recovery';
