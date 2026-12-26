@@ -4,6 +4,7 @@ import {
 } from 'three';
 import type { WebGLRenderer } from 'three';
 import type { Playable } from '../game/elements';
+import { simulationConfig } from '../game/config';
 import { createKeneji } from './keneji';
 import { createWings } from './wings';
 
@@ -62,7 +63,8 @@ export function attunementScene() {
     wings.update(t);
     const lift = Math.min(1, elapsed * 3) * (1 - ease);
     watch.visible = lift > 0.8;
-    body.pose(head, -0.16, 0.06, 0, 0, form === 'storm' && progress > 0.44, lift, progress > 0.44 ? form : undefined);
+    body.pose(head, -0.16, 0.06, 0, 0, form === 'storm' && progress > 0.44, lift,
+      progress > 0.44 ? form : undefined, undefined, t / simulationConfig.stepSeconds);
     pulse.visible = !!form && progress < 1;
     pulse.position.y = progress * 2.6;
     pulse.scale.setScalar(0.8 + 0.48 * Math.sin(Math.PI * progress));
