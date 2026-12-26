@@ -6,7 +6,7 @@ import { getPlayer } from '../src/modules/player';
 import { createRunCombat } from '../src/modules/run-combat';
 import { createRun } from '../src/game/run';
 
-test('2B · bốn cổng độc lập, HP xuyên phòng, thắng ở phòng năm và xóa thưởng khi chơi lại', () => {
+test('2B · bốn cổng độc lập, HP xuyên phòng, nghỉ sau phòng năm và xóa thưởng khi chơi lại', () => {
   const run = createRun('2b', () => 0);
   let previous = -1;
   for (let room = 1; room <= 5; room++) {
@@ -24,7 +24,15 @@ test('2B · bốn cổng độc lập, HP xuyên phòng, thắng ở phòng năm
     assert.equal(run.status().hp, room === 1 ? 40 : 65);
     previous = choiceId;
   }
-  assert.equal(run.status().phase, 'victory');
+  assert.equal(run.status().phase, 'rest');
+  assert.equal(run.status().hp, 93);
+  assert.equal(run.status().recoveredHp, 53);
+  assert.equal(run.begin(), false);
+  assert.equal(run.finish('cleared', 15), false);
+  assert.equal(run.choose('vitality', previous), false);
+  assert.equal(run.depart(), true);
+  assert.equal(run.depart(), false);
+  assert.equal(run.status().hp, 93);
   run.reset();
   assert.equal(run.status().room, 1);
   assert.equal(run.status().maxHp, 100);
@@ -75,7 +83,12 @@ test('2B · cả 16 tổ hợp cổng, thưởng, đội tinh anh và hồi ph�
         if (thunder) rank++;
       }
     }
-    assert.equal(run.status().phase, 'victory');
+    assert.equal(run.status().phase, 'rest');
+    assert.equal(run.status().recoveredHp, 5);
+    sim.reset();
+    assert.equal(combat.remaining(), 0);
+    assert.equal(getCombatHealth(getPlayer(sim.state))!.hp, run.status().maxHp);
+    assert.equal(sim.state.entities.size, 1);
     run.reset();
     sim.reset();
     assert.equal(getPlayer(sim.state)!.hammerBonus, 0);

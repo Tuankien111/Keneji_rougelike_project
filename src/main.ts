@@ -117,6 +117,7 @@ const hammerHints = { outbound: 'Búa đang bay đi', grounded: 'Bấm phải đ
 const runIdleHammerHints = {
   intro: 'Búa trong tay',
   choice: 'Chọn cổng để tiếp tục',
+  rest: 'Đã nạp đầy năng lượng',
   victory: 'Lượt đã kết thúc',
   defeat: 'Lượt đã kết thúc',
 };
@@ -270,6 +271,10 @@ function initializeArena() {
         parkRunCombat();
         simulation.discardPending();
         run.finish(result, getCombatHealth(player)!.hp);
+        if (run.status().phase === 'rest') {
+          loadRunRoom();
+          return;
+        }
         refreshPause(true);
       }
       const snapshot = run.status();
@@ -411,7 +416,8 @@ function initializeArena() {
     if (run) {
       const snapshot = run.status();
       const { phase } = snapshot;
-      overlay.hidden = phase !== 'intro' && phase !== 'victory' && phase !== 'defeat';
+      overlay.hidden = phase === 'choice' || phase === 'fighting';
+      overlay.dataset.phase = phase;
       if (!overlay.hidden) {
         const copy = runOverlay(snapshot);
         overlayTitle.textContent = copy.title;
@@ -503,6 +509,8 @@ function initializeArena() {
     const { phase } = run.status();
     if (phase === 'intro') {
       if (run.begin()) startPlay();
+    } else if (phase === 'rest') {
+      if (run.depart()) refreshPause(true);
     } else if (phase === 'victory' || phase === 'defeat') resetArena();
   }
 

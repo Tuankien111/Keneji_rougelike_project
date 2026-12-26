@@ -203,6 +203,9 @@ async function playJourney(page, url, key) {
     else await page.keyboard.press(key);
     if (key === '1') hp += 25;
   }
+  await textIs(page, '#overlay-title', 'Trạm tiếp tế');
+  await textIs(page, '#energy-readout', '70/70');
+  await page.locator('#resume').click();
   await textIs(page, '#overlay-title', 'Hoàn thành Hành trình 2B');
   await textIs(page, '#run-progress', 'Đã dọn 5/5 phòng');
   await page.keyboard.press('r');

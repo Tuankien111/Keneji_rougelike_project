@@ -18,6 +18,8 @@ Chọn **Hành trình 2B** hoặc mở `?encounter=run2b` để chơi bốn phò
 
 2B.06 · Chọn `1` để tăng HP hoặc `2` để lần lượt mở Dash thứ ba, Búa sấm I, Chớp nhoáng và Búa sấm II. Mỗi cổng báo trước đội hình. Trộn hai nhánh tùy ý. Mỗi lượt mới xóa mọi thưởng.
 
+2B.07 · Trạm tiếp tế tự hồi 30% HP tối đa (làm tròn đến đơn vị gần nhất) sau khi hạ đội tinh anh. Kiểm tra máu, năng lượng và thưởng trước khi đi tiếp.
+
 ## Bàn giao Phase 1.5
 
 Đã tích hợp [7/7 phần](CHECKLIST-PHASE.md) vào `main` qua [PR #22](https://github.com/bwv-kien-lmt/rougelike_project/pull/22) và các PR #29–34. GPT-6.3-Astra đã duyệt bản cuối `3a74be4` của [PR #34](https://github.com/bwv-kien-lmt/rougelike_project/pull/34). Bản đã ghép `a526ce0` vượt qua kiểm tra kiểu, 50/50 kiểm thử và bước đóng gói.
