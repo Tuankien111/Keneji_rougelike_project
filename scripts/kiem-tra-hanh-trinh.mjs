@@ -199,18 +199,20 @@ async function checkBossAim(page) {
     const canvas = document.querySelector('#arena');
     const rect = canvas.getBoundingClientRect();
     // Sample the composed frame, since visible meshes can still be hidden behind the boss.
-    const ctx = document.createElement('canvas').getContext('2d');
-    ctx.drawImage(canvas, (x - rect.left) * canvas.width / rect.width - 16,
-      (y - rect.top) * canvas.height / rect.height - 16, 32, 32, 0, 0, 32, 32);
-    const pixels = ctx.getImageData(0, 0, 32, 32).data;
-    let mint = 0;
+    const gl = canvas.getContext('webgl2');
+    const pixels = new Uint8Array(32 * 32 * 4);
+    gl.readPixels(Math.round((x - rect.left) * canvas.width / rect.width) - 16,
+      Math.round((rect.bottom - y) * canvas.height / rect.height) - 16, 32, 32, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+    const quadrants = [0, 0, 0, 0];
     for (let i = 0; i < pixels.length; i += 4) {
-      const [r, g, b] = pixels.subarray(i, i + 3);
-      if (r > 115 && r < 200 && g > 210 && b > 200 && g - r > 45) mint++;
+      const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
+      if (r > 115 && r < 200 && g > 210 && b > 200 && g - r > 45) {
+        quadrants[Number(i % 128 >= 64) + 2 * Number(i >= pixels.length / 2)]++;
+      }
     }
-    return { ...marker, mint };
+    return { ...marker, quadrants };
   }, point);
-  assert.ok(result.visible && result.mint >= 12, 'Vòng ngắm trên Varkha · ' + JSON.stringify(result));
+  assert.ok(result.visible && result.quadrants.every(n => n > 0), 'Vòng ngắm trên Varkha · ' + JSON.stringify(result));
   assert.equal(result.cursor, 'none');
   await page.mouse.move(1, 1);
   assert.equal(await page.evaluate(() => window.aimTest.sample().visible), false);
