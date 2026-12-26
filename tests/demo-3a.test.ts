@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { createWings } from '../src/view/wings';
 import { arenaConfig, districtConfig } from '../src/game/config';
 import { ensureCombatHealth, getCombatHealth } from '../src/game/combat';
 import { applyUpgrade, createFloor, directDamage, newHero, setStat, upgrades } from '../src/game/elements';
@@ -142,6 +143,34 @@ function windArena() {
   return { sim, wing, player, steps, press, release };
 }
 
+test('Gió · từng lông có vệt khi bắn, tắt lúc dừng và thu gọn khi bay về', () => {
+  const { sim, wing, player, steps, press, release } = windArena();
+  const view = createWings();
+  const trails = view.root.children.map(blade => blade.children[0]);
+  function render(n: number) {
+    steps(n);
+    view.update(sim.state.timeSeconds, wing, player, sim.state.tick);
+    return trails.filter(t => t.visible).length;
+  }
+  press();
+  assert.equal(render(95), 0);
+  release();
+  assert.equal(render(12), 6);
+  const length = trails[0].scale.y;
+  const rotation = trails[0].rotation.y;
+  assert.equal(render(3), 6);
+  assert.notEqual(trails[0].rotation.y, rotation);
+  assert.equal(render(20), 0);
+  sim.dispatch({ type: 'secondary', aim });
+  assert.equal(render(11), 6);
+  assert.ok(trails.every(t => t.scale.y < length));
+  assert.equal(render(23), 0);
+  press();
+  sim.dispatch({ type: 'primary', phase: 'released', gesture: 'tap', aim });
+  assert.equal(render(4), 1);
+  view.dispose();
+});
+
 test('Gió · nhịp đánh 1,2 và tốc độ chạy 150% độc lập', () => {
   const { sim, wing, player, steps, press } = windArena();
   assert.equal(player.hero!.haste, 1.2);
@@ -166,7 +195,7 @@ test('Gió · hai đường thu lệch thời gian chỉ hất mỗi địch m�
   const wing = getPlayer(sim.state)!.wing = createWing();
   for (let round = 1; round <= 2; round++) {
     for (const z of [-4, -10]) {
-      wing.feathers.push({ id: 'quill-' + ++wing.serial, phase: 'waiting', angle: 0, damage: 15, position: { x: 0, z } });
+      wing.feathers.push({ id: 'quill-' + ++wing.serial, phase: 'waiting', legStart: 0, angle: 0, damage: 15, position: { x: 0, z } });
     }
     sim.dispatch({ type: 'secondary', aim });
     for (let i = 0; i < 25; i++) {

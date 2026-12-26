@@ -8,6 +8,7 @@ import type { PlayerEntity } from './player';
 type Feather = {
   id: string; position: GroundPoint; angle: number; phase: 'out' | 'waiting' | 'back';
   damage: number;
+  legStart: number;
 };
 export function createWing() {
   return { feathers: [] as Feather[], pressed: null as number | null, nextShot: 0, serial: 0 };
@@ -31,7 +32,7 @@ function release(player: PlayerEntity, context: GameContext, aim: GroundPoint | 
   const base = directDamage(player.hero, 20);
   for (let i = 0; i < count; i++) {
     wing.feathers.push({
-      id: 'quill-' + ++wing.serial, position: { ...origin }, phase: 'out',
+      id: 'quill-' + ++wing.serial, position: { ...origin }, phase: 'out', legStart: tick,
       angle: facing + (i - (count - 1) / 2) * 0.15,
       damage: normal ? directDamage(player.hero, 20, true) : base,
     });
@@ -56,6 +57,7 @@ export const windSimulation: GameModule = {
         // All paths in this recall share one hit record per target.
         f.id = 'recall-' + wing.serial;
         f.phase = 'back';
+        f.legStart = state.tick;
       }
     }
     if (cmd.type !== 'primary') return;

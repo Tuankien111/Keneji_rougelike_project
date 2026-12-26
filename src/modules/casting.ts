@@ -12,7 +12,7 @@ type Cast = Hook | 'slam' | 'ridge' | 'bolt' | 'rain' | 'wave';
 type Zone = { type: Cast; center: GroundPoint; radius: number; start: number; end: number };
 type Sweep = { id: string; start: number; ticks: number; damage: number };
 export type IceHook = Sweep & { type: Hook; facing: number };
-export type IceRidge = Sweep & { from: GroundPoint; to: GroundPoint };
+export type IceRidge = Sweep & { scale: number; from: GroundPoint; to: GroundPoint };
 export const ridgeRadius = 0.82;
 export const ridgeLife = 36;
 export const hookReach = 1.68;
@@ -77,7 +77,8 @@ function cast(ctx: GameContext, action: 'tap' | 'secondary' | 'hold', aim: Groun
   const hero = player.hero!;
   const ice = hero.form === 'ice';
   const target = point(player, aim, ice ? 13 : 48, state.bounds);
-  const base = directDamage(hero, 20) + (frost && tick < frost.end ? frost.bonus : 0);
+  const fury = frost && tick < frost.end ? frost : undefined;
+  const base = directDamage(hero, 20) + (fury?.bonus ?? 0);
   function erupt(type: Cast, center: GroundPoint, radius: number, damage: number, lift = 0) {
     c.pose = { type, start: tick };
     c.zones.push({ type, center, radius, start: tick, end: tick + 31 });
@@ -106,7 +107,7 @@ function cast(ctx: GameContext, action: 'tap' | 'secondary' | 'hold', aim: Groun
       const distance = Math.hypot(target.x - from.x, target.z - from.z);
       c.pose = { type: 'ridge', start: tick };
       c.ridge = { id: 'ridge:' + ++c.serial, start: tick, from, to: target,
-        ticks: Math.max(1, Math.ceil(distance / 0.85)), damage: base * 0.45 };
+        ticks: Math.max(1, Math.ceil(distance / 0.85)), scale: fury ? 1.5 : 1, damage: fury ? base : base * 0.45 };
     } else if (player.energy >= 15) {
       player.energy -= 15;
       c.secondary = tick + 240;
@@ -118,7 +119,7 @@ function cast(ctx: GameContext, action: 'tap' | 'secondary' | 'hold', aim: Groun
   const dashEnd = player.dash.endTick;
   const slam = ice && !c.dashSpent && (pressedAt < c.dashUntil || (dashEnd !== null && pressedAt === dashEnd));
   if (!slam && tick < c.next) return;
-  c.next = tick + Math.ceil((ice ? 22 : 19) / (hero.haste * (frost && tick < frost.end ? 2 : 1)));
+  c.next = tick + Math.ceil((ice ? 22 : 19) / (hero.haste * (fury ? 2 : 1)));
   const damage = base * (Math.random() * 100 < hero.cr ? hero.cd : 1);
   if (slam) {
     c.dashSpent = true;
@@ -162,7 +163,7 @@ function iceStep(ctx: GameContext, player: PlayerEntity, c: Caster) {
     const elapsed = tick - ridge.start;
     if (elapsed < ridge.ticks) {
       sweep(ridge, pointAlong(ridge.from, ridge.to, elapsed / ridge.ticks),
-        pointAlong(ridge.from, ridge.to, (elapsed + 1) / ridge.ticks), ridgeRadius, 0.55, ridge.from);
+        pointAlong(ridge.from, ridge.to, (elapsed + 1) / ridge.ticks), ridgeRadius * ridge.scale, 0.55, ridge.from);
     } else if (elapsed >= ridge.ticks + ridgeLife) c.ridge = null;
   }
 }

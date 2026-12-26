@@ -94,6 +94,46 @@ test('Băng · dãy mọc đến điểm ngắm, hất mỗi mục tiêu trên �
   assert.equal(player.caster.ridge, null);
 });
 
+test('Băng · dãy cuồng nộ mở rộng vùng trúng và tính toàn bộ 30 + 50 DMG đúng một lần', () => {
+  for (const fury of [false, true]) {
+    const { sim, target, press, step, secondary, c, attacks } = practice('ice');
+    target.position = { x: target.radius + 1.02, z: -5 };
+    if (fury) {
+      press();
+      step(181);
+    }
+    secondary({ x: 0, z: -9 });
+    assert.equal(c.ridge?.scale, fury ? 1.5 : 1);
+    assert.equal(c.secondary, sim.state.tick + 180);
+    step(18);
+    assert.ok(attacks.length > 2);
+    for (const attack of attacks) {
+      assert.equal(attack.damage, fury ? 80 : 13.5);
+      assert.equal(attack.area.radius, fury ? 1.23 : 0.82);
+    }
+    assert.equal(getCombatHealth(target)!.hp, fury ? 120 : 200);
+    assert.equal(target.launch?.duration, fury ? 0.55 : undefined);
+  }
+});
+
+test('Băng · khóa kích thước và sát thương lúc bấm, kể cả bước cuối của Băng vực', () => {
+  for (const lastTick of [true, false]) {
+    const { sim, c, step, secondary, attacks } = practice('ice');
+    sim.state.frost = { start: -598, end: lastTick ? 2 : 1, bonus: 37.5, slow: 0.9 };
+    secondary({ x: 30, z: 0 });
+    assert.equal(c.ridge?.to.x, 13);
+    step(20);
+    assert.equal(sim.state.frost, undefined);
+    assert.equal(c.ridge?.scale, lastTick ? 1.5 : 1);
+    assert.equal(attacks.length, 16);
+    assert.ok(attacks.every(a => a.damage === (lastTick ? 67.5 : 13.5)));
+    step(160);
+    secondary({ x: 30, z: 0 });
+    assert.equal(c.ridge?.scale, 1);
+    assert.equal(c.ridge?.damage, 13.5);
+  }
+});
+
 test('Băng · giữ 3 giây, giảm sát thương, tiêu 100 Mana, đòn 30 thành 80, vùng tồn tại 10 giây', () => {
   const { p, c, target, sim, step, press, tap, attacks } = practice('ice');
   sim.state.entities.delete(target.id);
