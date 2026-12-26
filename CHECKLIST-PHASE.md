@@ -74,15 +74,29 @@
   - [x] **Varkha** — Kiểm tra miễn sát thương 5 giây, phá trứng, nở quái và tăng số đợt đánh.
   - [ ] **Bàn giao** — Chơi đủ bốn hệ từ đồng hồ đến kết quả, thử thua rồi đổi hệ. Kiểm tra vòng ngắm trên Varkha, tín hiệu báo đòn và các chế độ cũ. Cập nhật hướng dẫn theo bản thực tế.
 
+### Nội dung đã định hướng, chưa ấn định Phase
+
+Theo [thiết kế sáu hệ và kỹ năng](HE-KY-NANG-VA-HANH-TRINH.md), các đầu việc sau chưa có trong bản chơi thử.
+
+- [ ] Đồng bộ tên Pyro, Thunder, Galacier, Aero, Earth, Nature và nhãn Strike, Dash-Strike, Omega Strike, Special trên đồng hồ, HUD và hướng dẫn khi đổi giao diện.
+- [ ] Chốt Dash-Strike của Pyro và Aero. Thiết kế thần binh và bộ chiêu cho Earth, Nature trước khi mở khóa từng hệ.
+- [ ] Thiết kế Omega Special. Kiểm tra giữ chuột phải không đồng thời tung Special.
+- [ ] Đặt tên và thiết kế thực thể hỗ trợ triệu hồi bằng Q.
+- [ ] Hoàn thiện Elemental Zone (F). Chốt cách tích trữ, thời lượng và Strike thức tỉnh của từng hệ. Thử cả khi Aero hết lông và Thunder chưa thu búa.
+- [ ] Kiểm tra F chỉ dùng một lần mỗi tầng. Khi thức tỉnh chỉ cho di chuyển, Dash né và Strike, kể cả ngay sau Dash. Khóa Dash-Strike và các chiêu còn lại.
+
+### Lộ trình đề xuất
+
 - [ ] **Phase 4 — Nâng cấp riêng theo hệ và nhiều tầng**
   - [ ] Chốt danh sách nâng cấp bổ sung cho từng thần binh và điều kiện xuất hiện. Kiểm tra cổng luôn có tác dụng cho hệ đang chơi.
-  - [ ] Chuyển tầng, giữ các nâng cấp của lượt, đặt lại giới hạn theo tầng và chặn Rare đã xuất hiện ở tầng liền trước.
+  - [ ] Rà lại chủ đề côn trùng ở tầng 0. Chốt khoảng cách, tín hiệu báo và hiệu ứng của đòn bắn tơ khi Varkha phát hiện người chơi ở xa.
+  - [ ] Thử chuyển tầng 0 → 1. Tính cổng sau Varkha vào tầng 0, giữ các nâng cấp của lượt, đặt lại giới hạn theo tầng và chặn Rare đã xuất hiện ở tầng liền trước.
   - [ ] Đo tốc độ dọn phòng và khả năng sống sót từng hệ trên cùng đội hình quái.
 
 - [ ] **Phase 5 — Phát hành demo web**
   - [ ] Hoàn thiện đồng hồ, cổng thưởng, HUD, cài đặt, hình ảnh, âm thanh và hiệu ứng của boss.
   - [ ] Tối ưu tải tài nguyên, nén và lưu đệm tệp. Đo hiệu năng với mục tiêu 60 FPS trên PC mục tiêu.
-  - [ ] Đóng gói bản chơi đơn, ngắt Internet trước khi mở game và chơi thử đủ bốn hệ. Hướng tới lượt thắng dài 10–15 phút.
+  - [ ] Đóng gói bản chơi đơn, ngắt Internet trước khi mở game và chơi thử đủ bốn hệ. Hướng tới lượt thắng dài 10–15 phút cho demo một tầng.
 
 ## Sau demo
 
@@ -90,7 +104,10 @@
   - [ ] Thử một cặp nguyên tố. Xác định cách nhận hệ thứ hai, điều kiện tạo hiệu ứng đặc biệt và giới hạn kích hoạt.
 
 - [ ] **Phase 7 — Mở rộng thế giới và hoàn thiện cốt truyện**
-  - [ ] Mở rộng khu vực, nhóm quái, tinh anh và boss.
+  - [ ] Tầng 1 trên chiến hạm không gian có quái robot và Đại tướng robot dùng kiếm chém nhanh, sát thương cao và quét rộng liên tiếp.
+  - [ ] Tầng 2 tại tổng căn cứ có cả côn trùng, robot và sinh vật bậc cao hình người. Boss là thanh niên đã thức tỉnh và kết hợp sáu hệ.
+  - [ ] Tầng 3 chỉ có DomoGon. Chốt tạo hình và bộ chiêu hai giai đoạn. Kiểm tra giữa hai giai đoạn không mở cổng, nạp lại tài nguyên theo quy tắc đổi phòng hay cấp thêm lần dùng F.
+  - [ ] Chơi trọn bốn tầng. Kiểm tra cổng sau boss tầng 0–2, không xếp Rare ở tầng 3 và kết thúc lượt sau khi hạ DomoGon.
   - [ ] Phát triển NPC, hội thoại và hành trình của Keneji từ khi được Thor hồi sinh đến trận chiến với DomoGon để giành lại viên đá thời gian.
 
 [Kế hoạch tổng thể](KE-HOACH-ROGUELITE-WEB.md) · [Chi tiết Phase 3](PHASE-03.md) · [Hướng dẫn chơi](HUONG-DAN-CHOI.md)

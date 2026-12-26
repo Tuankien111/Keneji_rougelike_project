@@ -1,0 +1,75 @@
+# Keneji · Sáu hệ, kỹ năng và hành trình bốn tầng
+
+[Thiết kế #49](https://github.com/Tuankien111/Keneji_rougelike_project/issues/49) · [Lộ trình](KE-HOACH-ROGUELITE-WEB.md) · [Bản chơi được](PHASE-03.md) · [Trạng thái lượt](SAVE-DESIGN.md)
+
+**Demo 3A hiện tại** có bốn hệ chơi được và kết thúc khi hạ Varkha. Tài liệu này quy định tên dùng trong thiết kế mới và mô tả phần sẽ phát triển. Giao diện, phím điều khiển và nội dung bản chơi thử vẫn giữ nguyên.
+
+## Sáu hệ của Keneji
+
+Đầu lượt, người chơi xem và đổi hệ trên đồng hồ trước khi nhấn **Sẵn sàng**. Keneji giữ hệ đã chọn và tích lũy sức mạnh qua các cổng trong lượt. Chơi lại sẽ trở về đồng hồ.
+
+| Tên chuẩn | Tên trong Demo 3A | Mã hiện tại | Vai trò và trang bị hiện có |
+| --- | --- | --- | --- |
+| **Pyro** | Lửa | `fire` | Pháp sư dùng FireStaff, đốt theo thời gian và hồi Mana khi đánh trúng |
+| **Thunder** | Điện | `storm` | Đấu sĩ dùng Mijonia, chuyển giữa cận chiến và ném búa |
+| **Galacier** | Băng | `ice` | Đấu sĩ đỡ đòn dùng cặp găng GalacGuanlet |
+| **Aero** | Gió | `wind` | Xạ thủ cơ động dùng cánh và sáu lông vũ, không dùng Mana |
+| **Earth** | Đất | `earth` | Huy hiệu khóa, chưa chốt thần binh và kỹ năng |
+| **Nature** | Cỏ | `grass` | Huy hiệu khóa, chưa chốt thần binh và kỹ năng |
+
+Bảng trên dùng để đối chiếu tên. [Thứ tự trên đồng hồ](src/ui/watch.ts) vẫn là Pyro, Aero, Nature, Galacier, Earth, Thunder theo chiều kim đồng hồ từ vị trí 12 giờ.
+
+## Quy chuẩn kỹ năng
+
+| Nhóm | Thao tác | Chức năng |
+| --- | --- | --- |
+| **Strike** | Chạm chuột trái | Đòn đánh thường |
+| **Dash-Strike** | Space rồi chạm chuột trái ngay sau cú lướt | Đòn đánh tiếp nối Dash |
+| **Omega Strike** | Giữ chuột trái | Vận chiêu, thường là đòn mạnh nhất trong bộ cơ bản và thường tốn năng lượng |
+| **Special** | Chạm chuột phải | Đòn đặc biệt, có thể gây hiệu ứng, đánh xa hoặc thu hồi vũ khí |
+
+### Đối chiếu với bốn hệ đang chơi được
+
+| Hệ | Strike | Dash-Strike | Omega Strike | Special |
+| --- | --- | --- | --- | --- |
+| Pyro | Bắn cầu lửa | Chưa có đòn riêng | Tạo vòng lửa đốt địch gần, thả hoặc đủ 4 giây để quét cả sân | Hai đợt mưa tên lửa cách nhau 0,8 giây tại cùng điểm ngắm |
+| Thunder | Combo ba đòn búa | Đập búa gây choáng | Xoay búa, thả để hóa sét lao theo búa | Ném búa tạo bãi điện, bấm lại để thu |
+| Galacier | Móc trái và phải luân phiên | Đập hai tay xuống đất, hất tung | Vận 3 giây, tiêu toàn bộ Mana để mở Băng vực 10 giây | Dựng dãy băng đến điểm ngắm, tối đa 13 m |
+| Aero | Bắn một lông vũ | Chưa có đòn riêng | Xếp lông thành quạt, thả để bắn hoặc tự bắn sau 2 giây | Thu lông, hất mỗi địch một lần và không gây sát thương |
+
+Áp dụng [quy tắc chí mạng và tốc độ đánh của Demo 3A](PHASE-03.md) cho các đòn hiện có. Tên nhóm kỹ năng không làm thay đổi chỉ số hay chi phí. Trong mã hiện tại, [special.ts](src/modules/special.ts) xử lý cú lao của Thunder, thuộc **Omega Strike**. Lệnh `secondary` từ [chuột phải](src/modules/player-input.ts) tương ứng với **Special**.
+
+### Ba kỹ năng mở rộng trong tương lai
+
+| Thao tác | Tên hoặc mã tạm | Thiết kế |
+| --- | --- | --- |
+| Giữ chuột phải | **Omega Special** | Tuyệt kỹ có uy lực rất lớn. Bộ chiêu và chi phí từng hệ còn mở. |
+| Q | **[name#6]** | Triệu hồi một thực thể hỗ trợ. Chưa chốt tên, thực thể và hành vi. |
+| F | **[name#7]** · Elemental Zone | Keneji thức tỉnh thành thực thể nguyên tố. Strike tăng mạnh cả sát thương lẫn hiệu ứng. Tên chiêu chính thức còn mở. |
+
+### Elemental Zone
+
+- Cần thời gian tích trữ trước khi kích hoạt. Mỗi tầng dùng tối đa **một lần**. Chuyển phòng trong cùng tầng hay chuyển giai đoạn của boss đều giữ trạng thái đã dùng.
+- Trong lúc thức tỉnh, người chơi có thể **di chuyển, Dash để né và đánh bằng Strike**. Chạm trái ngay sau Dash vẫn chỉ được ra Strike. Khóa Dash-Strike, Omega Strike, Special, Omega Special, triệu hồi Q và kích hoạt F lần nữa.
+- Ví dụ, dùng F đánh tinh anh tầng 0 thì không thể dùng lại trước Varkha. Sang tầng 1 có một lượt dùng mới khi đủ điều kiện tích trữ. Dùng F ở giai đoạn đầu của DomoGon sẽ hết lượt dùng cho cả trận.
+- Băng vực của Galacier vẫn là **Omega Strike**. Trong 10 giây cuồng nộ của Băng vực, Galacier vẫn có thể dùng Special cường hóa. Cần chốt cách xử lý nếu hai trạng thái trùng nhau trước khi triển khai F.
+
+## Hành trình từ mặt đất tới DomoGon
+
+Một **lượt** đi qua bốn **tầng** đánh số 0–3. Mỗi tầng gồm các phòng. Một trận boss có thể đổi **giai đoạn** ngay trong cùng phòng. Các mốc **Phase** trong lộ trình chỉ tiến độ phát triển game.
+
+| Tầng | Bối cảnh và đối thủ | Trận boss |
+| --- | --- | --- |
+| **0 · Mặt đất** | Khu vực hiện có trên Trái Đất. Chủ đề quái là côn trùng. | **Varkha** giữ cơ chế ngủ đông, giáp và ba trứng. Sẽ bổ sung bắn tơ khi phát hiện người chơi đứng xa. |
+| **1 · Chiến hạm không gian** | Keneji lên chiến hạm của địch, đối đầu các robot. | **Đại tướng robot** dùng kiếm, chém nhanh gây sát thương cao và tung liên tiếp các đòn quét diện rộng. |
+| **2 · Tổng căn cứ** | Côn trùng tầng 0, robot tầng 1 và các sinh vật bậc cao hình người cùng xuất hiện. | **Một thanh niên đã thức tỉnh** giống Keneji, có bộ chiêu kết hợp cả sáu nguyên tố. |
+| **3 · Trận cuối** | Chỉ có một phòng đánh boss. | **DomoGon** chiến đấu qua hai giai đoạn trong cùng trận. Tạo hình, bộ chiêu và điều kiện chuyển giai đoạn còn mở. |
+
+**Cổng thưởng.** Demo 3A giữ năm lần chọn trước Varkha. Trong hành trình đầy đủ, hạ boss tầng 0, 1 hoặc 2 vẫn còn ải tiếp theo nên mở hai cổng và tính lượt xuất hiện vào tầng vừa kết thúc. Chọn một thưởng rồi mới sang tầng. Tầng 3 không có phòng đủ điều kiện mở cổng, vì vậy không xếp suất Rare. Chuyển giai đoạn của DomoGon không nạp lại tài nguyên theo quy tắc sang phòng. Hạ DomoGon kết thúc lượt.
+
+## Những điểm cần chốt trước khi phát triển
+
+1. **Bộ chiêu.** Xác định Dash-Strike cho Pyro và Aero, thiết kế riêng Earth và Nature. Khi thêm Omega Special, phân biệt chạm và giữ chuột phải để một lần giữ không đồng thời ném búa, thu lông hoặc tung Special.
+2. **Thức tỉnh.** Chốt cách tích trữ, phần tích trữ mang qua phòng hoặc tầng, thời lượng và hiệu ứng Strike từng hệ. Thử trường hợp Aero đã bắn hết lông hoặc Thunder đang để búa trên sân vì F khóa thao tác thu hồi. Xác định cách xử lý thực thể Q đã triệu hồi trước F.
+3. **Quái và bản đồ.** Chốt khoảng cách kích hoạt, dấu hiệu báo trước và tác dụng khi tơ Varkha trúng đích. Rà lại ngoại hình quái hiện có theo chủ đề côn trùng. Chốt số phòng, trạm nghỉ và tinh anh tầng 1–2 trước khi cân bằng nhịp chơi cả lượt.
+4. **Boss cuối.** Thiết kế hai giai đoạn của DomoGon sau khi phân biệt rõ cách đánh của hắn với đối thủ sáu hệ ở tầng 2.

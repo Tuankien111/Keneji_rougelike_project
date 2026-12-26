@@ -2,6 +2,8 @@
 
 **[Demo 3A](https://github.com/Tuankien111/Keneji_rougelike_project/issues/35) thay [2B](PHASE-02B.md) · Bốn hệ chơi được** · [Lộ trình](KE-HOACH-ROGUELITE-WEB.md) · [Checklist](CHECKLIST-PHASE.md) · [Trạng thái lượt](SAVE-DESIGN.md)
 
+[Thiết kế sau Demo 3A](HE-KY-NANG-VA-HANH-TRINH.md) gọi Lửa là Pyro, Điện là Thunder, Băng là Galacier, Gió là Aero, Đất là Earth và Cỏ là Nature. Tài liệu này giữ tên tiếng Việt để đối chiếu với giao diện hiện tại. Tuyến đến Varkha là tầng 0 trong hành trình dự kiến.
+
 ### Kế hoạch và phạm vi đã bàn giao trong Demo 3A
 
 1. Ưu tiên Gió và nền tảng chỉ số. Giữ Điện làm mốc đối chiếu.
@@ -25,7 +27,7 @@
 | Trạm tiếp tế | Hồi HP một lần | Giữ trạm hồi HP, không mở thêm cổng thưởng |
 | Hạ Varkha ở cuối lượt hoặc gục | Tổng kết | Tổng kết, chơi lại từ đồng hồ |
 
-Mỗi phòng chiến đấu là một round. Một tầng gồm nhiều phòng. Một lượt có thể đi qua nhiều tầng. Dùng tuyến 2B làm tầng đầu để kiểm tra. Hai cổng chỉ quyết định nâng cấp. Phòng và đội hình quái tiếp theo được xác định độc lập.
+Mỗi phòng chiến đấu là một round. Mỗi tầng có một hoặc nhiều phòng. Một lượt có thể đi qua nhiều tầng. Dùng tuyến 2B làm tầng 0 để kiểm tra. Hai cổng chỉ quyết định nâng cấp. Phòng và đội hình quái tiếp theo được xác định độc lập.
 
 Trên tuyến này, một lượt thắng có **5 lần chọn, 10 lần hiển thị nâng cấp và 5 nâng cấp được nhận**. Nếu sau này boss kết thúc một tầng nhưng vẫn còn ải trong cùng lượt, phòng đó vẫn có thưởng. Khi ấy tính lần xuất hiện vào tầng vừa đánh xong.
 
@@ -49,22 +51,22 @@ Chỉ đòn tấn công bằng **một lần chạm nhanh chuột trái** mới 
 
 | Thao tác | Ví dụ | Có thể chí mạng | Hưởng A.SPD |
 | --- | --- | --- | --- |
-| Chạm chuột trái | Từng đòn quật búa trong combo Điện, bắn lẻ một lông của Gió, móc bằng găng băng hoặc bắn cầu lửa | Có | Có |
-| Chạm chuột trái ngay sau Dash | Cú đập Dash Strike của Điện hoặc Băng | Có | Có, chỉ với cú đập |
-| Nhấn giữ chuột trái | Vận chiêu lao theo búa, bắn quạt của Gió khi thả hoặc tự bắn | Không | Không |
-| Chuột phải | Ném và thu búa, thu lông vũ | Không | Không |
+| **Strike** · Chạm chuột trái | Từng đòn quật búa trong combo Điện, bắn lẻ một lông của Gió, móc bằng găng băng hoặc bắn cầu lửa | Có | Có |
+| **Dash-Strike** · Chạm chuột trái ngay sau Dash | Cú đập của Điện hoặc Băng | Có | Có, chỉ với cú đập |
+| **Omega Strike** · Nhấn giữ chuột trái | Vận chiêu lao theo búa, bắn quạt của Gió khi thả hoặc tự bắn | Không | Không |
+| **Special** · Chuột phải | Ném và thu búa, thu lông vũ | Không | Không |
 
-Khi Gió chỉ còn một lông, **nhấn giữ** để bắn quạt vẫn được tính là vận chiêu. Đòn này không thể chí mạng và không hưởng A.SPD. Với Dash Strike, A.SPD không thay đổi thời gian lướt, hồi Dash hay khoảng thời gian cho phép chạm trái sau Dash.
+Khi Gió chỉ còn một lông, **nhấn giữ** để bắn quạt vẫn được tính là vận chiêu. Đòn này không thể chí mạng và không hưởng A.SPD. Với Dash-Strike, A.SPD không thay đổi thời gian lướt, hồi Dash hay khoảng thời gian cho phép chạm trái sau Dash.
 
 ## 3. Thần binh và lối đánh
 
 ### Điện · Mijonia
 
-Đấu sĩ toàn diện, chuyển linh hoạt giữa cận chiến và đánh xa. Mijonia là cây búa đang gọi là Mjölnir trong mã và hướng dẫn 2B. Sét vàng đánh vào từng địch bị mất máu trực tiếp. Khi lao theo búa, Keneji hóa sét tới điểm đáp rồi hiện lại giữa các nhánh điện. Giữ combo ba đòn, Dash Strike, ném và thu búa, bãi điện, vận chiêu và lao theo búa.
+Đấu sĩ toàn diện, chuyển linh hoạt giữa cận chiến và đánh xa. Mijonia là cây búa đang gọi là Mjölnir trong mã và hướng dẫn 2B. Sét vàng đánh vào từng địch bị mất máu trực tiếp. Khi lao theo búa, Keneji hóa sét tới điểm đáp rồi hiện lại giữa các nhánh điện. Giữ combo ba đòn, Dash-Strike, ném và thu búa, bãi điện, vận chiêu và lao theo búa.
 
 - Búa ném xuống đất tạo bãi có viền sét vàng. Bãi chỉ gây hiệu ứng khống chế. Đòn trượt, đòn bị chặn hết sát thương và nút Dọn quái không gọi sét.
 - Sau cú lao, địch nhiễm điện giữ vòng xanh và hai nhịp điện cũ, có thêm tia vàng chạy quanh thân. Mỗi nhịp sát thương theo thời gian chỉ phát hiệu ứng nhỏ.
-- Khi chưa nâng cấp và không chí mạng, đối chiếu combo 20/25/35, Dash Strike 20, ném đi 28, thu về 14 và vùng mạnh của cú lao 40. Giữ tỉ lệ sát thương của từng chiêu khi DMG thay đổi.
+- Khi chưa nâng cấp và không chí mạng, đối chiếu combo 20/25/35, Dash-Strike 20, ném đi 28, thu về 14 và vùng mạnh của cú lao 40. Giữ tỉ lệ sát thương của từng chiêu khi DMG thay đổi.
 - Chờ 1 giây từ khi búa về tay mới ném lại. Lao tốn 35 Mana, dùng hai lần từ 75 còn 5. Giữ vòng ngắm xanh khi trỏ lên Varkha.
 
 ### Băng · GalacGuanlet
@@ -126,7 +128,7 @@ Cả bốn hệ dùng chung danh sách dưới đây. Lọc bỏ Mana cho Gió v
 
 Cộng thẳng từng nâng cấp vào chỉ số. Ví dụ nếu Gió lần lượt nhận mỗi Common một lần qua năm phòng, DMG từ 75% lên 85% (15 lên 17 sát thương), CR từ 4% lên 7%, CD từ ×1,5 lên ×1,75, SPD từ 150% lên 175% và A.SPD từ 1,2 lên 1,45.
 
-Khi A.SPD đạt 2,5, loại nâng cấp này khỏi các lần rút sau trong lượt. Từ chỉ số ban đầu, Gió cần 4 lần nâng, Điện và Lửa cần 6 lần, Băng cần 7 lần.
+Khi A.SPD đạt 2,5, loại nâng cấp này khỏi các lần rút sau trong lượt. Từ chỉ số ban đầu, Gió, Điện và Lửa cần 6 lần nâng, Băng cần 7 lần. Gió đạt 2,45 sau 5 lần chọn và chạm trần 2,5 ở lần thứ 6. Muốn thử đủ số lần cần mô phỏng nhiều tầng hoặc dùng bảng test.
 
 **Cổng CR.** Khi CR dưới 75%, cổng CR vẫn có thể xuất hiện. Nếu được chọn, tính `CR mới = min(75%, CR hiện tại + 3 điểm phần trăm)`. Gió từ 73% lên 75% (+2 điểm), Điện, Băng và Lửa từ 74% lên 75% (+1 điểm). Khi đã đạt 75%, loại cổng CR từ lần rút tiếp theo đến hết lượt. Nếu người chơi bỏ qua cổng khi còn dưới trần, cổng vẫn có thể xuất hiện lại.
 
@@ -139,7 +141,7 @@ Khi A.SPD đạt 2,5, loại nâng cấp này khỏi các lần rút sau trong l
 
 **Ví dụ xác suất.** Nếu còn 5 Common, HP và Mana, mỗi mục có xác suất 1/7 ở lần rút đầu từ danh sách này. Với hai vị trí trống, sau khi rút HP, xác suất rút Mana ở vị trí còn lại là 1/6. Cặp HP và Mana có thể xuất hiện theo cả hai thứ tự, tổng xác suất là 1/21. Với Gió, khi cả 5 Common và HP đều hợp lệ, mỗi mục có xác suất 1/6 ở lần rút đầu.
 
-Ví dụ từ tầng 1 đến tầng 3, nếu tầng 1 đã hiện #1 và người chơi chọn thưởng khác, tầng 2 chỉ có thể hiện #2. Tầng 3 có thể hiện lại #1 vì vẫn còn hai lượt Dash. Nếu đã nhận cả hai Rare, những tầng sau chỉ rút Common và Uncommon.
+Ví dụ trong hành trình dự kiến, nếu tầng 0 đã hiện #1 và người chơi chọn thưởng khác, tầng 1 chỉ có thể hiện #2. Tầng 2 có thể hiện lại #1 vì vẫn còn hai lượt Dash. Nếu đã nhận cả hai Rare, các cổng còn lại chỉ rút Common và Uncommon. Tầng 3 chỉ có trận cuối nên không mở cổng.
 
 ### Ví dụ kiểm thử trên tuyến hiện tại
 

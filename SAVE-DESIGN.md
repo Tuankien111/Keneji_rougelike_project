@@ -7,7 +7,7 @@
 | Thời điểm | Giữ lại | Khởi tạo hoặc thay đổi |
 | --- | --- | --- |
 | Bắt đầu lượt | Không mang theo sức mạnh của lượt trước | Chọn hệ, nhận thần binh, chỉ số gốc, hai lượt Dash và tài nguyên tương ứng. |
-| Bắt đầu tầng | Hệ, chỉ số và nâng cấp đã nhận trong lượt | Đặt bộ đếm từng Uncommon về 0. Chặn Rare đã hiện ở tầng ngay trước. Nếu còn Rare hợp lệ, chọn ngẫu nhiên một phòng có thưởng để hiện Rare. |
+| Bắt đầu tầng | Hệ, chỉ số và nâng cấp đã nhận trong lượt | Đặt bộ đếm từng Uncommon về 0. Chặn Rare đã hiện ở tầng ngay trước. Nếu còn Rare hợp lệ và có phòng thưởng, chọn ngẫu nhiên một phòng trong số đó để hiện Rare. |
 | Dọn phòng còn ải tiếp theo | HP còn lại, nâng cấp, đường đi và đội hình kế tiếp | Rút hai thưởng khác nhau, ghi nhận cả hai lần xuất hiện ngay khi mở cổng. Gắn một mã cho lần chọn. |
 | Chọn cổng | Thông tin về cả hai thưởng đã hiện | Chỉ áp dụng nâng cấp được chọn một lần. Cả hai cổng cùng dẫn tới nơi đã định. |
 | Vào phòng chiến đấu tiếp theo | HP sau thưởng hoặc hồi ở trạm, các chỉ số, nâng cấp và giới hạn theo tầng | Nạp đầy Dash theo sức chứa. Hồi đầy Mana cho Điện, Băng, Lửa. Trả búa về tay Điện. Gió bắt đầu phòng mới với đủ 6 lông, kể cả khi chưa thu hết ở phòng trước. Xóa đạn, hiệu ứng phòng cũ và thao tác đang giữ. |
@@ -15,6 +15,21 @@
 | Kết thúc lượt | Chỉ giữ thông tin để hiển thị kết quả lượt vừa chơi | Thắng trận cuối hoặc gục không mở cổng. Chơi lại, khởi động lại hoặc tải lại sẽ bắt đầu lượt mới từ đồng hồ. |
 
 Không cần tài khoản, máy chủ hay bản lưu sức mạnh trên máy. Nếu sau này lưu cài đặt hình ảnh hoặc âm thanh, tách chúng khỏi dữ liệu chiến đấu.
+
+## Khi mở rộng tới bốn tầng
+
+[Thiết kế hành trình](HE-KY-NANG-VA-HANH-TRINH.md) áp dụng cho bản nhiều tầng trong tương lai. Demo 3A hiện kết thúc ở Varkha và chưa có F.
+
+| Mốc | Cổng và nâng cấp | Elemental Zone (F) |
+| --- | --- | --- |
+| Bắt đầu tầng 0 hoặc vào tầng mới | Xét phòng thưởng và độ hiếm theo tầng mới. | Đánh dấu chưa dùng ở tầng này. Vẫn phải thỏa điều kiện tích trữ. |
+| Kích hoạt F thành công | Giữ nguyên chỉ số và nâng cấp của lượt. | Đánh dấu đã dùng ngay khi thức tỉnh. Chỉ cho di chuyển, Dash né và Strike. |
+| Đổi phòng hoặc vào trạm cùng tầng | Theo quy tắc vòng đời ở trên. | Giữ dấu đã dùng kể cả khi trạng thái thức tỉnh kết thúc. |
+| Hạ boss tầng 0–2 | Mở hai cổng, tính vào tầng vừa hoàn thành. Chọn thưởng trước khi khởi tạo tầng kế tiếp. | Chỉ cấp lượt dùng mới khi thực sự sang tầng tiếp theo. |
+| Tầng 3, DomoGon đổi giai đoạn | Vẫn cùng phòng, không hồi đầy theo quy tắc chuyển phòng. Cả tầng không có cổng hay suất Rare. | Giữ dấu đã dùng. Hai giai đoạn chia sẻ một lần kích hoạt. |
+| Chơi lại | Xóa nâng cấp và bộ đếm theo lượt. | Xóa trạng thái thức tỉnh, tiến độ tích trữ và dấu đã dùng của lượt trước. |
+
+Giới hạn số lần kích hoạt và lượng tích trữ là hai dữ liệu khác nhau. Cách tích trữ, thời lượng và việc giữ lượng tích trữ khi đổi phòng hoặc tầng còn chờ thiết kế.
 
 ## Các quy tắc cần bảo vệ
 
@@ -26,9 +41,11 @@ Không cần tài khoản, máy chủ hay bản lưu sức mạnh trên máy. N�
 
 ## Kiểm tra chuyển trạng thái
 
-1. Tầng 1 hiện Rare thêm Dash và HP. Chọn HP. Vẫn tính một lần HP, hết suất Rare tầng 1 và loại Rare thêm Dash ở tầng 2. Tầng 3 xét lại nếu chưa đạt trần.
+1. Tầng 0 hiện Rare thêm Dash và HP. Chọn HP. Vẫn tính một lần HP, hết suất Rare tầng 0 và loại Rare thêm Dash ở tầng 1. Tầng 2 xét lại nếu chưa đạt trần.
 2. Bỏ qua cùng một Uncommon ba lần trong tầng. Từ lần thứ tư không được đưa nó vào hai cổng. Sang tầng mới xét lại từ 0.
 3. Chọn +35 Mana cho Điện khi đã tiêu gần hết Mana. Phòng kế tiếp bắt đầu với 110/110. Bắt đầu lượt khác bằng Gió phải mất cả chỉ số lẫn cổng Mana.
 4. Dùng Gió nâng A.SPD từ 1,2 lên 2,45 qua năm lần chọn. Lần thứ sáu ở tầng sau hoặc trong mô phỏng sẽ chạm trần 2,5. Qua phòng hoặc tầng vẫn giữ 2,5 và không hiện lại cổng A.SPD. Thử cổng CR ở 73% và 74%. Nếu bỏ qua, giữ nguyên CR và cho phép rút lại. Nếu chọn, cả hai trường hợp đều đạt 75% và cổng CR biến mất từ lần rút kế tiếp, kể cả khi sang tầng.
 5. Bắn hết 6 lông trong một phòng. Chờ không tự thu. Kiểm tra chuột phải thu được lông và khi chuyển phòng không còn lông cũ bay về làm tăng số lông quá 6. Kiểm tra Băng vực, trứng và sát thương đốt cũng được xóa khi chơi lại.
 6. Thử thua, thắng, chơi lại giữa trận, tải lại khi đang chọn thưởng và đổi hệ. Kiểm tra không mang HP, nâng cấp, lịch xuất hiện Rare hay mã chọn cũ sang lượt mới.
+7. Khi có bản nhiều tầng, hạ Varkha, kiểm tra cặp cổng tính vào tầng 0. Chọn một thưởng, vào tầng 1 và xác nhận chỉ cộng đúng một lần. Thử tương tự khi vào tầng 3, nơi không còn cổng nào.
+8. Khi có F, dùng trước trạm, thử dùng lại sau trạm và ở phòng boss cùng tầng. Kiểm tra sang tầng mới có thể dùng lại khi đủ tích trữ. Dùng ở giai đoạn đầu của DomoGon rồi thử lại ở giai đoạn hai, lần sau phải bị chặn.

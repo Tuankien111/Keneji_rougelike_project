@@ -1,29 +1,33 @@
 # Keneji • Kế hoạch phát triển game roguelite 3D trên web
 
-Bản 2.0 • [Thiết kế Phase 3](PHASE-03.md) · [Checklist](CHECKLIST-PHASE.md) · [10 phần của Phase 1](PHASE-01-PARTS.md) · [Hướng dẫn chơi](HUONG-DAN-CHOI.md)
+Bản 2.1 • [Sáu hệ, kỹ năng và bốn tầng](HE-KY-NANG-VA-HANH-TRINH.md) · [Thiết kế Phase 3](PHASE-03.md) · [Checklist](CHECKLIST-PHASE.md) · [10 phần của Phase 1](PHASE-01-PARTS.md) · [Hướng dẫn chơi](HUONG-DAN-CHOI.md)
 
 [Kế hoạch chia việc và báo cáo tiến độ](PHASE-01-KENEJI.md) · [Kho mã nguồn](https://github.com/Tuankien111/Keneji_rougelike_project)
 
 ## 1. Những quyết định đã có
 
 - Ưu tiên chơi đơn ngoại tuyến trên trình duyệt PC/laptop, điều khiển bằng chuột và bàn phím. Hình ảnh 3D, camera từ trên cao có góc cố định. Bản phát hành cần mở được khi mất Internet sau khi tải về, không yêu cầu tài khoản hay dịch vụ trực tuyến.
-- Mỗi lượt bắt đầu khi Keneji mở đồng hồ. Đồng hồ có sáu huy hiệu đặt cách đều trên vành. Bốn hệ Điện, Băng, Lửa, Gió đã chơi được. Hai hệ tiếp theo là Cỏ và Đất, hiện có biểu tượng riêng ở trạng thái khóa. Người chơi có thể đổi hệ để xem trang bị. Chọn **Sẵn sàng** để chốt hệ và vào phòng đầu.
+- Mỗi lượt bắt đầu khi Keneji mở đồng hồ. Đồng hồ có sáu huy hiệu đặt cách đều trên vành. Bốn hệ đã chơi được là Pyro (Lửa), Thunder (Điện), Galacier (Băng) và Aero (Gió). Earth (Đất) và Nature (Cỏ) có biểu tượng riêng ở trạng thái khóa. Người chơi có thể đổi hệ để xem trang bị. Chọn **Sẵn sàng** để chốt hệ và vào phòng đầu.
 - Sức mạnh đến từ chỉ số xuất phát của hệ và các nâng cấp nhặt trong lượt. Thắng hay thua đều kết thúc lượt. Lần sau chọn lại hệ từ đầu, không có tài nguyên để mua chỉ số hay mở thần binh.
 - Sau mỗi phòng chiến đấu còn ải tiếp theo, chọn một trong hai cổng thưởng ngẫu nhiên khác nhau. Tính cả tinh anh, bỏ qua trạm nghỉ và trận cuối. Hai cổng cùng dẫn tới một nơi, lựa chọn thưởng không ảnh hưởng đội hình quái. Lọc thưởng theo hệ, giới hạn chỉ số và độ hiếm. Hướng mở rộng sau này là phối hợp hai hệ để tạo hiệu ứng đặc biệt.
 - Giữ phong cách đồ họa, cách di chuyển và vòng ngắm xanh của 2B. Tiếp tục cải thiện cảm giác va chạm và độ rõ của đòn boss.
 
-### Mốc đối chiếu cho hệ Điện
+### Kỹ năng của Keneji
 
-Bộ búa ở 2B là nền cho Điện. [Thông số Phase 3](PHASE-03.md) quy định các thay đổi sắp tới. Bộ chiêu của từng hệ khác được thiết kế riêng.
+[Quy chuẩn kỹ năng](HE-KY-NANG-VA-HANH-TRINH.md) phân biệt Strike, Dash-Strike, Omega Strike và Special. Hướng mở rộng gồm Omega Special, triệu hồi bằng Q và Elemental Zone bằng F. Khi tích trữ đủ, F cho phép thức tỉnh một lần mỗi tầng. Trong trạng thái này, Keneji chỉ di chuyển, Dash né và dùng Strike cường hóa.
+
+### Mốc đối chiếu cho Thunder (Điện)
+
+Bộ búa ở 2B là nền cho Điện. [Thông số Phase 3](PHASE-03.md) ghi lại bộ chiêu đang chơi được. Bộ chiêu của từng hệ khác được thiết kế riêng.
 
 - Chạm chuột trái để đánh nhanh. Ba lần chạm liên tiếp tạo ba đòn có hoạt ảnh riêng. Lần thứ tư trở về đòn đầu. Keneji có thể Dash để ngắt ngay đòn 1 và 2. Với đòn 3, phải đợi vung búa xong mới được Dash.
 - Giữ chuột trái để Keneji tự xoay búa và đi chậm. Rê chuột chọn hướng, thả nút để quăng búa và lao theo. Lướt né khi vận chiêu để hủy mà không mất năng lượng. Khi đã bắt đầu lao, Keneji giảm 70% sát thương nhận vào và vẫn lao tới đích nếu bị đánh trúng bằng đòn nặng.
 - Chuột phải ném búa thẳng tới con trỏ trong giới hạn tầm ném. Mỗi chiều chỉ gây sát thương lên quái trên đường bay. Khi thu, búa liên tục hướng về vị trí hiện tại của Keneji, nên người chơi có thể bẻ hướng bằng cách di chuyển hoặc Dash. Lượt về gây 50% sát thương lượt đi. Khi đáp đất, búa tạo bãi điện tròn gây choáng ngắn và làm chậm. Điểm đáp và bãi điện không gây thêm sát thương.
 - Sau khi thu búa về tay, chờ 1 giây mới được ném tiếp. Khi búa nằm trên đất, Keneji chỉ được di chuyển né đòn và bấm chuột phải để thu búa. Bãi điện tồn tại tối đa 3 giây từ lúc búa đáp đất. Thu búa sớm không đặt lại thời hạn. Để búa nằm lâu hơn 3 giây cũng không kéo dài bãi điện.
-- Chỉ chiêu lao theo búa tốn năng lượng. Trừ 35 một lần khi bắt đầu lao. Điện khởi đầu với 75/75 năng lượng ở Phase 3 (2B dùng 70/70), dưới 35 không thể lao. Hủy, bị ngắt trước khi lao hoặc thiếu điểm không mất năng lượng. Đánh thường, Dash, Dash Strike, ném và thu búa vẫn dùng được khi năng lượng bằng 0. Năng lượng không tự hồi trong phòng và hồi đầy khi sang phòng mới.
+- Chỉ chiêu lao theo búa tốn năng lượng. Trừ 35 một lần khi bắt đầu lao. Điện khởi đầu với 75/75 năng lượng ở Phase 3 (2B dùng 70/70), dưới 35 không thể lao. Hủy, bị ngắt trước khi lao hoặc thiếu điểm không mất năng lượng. Đánh thường, Dash, Dash-Strike, ném và thu búa vẫn dùng được khi năng lượng bằng 0. Năng lượng không tự hồi trong phòng và hồi đầy khi sang phòng mới.
 - Keneji có 2 lượt Dash lúc đầu, tối đa 3 khi nâng cấp. Mỗi lượt tự hồi độc lập sau 1,5 giây tính từ lúc dùng. Khoảng chờ ban đầu giữa hai lần Dash là khoảng 0,5 giây. Rare #2 đưa khoảng chờ này về 0, thời gian hồi từng lượt vẫn là 1,5 giây. Miễn sát thương suốt cú Dash. Không có Sprint.
-- Khi đang cầm búa, chạm chuột trái ngay sau Dash để đập búa. Dash Strike gây sát thương bằng đòn thường đầu tiên và làm choáng quái trong phạm vi nhỏ. Đòn đánh thường tiếp theo luôn bắt đầu lại từ đòn 1.
-- Dash Strike có thể ngắt đòn quái thường đang chuẩn bị tung. Với tinh anh và boss, chỉ một số chiêu có thể bị ngắt. Từng chiêu cần có quy tắc và tín hiệu báo rõ khả năng bị ngắt.
+- Khi đang cầm búa, chạm chuột trái ngay sau Dash để đập búa. Dash-Strike gây sát thương bằng đòn thường đầu tiên và làm choáng quái trong phạm vi nhỏ. Đòn đánh thường tiếp theo luôn bắt đầu lại từ đòn 1.
+- Dash-Strike có thể ngắt đòn quái thường đang chuẩn bị tung. Với tinh anh và boss, chỉ một số chiêu có thể bị ngắt. Từng chiêu cần có quy tắc và tín hiệu báo rõ khả năng bị ngắt.
 - Khi Keneji đang đánh thường hoặc xoay búa vận chiêu, đòn nhẹ của địch chỉ làm mất máu. Đòn nặng gây khựng và ngắt động tác.
 - Chiêu lao theo búa gây 100% sát thương và tê liệt trên đường lao hoặc ở trung tâm vùng đáp. Hai bên đường lao và vành ngoài vùng đáp gây 50% sát thương và nhiễm điện. Mỗi mục tiêu chỉ nhận sát thương trực tiếp và trạng thái một lần theo vùng mạnh nhất trong cùng cú lao.
 - Tê liệt gồm choáng 1 giây và nhiễm điện 2 giây. Nhiễm điện trừ 0,05% HP tối đa của mục tiêu mỗi giây, tổng 2 lần, tương đương 0,1% HP tối đa.
@@ -36,21 +40,29 @@ Bộ búa ở 2B là nền cho Điện. [Thông số Phase 3](PHASE-03.md) quy �
 
 Không gian co lại, mở ra những cánh cổng đưa sinh vật ngoài hành tinh tới Trái Đất. Keneji, một thiếu niên, thiệt mạng trong một đợt càn quét. Gần đó, thần sét Thor đang hấp hối. Thor hòa máu mình vào máu Keneji, khiến cậu hồi sinh với sức mạnh thần linh, khả năng điều khiển búa Mijonia và các thần binh khác.
 
-Keneji phải đánh vào hang ổ DomoGon, hạ hắn, đoạt viên đá thời gian và dùng nó để khôi phục thế giới. Mijonia là tên dùng trong thiết kế mới cho cây búa mà bản 2B gọi là Mjölnir. Cảnh mở đồng hồ giới thiệu bốn dạng chiến đấu của cùng một Keneji.
+Keneji phải đánh vào hang ổ DomoGon, hạ hắn, đoạt viên đá thời gian và dùng nó để khôi phục thế giới. Mijonia là tên dùng trong thiết kế mới cho cây búa mà bản 2B gọi là Mjölnir. Đồng hồ giới thiệu sáu hệ của cùng một Keneji. Demo 3A mở Pyro, Thunder, Galacier và Aero.
+
+### Hành trình dự kiến
+
+- **Tầng 0 · Mặt đất.** Keneji vượt qua bầy côn trùng và Varkha. Bổ sung đòn bắn tơ khi người chơi ở xa.
+- **Tầng 1 · Chiến hạm không gian.** Keneji đánh robot và đối đầu Đại tướng robot với những nhát kiếm nhanh, mạnh và chuỗi quét rộng.
+- **Tầng 2 · Tổng căn cứ.** Côn trùng và robot cùng xuất hiện với sinh vật bậc cao hình người. Một thanh niên đã thức tỉnh như Keneji sử dụng cả sáu hệ trong trận boss.
+- **Tầng 3 · DomoGon.** Duy nhất một trận boss, gồm hai giai đoạn. Tạo hình và bộ chiêu còn mở.
 
 **Các ý tưởng bổ sung để lựa chọn**
 
 - Phòng đầu là một nút giao đổ nát, vạch đường giúp đọc khoảng cách và vết nứt không gian báo nơi quái xuất hiện. Mỗi cổng thoát hiển thị phần thưởng trước khi bước qua.
 - Máu thần có thể giải thích việc Keneji hồi sinh nhiều lần. Một cách khác là mỗi lần chết, cổng không gian đưa cậu về nơi Thor truyền máu. Chưa chốt lời giải cho vòng lặp này.
-- Cần xác định mối liên hệ giữa đồng hồ, sức mạnh Thor trao và ba hệ còn lại khi viết cảnh mở đầu.
-- Boss demo có thể là sinh vật giữ cổng đầu tiên. Dành DomoGon cho cuối hành trình.
+- Cần xác định mối liên hệ giữa đồng hồ, sức mạnh Thor trao và năm hệ còn lại khi viết cảnh mở đầu.
 
 ## 3. Các mốc bàn giao đề xuất
+
+Phase là mốc phát triển. Các tầng 0–3 là địa điểm trong một lượt. Đề xuất thử chuyển tầng và cân bằng cổng trước khi sản xuất toàn bộ bản đồ. [Checklist](CHECKLIST-PHASE.md) theo dõi riêng các kỹ năng chưa ấn định Phase.
 
 | Phase | Bàn giao | Khi nào có thể chuyển bước |
 | --- | --- | --- |
 | 0 • Thiết kế | Đã chốt bộ đòn, cặp quái đầu tiên và quy trình Git. Dùng góc cao trong bản thử. | Có kế hoạch 10 issue, 2 phần cho mỗi GPT-Sol. Năng lượng 70/70, hồi đầy khi sang phòng mới. |
-| 1A • Đánh thử | Sân 3D, Keneji, nhóm đích tập, di chuyển, hồi Dash độc lập, combo ba đòn, phân biệt chạm với giữ chuột trái và Dash Strike. | Dash ngắt ngay đòn 1–2, đợi đòn 3 vung xong. Dash Strike đập choáng gần, sát thương bằng đòn 1. Đánh thường sau đó ra đòn 1. |
+| 1A • Đánh thử | Sân 3D, Keneji, nhóm đích tập, di chuyển, hồi Dash độc lập, combo ba đòn, phân biệt chạm với giữ chuột trái và Dash-Strike. | Dash ngắt ngay đòn 1–2, đợi đòn 3 vung xong. Dash-Strike đập choáng gần, sát thương bằng đòn 1. Đánh thường sau đó ra đòn 1. |
 | 1B • Chiến đấu | Quái lao thẳng gây đòn nặng, quái bắn đạn nhẹ từ xa, ném và thu búa, bãi điện, lao theo búa và chơi lại nhanh. | Đòn nhẹ không ngắt đánh thường hay vận chiêu. Đòn nặng ngắt vận chiêu. Nếu Keneji đã lao, nhận 30% sát thương và tiếp tục tới đích. Chủ dự án chơi thử 2–3 phút. Astra review mỗi bản tích hợp. |
 | 2 • Một lượt hoàn chỉnh | Một khu, phòng dựng sẵn, cửa có thưởng, 4 loại quái thường, 1 tinh anh và 1 boss có hai giai đoạn. | Có thể thắng, thua, bắt đầu lại. Người chơi biết cách đối phó từng loại quái và có lý do chọn cửa. |
 | 3A • Chọn hệ | Ưu tiên Gió, giữ Điện. Tích hợp sớm 3B và 3C, thêm bảng test và dọn quái 9.999 sát thương. | Điện giữ cách đánh hiện tại, bắt đầu với 75 Mana. Chơi lại đưa về đồng hồ. |
@@ -58,16 +70,16 @@ Keneji phải đánh vào hang ổ DomoGon, hạ hắn, đoạt viên đá thờ
 | 3C • Gió | Cánh, sáu lông vũ xếp quạt, bắn thường, vận chiêu và thu hồi. | Chơi trọn tuyến bằng Gió, HUD và cổng phù hợp với hệ không dùng Mana. |
 | 3D • Băng | GalacGuanlet, đấu sĩ đỡ đòn. | Đã có trong Demo 3A. Kiểm thử lối đánh chậm, mạnh trước quái thường, tinh anh và boss. |
 | 3E • Lửa | FireStaff, đánh xa, đốt theo % HP và hồi Mana khi trúng. | Đã có trong Demo 3A. Kiểm tra sát thương đốt và lượng hồi trước nhóm quái và boss. Hoàn tất bốn lựa chọn đầu lượt. |
-| 4 • Nâng cấp theo hệ | Mở rộng danh sách riêng từng hệ và thử hành trình nhiều tầng. | Từng hệ có lựa chọn phù hợp. Qua tầng vẫn giữ sức mạnh và tuân thủ giới hạn xuất hiện. |
-| 5 • Demo web | Hoàn thiện giao diện, hình ảnh, âm thanh, cân bằng và hiệu năng. | Thử đủ bốn hệ ngoại tuyến trên PC. Hướng tới 60 FPS và lượt thắng dài 10–15 phút. |
+| 4 • Nâng cấp theo hệ | Mở rộng danh sách riêng từng hệ. Thử tuyến từ tầng 0 sang tầng 1 và đòn bắn tơ của Varkha. | Trong bản thử nhiều tầng, hạ Varkha cho chọn thưởng rồi mới chuyển tầng. Giữ nâng cấp và tính đúng giới hạn xuất hiện. |
+| 5 • Demo web | Hoàn thiện giao diện, hình ảnh, âm thanh, cân bằng và hiệu năng. | Thử đủ bốn hệ ngoại tuyến trên PC. Hướng tới 60 FPS và lượt thắng dài 10–15 phút cho demo một tầng. |
 | 6 • Kết hợp hai hệ | Thử hiệu ứng đặc biệt của một cặp hệ. | Xác định cách nhận hệ thứ hai trong lượt, điều kiện kích hoạt, giới hạn cộng dồn và tín hiệu nhận biết. |
-| 7 • Mở rộng | Thêm khu vực, quái, tinh anh, boss và cốt truyện. | Hướng đến trận cuối với DomoGon. Kiểm tra khả năng đọc đòn, tương tác hệ và hiệu năng theo từng khu. |
+| 7 • Mở rộng | Hoàn thiện chiến hạm, tổng căn cứ và trận cuối. | Chơi liên tục từ tầng 0 đến hết hai giai đoạn của DomoGon. Kiểm tra khả năng đọc đòn, tương tác hệ và hiệu năng theo từng khu. |
 
 ## 4. Nhịp chơi và tiêu chí cho demo
 
 **Bản mốc.** [2B](PHASE-02B.md) đã có bốn phòng thường, một tinh anh, một trạm tiếp tế và Varkha hai giai đoạn. Giữ tuyến này để so sánh từng hệ. [Demo 3A](PHASE-03.md) thay cách khởi đầu và cách nhận sức mạnh. [Đợt #41](docs/3a-lua/README.md) tăng dần số địch trong năm phòng đầu từ 3 lên 8, bổ sung bẫy gai và hai loại quái trên sân rộng hơn. [Trạng thái lượt](SAVE-DESIGN.md) mô tả những gì được giữ qua phòng, qua tầng và xóa khi chơi lại.
 
-**Ngân sách thời gian đề xuất.** Bốn phòng thường × 75 giây, tinh anh 105 giây, trạm nghỉ 45 giây, boss 150 giây. Dành thêm khoảng 90 giây cho chọn hệ, năm lần chọn cổng và chuyển phòng. Tổng khoảng 11 phút 30 giây. Đo lại khi chơi thử, không đặt giới hạn đếm ngược.
+**Ngân sách thời gian đề xuất cho demo một tầng.** Bốn phòng thường × 75 giây, tinh anh 105 giây, trạm nghỉ 45 giây, boss 150 giây. Dành thêm khoảng 90 giây cho chọn hệ, năm lần chọn cổng và chuyển phòng. Tổng khoảng 11 phút 30 giây. Đo lại khi chơi thử, không đặt giới hạn đếm ngược. Thời lượng cho cả bốn tầng còn mở.
 
 **Cân bằng.** Dùng cùng một đội hình quái để so sánh các hệ. Đo thời gian dọn phòng, HP còn lại, số lần chọn từng nâng cấp và khả năng đối phó Varkha. Kiểm tra Gió có khoảng trống để bắn rồi thu lông, Băng có thời gian tung đòn và Lửa có thể duy trì Mana.
 
