@@ -2,7 +2,7 @@
 
 Game hành động roguelite 3D trên trình duyệt PC. Keneji dùng Mjölnir để vượt qua những cổng không gian trên Trái Đất sau cuộc xâm lăng.
 
-**[Kế hoạch Phase 3](PHASE-03.md) · Chưa triển khai.** Trước khi vào phòng đầu, mở đồng hồ để chọn Keneji hệ Điện, Băng, Lửa hoặc Gió. Sau mỗi phòng chiến đấu còn ải kế tiếp, chọn một trong hai cổng nâng cấp ngẫu nhiên. Mọi nâng cấp chỉ có hiệu lực trong lượt đó.
+**[Kế hoạch Phase 3](PHASE-03.md) · Chưa triển khai.** Trước khi vào phòng đầu, mở đồng hồ để chọn Keneji hệ Điện, Băng, Lửa hoặc Gió. Sau mỗi phòng chiến đấu còn ải kế tiếp, chọn một trong hai cổng nâng cấp ngẫu nhiên. Mọi nâng cấp chỉ có hiệu lực trong lượt đó. [Quy tắc chiến đấu và cổng thưởng](https://github.com/Tuankien111/Keneji_rougelike_project/issues/31) đã được bổ sung vào kế hoạch, gồm giới hạn CR 75%, A.SPD 2,5 và cách bắn, thu tám lông vũ của Gió.
 
 Bản chơi hiện tại vẫn là 2B với búa, 70 Mana và bốn lần chọn thưởng. Xem [lộ trình](KE-HOACH-ROGUELITE-WEB.md), [checklist](CHECKLIST-PHASE.md) và [quy tắc giữ trạng thái](SAVE-DESIGN.md).
 

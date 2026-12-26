@@ -31,8 +31,9 @@ Trên tuyến này, một lượt thắng có **5 lần chọn, 10 lần hiển 
 | Gió | 75 | Không dùng | 75% | 15 | 4% | ×1,5 | 150% | 7,5 m/s | 1,5 |
 
 - **DMG** lấy 100% bằng 1/3 HP Gai Nhãn. [Gai Nhãn hiện có 60 HP](src/game/shooter.ts), nên giá trị chuẩn **cố định là 20 ở mọi tầng**, kể cả khi quái ở tầng sau mạnh hơn. Sát thương cơ bản trong bảng chưa gồm hệ số chiêu, chí mạng hoặc giảm sát thương của mục tiêu.
-- **CR** là xác suất chí mạng. **CD** nhân sát thương khi chí mạng. Ví dụ đòn cơ bản của Điện gây 20, chí mạng gây 30 trước giảm sát thương.
-- **SPD** tính theo [tốc độ đi hiện tại](src/modules/player.ts). **A.SPD** lấy [nhịp đánh hiện tại](src/modules/attacks.ts) làm 1. Hệ số 1,5 của Gió đã có trong bảng, không nhân lần thứ hai khi trang bị cánh.
+- **CR** là xác suất chí mạng, tối đa **75%**. **Chỉ đòn đánh thường được chí mạng.** Khi chí mạng, nhân sát thương với **CD**. Ví dụ đòn thường đầu tiên của Điện gây 20, chí mạng gây 30 trước giảm sát thương. Sát thương theo thời gian như đốt và nhiễm điện không chí mạng.
+- **SPD** chỉ thay đổi [tốc độ di chuyển](src/modules/player.ts). **A.SPD** chỉ thay đổi [nhịp đánh thường](src/modules/attacks.ts), lấy nhịp hiện tại làm 1 và giới hạn ở **2,5**. Hệ số 1,5 của Gió đã có trong bảng, không nhân lần thứ hai khi trang bị cánh.
+- Nâng SPD hay A.SPD vẫn giữ nguyên thời gian vận chiêu, khoảng chờ ném lại búa 1 giây và các thông số Dash. Hai nâng cấp Rare về Dash hoạt động riêng.
 
 ## 3. Thần binh và lối đánh
 
@@ -59,8 +60,19 @@ Xạ thủ cơ động, vừa di chuyển vừa tấn công từ xa. Đôi cánh
 | --- | --- |
 | Chạm chuột trái | Tốn một lông, bắn theo hướng vòng ngắm, tầm bắn toàn bản đồ. |
 | Chuột phải | Thu tất cả lông đã bắn. Mỗi lông liên tục đổi hướng theo vị trí hiện tại của Keneji như lúc thu Mijonia. |
-| Giữ rồi thả chuột trái | Vận chiêu để bắn nhiều lông cùng lúc theo hình quạt. |
+| Giữ rồi thả chuột trái | Bắt đầu với một lông, thêm một lông mỗi 0,25 giây. Thả để bắn số lông đã vận cùng lúc theo hình quạt, tối đa bằng số lông sẵn sàng. |
 | Giữ đủ 2 giây | Tự bắn toàn bộ lông còn sẵn sàng một lần. Thả nút sau đó không phát sinh đợt bắn thứ hai. |
+
+**Số lông khi thả.** Với thời gian giữ `t` tính bằng giây từ lúc nhấn nút, số lông bắn ra là `min(số lông sẵn sàng, 1 + floor(t / 0.25))`. A.SPD không làm ngắn các mốc dưới đây.
+
+| Thời gian giữ (giây) | 0 | 0,25 | 0,50 | 0,75 | 1,00 | 1,25 | 1,50 | 1,75 | 2,00 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Có đủ 8 lông | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | Tự bắn 8 |
+| Còn 3 lông | 1 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | Tự bắn 3 |
+
+Đủ 8 lông từ giây 1,75 vẫn có thể giữ đến giây thứ 2. Nếu thả ở giây 1,74 với đủ lông thì bắn 7. Nếu thả ở giây 1,75 thì bắn 8. Đạt số lông tối đa sớm không kích hoạt tự bắn.
+
+**Đường bay và thu hồi.** Lượt đi xuyên qua quái, dừng ở vật cản hoặc biên sân và chờ thu. Lượt về gây 50% sát thương lượt đi. Trong phòng, chỉ bấm chuột phải mới thu lông. Hết lông thì không bắn được và không tự thu. Sang phòng chiến đấu mới, Keneji có lại đủ 8 lông.
 
 Mỗi lông chỉ ở một trạng thái tại một thời điểm. Tổng số lông sẵn sàng, đang bay ra, chờ thu và đang bay về luôn bằng 8. Thử thu khi đang chạy hoặc Dash, thu liên tiếp và bắn lúc hết lông.
 
@@ -75,19 +87,23 @@ Cả bốn hệ dùng chung danh sách dưới đây. Lọc bỏ Mana cho Gió v
 | Uncommon | #3 · HP | +25 HP hiện có và +25 HP tối đa. |
 | Uncommon | #4 · Mana | +35 Mana tối đa. Hồi đầy theo mức mới khi vào phòng chiến đấu tiếp theo. |
 | Common | DMG | +10 điểm phần trăm sát thương cơ bản, tương đương +2 trước hệ số chiêu. |
-| Common | CR | +3 điểm phần trăm xác suất chí mạng. |
+| Common | CR | +3 điểm phần trăm xác suất chí mạng, tối đa 75%. |
 | Common | CD | +0,25 vào hệ số sát thương chí mạng. |
 | Common | SPD | +25 điểm phần trăm tốc độ di chuyển, tương đương +1,25 m/s theo mốc hiện tại. |
-| Common | A.SPD | +0,25 vào hệ số tốc độ đánh. |
+| Common | A.SPD | +0,25 vào hệ số tốc độ đánh thường, tối đa 2,5. |
 
 Cộng thẳng từng nâng cấp vào chỉ số. Ví dụ nếu Gió lần lượt nhận mỗi Common một lần qua năm phòng, DMG từ 75% lên 85% (15 lên 17 sát thương), CR từ 4% lên 7%, CD từ ×1,5 lên ×1,75, SPD từ 150% lên 175% và A.SPD từ 1,5 lên 1,75.
+
+Khi A.SPD đạt 2,5, loại nâng cấp này khỏi các lần rút sau trong lượt. Từ chỉ số ban đầu, Gió cần 4 lần nâng, Điện và Lửa cần 6 lần, Băng cần 7 lần. Loại cổng CR khi đạt 75%.
 
 ### Cách tạo đúng hai cổng
 
 1. **Khi vào tầng**, liệt kê các phòng chiến đấu có thưởng. Loại Rare đã hiện ở tầng liền trước, kể cả khi người chơi bỏ qua. Nếu còn Rare hợp lệ và có phòng thưởng, chọn ngẫu nhiên một phòng để hiện đúng **một** Rare trong toàn tầng. Nếu hết Rare hợp lệ, bỏ suất đó. Không thay bằng một nâng cấp đã chạm trần.
-2. **Khi dọn phòng**, nếu đến phòng đã định thì dành một trong hai vị trí cho một Rare hợp lệ. Các vị trí còn lại lấy từ Common và Uncommon. Mỗi Uncommon được xuất hiện tối đa **ba lần riêng cho từng nâng cấp trong một tầng**. Common luôn tham gia danh sách rút khi hợp lệ, không giới hạn số lần theo tầng.
+2. **Khi dọn phòng**, nếu đến phòng đã định thì dành một trong hai vị trí cho một Rare hợp lệ. Gộp Common và Uncommon hợp lệ vào một danh sách. Rút ngẫu nhiên cho từng vị trí còn lại, **mỗi nâng cấp có cơ hội ngang nhau**. Bỏ mục vừa rút khỏi danh sách của lần chọn này trước khi rút tiếp. Mỗi Uncommon được xuất hiện tối đa **ba lần riêng cho từng nâng cấp trong một tầng**. Common luôn tham gia danh sách rút khi hợp lệ, không giới hạn số lần theo tầng.
 3. **Khi mở cổng**, hai nâng cấp phải khác nhau. Một nâng cấp có thể lặp lại ở phòng sau nếu còn hợp lệ. Ghi nhận cả hai lần xuất hiện, kể cả nâng cấp không được chọn. Không rút lại khi tạm dừng hoặc mở lại giao diện.
 4. **Khi chọn**, áp dụng đúng một thưởng. Không thay đổi đường đi hoặc đội hình. Sau tinh anh, tính HP mới rồi mới hồi ở trạm. Khi sang tầng, giữ sức mạnh và đặt lại các giới hạn theo [vòng đời dữ liệu](SAVE-DESIGN.md).
+
+**Ví dụ xác suất.** Nếu còn 5 Common, HP và Mana, mỗi mục có xác suất 1/7 ở lần rút đầu từ danh sách này. Với hai vị trí trống, sau khi rút HP, xác suất rút Mana ở vị trí còn lại là 1/6. Cặp HP và Mana có thể xuất hiện theo cả hai thứ tự, tổng xác suất là 1/21. Với Gió, khi cả 5 Common và HP đều hợp lệ, mỗi mục có xác suất 1/6 ở lần rút đầu.
 
 Ví dụ từ tầng 1 đến tầng 3, nếu tầng 1 đã hiện #1 và người chơi chọn thưởng khác, tầng 2 chỉ có thể hiện #2. Tầng 3 có thể hiện lại #1 vì vẫn còn hai lượt Dash. Nếu đã nhận cả hai Rare, những tầng sau chỉ rút Common và Uncommon.
 
@@ -109,9 +125,9 @@ Vào trạm rồi tới Varkha, giữ đủ năm lần tăng chỉ số. Đổi 
 
 | Mốc cần chốt | Chi tiết còn thiếu |
 | --- | --- |
-| 3A · Chiến đấu | Cách xét chí mạng cho từng mục tiêu, từng lượt đi và về, hiệu ứng theo thời gian. Phạm vi tác động của SPD và A.SPD, giới hạn CR. |
-| 3B · Cổng | Cách phân bố xác suất giữa các nâng cấp Common và Uncommon sau khi lọc. Giữ nguyên quy tắc bảo đảm Rare ở phần 4. |
-| 3C · Gió | Đường bay khi gặp quái hoặc vật cản, sát thương lượt về, cách tính số lông khi thả sớm, hành vi khi hết lông và khi chuyển phòng. |
+| 3A · Đòn đánh thường | Xác nhận phạm vi áp dụng chí mạng và A.SPD cho Dash Strike và bắn quạt. |
+| 3B · Trần CR | Với bước tăng 3 điểm, Điện, Băng và Lửa có thể đạt 74%, Gió đạt 73%. Cần chốt cách xử lý lần nâng cuối vượt 75%. |
+| 3C · Thu lông | Nếu lượt đi chí mạng, cần chốt cách tính 50% sát thương lượt về trước hay sau hệ số chí mạng. |
 | 3D–3E · Băng và Lửa | Chủ dự án sẽ mô tả bộ chiêu sau. Chốt từng hệ trước khi triển khai hệ đó. |
 
 ## 6. Thứ tự thực hiện và nghiệm thu
@@ -119,7 +135,7 @@ Vào trạm rồi tới Varkha, giữ đủ năm lần tăng chỉ số. Đổi 
 | Mốc đề xuất | Việc chính | Kiểm tra trước khi chuyển bước |
 | --- | --- | --- |
 | 3A · Nền tảng và Điện | Dữ liệu bốn hệ, đồng hồ, trang bị và vòng đời lượt. Dùng Điện làm hệ chơi thử đầu tiên. | Kiểm tra cả bốn hàng chỉ số. Giữ nhịp combo, ném, thu và chi phí lao. Chơi lại về đồng hồ. |
-| 3B · Hai cổng | Thay thưởng cố định bằng chín nâng cấp. Tách đội hình khỏi cổng. Thêm bước chọn trước trạm. | Thử nhiều tầng giả lập, đủ và hết Rare, bỏ qua Uncommon, đạt trần Dash, Gió không có Mana, nhấp đúp và chuyển phòng. Cùng hành trình cho ra cùng đội hình dù chọn cổng khác nhau. |
+| 3B · Hai cổng | Thay thưởng cố định bằng chín nâng cấp. Tách đội hình khỏi cổng. Thêm bước chọn trước trạm. | Thử nhiều tầng giả lập, đủ và hết Rare, bỏ qua Uncommon, hai cổng HP và Mana cùng lúc, đạt trần Dash, CR và A.SPD, Gió không có Mana, nhấp đúp và chuyển phòng. Cùng hành trình cho ra cùng đội hình dù chọn cổng khác nhau. |
 | 3C · Gió | Cánh, HUD, tấn công và thu lông. | Chơi đến Varkha. Kiểm tra 0/1/8 lông, thả ngay trước và sau mốc 2 giây, thu khi di chuyển, không nhân đôi lông. |
 | 3D · Băng | Chốt kỹ năng rồi triển khai GalacGuanlet. | Kiểm tra 150 HP, 30 sát thương cơ bản, tốc độ đi 3,75 m/s, A.SPD 0,75 và khả năng đánh chậm trước tinh anh. |
 | 3E · Lửa | Chốt kỹ năng rồi triển khai FireStaff. | Kiểm tra đốt theo % HP, Mana hồi mỗi lần trúng, giới hạn Mana và tương tác với boss. Kiểm thử lại cả bốn hệ. |
