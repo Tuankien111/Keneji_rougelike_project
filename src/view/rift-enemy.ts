@@ -15,8 +15,9 @@ export function createRiftView(entity: Readonly<GameEntity>): EntityView {
   const body = new Group();
   const ground = new Group();
   root.add(body, ground);
+  const elite = enemy.species === 'warden';
   const spore = enemy.species === 'spore';
-  const plates = new MeshStandardMaterial({ color: spore ? 0x7536ac : 0xb83231, roughness: 0.45, metalness: 0.3 });
+  const plates = new MeshStandardMaterial({ color: elite ? 0x196686 : spore ? 0x7536ac : 0xb83231, roughness: 0.45, metalness: 0.3 });
   const joints = new MeshStandardMaterial({ color: 0x302739 });
   const glow = new MeshBasicMaterial({ color: spore ? 0xabff94 : 0xffdb7d });
   const shell = new SphereGeometry(1, 8, 5);
@@ -43,6 +44,17 @@ export function createRiftView(entity: Readonly<GameEntity>): EntityView {
     }
     part(body, spur, glow, 0, 1.54, 0, 0.3, 0.58, 0.3);
   }
+  if (elite) {
+    body.scale.setScalar(1.85);
+    for (const side of [-1, 1]) {
+      const shield = part(body, shell, plates, side * 0.44, 0.69, 0.13, 0.32, 0.47, 0.59);
+      shield.rotation.z = side * 0.4;
+      part(body, spur, glow, side * 0.52, 1.18, 0.18, 0.17, 0.66, 0.21).rotation.z = -side * 0.39;
+    }
+    for (let crest = -1; crest <= 1; crest++) {
+      part(body, spur, glow, crest * 0.2, 0.98, -0.26, 0.09, 0.42, 0.12).rotation.x = -0.63;
+    }
+  }
   const claws: Mesh[] = [];
   for (const side of [-1, 1]) {
     for (const z of [-0.35, 0, 0.35]) {
@@ -66,7 +78,7 @@ export function createRiftView(entity: Readonly<GameEntity>): EntityView {
   const electric = part(ground, ring, new MeshBasicMaterial({ color: 0x72dae4 }), 0, 0.05, 0);
   electric.rotation.x = -Math.PI / 2;
   electric.scale.setScalar(enemy.radius + 0.15);
-  const top = spore ? 2 : 1.2;
+  const top = elite ? 3 : spore ? 2 : 1.2;
   const stun = part(ground, new OctahedronGeometry(0.14), glow, 0, top + 0.28, 0);
   const bar = new BoxGeometry(1, 0.09, 0.11);
   part(ground, bar, joints, 0, top, 0, 1.26, 1.5, 1.5);
@@ -87,6 +99,13 @@ export function createRiftView(entity: Readonly<GameEntity>): EntityView {
       stun.visible = enemy.phase === 'stunned';
       body.position.y = combatMotion?.matches || stun.visible ? 0 : Math.sin(now * 11) * 0.035;
       for (const claw of claws) claw.rotation.x = strike ? 0.42 : 1.14;
+      if (elite) {
+        const exposed = enemy.phase === 'recovery';
+        glow.color.setHex(exposed ? 0x6affff : strike?.armored ? 0xff5148 : 0xffdb7d);
+        plates.color.setHex(exposed ? 0x16bec4 : 0x196686);
+        line.color.setHex(strike?.armored ? 0xff352e : 0xffcd67);
+        ink.color.setHex(strike?.armored ? 0xff2420 : 0xff8835);
+      }
       if (spore) body.scale.y = strike ? 1.12 : 1;
       warning.visible = !!strike;
       if (strike) {

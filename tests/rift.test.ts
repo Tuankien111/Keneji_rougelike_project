@@ -78,3 +78,29 @@ test('Bào Tử · hạ quái hoặc gây choáng hủy vùng nguy hiểm', () =
     assert.equal(f.hp.hp, 100);
   }
 });
+
+test('Hộ Vệ · ngắt dấu cam, miễn choáng khi dậm và nhận thêm sát thương khi hồi thế', () => {
+  const f = duel('warden');
+  f.strike(20, 0.5);
+  assert.equal(f.enemy.phase, 'stunned');
+  f.ticks(30);
+  assert.equal(f.enemy.strike?.armored, true);
+  assert.equal(getWarning(f.state)?.phase, 'locked');
+  f.strike(20, 1);
+  assert.equal(f.enemy.phase, 'windup');
+  f.ticks(47);
+  assert.equal(f.hp.hp, 76);
+  assert.ok(f.player.staggerUntilTick > f.state.tick);
+  f.strike(20);
+  assert.equal(getCombatHealth(f.enemy)?.hp, 410);
+  f.strike(300);
+  assert.equal(f.state.entities.has(f.enemy.id), false);
+});
+
+test('Hộ Vệ · luân phiên hai đòn, Keneji đứng yên sẽ thua', () => {
+  const f = duel('warden', -6);
+  f.ticks(54);
+  assert.equal(f.hp.hp, 84);
+  f.ticks(1200);
+  assert.equal(f.hp.hp, 0);
+});

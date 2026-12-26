@@ -8,6 +8,7 @@ import type { ArenaModule } from './extension';
 import { getPlayer } from './player';
 
 export const riftTypes = {
+  warden: { name: 'Hộ Vệ Khe Nứt', hp: 480, radius: 1.1, speed: 3.8 },
   spore: { name: 'Bào Tử', hp: 70, radius: 0.74, speed: 2.4 },
   reaper: { name: 'Liềm Tốc', hp: 45, radius: 0.48, speed: 6.2 },
 };
@@ -26,6 +27,7 @@ interface Strike {
   windup: number;
   recovery: number;
   warning: string;
+  armored?: boolean;
 }
 
 export interface RiftEnemy extends GameEntity {
@@ -35,6 +37,7 @@ export interface RiftEnemy extends GameEntity {
   until: number;
   flashUntil: number;
   strike?: Strike;
+  stompNext: boolean;
 }
 
 export function spawnRift(state: GameState, spawn: RiftSpawn) {
@@ -42,7 +45,10 @@ export function spawnRift(state: GameState, spawn: RiftSpawn) {
   const enemy: RiftEnemy = {
     id: spawn.id, species: spawn.species, kind: 'rift', position: spawn.position,
     facing: Math.atan2(-spawn.position.x, -spawn.position.z), radius,
-    phase: 'approach', until: state.timeSeconds + spawn.delay, flashUntil: 0,
+    phase: 'approach', stompNext: false, until: state.timeSeconds + spawn.delay, flashUntil: 0,
+    get damageTakenMultiplier() {
+      return this.species === 'warden' && this.phase === 'recovery' ? 1.5 : 1;
+    },
   };
   ensureCombatHealth(enemy, hp);
   state.entities.set(enemy.id, enemy);
@@ -52,6 +58,19 @@ export function spawnRift(state: GameState, spawn: RiftSpawn) {
 function prepareStrike(enemy: RiftEnemy, player: GameEntity): Strike {
   const { x, z } = enemy.position;
   enemy.facing = Math.atan2(player.position.x - x, player.position.z - z);
+  if (enemy.species === 'warden') {
+    enemy.stompNext = !enemy.stompNext;
+    if (!enemy.stompNext) {
+      return {
+        center: enemy.position, radius: 3.4, damage: 24, windup: 0.8, recovery: 1.65,
+        armored: true, warning: 'Dậm giáp · Né vòng đỏ',
+      };
+    }
+    return {
+      center: { ...player.position }, radius: 2.55, damage: 16, windup: 0.9, recovery: 1.1,
+      warning: 'Hộ Vệ đánh dấu · Có thể ngắt',
+    };
+  }
   if (enemy.species === 'spore') {
     return {
       center: { ...player.position }, radius: 2.25, damage: 13,
@@ -76,7 +95,7 @@ function stepEnemy(enemy: RiftEnemy, player: GameEntity, dt: number, context: Ga
       resolveAttackHit({
         id: enemy.id + '-strike-' + state.tick, sourceId: enemy.id,
         area: { shape: 'circle', center: strike.center, radius: strike.radius },
-        impact: 'light', damage: strike.damage,
+        impact: strike.armored ? 'heavy' : 'light', damage: strike.damage,
       }, player, new Map(), context);
     }
     enemy.strike = undefined;
@@ -87,9 +106,9 @@ function stepEnemy(enemy: RiftEnemy, player: GameEntity, dt: number, context: Ga
 
   enemy.phase = 'approach';
   const distance = Math.hypot(player.position.x - enemy.position.x, player.position.z - enemy.position.z);
-  const outOfRange = enemy.species === 'spore' ? distance > 12 :
-    distance > 1.5 || firstObstacleContact(enemy.position, player.position, 0, obstacles);
-  if (outOfRange) {
+  const melee = enemy.species === 'reaper';
+  const reach = melee ? 1.5 : enemy.stompNext ? 2.8 : 12;
+  if (distance > reach || (melee && firstObstacleContact(enemy.position, player.position, 0, obstacles))) {
     const speed = riftTypes[enemy.species].speed * ((enemy.slowUntil ?? 0) > now ? 0.5 : 1);
     advanceToward(enemy, player.position, obstacles, speed * dt);
     return;
@@ -113,7 +132,8 @@ export function createRiftModule(): ArenaModule {
         for (const entity of context.state.entities.values()) {
           if (entity.kind !== 'rift' || (attack.targetId && attack.targetId !== entity.id)) continue;
           const enemy = entity as RiftEnemy;
-          const hit = resolveAttackHit(attack, enemy, hits, context);
+          const incoming = enemy.strike?.armored ? { ...attack, stunSeconds: 0 } : attack;
+          const hit = resolveAttackHit(incoming, enemy, hits, context);
           if (!hit) continue;
           if (hit.damage > 0) enemy.flashUntil = now + 0.13;
           if (getCombatHealth(enemy)?.hp === 0) {
