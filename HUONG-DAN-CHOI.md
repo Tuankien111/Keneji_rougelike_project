@@ -31,7 +31,7 @@ Có thể xen kẽ cả ba cổng. HP mang sang phòng sau, búa về tay, Dash 
 | Hộ Vệ Khe Nứt | Ngắt dấu cam hoặc đổi hướng để tránh đòn đón đầu. Né cú dậm khi đứng gần. Với vành gai đỏ, chạy vào tâm trống hoặc ra hẳn ngoài vòng. Khi Hộ Vệ còn nửa máu, để ý dấu thứ hai. Phản công khi giáp chuyển xanh. Hạ cả quái đi cùng để mở trạm. |
 | Varkha | Né ngang vệt húc đỏ, rời các vòng tím, Dash qua mép sóng vàng. Đánh vào lõi khi nó mở. Giáp vỡ ở 50% HP và sau cú húc có thêm vụ nổ trễ. |
 
-**Ngắm và ném búa** · Rê chuột trên sân để thấy dấu chữ thập, kể cả khi Varkha che điểm ngắm. Sau khi thu, chờ đúng 1 giây từ lúc búa về tay mới ném lại được. Trong lúc chờ vẫn có thể đánh gần và dùng chiêu lao. Tạm dừng cũng dừng bộ đếm.
+**Ngắm và ném búa** · Rê chuột trên sân để ngắm bằng vòng xanh. Vòng vẫn hiện khi trỏ vào Varkha hoặc vùng báo đòn. Con trỏ chuột hiện lại khi ra khỏi sân hoặc dùng giao diện. Sau khi thu, chờ đúng 1 giây từ lúc búa về tay mới ném lại được. Trong lúc chờ vẫn có thể đánh gần và dùng chiêu lao. Tạm dừng cũng dừng bộ đếm.
 
 **Trạm tiếp tế** tự hồi một lần 30% HP tối đa, làm tròn tới đơn vị gần nhất và giới hạn ở mức đầy. Nếu có 126/200 HP, bạn sẽ rời trạm với 186/200 HP. Kiểm tra thưởng rồi chọn **Đến Giao lộ Khe Nứt** và **Bắt đầu trận Varkha**.
 

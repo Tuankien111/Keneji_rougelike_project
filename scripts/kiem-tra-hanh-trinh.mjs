@@ -33,6 +33,19 @@ const trace = `
 `;
 
 const probe = `
+  window.aimTest = {
+    bossPoint() {
+      const boss = [...state.entities.values()].find(entity => entity.kind === 'boss');
+      const { x, z } = boss.position;
+      const p = new QA_Vector3(x, 1, z).project(arenaCamera.camera);
+      const rect = canvas.getBoundingClientRect();
+      return { x: rect.left + (1 + p.x) * rect.width / 2, y: rect.top + (1 - p.y) * rect.height / 2 };
+    },
+    sample() {
+      render();
+      return { visible: aimMarker.visible, cursor: getComputedStyle(canvas).cursor };
+    },
+  };
   let cover;
   if (run) {
     const dispatch = simulation.dispatch;
@@ -178,6 +191,33 @@ async function waitReady(page, room, hp, slots, energy = 70) {
   return state;
 }
 
+async function checkBossAim(page) {
+  const point = await page.evaluate(() => window.aimTest.bossPoint());
+  await page.mouse.move(point.x, point.y);
+  const result = await page.evaluate(({ x, y }) => {
+    const marker = window.aimTest.sample();
+    const canvas = document.querySelector('#arena');
+    const rect = canvas.getBoundingClientRect();
+    // Sample the composed frame, since visible meshes can still be hidden behind the boss.
+    const gl = canvas.getContext('webgl2');
+    const pixels = new Uint8Array(32 * 32 * 4);
+    gl.readPixels(Math.round((x - rect.left) * canvas.width / rect.width) - 16,
+      Math.round((rect.bottom - y) * canvas.height / rect.height) - 16, 32, 32, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+    const quadrants = [0, 0, 0, 0];
+    for (let i = 0; i < pixels.length; i += 4) {
+      const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
+      if (r > 115 && r < 200 && g > 210 && b > 200 && g - r > 45) {
+        quadrants[Number(i % 128 >= 64) + 2 * Number(i >= pixels.length / 2)]++;
+      }
+    }
+    return { ...marker, quadrants };
+  }, point);
+  assert.ok(result.visible && result.quadrants.every(n => n > 0), 'Vòng ngắm trên Varkha · ' + JSON.stringify(result));
+  assert.equal(result.cursor, 'none');
+  await page.mouse.move(1, 1);
+  assert.equal(await page.evaluate(() => window.aimTest.sample().visible), false);
+}
+
 async function playJourney(page, url, key) {
   if (!page.url().includes('run2b')) await page.goto(`${url}?encounter=run2b&thu-nhap`);
   await page.evaluate(() => window.runTest.advance(0, true));
@@ -236,9 +276,8 @@ async function playJourney(page, url, key) {
   assert.deepEqual(entry.kinds, ['player', 'boss']);
   await textIs(page, '.boss-hud-phase', 'Pha 1 · Giáp nguyên');
   await page.locator('#resume').click();
-  await page.locator('#arena').hover();
-  assert.equal(await page.locator('#arena').evaluate(node => getComputedStyle(node).cursor), 'crosshair');
   await page.evaluate(() => window.runTest.advance(83, true));
+  await checkBossAim(page);
   assert.ok(await page.locator('.actions').evaluate(node => node.getBoundingClientRect().bottom <= innerHeight));
   await capture('varkha');
   await page.evaluate((hp) => {
@@ -595,6 +634,7 @@ test('Chromium kiểm tra Hành trình và năm chế độ cũ', async (t) => {
             await page.locator('#resume').click();
           }
           await page.waitForFunction(() => document.querySelector('#status')?.dataset.state === 'open');
+          if (mode === 'boss') await checkBossAim(page);
           await page.keyboard.press('Escape');
           await page.locator('#pause-overlay').waitFor();
           await page.keyboard.press('Escape');

@@ -33,7 +33,7 @@ Chọn **Hành trình 2B** hoặc mở `?encounter=run2b` để chơi bốn phò
 ### [Điều chỉnh sau chơi thử Phase 2](https://github.com/Tuankien111/Keneji_rougelike_project/issues/25)
 
 - Có [ba lựa chọn cổng trong 2B](docs/kiem-tra-2b/ba-cong.png). Năng lượng tối đa tăng từ 70 lên tới 210. 2A giữ hai cổng.
-- Mọi chế độ đều hiện con trỏ chữ thập khi ngắm. Sau khi Mjölnir về tay, chờ 1 giây để ném tiếp. Vẫn có thể đánh gần hoặc lao theo búa trong lúc chờ.
+- Khi ngắm trên sân, chỉ hiện vòng xanh với chấm giữa và bốn vạch. Vòng ngắm nằm trên nhân vật và vùng báo đòn. Sau khi Mjölnir về tay, chờ 1 giây để ném tiếp. Vẫn có thể đánh gần hoặc lao theo búa trong lúc chờ.
 - Hộ Vệ chọn dậm, vành gai hoặc đánh dấu theo khoảng cách. Khi còn nửa máu, đòn đánh dấu có lần thứ hai. Varkha có hiệu ứng đất bụi khi húc, tia nứt, sóng va đập và mảnh vỡ giáp ở cả hai chế độ. Sát thương của Varkha giữ nguyên.
 
 ## Bàn giao Phase 1.5

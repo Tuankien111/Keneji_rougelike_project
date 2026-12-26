@@ -250,10 +250,11 @@ function initializeArena() {
     const nextAim = pointer ? arenaCamera.projectPointer(pointer.x, pointer.y) : null;
     simulation.setAim(aimAtSpawn ? arenaConfig.spawn : nextAim);
     const aim = state.aim;
-    viewport.toggleAttribute('data-aiming', pointer !== null && aim !== null);
+    const aiming = pointer !== null && aim !== null;
+    viewport.toggleAttribute('data-aiming', aiming);
     aimReadout.value = aim ? `X ${aim.x.toFixed(1)} · Z ${aim.z.toFixed(1)}` : '—';
-    aimMarker.visible = aim !== null;
-    if (aim) aimMarker.position.set(aim.x, 0.048, aim.z);
+    aimMarker.visible = aiming;
+    if (aiming) aimMarker.position.set(aim.x, 0, aim.z);
     needsRender = true;
   }
 

@@ -210,7 +210,11 @@ export function buildArena(scene: Scene, district = false) {
 
 export function buildAimIndicator() {
   const marker = new Group();
-  const ink = new MeshBasicMaterial({ color: 0xabfff4, depthWrite: false, fog: false });
+  // Draw the aiming UI after transparent attack zones, even over a creature's body.
+  marker.renderOrder = 100;
+  const ink = new MeshBasicMaterial({
+    color: 0xabfff4, transparent: true, depthTest: false, depthWrite: false, fog: false,
+  });
   const ring = new Mesh(new RingGeometry(0.32, 0.376, 40), ink);
   ring.rotation.x = -Math.PI / 2;
   marker.add(ring);
