@@ -12,7 +12,7 @@ import type { PlayerEntity } from '../modules/player';
 function createVane() {
   const rows = 32;
   const edges = [-1, -0.83, -0.17, -0.02, 0.06, 0.22, 0.87, 1];
-  const tones = [0x2058ee, 0x208aff, 0x74eaff, 0xdcffff, 0xffffff, 0x99ffff, 0x369fff, 0xd5ffff].map(c => new Color(c));
+  const tones = [0x076773, 0x14c29a, 0x15b895, 0xeafff2, 0xffffff, 0xafffe2, 0x5ffbc0, 0x14caae].map(c => new Color(c));
   const colors: number[] = [], indices: number[] = [];
   const position = new Float32BufferAttribute(new Float32Array((rows + 1) * edges.length * 3), 3);
   position.setUsage(DynamicDrawUsage);
