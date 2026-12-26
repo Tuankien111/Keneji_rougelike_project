@@ -2,7 +2,6 @@ import type { GroundPoint } from '../game/contracts';
 import type { ObstacleEntity } from '../game/obstacles';
 import type { RunReward, RunRoom } from '../game/run';
 import type { ChargerSpawn } from './charger';
-
 import { riftTypes } from './rift-enemy';
 import type { RiftSpawn } from './rift-enemy';
 
@@ -82,7 +81,17 @@ const checkpoint = [
   obstacle('rift-south', { x: 0, z: 6 }, barrierHalf, true),
 ];
 
-export const roomNames = ['Trạm tiền tiêu', 'Khu phong tỏa', 'Ga đổ nát', 'Đường vành đai', 'Chốt Khe Nứt'];
+function crossingIndex(room: 3 | 4, route = 0) {
+  const stationFirst = (route & 4) === 0;
+  return (room === 3) === stationFirst ? 0 : 1;
+}
+
+export function roomName(room: RunRoom, route?: number) {
+  if (room === 1) return 'Trạm tiền tiêu';
+  if (room === 2) return 'Khu phong tỏa';
+  if (room === 5) return 'Chốt Khe Nứt';
+  return crossingIndex(room, route) === 0 ? 'Ga đổ nát' : 'Đường vành đai';
+}
 
 export function roomLayout(room: RunRoom, reward: RunReward | null, route?: number): RoomLayout {
   if (room === 1) return outpost;
@@ -111,8 +120,7 @@ export function roomLayout(room: RunRoom, reward: RunReward | null, route?: numb
   if (right) shooters.push({ id: 'run-support', position: support, firstAimSeconds: 2.5 });
   else chargers.push({ id: 'run-wing', position: support, startDelaySeconds: 1.65 });
 
-  const first = ((route ?? 0) >> 2) & 1;
-  const obstacles = crossings[room === 3 ? first : 1 - first];
+  const obstacles = crossings[crossingIndex(room, route)];
   const rift: RiftSpawn[] = [
     { id: 'sickle-west', species: 'reaper', position: { x: -3, z: -8 }, delay: 0.2 },
     { id: 'sickle-east', species: 'reaper', position: { x: 3, z: -8 }, delay: 1.2 },

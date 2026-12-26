@@ -27,6 +27,7 @@ export interface PlayerEntity extends GameEntity {
   readonly damageTakenMultiplier: 0 | 0.3 | 1;
   readonly hammerState: 'held' | HammerPhase;
   energy: number;
+  hammerBonus: number;
   energyRoomId: string;
   specialFlight: SpecialFlight | null;
   staggerUntilTick: number;
@@ -94,6 +95,7 @@ function createPlayer(state: GameState): PlayerEntity {
     primaryPressedTick: null,
     primaryHeld: false,
     energy: specialConfig.maxEnergy,
+    hammerBonus: 0,
     energyRoomId: 'training',
     specialFlight: null,
     staggerUntilTick: 0,

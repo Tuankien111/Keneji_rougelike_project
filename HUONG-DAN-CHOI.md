@@ -1,6 +1,6 @@
 # Hướng dẫn chơi Keneji
 
-**Bản thử Phase 2A chưa tự lưu.** Tải lại trang hoặc đóng game sẽ kết thúc lượt hiện tại. [Kế hoạch chơi đơn ngoại tuyến](SAVE-DESIGN.md) dự kiến giữ nguyên liệu và cấp nâng cấp đã mua khi các tính năng này ra mắt.
+**Hành trình 2A và 2B chỉ giữ tiến độ trong lượt.** Tải lại trang hoặc đóng game sẽ kết thúc lượt hiện tại. [Kế hoạch chơi đơn ngoại tuyến](SAVE-DESIGN.md) dự kiến giữ nguyên liệu và cấp nâng cấp đã mua khi các tính năng này ra mắt.
 
 Hướng dẫn này dành cho bản chơi trên máy tính. Xem [README](README.md) để biết cách mở game và tiến độ của từng phần.
 
@@ -12,8 +12,22 @@ Hướng dẫn này dành cho bản chơi trên máy tính. Xem [README](README.
 | Võ đài 1B, ba đợt | `http://localhost:5173/?encounter=arena` |
 | Varkha, Mẫu Chúa Khe Nứt | `http://localhost:5173/?encounter=boss` |
 | Hành trình 2A | `http://localhost:5173/?encounter=run` |
+| Hành trình 2B | `http://localhost:5173/?encounter=run2b` |
 
-Bảng **Chế độ** bên phải trang có liên kết tới cả sáu chế độ.
+## Hành trình 2B · Qua bốn cổng tới Chốt Khe Nứt
+
+Chọn **Hành trình 2B** trong bảng Chế độ. Dọn Trạm tiền tiêu, Khu phong tỏa, Ga đổ nát và Đường vành đai rồi hạ cả đội tinh anh ở Chốt Khe Nứt. Hai sân giữa có thể đổi thứ tự. Mỗi lần dọn phòng và chờ hết đạn, đọc đội hình trên từng thẻ trước khi bấm số, nhấp thẻ hoặc nhấp lòng cổng.
+
+- **1 · Sinh lực** cộng 25 HP hiện tại và tối đa mỗi lần. Chọn bốn lần có thể đạt 200 HP.
+- **2 · Nhánh sấm** nâng cấp theo số lần chọn cổng này. Bước sấm cho Dash thứ ba. Búa sấm I đưa sát thương ném/thu lên 32/16. Chớp nhoáng rút khoảng chờ giữa hai Dash xuống 0,35 giây. Búa sấm II đưa sát thương ném/thu lên 36/18. Mỗi lượt Dash vẫn hồi độc lập sau 1,5 giây.
+
+Có thể xen kẽ hai cổng. HP mang sang phòng sau, búa về tay, Dash và 70 năng lượng được nạp đầy. Nhấn `Esc` trong trận để tạm dừng hoặc tiếp tục. Nhấn `R` hoặc tải lại để xóa mọi thưởng và bắt đầu lượt mới.
+
+| Đối thủ mới | Cách đối phó |
+| --- | --- |
+| Liềm Tốc | Hai con áp sát lệch nhịp. Rời vòng cam hoặc dùng Dash Strike ngắt cú chém. |
+| Bào Tử | Vòng tím khóa tại vị trí cũ trong một giây. Chạy ra ngoài kể cả khi đang nấp sau tường. |
+| Hộ Vệ Khe Nứt | Ngắt dấu cam, né vòng dậm đỏ miễn choáng rồi phản công khi giáp chuyển xanh. Hạ cả quái đi cùng để thắng. |
 
 ## Hành trình 2A · Qua hai phòng
 
