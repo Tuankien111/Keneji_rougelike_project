@@ -177,7 +177,7 @@ function startDash(player: PlayerEntity, context: GameContext): boolean {
 
 function startSpecial(player: PlayerEntity, aim: GroundPoint | null, state: GameState) {
   if (!canUsePrimary(player, state.tick) || isMeleeActive(state)) return;
-  const { trajectory } = getSpecialAim(player, aim, getObstacles(state));
+  const { trajectory } = getSpecialAim(player, aim, getObstacles(state), state.bounds);
   if (!trajectory) return;
   const { destination, distance, facing } = trajectory;
   const flightTicks = Math.ceil(distance / (specialConfig.speed * stepSeconds));
@@ -192,7 +192,7 @@ function startSpecial(player: PlayerEntity, aim: GroundPoint | null, state: Game
   player.energy -= specialConfig.cost;
 }
 
-function movePlayer(player: PlayerEntity, dt: number, tick: number) {
+function movePlayer(player: PlayerEntity, dt: number, tick: number, bounds = arenaConfig) {
   const flight = player.specialFlight;
   if (flight) {
     if (tick === flight.landingTick) {
@@ -216,8 +216,8 @@ function movePlayer(player: PlayerEntity, dt: number, tick: number) {
 
   const speed = dashing ? dashSpeed : player.primaryHeld ? specialConfig.windupSpeed : walkSpeed * (player.hero?.spd ?? 100) / 100;
   const distance = speed * dt;
-  const limitX = arenaConfig.halfWidth - player.radius;
-  const limitZ = arenaConfig.halfDepth - player.radius;
+  const limitX = bounds.halfWidth - player.radius;
+  const limitZ = bounds.halfDepth - player.radius;
   player.position = {
     x: Math.max(-limitX, Math.min(limitX, player.position.x + direction.x * distance)),
     z: Math.max(-limitZ, Math.min(limitZ, player.position.z + direction.z * distance)),
@@ -276,7 +276,7 @@ export function createPlayerModule(): ArenaModule {
         } else if (player.primaryPressedTick !== null) {
           player.primaryHeld = state.tick - player.primaryPressedTick >= primaryHoldTicks && !isMeleeActive(state);
         }
-        movePlayer(player, dt, state.tick);
+        movePlayer(player, dt, state.tick, state.bounds);
         if (!player.specialFlight && state.tick >= player.staggerUntilTick) aimPlayer(player, state.aim);
       },
       event(event, { state }) {

@@ -23,8 +23,8 @@ Hướng dẫn này dành cho bản chơi trên máy tính. Xem [README](README.
 | Hệ | Chạm trái | Giữ trái | Chuột phải |
 | --- | --- | --- | --- |
 | Gió | Bắn một lông xuyên quái tới vật cản hoặc biên sân | Bắn quạt khi thả. Từ một lông, thêm một mỗi 0,25 giây. Sau 2 giây tự bắn toàn bộ lông sẵn sàng. | Thu tất cả lông về. Mỗi đợt thu chỉ hất nhẹ từng quái một lần, không gây sát thương. |
-| Băng | Móc trái, phải luân phiên bằng găng băng theo hướng ngắm. Chạm sau Dash để đập đất hất tung quái. | Giữ 3 giây để tiêu hết Mana, tạo Băng vực trong 10 giây. | Dựng dãy băng từ chân Keneji tới điểm ngắm, xa nhất 13 m. Mỗi địch trên đường chỉ bị hất một lần. Hồi 3 giây. |
-| Lửa | Bắn cầu lửa gây đốt | Giữ 1,25 giây tạo Mặt trời tại điểm ngắm, đốt mạnh 5 giây. Tốn 30 Mana, hồi 7 giây. | Nổ lửa diện rộng tại điểm ngắm. Tốn 15 Mana, hồi 4 giây. |
+| Băng | Móc luân phiên theo hướng ngắm, tầm 2,82 m. Chạm sau Dash để đập đất hất tung quái. | Giữ 3 giây để tiêu hết Mana, tạo Băng vực trong 10 giây. | Dựng dãy băng từ chân Keneji tới điểm ngắm, xa nhất 13 m. Mỗi địch trên đường chỉ bị hất một lần. Hồi 3 giây. |
+| Lửa | Bắn cầu lửa gây đốt | Vòng lửa đi theo Keneji và đốt địch tới gần. Thả hoặc giữ đủ 4 giây để quét toàn sân. Tốn 30 Mana một lần, hồi 7 giây từ lúc phát sóng. | Hai đợt mưa tên rơi cách nhau 0,8 giây tại cùng điểm ngắm ban đầu. Tốn 15 Mana, hồi 4 giây. |
 | Điện | Combo ba đòn hoặc đập ngay sau Dash | Thả để lao theo búa, tốn 35 trong 75 Mana ban đầu | Ném và thu búa. Chờ 1 giây sau khi thu mới ném tiếp. |
 
 Gió khởi đầu với A.SPD ×1,2 và tốc chạy 150%. Gió không dùng Mana. Hết lông thì bấm phải để thu. Sang phòng mới có đủ sáu lông. Khi giữ, từng lông di chuyển từ lưng ra trước mặt. Chỉ chạm nhanh chuột trái mới được xét chí mạng và hưởng tốc độ đánh.
@@ -39,9 +39,15 @@ Gió khởi đầu với A.SPD ×1,2 và tốc chạy 150%. Gió không dùng Ma
 - Bấm **Dọn quái** khi đang chiến đấu. Mỗi địch nhận một đòn 9.999 sát thương, kể cả tinh anh và boss. Đạn còn trên sân được dọn để bạn chọn thưởng ngay. Bấm **Bắt đầu phòng** sau khi chọn cổng.
 - Thử đặt CR ở 75% và A.SPD ở 2,5. Hai nâng cấp này sẽ bị loại khỏi lần rút tiếp theo. Gió cũng không gặp cổng Mana. Đặt lại bằng `R` rồi chọn hệ mới để đối chiếu chỉ số gốc.
 
+### Né bẫy và đối phó với quái
+
+Phòng 1–5 rộng 34 × 26 m, lần lượt có 3, 5, 6, 7 và 8 địch. Khi đĩa gai dưới chân sáng đỏ, bạn có một giây để rời vùng hoặc Dash qua lúc gai bật. Mỗi đợt gây 12 sát thương. Bẫy tắt sau khi hết quái. Sân Varkha vẫn rộng 26 × 20 m.
+
 | Đối thủ mới | Cách đối phó |
 | --- | --- |
-| Liềm Tốc | Hai con áp sát lệch nhịp. Rời vòng cam hoặc dùng Dash Strike ngắt cú chém. |
+| Khiên Thép | Vòng ra sau hoặc né cú húc rồi tận dụng 1,6 giây hở khiên. Mưa tên rơi từ trên và đốt theo thời gian xuyên khiên. |
+| Phóng Mìn | Đổi hướng khi thấy vòng đỏ đón đầu. Mìn nổ sau 1,5 giây. Hạ hoặc làm choáng Phóng Mìn để hủy mìn. |
+| Liềm Tốc | Chúng áp sát lệch nhịp. Rời vòng cam hoặc dùng Dash Strike ngắt cú chém. |
 | Bào Tử | Vòng tím khóa tại vị trí cũ trong một giây. Chạy ra ngoài kể cả khi đang nấp sau tường. |
 | Hộ Vệ Khe Nứt | Ngắt dấu cam hoặc đổi hướng để tránh đòn đón đầu. Né cú dậm khi đứng gần. Với vành gai đỏ, chạy vào tâm trống hoặc ra hẳn ngoài vòng. Khi Hộ Vệ còn nửa máu, để ý dấu thứ hai. Phản công khi giáp chuyển xanh. Hạ cả quái đi cùng để mở trạm. |
 | Varkha | Né ngang vệt húc đỏ, rời các vòng tím, Dash qua mép sóng vàng. Đánh vào lõi khi nó mở. Ở 50% HP, phá ba trứng trong 5 giây. Sau đó chú ý vụ nổ trễ cuối cú húc. |

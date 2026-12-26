@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { getCombatHealth } from '../src/game/combat';
+import { arenaConfig, districtConfig } from '../src/game/config';
+import { ensureCombatHealth, getCombatHealth } from '../src/game/combat';
 import { applyUpgrade, createFloor, directDamage, newHero, setStat, upgrades } from '../src/game/elements';
 import type { Playable } from '../src/game/elements';
 import { getHammer } from '../src/game/hammer';
@@ -9,6 +10,8 @@ import { createSimulation } from '../src/game/simulation';
 import { createChargerModule } from '../src/modules/charger';
 import { getPlayer } from '../src/modules/player';
 import { clearTestRoom, createRunCombat } from '../src/modules/run-combat';
+import { spawnTraps, trapModule } from '../src/modules/traps';
+import { getWarning } from '../src/view/combat-hud';
 import { chargeSize, createWing, readyFeathers, windSimulation } from '../src/modules/wind';
 import { createPlayerModule } from '../src/modules/player';
 
@@ -63,6 +66,10 @@ for (const form of ['wind', 'storm', 'fire', 'ice'] as const) {
     for (let room = 1; room <= 6; room++) {
       sim.reset();
       assert.ok(run.begin());
+      assert.equal(sim.state.bounds, room === 6 ? arenaConfig : districtConfig);
+      assert.equal(combat.remaining(), [3, 5, 6, 7, 8, 1][room - 1]);
+      const traps = () => [...sim.state.entities.values()].filter(e => e.kind === 'trap').length;
+      assert.equal(traps(), [2, 2, 3, 3, 4, 0][room - 1]);
       const player = getPlayer(sim.state)!;
       assert.equal(player.hero?.dmg, dmg);
       assert.equal(player.energy, form === 'wind' ? 0 : 75);
@@ -71,6 +78,7 @@ for (const form of ['wind', 'storm', 'fire', 'ice'] as const) {
       clearTestRoom(sim.state, sim.dispatch);
       sim.step();
       assert.equal(combat.remaining(), 0);
+      assert.equal(traps(), 0);
       assert.equal(combat.result(), 'cleared');
       assert.equal(getCombatHealth(player)!.hp, before);
       run.finish('cleared', before, combat.stats());
@@ -93,6 +101,32 @@ for (const form of ['wind', 'storm', 'fire', 'ice'] as const) {
     assert.equal(run.status().hero?.dmg, newHero(form).dmg);
   });
 }
+
+test('3A · bẫy báo đỏ một giây, chạm một lần mỗi đợt, Dash miễn sát thương', () => {
+  const sim = createSimulation([createPlayerModule().simulation!, trapModule(() => 1).simulation!], false);
+  sim.reset();
+  spawnTraps(sim.state, 1);
+  const p = getPlayer(sim.state)!;
+  p.position = sim.state.entities.get('spikes-0')!.position;
+  const hp = ensureCombatHealth(p, 100);
+  function advance(to: number) {
+    while (sim.state.tick < to) sim.step();
+  }
+  advance(154);
+  assert.equal(getWarning(sim.state)?.text, 'Rời bẫy gai!');
+  advance(212);
+  assert.equal(hp.hp, 100);
+  advance(239);
+  assert.equal(hp.hp, 88);
+  advance(451);
+  sim.dispatch({ type: 'move', direction: { x: 0, z: 1 } });
+  sim.dispatch({ type: 'dash' });
+  advance(453);
+  assert.equal(p.damageTakenMultiplier, 0);
+  advance(480);
+  assert.equal(hp.hp, 88);
+  assert.equal(getWarning(sim.state), undefined);
+});
 
 const aim = { x: 0, z: -10 };
 function windArena() {
@@ -179,11 +213,11 @@ test('3A · bắn xuyên quái đến biên, thu hất nhẹ không gây sát th
   const start = hp.hp;
   sim.dispatch({ type: 'primary', phase: 'pressed', aim });
   sim.dispatch({ type: 'primary', phase: 'released', aim, gesture: 'tap' });
-  for (let i = 0; i < 27; i++) sim.step();
+  for (let i = 0; i < 34; i++) sim.step();
   assert.equal(hp.hp, start - 15);
-  assert.equal(player.wing!.feathers[0].position.z, -10);
+  assert.equal(player.wing!.feathers[0].position.z, -13);
   sim.dispatch({ type: 'secondary', aim });
-  for (let i = 0; i < 27; i++) sim.step();
+  for (let i = 0; i < 34; i++) sim.step();
   assert.equal(hp.hp, start - 15);
   assert.ok(enemy.launch);
   assert.equal(readyFeathers(player.wing!), 6);

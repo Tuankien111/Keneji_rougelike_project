@@ -405,7 +405,7 @@ function initializeArena() {
       else if (!canUsePrimary(player, inputTick)) strikeLabel = 'Đang lướt';
       else if (strikeReady) strikeLabel = 'Chạm trái để đập';
       else if (melee) strikeLabel = strikeNames[melee.kind];
-      else if (player.primaryHeld) strikeLabel = specialPrompts[getSpecialAim(player, state.aim, getObstacles(state)).status];
+      else if (player.primaryHeld) strikeLabel = specialPrompts[getSpecialAim(player, state.aim, getObstacles(state), state.bounds).status];
       else if (hasPress) strikeLabel = 'Đang nhấn chuột';
       else if (state.tick < player.nextThrowTick) {
         const tenths = Math.ceil((player.nextThrowTick - state.tick) * simulationConfig.stepSeconds * 10);
@@ -584,6 +584,9 @@ function initializeArena() {
   function loadRunRoom() {
     parkRunCombat();
     simulation.reset();
+    const bounds = state.bounds ?? arenaConfig;
+    arenaCamera.setBounds(bounds);
+    groundSize.textContent = `Mặt sân ${bounds.halfWidth * 2} × ${bounds.halfDepth * 2} m`;
     refreshPause(true);
     render();
   }

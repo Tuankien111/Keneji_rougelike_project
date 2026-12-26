@@ -1,5 +1,5 @@
 import {
-  BoxGeometry, CircleGeometry, ConeGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial,
+  BoxGeometry, CircleGeometry, ConeGeometry, CylinderGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial,
   MeshStandardMaterial, OctahedronGeometry, RingGeometry, SphereGeometry,
 } from 'three';
 import type { BufferGeometry, Material } from 'three';
@@ -18,9 +18,12 @@ export function createRiftView(entity: Readonly<GameEntity>): EntityView {
   root.add(body, ground);
   const elite = enemy.species === 'warden';
   const spore = enemy.species === 'spore';
-  const plates = new MeshStandardMaterial({ color: elite ? 0x196686 : spore ? 0x7536ac : 0xb83231, roughness: 0.45, metalness: 0.3 });
+  const shield = enemy.species === 'shield';
+  const miner = enemy.species === 'miner';
+  const color = shield ? 0x41768d : miner ? 0xcb601b : elite ? 0x196686 : spore ? 0x7536ac : 0xb83231;
+  const plates = new MeshStandardMaterial({ color, roughness: 0.45, metalness: 0.3 });
   const joints = new MeshStandardMaterial({ color: 0x302739 });
-  const glow = new MeshBasicMaterial({ color: spore ? 0xabff94 : 0xffdb7d });
+  const glow = new MeshBasicMaterial({ color: shield ? 0x65efff : spore ? 0xabff94 : 0xffdb7d });
   const shell = new SphereGeometry(1, 8, 5);
   const spur = new ConeGeometry(1, 1, 5);
 
@@ -37,6 +40,41 @@ export function createRiftView(entity: Readonly<GameEntity>): EntityView {
   part(body, shell, joints, 0, 0.42, 0, 0.34, 0.25, 0.65);
   part(body, shell, plates, 0, 0.57, -0.12, 0.4, 0.25, 0.52);
   part(body, shell, glow, 0, 0.55, 0.48, 0.23, 0.08, 0.12);
+  const guard = shield ? new Group() : null;
+  const steel = shield ? new MeshStandardMaterial({ color: 0xb3d3e0, metalness: 0.55, roughness: 0.28 }) : null;
+  if (guard && steel) {
+    body.add(guard);
+    const panel = new BoxGeometry(1, 1, 1);
+    part(body, shell, plates, 0, 0.77, -0.13, 0.57, 0.48, 0.56);
+    for (const side of [-1, 0, 1]) {
+      const slab = new Group();
+      slab.position.set(side * 0.49, 0, -Math.abs(side) * 0.18);
+      slab.rotation.y = side * 0.72;
+      guard.add(slab);
+      part(slab, panel, steel, 0, 0, 0, 0.56, side ? 0.96 : 1.28, 0.18);
+      part(slab, panel, plates, 0, 0, 0.095, 0.46, side ? 0.85 : 1.14, 0.06);
+      part(slab, panel, glow, 0, 0.34, 0.14, 0.52, 0.08, 0.04);
+    }
+    part(guard, new OctahedronGeometry(0.21), glow, 0, 0, 0.15, 1, 1.4, 0.7);
+    const arc = new RingGeometry(1.01, 1.07, 24, 1, -5 * Math.PI / 6, 2 * Math.PI / 3);
+    part(body, arc, glow, 0, 0.06, 0).rotation.x = -Math.PI / 2;
+  }
+  const mine = miner ? new Group() : null;
+  if (mine) {
+    ground.add(mine);
+    const barrel = new CylinderGeometry(1, 1, 1, 8);
+    const mortar = new Group();
+    mortar.position.set(0, 0.96, -0.05);
+    mortar.rotation.x = 0.5;
+    body.add(mortar);
+    part(mortar, barrel, plates, 0, 0, 0, 0.42, 0.8, 0.42);
+    part(mortar, barrel, joints, 0, 0.4, 0, 0.47, 0.18, 0.47);
+    part(mortar, barrel, glow, 0, 0.5, 0, 0.31, 0.03, 0.31);
+    part(mortar, barrel, joints, 0, 0.52, 0, 0.24, 0.03, 0.24);
+    part(mine, barrel, joints, 0, 0, 0, 0.37, 0.23, 0.37);
+    part(mine, barrel, plates, 0, 0.12, 0, 0.29, 0.1, 0.29);
+    part(mine, shell, glow, 0, 0.19, 0, 0.16, 0.16, 0.16);
+  }
   if (spore) {
     part(body, shell, plates, 0, 0.82, 0, 0.73, 0.74, 0.73);
     for (let i = 0; i < 7; i++) {
@@ -70,7 +108,7 @@ export function createRiftView(entity: Readonly<GameEntity>): EntityView {
       shin.rotation.z = side * 3.54;
       legs.push({ hip, side, offset: (z === 0 ? Math.PI : 0) + (side > 0 ? Math.PI : 0) });
     }
-    if (spore) continue;
+    if (spore || shield || miner) continue;
     const claw = part(body, spur, glow, side * 0.47, 0.45, 0.54, 0.12, 0.94, 0.18);
     claw.rotation.set(1.14, 0, side * 0.36);
     claws.push(claw);
@@ -78,8 +116,8 @@ export function createRiftView(entity: Readonly<GameEntity>): EntityView {
 
   const warning = new Group();
   ground.add(warning);
-  const ink = new MeshBasicMaterial({ color: spore ? 0xbb43ff : 0xff8835, transparent: true, opacity: 0.25, depthWrite: false, side: DoubleSide });
-  const line = new MeshBasicMaterial({ color: spore ? 0xfabaff : 0xffcd67, side: DoubleSide });
+  const ink = new MeshBasicMaterial({ color: miner ? 0xff2020 : spore ? 0xbb43ff : 0xff8835, transparent: true, opacity: 0.25, depthWrite: false, side: DoubleSide });
+  const line = new MeshBasicMaterial({ color: miner ? 0xff5941 : spore ? 0xfabaff : 0xffcd67, side: DoubleSide });
   const ring = new RingGeometry(0.94, 1, 48);
   const disk = part(warning, new CircleGeometry(1, 48), ink, 0, 0.038, 0);
   disk.rotation.x = -Math.PI / 2;
@@ -96,7 +134,7 @@ export function createRiftView(entity: Readonly<GameEntity>): EntityView {
   const electric = part(ground, ring, new MeshBasicMaterial({ color: 0x72dae4 }), 0, 0.05, 0);
   electric.rotation.x = -Math.PI / 2;
   electric.scale.setScalar(enemy.radius + 0.15);
-  const top = elite ? 3 : spore ? 2 : 1.2;
+  const top = elite ? 3 : spore ? 2 : miner || shield ? 1.75 : 1.2;
   const stun = part(ground, new OctahedronGeometry(0.14), glow, 0, top + 0.28, 0);
   const bar = new BoxGeometry(1, 0.09, 0.11);
   part(ground, bar, joints, 0, top, 0, 1.26, 1.5, 1.5);
@@ -133,7 +171,26 @@ export function createRiftView(entity: Readonly<GameEntity>): EntityView {
         ink.color.setHex(strike?.armored ? 0xff2420 : 0xff8835);
       }
       if (spore) body.scale.y = strike ? 1.12 : 1;
+      if (guard && steel) {
+        steel.emissive.setHex(now < (enemy.blockUntil ?? 0) ? 0x61ebff : 0);
+        guard.rotation.x = enemy.guarding ? 0 : 1.35;
+        guard.position.set(0, enemy.guarding ? 0.76 : 0.22, strike ? 0.53 : 0.71);
+        glow.color.setHex(enemy.guarding ? 0x65efff : 0x424b59);
+      }
       warning.visible = !!strike;
+      if (mine) {
+        mine.visible = !!strike;
+        const blast = enemy.blast;
+        if (blast && now - blast.start < 0.24) {
+          const t = (now - blast.start) / 0.24;
+          warning.visible = true;
+          warning.position.set(blast.center.x - position.x, 0, blast.center.z - position.z);
+          warning.scale.setScalar(blast.radius);
+          countdown.scale.setScalar(t);
+          ink.color.setHex(0xffcb49);
+          ink.opacity = 0.8 * (1 - t);
+        }
+      }
       if (strike) {
         warning.position.set(strike.center.x - position.x, 0, strike.center.z - position.z);
         warning.scale.setScalar(strike.radius);
@@ -142,6 +199,13 @@ export function createRiftView(entity: Readonly<GameEntity>): EntityView {
         const inner = (strike.innerRadius ?? 0) / strike.radius;
         const remaining = Math.max(0, (enemy.until - now) / strike.windup);
         countdown.scale.setScalar(inner + (1 - inner) * remaining);
+        if (mine) {
+          const t = Math.min(1, (1 - remaining) * 3);
+          mine.position.set(warning.position.x * t, 0.18 + (1 - t) * (1.22 + 8 * t), warning.position.z * t);
+          ink.color.setHex(0xff2020);
+          ink.opacity = 0.21 + (1 - remaining) * 0.24;
+          glow.color.setHex(remaining < 0.25 ? 0xff3820 : 0xffdb7d);
+        }
       }
     },
     dispose() {

@@ -12,6 +12,8 @@ export const arenaConfig = {
   spawn: { x: 0, z: 0 },
 };
 
+export const districtConfig = { ...arenaConfig, halfWidth: 17, halfDepth: 13 };
+
 export const cameraControls = {
   azimuth: { label: 'Xoay', min: -180, max: 180, initial: 22, unit: '°' },
   elevation: { label: 'Độ nghiêng', min: 30, max: 78, initial: 55, unit: '°' },

@@ -133,6 +133,27 @@ export function roomLayout(room: RunRoom, reward: RunReward | null, route?: numb
   return { obstacles, chargers, shooters, rift };
 }
 
+// Only the elemental demo uses the expanded district and its reinforcements.
+export function districtLayout(room: RunRoom, reward: RunReward | null, route?: number): RoomLayout {
+  const base = roomLayout(room, reward, route);
+  if (room === 6) return base;
+  const rift = [...base.rift ?? []];
+  function add(species: RiftSpawn['species'], x: number, z: number, delay: number) {
+    rift.push({ id: 'district-' + rift.length, species, position: { x, z }, delay });
+  }
+  if (room === 1 || room === 2 || room === 4) add('shield', -12, -3, 1.4);
+  if (room === 2 || room === 3) add('miner', 12, 4, 2.1);
+  if (room === 5) {
+    add('shield', 11, -3, 1.7);
+    add('miner', -12, 4, 2.2);
+    add('reaper', -13, -8, 2.8);
+    add('reaper', 13, -8, 3.4);
+    add('spore', 11, 8, 4);
+    add('reaper', -9, 9, 4.6);
+  }
+  return { ...base, rift };
+}
+
 export function describeEnemies(layout: RoomLayout) {
   const counts = new Map([['Húc Giáp', layout.chargers.length], ['Gai Nhãn', layout.shooters.length]]);
   for (const spawn of layout.rift ?? []) {

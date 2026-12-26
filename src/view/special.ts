@@ -1,6 +1,7 @@
 import { BoxGeometry, CircleGeometry, Group, Mesh, MeshBasicMaterial, RingGeometry, Shape, ShapeGeometry } from 'three';
 import type { GameEntity, GameState } from '../game/contracts';
 import { getObstacles } from '../game/obstacles';
+import { lightning } from './lightning';
 import { getSpecialAim, specialConfig } from '../game/special';
 import type { SpecialLanding } from '../game/special';
 import type { PlayerEntity } from '../modules/player';
@@ -50,7 +51,7 @@ export function createSpecialPlayerEffects() {
         hammer.root.rotation.x = -Math.PI / 2 + state.timeSeconds * 19;
       }
 
-      const trajectory = player.primaryHeld ? getSpecialAim(player, state.aim, getObstacles(state)).trajectory : null;
+      const trajectory = player.primaryHeld ? getSpecialAim(player, state.aim, getObstacles(state), state.bounds).trajectory : null;
       preview.visible = trajectory !== null;
       if (!trajectory) return;
       const { distance, facing } = trajectory;
@@ -73,6 +74,8 @@ export function createSpecialPlayerEffects() {
 export function createSpecialLandingView(entity: Readonly<GameEntity>): EntityView {
   const landing = entity as SpecialLanding;
   const root = new Group();
+  const bolts = lightning(root);
+  bolts.root.position.y = 0.12;
   const rim = new RingGeometry(specialConfig.landingCore, landing.radius, 64);
   const core = new CircleGeometry(specialConfig.landingCore, 48);
   const edge = new RingGeometry(landing.radius - 0.08, landing.radius, 64);
@@ -90,11 +93,13 @@ export function createSpecialLandingView(entity: Readonly<GameEntity>): EntityVi
     root,
     update(_entity, { timeSeconds }) {
       const fade = Math.max(0, 1 - (timeSeconds - landing.createdAt) / specialConfig.landingFlashSeconds);
+      bolts.flash(timeSeconds,6,landing.radius,fade);
       rimInk.opacity = fade * 0.31;
       coreInk.opacity = fade * 0.68;
       edgeInk.opacity = fade;
     },
     dispose() {
+      bolts.dispose();
       for (const geometry of [rim, core, edge]) geometry.dispose();
       for (const material of [rimInk, coreInk, edgeInk]) material.dispose();
     },

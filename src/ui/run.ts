@@ -4,7 +4,7 @@ import { simulationConfig } from '../game/config';
 import { playerMaxHp } from '../game/combat';
 import { thunderUpgrades } from '../game/run';
 import type { RunSnapshot } from '../game/run';
-import { describeEnemies, roomLayout, roomName } from '../modules/run-rooms';
+import { describeEnemies, districtLayout, roomLayout, roomName } from '../modules/run-rooms';
 
 const rewards = {
   vitality: { name: 'Sinh lực', effect: '+25 HP hiện tại và tối đa', enemies: '2 Húc Giáp · 1 Gai Nhãn' },
@@ -70,15 +70,15 @@ export function runOverlay(snapshot: RunSnapshot) {
       };
       const air = snapshot.hero?.form === 'wind';
       const tip = [
-        'Dụ Húc Giáp đâm tường rồi áp sát Gai Nhãn.',
-        'Né ngang khi vệt ngắm chuyển đỏ.',
+        snapshot.hero ? 'Né bẫy gai đỏ. Vòng ra sau Khiên Thép hoặc chờ nó húc hụt.' : 'Dụ Húc Giáp đâm tường rồi áp sát Gai Nhãn.',
+        snapshot.hero ? 'Rời tâm mìn trước khi nổ hoặc hạ Phóng Mìn để hủy đòn.' : 'Né ngang khi vệt ngắm chuyển đỏ.',
         air ? 'Thu lông để hất nhẹ Liềm Tốc khi nó áp sát.' : snapshot.hero?.form === 'fire' ? 'Giữ khoảng cách và duy trì hiệu ứng đốt lên Liềm Tốc.' : 'Liềm Tốc chém trong vòng cam. Dash Strike ngắt được đòn.',
         'Rời vòng tím của Bào Tử trước khi nó phát nổ.',
         air || snapshot.hero?.form === 'fire' ? 'Né dấu cam và dậm đỏ. Khi hiện vành gai, vào tâm hoặc ra ngoài. Coi chừng dấu kép khi Hộ Vệ còn nửa máu.' : 'Ngắt dấu cam, né dậm đỏ. Khi hiện vành gai, vào tâm hoặc ra ngoài. Coi chừng dấu kép khi Hộ Vệ còn nửa máu.',
       ][room - 1];
       return {
         title: runRoomTitle(snapshot),
-        detail: `${describeEnemies(roomLayout(room, reward, route))}. ${tip}`,
+        detail: `${describeEnemies((snapshot.hero ? districtLayout : roomLayout)(room, reward, route))}. ${tip}`,
         primary: `Bắt đầu phòng ${room}`,
       };
     }

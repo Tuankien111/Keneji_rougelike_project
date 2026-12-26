@@ -266,6 +266,7 @@ async function playDemo(page, url, form) {
         await textIs(page, '#energy-readout', '6/6');
       }
     }
+    assert.equal(await page.locator('#ground-size').textContent(), room === 6 ? 'Mặt sân 26 × 20 m' : 'Mặt sân 34 × 26 m');
     if (room === 6) await checkBossAim(page);
     await click('#clear-room');
     if (room === 6) break;

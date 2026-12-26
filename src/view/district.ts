@@ -2,7 +2,7 @@ import {
   Box3, BoxGeometry, Color, Group, InstancedMesh, MeshStandardMaterial, Object3D, Vector3,
 } from 'three';
 import type { Camera, Scene } from 'three';
-import { arenaConfig } from '../game/config';
+import { arenaConfig, districtConfig } from '../game/config';
 import type { RunSnapshot } from '../game/run';
 import { crossingIndex } from '../modules/run-rooms';
 
@@ -44,7 +44,10 @@ export function buildDistrict(scene: Scene) {
     pieces.length = 0;
     mesh.receiveShadow = true;
     mesh.castShadow = raised;
-    mesh.position.set(x, raised ? -0.3 : 0, z);
+    const sx = districtConfig.halfWidth / arenaConfig.halfWidth;
+    const sz = districtConfig.halfDepth / arenaConfig.halfDepth;
+    mesh.position.set(x * sx, raised ? -0.3 : 0, z * sz);
+    if (!raised) mesh.scale.set(sx, 1, sz);
     mesh.rotation.y = yaw;
     root.add(mesh);
     if (raised) landmarks.push({ mesh, bounds: new Box3().setFromObject(mesh) });
@@ -151,7 +154,7 @@ export function buildDistrict(scene: Scene) {
       for (const [i, mesh] of markings.entries()) mesh.visible = (phase === 'rest' ? 5 : index) === i;
       breach.visible = room >= 3 || phase === 'rest';
       camera.getWorldDirection(direction);
-      const { halfWidth, halfDepth } = arenaConfig;
+      const { halfWidth, halfDepth } = districtConfig;
       for (const { mesh, bounds: { min, max } } of landmarks) {
         // Limit height only when the camera would project the prop onto the court.
         const clearance = Math.max(edgeHeight(min.x, max.x, halfWidth, direction.x),

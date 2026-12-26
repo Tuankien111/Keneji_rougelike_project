@@ -3,7 +3,7 @@ import {
   MeshStandardMaterial, OctahedronGeometry,
 } from 'three';
 import type { GameState } from '../game/contracts';
-import { hookAngle, hookRadius, ridgeLife, ridgeRadius } from '../modules/casting';
+import { hookAngle, hookRadius, hookReach, ridgeLife, ridgeRadius } from '../modules/casting';
 import type { PlayerEntity } from '../modules/player';
 
 const segments = 32;
@@ -39,7 +39,7 @@ export function iceEffects(ground: Group) {
   const spiral = new MeshBasicMaterial({ color: 0x83ecff, side: DoubleSide, transparent: true, opacity: 0.56, depthWrite: false });
   const slash = new Group(), ridge = new Group(), fury = new Group();
   ground.add(slash, ridge, fury);
-  const strips = [ribbon(1.24 - hookRadius, 1.24 + hookRadius), ribbon(1.21, 1.41), ribbon(1.66, 1.71)];
+  const strips = [ribbon(hookReach - hookRadius, hookReach + hookRadius), ribbon(1.58, 1.86), ribbon(2.38, 2.48)];
   strips.forEach((strip,i) => slash.add(new Mesh(strip, i ? white : mist)));
   const tip = new Group();
   slash.add(tip);
@@ -99,7 +99,7 @@ export function iceEffects(ground: Group) {
       slash.rotation.y = hook.facing;
       slash.scale.x = hook.type === 'right' ? 1 : -1;
       const theta = hookAngle('right', t);
-      tip.position.set(1.42 * Math.sin(theta), 0.94 + t * 0.49, 1.42 * Math.cos(theta));
+      tip.position.set(hookReach * Math.sin(theta), 0.94 + t * 0.49, hookReach * Math.cos(theta));
       tip.scale.setScalar(Math.sin(Math.PI * age / (hook.ticks + 7)));
     }
 

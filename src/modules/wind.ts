@@ -78,6 +78,7 @@ export const windSimulation: GameModule = {
       release(player, context, state.aim, false);
     }
     if (!wing.feathers.length) return;
+    const bounds = state.bounds ?? arenaConfig;
     const obstacles = getObstacles(state);
     for (let i = wing.feathers.length - 1; i >= 0; i--) {
       const f = wing.feathers[i];
@@ -92,11 +93,11 @@ export const windSimulation: GameModule = {
       const edge = (pos: number, delta: number, bound: number) =>
         Math.abs(delta) < 1e-9 ? Infinity : (Math.sign(delta) * bound - pos) / delta;
       const fraction = back ? Math.hypot(dx, dz) / step : Math.min(
-        edge(from.x, vx, arenaConfig.halfWidth), edge(from.z, vz, arenaConfig.halfDepth),
+        edge(from.x, vx, bounds.halfWidth), edge(from.z, vz, bounds.halfDepth),
         firstObstacleContact(from, end, 0.08, obstacles)?.fraction ?? Infinity);
       f.position = pointAlong(from, end, Math.max(0, Math.min(1, fraction)));
       context.dispatch({ type: 'attack', attack: {
-        id: f.id + '-' + f.phase, sourceId: player.id, impact: 'light',
+        id: f.id + '-' + f.phase, sourceId: player.id, impact: 'light', delivery: 'feather',
         area: { shape: 'capsule', from, to: f.position, radius: 0.13 }, damage: back ? 0 : f.damage,
         ...(back && { lift: 0.24, stunSeconds: 0.24 }),
       } });

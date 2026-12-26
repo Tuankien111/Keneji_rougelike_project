@@ -1,7 +1,7 @@
 export type GroundPoint = Readonly<{ x: number; z: number }>;
 export type EntityId = string;
 export type EntityKind = 'player' | 'target' | 'charger' | 'shooter' | 'boss' | 'obstacle' | 'projectile' | 'effect' | 'hammer' |
-  'electric-field' | 'special-landing' | 'rift' | 'egg';
+  'trap' | 'electric-field' | 'special-landing' | 'rift' | 'egg';
 
 export interface GameEntity {
   readonly id: EntityId;
@@ -18,6 +18,7 @@ export interface GameEntity {
 }
 
 export interface GameState {
+  bounds?: typeof import('./config').arenaConfig;
   readonly entities: Map<EntityId, GameEntity>;
   frost?: { start: number; end: number; bonus: number; slow: number };
   readonly paused: boolean;
@@ -37,7 +38,8 @@ export interface Attack {
   readonly area: HitArea;
   readonly damage: number;
   readonly impact: 'light' | 'heavy';
-  readonly delivery?: 'thrown-hammer';
+  readonly delivery?: 'thrown-hammer' | 'feather';
+  readonly origin?: GroundPoint; // Fixed source of a traveling spell, even if the player moves.
   readonly lift?: number;
   readonly stunSeconds?: number;
 }

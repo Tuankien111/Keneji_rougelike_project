@@ -48,7 +48,7 @@ export function mountWatch(viewport: HTMLElement, transform: (form: Playable) =>
       <p>${key === 'wind' ? 'Bắn xuyên quái, thu lông để hất nhẹ kẻ địch.' :
          key === 'storm' ? 'Quật búa cận chiến, ném búa và lao theo sét.' : key === 'ice'
            ? 'Móc bằng găng băng, dựng dãy băng. Giữ trái 3 giây để vào cuồng nộ.'
-           : 'Bắn cầu lửa, đốt kẻ địch và hồi Mana khi đánh trúng.'}</p>`;
+           : 'Gọi hai đợt mưa tên. Giữ vòng lửa tối đa 4 giây, thả để quét toàn sân.'}</p>`;
     name.textContent = form.name + ' · ' + form.role;
     info.textContent = form.hp + ' HP   /   ' + (form.mana ? form.mana + ' Mana' : '6 lông vũ') + '   /   ' + form.dmg + '% DMG';
   }
@@ -127,7 +127,7 @@ export function mountTesting(edit: (key: Stat, value: number) => void, clear: ()
   const original = hints.map(hint => hint.textContent);
   const wind = ['Bắn một lông', 'Bắn quạt · Tối đa 2 giây', 'Thu tất cả lông', 'Lướt né'];
   const ice = ['Móc trái, phải luân phiên', 'Băng vực · Giữ 3 giây', 'Dãy băng · Tầm 13 m', 'Lướt + chạm trái để đập đất'];
-  const fire = ['Cầu lửa · Đốt và hồi Mana', 'Mặt trời · 1,25 giây · 30 Mana', 'Bùng lửa · 15 Mana', 'Lướt né'];
+  const fire = ['Cầu lửa · Đốt và hồi Mana', 'Vòng lửa · Thả quét sân · 30 Mana', 'Mưa tên ×2 · 15 Mana', 'Lướt né'];
   const history = testing.querySelector('p')!;
   let last: RunSnapshot | undefined;
   let wasPaused = false;

@@ -8,6 +8,7 @@
 2. Thêm đồng hồ, xem trước bốn dạng, biến thân và bắt đầu lượt. Hai ô dấu hỏi giữ chỗ cho hệ tương lai.
 3. Đưa sớm phần cổng của 3B và bộ chiêu Gió của 3C vào cùng bản thử. Dùng một tầng sáu phòng. Kiểm tra nhiều tầng bằng mô phỏng quy tắc rút thưởng.
 4. Thêm bảng chỉnh chỉ số và dọn quái, thử cả bốn hệ đến Varkha. [Hướng dẫn thử từng phòng](HUONG-DAN-CHOI.md). Bản phản hồi [#37](https://github.com/Tuankien111/Keneji_rougelike_project/issues/37) đưa bộ chiêu Băng và Lửa vào demo để cân bằng qua chơi thực tế.
+5. [Bản cập nhật #41](docs/3a-lua/README.md) mở rộng sân phòng 1–5 lên 34 × 26 m. Số địch lần lượt là 3, 5, 6, 7, 8. Bẫy gai báo trước một giây, gây 12 sát thương một lần mỗi đợt và tắt khi hết địch. Khiên Thép xuất hiện từ phòng 1, Phóng Mìn từ phòng 2. Sân Varkha và các chế độ cũ giữ kích thước 26 × 20 m.
 
 ## 1. Trải nghiệm một lượt
 
@@ -59,23 +60,23 @@ Khi Gió chỉ còn một lông, **nhấn giữ** để bắn quạt vẫn đư�
 
 ### Điện · Mijonia
 
-Đấu sĩ toàn diện, chuyển linh hoạt giữa cận chiến và đánh xa. Mijonia là cây búa đang gọi là Mjölnir trong mã và hướng dẫn 2B. Giữ combo ba đòn, Dash Strike, ném và thu búa, bãi điện, vận chiêu và lao theo búa.
+Đấu sĩ toàn diện, chuyển linh hoạt giữa cận chiến và đánh xa. Mijonia là cây búa đang gọi là Mjölnir trong mã và hướng dẫn 2B. Tia sét phân nhánh bám theo đầu búa, lóe mạnh khi đập và đáp xuống. Giữ combo ba đòn, Dash Strike, ném và thu búa, bãi điện, vận chiêu và lao theo búa.
 
 - Khi chưa nâng cấp và không chí mạng, đối chiếu combo 20/25/35, Dash Strike 20, ném đi 28, thu về 14 và vùng mạnh của cú lao 40. Giữ tỉ lệ sát thương của từng chiêu khi DMG thay đổi.
 - Chờ 1 giây từ khi búa về tay mới ném lại. Lao tốn 35 Mana, dùng hai lần từ 75 còn 5. Giữ vòng ngắm xanh khi trỏ lên Varkha.
 
 ### Băng · GalacGuanlet
 
-- Móc trái, phải luân phiên bằng găng. Vệt lạnh quét ngang tầm tay. Mỗi cú chỉ gây sát thương một lần trên từng địch.
+- Móc trái, phải luân phiên bằng găng. Vệt lạnh quét ngang, tầm ngoài 2,82 m tính từ tâm Keneji. Mỗi cú chỉ gây sát thương một lần trên từng địch.
 - Chạm trái ngay sau Dash để đập hai tay xuống đất, gây ×1,25 sát thương và hất tung. Chuột phải dựng dãy tinh thể từ Keneji đến điểm ngắm, tối đa 13 m. Mỗi địch dọc đường chỉ nhận ×0,45 sát thương và bị hất tung một lần. Hồi 3 giây, không tốn Mana.
 - Giữ trái 3 giây khi còn Mana. Khi game nhận diện vận chiêu, sát thương nhận vào giảm 50%. Thả sớm hoặc Dash sẽ hủy. Khi đủ thời gian, tiêu hết Mana và tạo Băng vực toàn sân trong 10 giây.
 - Khi Băng vực hoạt động, Keneji vào cuồng nộ, giáp đổi sang trắng xanh, găng lớn hơn và tinh thể xoay quanh người. Băng vực giảm dần tốc độ di chuyển và nhịp tấn công của địch, từ chậm 30% lên chậm 90%. Keneji đánh thường nhanh gấp đôi. Cộng nửa số Mana đã tiêu vào sát thương cơ bản trước khi nhân hệ số chiêu. Ví dụ tiêu 100 Mana đổi đòn 30 thành 80.
 
 ### Lửa · FireStaff
 
-- Chạm trái bắn cầu lửa gây ×0,65 sát thương trực tiếp. Chuột phải gây nổ tại điểm ngắm, bán kính 2,45 m, sát thương ×0,8, tốn 15 Mana và hồi 4 giây.
-- Giữ trái 1,25 giây tạo Mặt trời tại điểm ngắm, bán kính 3,6 m, sát thương ×1,4, tốn 30 Mana và hồi 7 giây.
-- Đòn trực tiếp hồi 3 Mana mỗi mục tiêu trúng. Đốt thường kéo dài 3 giây, gây 2 cộng 1,2% HP tối đa mỗi 0,5 giây, tối đa 14 mỗi nhịp trước giảm sát thương. Mặt trời tăng mức đốt lên ×1,75 trong 5 giây. Đốt không cộng dồn, không hồi Mana, không chí mạng. Bắn thường chỉ làm mới thời lượng đốt thường.
+- Chạm trái bắn cầu lửa gây ×0,65 sát thương trực tiếp. Chuột phải khóa một vùng bán kính 3,15 m tại điểm ngắm. Mưa tên rơi ở giây 0,4 và 1,2. Mỗi đợt gây ×0,65 sát thương. Cả chiêu tốn 15 Mana và hồi 4 giây.
+- Giữ trái tiêu 30 Mana một lần, tạo vòng lửa bán kính 2,95 m di chuyển cùng Keneji và đốt địch ở gần. Thả hoặc giữ đủ 4 giây để phát sóng từ vị trí hiện tại. Sóng quét toàn sân với tốc độ 24 m/s, gây ×1,4 sát thương một lần mỗi địch. Hồi 7 giây từ khi phát sóng. Dash hoặc đòn nặng ngắt vòng đang hoạt động và bắt đầu hồi chiêu.
+- Đòn trực tiếp hồi 3 Mana mỗi mục tiêu trúng. Đốt thường kéo dài 3 giây, gây 2 cộng 1,2% HP tối đa mỗi 0,5 giây, tối đa 14 mỗi nhịp trước giảm sát thương. Sóng lửa tăng mức đốt lên ×1,75 trong 5 giây. Đốt không cộng dồn, không hồi Mana, không chí mạng. Bắn thường chỉ làm mới thời lượng đốt thường.
 
 ### Gió · X (tên tạm)
 
