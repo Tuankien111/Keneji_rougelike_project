@@ -1,5 +1,5 @@
 export const forms = {
-  wind: { name: 'Gió', weapon: 'Cánh X', role: 'Xạ thủ cơ động', hp: 75, mana: 0, dmg: 75, cr: 4, cd: 1.5, spd: 150, haste: 1.5 },
+  wind: { name: 'Gió', weapon: 'Cánh X', role: 'Xạ thủ cơ động', hp: 75, mana: 0, dmg: 75, cr: 4, cd: 1.5, spd: 150, haste: 1.2 },
   storm: { name: 'Điện', weapon: 'Mijonia', role: 'Đấu sĩ toàn diện', hp: 100, mana: 75, dmg: 100, cr: 2, cd: 1.5, spd: 100, haste: 1 },
   ice: { name: 'Băng', weapon: 'GalacGuanlet', role: 'Đấu sĩ đỡ đòn', hp: 150, mana: 75, dmg: 150, cr: 2, cd: 1.5, spd: 75, haste: 0.75 },
   fire: { name: 'Lửa', weapon: 'FireStaff', role: 'Pháp sư hiệu ứng', hp: 75, mana: 75, dmg: 75, cr: 2, cd: 1.5, spd: 100, haste: 1 },

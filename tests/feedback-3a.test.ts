@@ -40,20 +40,25 @@ function practice(form: 'ice' | 'fire') {
   return { p, c: p.caster, target, sim, step, press, tap, secondary, attacks };
 }
 
-test('Băng · luân phiên cột, khóa tầm 13 m, hồi chiêu và đập đất sau Dash', () => {
+test('Băng · móc luân phiên, khóa tầm 13 m, hồi chiêu và đập đất sau Dash', () => {
   const { p, c, target, sim, step, tap, secondary, attacks } = practice('ice');
   tap();
   assert.equal(c.pose?.type, 'left');
-  assert.equal(c.zones[0].center.z, -1.52);
+  assert.equal(c.zones.length, 0);
   step(30);
+  assert.equal(getCombatHealth(target)?.hp, 170);
+  assert.ok(attacks.every(a => a.area.shape === 'capsule'));
   tap();
   assert.equal(c.pose?.type, 'right');
+  step(10);
+  assert.equal(getCombatHealth(target)?.hp, 140);
   p.position = { x: -10, z: 0 };
   secondary({ x: 12, z: 0 });
-  assert.equal(c.zones.at(-1)?.center.x, 3);
+  assert.equal(c.ridge?.to.x, 3);
+  const ridge = c.ridge;
   assert.equal(c.secondary, sim.state.tick + 180);
   secondary();
-  assert.equal(attacks.filter(a => a.id.startsWith('spire:')).length, 1);
+  assert.equal(c.ridge, ridge);
   sim.dispatch({ type: 'move', direction: { x: 1, z: 0 } });
   sim.dispatch({ type: 'dash' });
   step(15);
@@ -63,6 +68,29 @@ test('Băng · luân phiên cột, khóa tầm 13 m, hồi chiêu và đập đ�
   assert.equal(c.pose?.type, 'slam');
   assert.equal(target.launch?.duration, 0.55);
   assert.equal(p.energy, 100);
+});
+
+test('Băng · dãy mọc đến điểm ngắm, hất mỗi mục tiêu trên đường một lần', () => {
+  const spawns = [[0,-2], [0,-5], [0,-8], [3,-2]].map(([x,z],i) =>
+    ({ id: 'target-' + i, position: { x,z }, startDelaySeconds: 10 }));
+  const hits: string[] = [];
+  const sim = createSimulation([createPlayerModule().simulation!, casting, createChargerModule(spawns).simulation!,
+    { event(e) { if (e.type === 'hit') hits.push(e.targetId); } }], false);
+  sim.reset();
+  const player = getPlayer(sim.state)!;
+  player.caster = createCaster();
+  player.hero = newHero('ice');
+  const aim = { x: 0, z: -5 };
+  sim.dispatch({ type: 'secondary', aim });
+  sim.step();
+  assert.deepEqual(player.caster.ridge?.to, aim);
+  sim.dispatch({ type: 'move', direction: { x: 1, z: 0 } });
+  for (let i=0; i<12; i++) sim.step();
+  assert.deepEqual(hits, ['target-0', 'target-1']);
+  assert.equal(sim.state.entities.get('target-0')?.launch?.duration, 0.55);
+  assert.ok(sim.state.entities.get('target-0')!.launch!.start < sim.state.entities.get('target-1')!.launch!.start);
+  for (let i=0; i<40; i++) sim.step();
+  assert.equal(player.caster.ridge, null);
 });
 
 test('Băng · giữ 3 giây, giảm sát thương, tiêu 100 Mana, đòn 30 thành 80, vùng tồn tại 10 giây', () => {

@@ -53,6 +53,8 @@ export const windSimulation: GameModule = {
       for (const f of wing.feathers) {
         if (f.phase === 'back') continue;
         if (f.phase === 'out') endLeg(f, context);
+        // All paths in this recall share one hit record per target.
+        f.id = 'recall-' + wing.serial;
         f.phase = 'back';
       }
     }
@@ -99,9 +101,13 @@ export const windSimulation: GameModule = {
         ...(back && { lift: 0.24, stunSeconds: 0.24 }),
       } });
       if (fraction <= 1) {
-        endLeg(f, context);
-        if (back) wing.feathers.splice(i, 1);
-        else f.phase = 'waiting';
+        if (back) {
+          wing.feathers.splice(i, 1);
+          if (!wing.feathers.some(other => other.id === f.id)) endLeg(f, context);
+        } else {
+          endLeg(f, context);
+          f.phase = 'waiting';
+        }
       }
     }
   },

@@ -11,8 +11,8 @@
 
 ## 1. Trải nghiệm một lượt
 
-1. Trước khi dịch chuyển tới phòng đầu, Keneji mở đồng hồ. Màn hình hiện mặt tròn chia sáu phần bằng nhau, mỗi phần 60°. Bốn phần hiện biểu tượng hệ và hai phần hiện dấu hỏi. Khi trỏ vào một hệ, đề xuất hiện vai trò, thần binh và chỉ số khởi đầu.
-2. Chọn một hệ. Keneji chuyển sang thế chiến đấu với thần binh tương ứng rồi dịch chuyển. Hệ đã chọn quyết định chỉ số, kỹ năng, tài nguyên và các nâng cấp hợp lệ trong lượt.
+1. Trước khi dịch chuyển tới phòng đầu, Keneji mở đồng hồ. Màn hình hiện mặt tròn chia sáu phần bằng nhau, mỗi phần 60°. Bốn phần hiện biểu tượng hệ và hai phần hiện dấu hỏi. Khi trỏ vào một hệ, đồng hồ hiện vai trò, thần binh và chỉ số khởi đầu.
+2. Chọn hệ để xem Keneji với thần binh tương ứng. Có thể đổi hệ tự do đến khi bấm **Sẵn sàng**. Hệ đã chọn quyết định chỉ số, kỹ năng, tài nguyên và các nâng cấp hợp lệ trong lượt.
 3. Sau mỗi phòng chiến đấu đã vượt qua mà vẫn còn ải tiếp theo, mở **hai cổng mang hai nâng cấp ngẫu nhiên khác nhau**. Chọn đúng một. Phần thưởng có hiệu lực ngay và tiếp tục qua các phòng sau.
 4. Thắng hoặc thua đều kết thúc lượt. Khi chơi lại, mở đồng hồ và bắt đầu từ chỉ số gốc của hệ vừa chọn. Không có tiền nâng cấp, cửa hàng mua chỉ số hay yêu cầu tích lũy để mở hệ. Phối hợp hai nguyên tố là hướng phát triển sau này.
 
@@ -35,11 +35,11 @@ Trên tuyến này, một lượt thắng có **5 lần chọn, 10 lần hiển 
 | Điện | 100 | 75 | 100% | 20 | 2% | ×1,5 | 100% | 5 m/s | 1 |
 | Băng | 150 | 75 | 150% | 30 | 2% | ×1,5 | 75% | 3,75 m/s | 0,75 |
 | Lửa | 75 | 75 | 75% | 15 | 2% | ×1,5 | 100% | 5 m/s | 1 |
-| Gió | 75 | Không dùng | 75% | 15 | 4% | ×1,5 | 150% | 7,5 m/s | 1,5 |
+| Gió | 75 | Không dùng | 75% | 15 | 4% | ×1,5 | 150% | 7,5 m/s | 1,2 |
 
 - **DMG** lấy 100% bằng 1/3 HP Gai Nhãn. [Gai Nhãn hiện có 60 HP](src/game/shooter.ts), nên giá trị chuẩn **cố định là 20 ở mọi tầng**, kể cả khi quái ở tầng sau mạnh hơn. Sát thương cơ bản trong bảng chưa gồm hệ số chiêu, chí mạng hoặc giảm sát thương của mục tiêu.
 - **CR** là xác suất chí mạng, tối đa **75%**. **Chỉ đòn đánh thường được chí mạng.** Khi chí mạng, nhân sát thương với **CD**. Ví dụ đòn thường đầu tiên của Điện gây 20, chí mạng gây 30 trước giảm sát thương. Sát thương theo thời gian như đốt và nhiễm điện không chí mạng.
-- **SPD** chỉ thay đổi [tốc độ di chuyển](src/modules/player.ts). **A.SPD** chỉ thay đổi [nhịp đánh thường](src/modules/attacks.ts), lấy nhịp hiện tại làm 1 và giới hạn ở **2,5**. Hệ số 1,5 của Gió đã có trong bảng, không nhân lần thứ hai khi trang bị cánh.
+- **SPD** chỉ thay đổi [tốc độ di chuyển](src/modules/player.ts). **A.SPD** chỉ thay đổi [nhịp đánh thường](src/modules/attacks.ts), lấy nhịp hiện tại làm 1 và giới hạn ở **2,5**. Hệ số 1,2 của Gió đã có trong bảng, không nhân lần thứ hai khi trang bị cánh.
 - Nâng SPD hay A.SPD vẫn giữ nguyên thời gian vận chiêu, khoảng chờ ném lại búa 1 giây và các thông số Dash. Hai nâng cấp Rare về Dash hoạt động riêng.
 
 ### Phân loại đòn theo thao tác
@@ -48,7 +48,7 @@ Chỉ đòn tấn công bằng **một lần chạm nhanh chuột trái** mới 
 
 | Thao tác | Ví dụ | Có thể chí mạng | Hưởng A.SPD |
 | --- | --- | --- | --- |
-| Chạm chuột trái | Từng đòn quật búa trong combo Điện, bắn lẻ một lông của Gió, móc tạo cột băng hoặc bắn cầu lửa | Có | Có |
+| Chạm chuột trái | Từng đòn quật búa trong combo Điện, bắn lẻ một lông của Gió, móc bằng găng băng hoặc bắn cầu lửa | Có | Có |
 | Chạm chuột trái ngay sau Dash | Cú đập Dash Strike của Điện hoặc Băng | Có | Có, chỉ với cú đập |
 | Nhấn giữ chuột trái | Vận chiêu lao theo búa, bắn quạt của Gió khi thả hoặc tự bắn | Không | Không |
 | Chuột phải | Ném và thu búa, thu lông vũ | Không | Không |
@@ -66,10 +66,10 @@ Khi Gió chỉ còn một lông, **nhấn giữ** để bắn quạt vẫn đư�
 
 ### Băng · GalacGuanlet
 
-- Móc trái, phải luân phiên. Cột băng mọc cách Keneji 1,52 m theo hướng ngắm, bán kính 1,12 m.
-- Chạm trái ngay sau Dash để đập hai tay xuống đất, gây ×1,25 sát thương và hất tung. Chuột phải dựng khối băng ở điểm ngắm trong tầm 13 m, gây ×0,45 sát thương và hất tung. Hồi 3 giây, không tốn Mana.
+- Móc trái, phải luân phiên bằng găng. Vệt lạnh quét ngang tầm tay. Mỗi cú chỉ gây sát thương một lần trên từng địch.
+- Chạm trái ngay sau Dash để đập hai tay xuống đất, gây ×1,25 sát thương và hất tung. Chuột phải dựng dãy tinh thể từ Keneji đến điểm ngắm, tối đa 13 m. Mỗi địch dọc đường chỉ nhận ×0,45 sát thương và bị hất tung một lần. Hồi 3 giây, không tốn Mana.
 - Giữ trái 3 giây khi còn Mana. Khi game nhận diện vận chiêu, sát thương nhận vào giảm 50%. Thả sớm hoặc Dash sẽ hủy. Khi đủ thời gian, tiêu hết Mana và tạo Băng vực toàn sân trong 10 giây.
-- Băng vực giảm dần tốc độ di chuyển và nhịp tấn công của địch, từ chậm 30% lên chậm 90%. Keneji đánh thường nhanh gấp đôi. Cộng nửa số Mana đã tiêu vào sát thương cơ bản trước khi nhân hệ số chiêu. Ví dụ tiêu 100 Mana đổi đòn 30 thành 80.
+- Khi Băng vực hoạt động, Keneji vào cuồng nộ, giáp đổi sang trắng xanh, găng lớn hơn và tinh thể xoay quanh người. Băng vực giảm dần tốc độ di chuyển và nhịp tấn công của địch, từ chậm 30% lên chậm 90%. Keneji đánh thường nhanh gấp đôi. Cộng nửa số Mana đã tiêu vào sát thương cơ bản trước khi nhân hệ số chiêu. Ví dụ tiêu 100 Mana đổi đòn 30 thành 80.
 
 ### Lửa · FireStaff
 
@@ -99,7 +99,7 @@ Từng lông bay từ lưng đến trước mặt và xếp thành quạt. Đủ
 
 **Đường bay và thu hồi.** Lượt đi xuyên qua quái, dừng ở vật cản hoặc biên sân và chờ thu. Trong phòng, chỉ bấm chuột phải mới thu lông. Hết lông thì không bắn được và không tự thu. Sang phòng chiến đấu mới, Keneji có lại đủ 6 lông.
 
-**Thu lông.** Lông về không gây sát thương, hất nhẹ quái có thể bị khống chế trong 0,24 giây.
+**Thu lông.** Lông về không gây sát thương. Mỗi đợt thu hất nhẹ mỗi quái có thể bị khống chế một lần trong 0,24 giây, kể cả khi lông chạm lần lượt.
 
 Mỗi lông chỉ ở một trạng thái tại một thời điểm. Tổng số lông sẵn sàng, đang bay ra, chờ thu và đang bay về luôn bằng 6. Thử thu khi đang chạy hoặc Dash, thu liên tiếp và bắn lúc hết lông.
 
@@ -119,7 +119,7 @@ Cả bốn hệ dùng chung danh sách dưới đây. Lọc bỏ Mana cho Gió v
 | Common | SPD | +25 điểm phần trăm tốc độ di chuyển, tương đương +1,25 m/s theo mốc hiện tại. |
 | Common | A.SPD | +0,25 vào hệ số tốc độ đánh thường, tối đa 2,5. |
 
-Cộng thẳng từng nâng cấp vào chỉ số. Ví dụ nếu Gió lần lượt nhận mỗi Common một lần qua năm phòng, DMG từ 75% lên 85% (15 lên 17 sát thương), CR từ 4% lên 7%, CD từ ×1,5 lên ×1,75, SPD từ 150% lên 175% và A.SPD từ 1,5 lên 1,75.
+Cộng thẳng từng nâng cấp vào chỉ số. Ví dụ nếu Gió lần lượt nhận mỗi Common một lần qua năm phòng, DMG từ 75% lên 85% (15 lên 17 sát thương), CR từ 4% lên 7%, CD từ ×1,5 lên ×1,75, SPD từ 150% lên 175% và A.SPD từ 1,2 lên 1,45.
 
 Khi A.SPD đạt 2,5, loại nâng cấp này khỏi các lần rút sau trong lượt. Từ chỉ số ban đầu, Gió cần 4 lần nâng, Điện và Lửa cần 6 lần, Băng cần 7 lần.
 

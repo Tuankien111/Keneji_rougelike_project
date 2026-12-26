@@ -228,7 +228,16 @@ async function playDemo(page, url, form) {
   assert.equal(await hidden.count(), 2);
   await hidden.first().click();
   assert.match(await page.locator('.attune p').textContent(), /bí ẩn/);
+  const ready = page.locator('#ready-form');
+  assert.ok(await ready.isDisabled());
+  await click(air ? '[data-form=ice]' : '[data-form=wind]');
+  await page.waitForTimeout(1400);
+  assert.ok(await ready.isVisible());
   await click('[data-form=' + form + ']');
+  assert.equal(await page.locator('.sector[aria-pressed=true]').getAttribute('data-form'), form);
+  await hidden.last().click();
+  assert.ok(await ready.isEnabled());
+  await ready.click();
   await page.locator('#resume').waitFor();
   assert.equal(await stat('mana').isVisible(), !air);
   assert.equal(await stat('hp').inputValue(), ({ ice: '150', storm: '100', wind: '75', fire: '75' })[form]);
@@ -283,7 +292,9 @@ async function playDemo(page, url, form) {
   assert.equal(rare, 1);
   await click('#resume');
   await page.locator('.attune').waitFor();
+  assert.ok(await ready.isDisabled());
   await click('[data-form=wind]');
+  await ready.click();
   await page.locator('#resume').waitFor();
   assert.equal(await stat('dmg').inputValue(), '75');
   await click('#resume');

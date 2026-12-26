@@ -33,7 +33,7 @@ export function attunementScene() {
   };
   const watch = ring(0.116, 0.034);
   figure.add(watch);
-  watch.position.set(0.16, 1.23, 0.65);
+  watch.position.set(0.12, 1.23, 0.62);
   watch.rotation.x = -0.58;
   const disc = ring(0.92, 0.012);
   const rimDisc = ring(1.01, 0.042, muted);
@@ -41,7 +41,7 @@ export function attunementScene() {
   const head = new Vector3(1.01, 1.37, 0.35);
   return (renderer: WebGLRenderer, form: Playable | undefined, elapsed: number, t: number) => {
     const { clientWidth, clientHeight } = renderer.domElement;
-    const half = 1.94 * Math.max(1, 1.64 * clientHeight / clientWidth);
+    const half = 1.76 * Math.max(1, 1.64 * clientHeight / clientWidth);
     camera.top = half;
     camera.bottom = -half;
     camera.right = half * clientWidth / clientHeight;
@@ -57,7 +57,8 @@ export function attunementScene() {
     wings.root.visible = form === 'wind';
     // Pull back during the turn so the deployed wings stay inside the watch preview.
     figure.scale.setScalar(1 - (form === 'wind' ? 0.27 : 0.08) * ease);
-    wings.root.scale.setScalar(ease);
+    wings.root.scale.set(ease, ease * 0.68, ease);
+    wings.root.position.y = 0.26;
     wings.update(t);
     const lift = Math.min(1, elapsed * 3) * (1 - ease);
     watch.visible = lift > 0.8;
