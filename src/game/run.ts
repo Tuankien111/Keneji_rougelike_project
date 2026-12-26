@@ -7,6 +7,7 @@ type RunPhase = 'intro' | 'fighting' | 'choice' | 'victory' | 'defeat';
 export type RunSnapshot = Readonly<{
   room: RunRoom;
   route?: number;
+  thunderRank?: number;
   phase: RunPhase;
   reward: RunReward | null;
   hp: number;
@@ -17,10 +18,22 @@ export type RunSnapshot = Readonly<{
 
 const vitalityBonus = 25;
 
+export const thunderUpgrades = [
+  { name: 'Bước sấm', benefit: '+1 lượt Dash (3 lượt)', hammerBonus: 0, interval: 0.5 },
+  { name: 'Búa sấm I', benefit: 'Ném 32 · Thu 16 sát thương', hammerBonus: 4, interval: 0.5 },
+  { name: 'Chớp nhoáng', benefit: 'Chờ giữa hai Dash còn 0,35 giây', hammerBonus: 4, interval: 0.35 },
+  { name: 'Búa sấm II', benefit: 'Ném 36 · Thu 18 sát thương', hammerBonus: 8, interval: 0.35 },
+] as const;
+
+export function nextRoom(room: RunRoom): RunRoom {
+  if (room === 5) throw new Error('Đã tới phòng cuối');
+  return (room + 1) as RunRoom;
+}
+
 function startRun(choiceId: number, route?: number): RunSnapshot {
   return Object.freeze({
     room: 1,
-    ...(route === undefined ? {} : { route }),
+    ...(route === undefined ? {} : { route, thunderRank: 0 }),
     phase: 'intro',
     reward: null,
     hp: playerMaxHp,
@@ -32,7 +45,7 @@ function startRun(choiceId: number, route?: number): RunSnapshot {
 
 export function createRun(mode: '2a' | '2b' = '2a', random = Math.random) {
   const lastRoom = mode === '2b' ? 5 : 2;
-  const newRoute = () => mode === '2b' ? Math.floor(random() * 256) : undefined;
+  const newRoute = () => mode === '2b' ? Math.floor(random() * 8) : undefined;
   let current = startRun(1, newRoute());
 
   return {
@@ -60,9 +73,11 @@ export function createRun(mode: '2a' | '2b' = '2a', random = Math.random) {
       if (reward !== 'vitality' && reward !== 'thunder') return false;
 
       const bonus = reward === 'vitality' ? vitalityBonus : 0;
+      const thunderRank = (current.thunderRank ?? 0) + (reward === 'thunder' ? 1 : 0);
       current = Object.freeze({
         ...current,
-        room: (current.room + 1) as RunRoom,
+        ...(mode === '2b' ? { thunderRank } : {}),
+        room: nextRoom(current.room),
         phase: 'intro',
         reward,
         hp: current.hp + bonus,

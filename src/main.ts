@@ -67,7 +67,8 @@ const isChargerEncounter = encounterName === 'charger';
 const isShooterEncounter = encounterName === 'shooter';
 const isArena = encounterName === 'arena';
 const isBoss = encounterName === 'boss';
-const isRun = encounterName === 'run';
+const isJourney = encounterName === 'run2b';
+const isRun = encounterName === 'run' || isJourney;
 const isEncounter = isChargerEncounter || isShooterEncounter || isArena || isBoss || isRun;
 const chargerPhases = {
   idle: 'Chưa phát hiện', approach: 'Áp sát', windup: 'Đang lấy đà', locked: 'Đã khóa hướng',
@@ -174,8 +175,8 @@ function updateDashHud(player: PlayerEntity, tick: number) {
 }
 
 function initializeArena() {
-  const run = isRun ? createRun() : undefined;
-  const runHud = run ? mountRunHud(viewport.closest<HTMLElement>('.stage')!) : undefined;
+  const run = isRun ? createRun(isJourney ? '2b' : '2a') : undefined;
+  const runHud = run ? mountRunHud(viewport.closest<HTMLElement>('.stage')!, isJourney) : undefined;
   let renderer: WebGLRenderer;
   try {
     renderer = new WebGLRenderer({ canvas, antialias: true });
@@ -272,13 +273,7 @@ function initializeArena() {
         refreshPause(true);
       }
       const snapshot = run.status();
-      let remaining = 0;
-      if (snapshot.phase === 'fighting') {
-        for (const entity of state.entities.values()) {
-          if ((entity.kind === 'charger' || entity.kind === 'shooter') && (getCombatHealth(entity)?.hp ?? 0) > 0) remaining += 1;
-        }
-      }
-      runHud?.update(snapshot, remaining);
+      runHud?.update(snapshot, runCombat.remaining());
     } else if (boss) {
       bossHud?.update(state);
       boss.sync(state);
@@ -358,7 +353,7 @@ function initializeArena() {
     impact.update(state);
     if (run && runGates) {
       const { room, reward, phase, choiceId } = run.status();
-      runGates.update({ room, reward, choiceId: phase === 'choice' ? choiceId : null, camera: arenaCamera.camera,
+      runGates.update({ room, reward, snapshot: run.status(), choiceId: phase === 'choice' ? choiceId : null, camera: arenaCamera.camera,
         reducedMotion: combatMotion?.matches ?? false, timeSeconds: performance.now() / 1000 });
     }
     // Reduced motion freezes the rift shimmer and drifting motes.

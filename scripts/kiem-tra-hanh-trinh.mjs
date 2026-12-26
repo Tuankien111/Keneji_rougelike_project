@@ -60,14 +60,14 @@ const probe = `
       for (let i = 0; i < ticks; i++) simulation.step();
       if (draw) render();
     },
-    clearRoom({ hp, energy }) {
+    clearRoom({ hp, energy, damage = 200 }) {
       if (state.paused) throw new Error('Phòng đang dừng');
       const player = getPlayer(state);
       getCombatHealth(player).hp = hp;
       player.energy = energy;
       simulation.dispatch({ type: 'attack', attack: {
         id: 'kiem-tra-don-cuoi', sourceId: player.id,
-        area: { shape: 'circle', center: { x: 0, z: 0 }, radius: 30 }, damage: 200, impact: 'light',
+        area: { shape: 'circle', center: { x: 0, z: 0 }, radius: 30 }, damage, impact: 'light',
       } });
     },
     glow() {
@@ -169,9 +169,45 @@ async function waitReady(page, room, hp, slots) {
   assert.equal(state.melee, null);
   assert.equal(state.hammer, 'held');
   assert.deepEqual(state.dash, Array(slots).fill(0));
-  assert.ok(state.kinds.every((kind) => ['player', 'obstacle', 'charger', 'shooter'].includes(kind)));
+  assert.ok(state.kinds.every((kind) => ['player', 'obstacle', 'charger', 'shooter', 'rift'].includes(kind)));
   assert.equal(await page.locator('.run-gates').isVisible(), false);
   return state;
+}
+
+async function playJourney(page, url, key) {
+  await page.goto(`${url}?encounter=run2b&thu-nhap`);
+  await page.evaluate(() => window.runTest.advance(0, true));
+  let hp = 100;
+  let preview = '';
+  for (let room = 1; room <= 5; room++) {
+    const entry = await waitReady(page, room, [hp, hp], key === '2' && room > 1 ? 3 : 2);
+    assert.ok((await page.locator('#run-room').textContent()).startsWith(`Phòng ${room}/5`));
+    assert.ok((await page.locator('#overlay-detail').textContent()).startsWith(preview));
+    if (room === 5) assert.ok(entry.ids.includes('warden'));
+    await page.locator('#resume').click();
+    await page.evaluate(() => window.runTest.advance(1, true));
+    const count = entry.kinds.filter(kind => ['charger', 'shooter', 'rift'].includes(kind)).length;
+    await textIs(page, '#run-progress', `Còn ${count} quái`);
+    await page.evaluate((hp) => {
+      window.runTest.clearRoom({ hp, energy: 0, damage: 600 });
+      window.runTest.advance(1, true);
+    }, hp);
+    if (room === 5) break;
+    await textIs(page, '#status', 'Chọn cổng');
+    const card = page.locator('.run-gates-card').nth(Number(key) - 1);
+    preview = await card.locator('.run-gates-threat').textContent();
+    assert.ok(preview);
+    const expected = key === '1' ? 'Sinh lực' : ['Bước sấm', 'Búa sấm I', 'Chớp nhoáng', 'Búa sấm II'][room - 1];
+    assert.equal(await card.locator('.run-gates-reward').textContent(), expected);
+    if (room % 2 === 0) await card.click();
+    else await page.keyboard.press(key);
+    if (key === '1') hp += 25;
+  }
+  await textIs(page, '#overlay-title', 'Hoàn thành Hành trình 2B');
+  await textIs(page, '#run-progress', 'Đã dọn 5/5 phòng');
+  await page.keyboard.press('r');
+  await waitReady(page, 1, [100, 100], 2);
+  await textIs(page, '#run-reward', 'Thưởng · Chưa chọn');
 }
 
 async function playRun(page, url, reward, viewport) {
@@ -458,6 +494,8 @@ test('Chromium kiểm tra Hành trình và năm chế độ cũ', async (t) => {
     const url = `http://127.0.0.1:${server.address().port}/`;
     browser = await chromium.launch({ channel: 'chromium', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
     for (const viewport of viewports) {
+      await scenario(t, browser, viewport, '2B · qua bốn cổng, hạ đội tinh anh và chơi lại',
+        (page) => playJourney(page, url, viewport.width === 1366 ? '1' : '2'));
       await scenario(t, browser, viewport, 'Lời nhắc khi búa nằm đất ở cổng và màn kết quả',
         (page) => groundedHammerHud(page, url, viewport.width === 1366));
       await scenario(t, browser, viewport, 'Vật che trên sân khi xoay camera', (page) => rotatedCover(page, url));

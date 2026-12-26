@@ -505,7 +505,7 @@ async function oldModes(page, url, viewport, recallDelay) {
       await Promise.all([page.waitForURL(`${url}?encounter=${mode}`), page.keyboard.press('Enter')]);
     }
     await page.waitForFunction((mode) => document.querySelector('[aria-current="page"]')?.dataset.mode === mode, mode);
-    assert.equal(await page.locator('.modes a').count(), 6);
+    assert.equal(await page.locator('.modes a').count(), 7);
     assert.equal(await page.locator('.run-hud').isVisible(), false);
     assert.equal(await page.locator('.run-gates').count(), 0);
     await legacyReady(page, start);

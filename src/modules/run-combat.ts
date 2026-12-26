@@ -1,4 +1,5 @@
-import type { RunRoom } from '../game/run';
+import { thunderUpgrades } from '../game/run';
+import type { RunSnapshot } from '../game/run';
 import { ensureCombatHealth, getCombatHealth } from '../game/combat';
 import type { GameEntity, GroundPoint } from '../game/contracts';
 import { createRiftModule, spawnRift } from './rift-enemy';
@@ -14,14 +15,7 @@ import { createPlayerModule, enterPlayerRoom, getPlayer, upgradePlayerDash } fro
 import { hasShooterProjectiles } from './shooter-encounter';
 import { createSpecialModule } from './special';
 
-interface RunLoadout {
-  readonly room: RunRoom;
-  readonly route?: number;
-  readonly reward: 'vitality' | 'thunder' | null;
-  readonly hp: number;
-  readonly maxHp: number;
-  readonly dashCapacity: 2 | 3;
-}
+type RunLoadout = Omit<RunSnapshot, 'phase' | 'choiceId'>;
 
 type RunCombatResult = 'fighting' | 'cleared' | 'defeat';
 
@@ -32,6 +26,7 @@ function facing(from: GroundPoint, to: GroundPoint) {
 export function createRunCombat(getLoadout: () => RunLoadout): {
   modules: ArenaModule[];
   result: () => RunCombatResult;
+  remaining: () => number;
 } {
   let outcome: RunCombatResult = 'fighting';
   let layout = roomLayout(1, null);
@@ -40,7 +35,7 @@ export function createRunCombat(getLoadout: () => RunLoadout): {
   const roomEntry: ArenaModule = {
     simulation: {
       reset({ state }) {
-        const { room, reward, route, hp, maxHp, dashCapacity } = getLoadout();
+        const { room, reward, route, hp, maxHp, dashCapacity, thunderRank } = getLoadout();
         layout = roomLayout(room, reward, route);
         outcome = 'fighting';
         enemies = [];
@@ -50,7 +45,11 @@ export function createRunCombat(getLoadout: () => RunLoadout): {
         ensureCombatHealth(player, maxHp).hp = hp;
         player.facing = Math.PI;
         enterPlayerRoom(state, `run-room-${room}`);
-        if (dashCapacity === 3) upgradePlayerDash(player, { capacity: 3 });
+        if (dashCapacity === 3) {
+          const upgrade = thunderUpgrades[(thunderRank ?? 1) - 1];
+          player.hammerBonus = upgrade.hammerBonus;
+          upgradePlayerDash(player, { capacity: 3, minIntervalSeconds: upgrade.interval });
+        }
 
         for (const spawn of layout.rift ?? []) enemies.push(spawnRift(state, spawn));
         for (const spawn of layout.chargers) {
@@ -85,13 +84,23 @@ export function createRunCombat(getLoadout: () => RunLoadout): {
     };
   }
 
+  function remaining() {
+    let count = 0;
+    for (const enemy of enemies) {
+      if ((getCombatHealth(enemy)?.hp ?? 0) > 0) count++;
+    }
+    return count;
+  }
+
   const endDetector: ArenaModule = {
     simulation: {
       step(_dt, { state }) {
         if (outcome !== 'fighting') return;
         // Check after charges and projectiles resolve. A lethal last shot takes precedence.
         if (getCombatHealth(getPlayer(state))?.hp === 0) outcome = 'defeat';
-        else if (enemies.every((enemy) => getCombatHealth(enemy)?.hp === 0) && !hasShooterProjectiles(state)) {
+        else if (remaining() === 0 && !hasShooterProjectiles(state)) {
+          // Downed chargers can cover the gate apertures while the scene is paused.
+          for (const enemy of enemies) state.entities.delete(enemy.id);
           outcome = 'cleared';
         }
       },
@@ -106,5 +115,5 @@ export function createRunCombat(getLoadout: () => RunLoadout): {
       views: { shooter: createShooterView, projectile: createShooterProjectileView },
     },
   ].map(whileFighting);
-  return { modules: [...modules, endDetector], result: () => outcome };
+  return { modules: [...modules, endDetector], result: () => outcome, remaining };
 }

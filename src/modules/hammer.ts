@@ -91,7 +91,7 @@ function advanceHammer(hammer: HammerEntity, player: PlayerEntity, dt: number, c
         id: attackId,
         sourceId: player.id,
         area: { shape: 'capsule', from, to, radius: hammer.radius },
-        damage: outbound ? throwDamage : returnDamage,
+        damage: outbound ? throwDamage + player.hammerBonus : returnDamage + player.hammerBonus / 2,
         impact: 'light',
         delivery: 'thrown-hammer',
       },

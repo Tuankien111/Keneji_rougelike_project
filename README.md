@@ -4,6 +4,8 @@ Game hành động roguelite 3D trên trình duyệt PC. Keneji dùng Mjölnir �
 
 ## [Hành trình 2B](PHASE-02B.md)
 
+Chọn **Hành trình 2B** hoặc mở `?encounter=run2b` để chơi bốn phòng thường và một phòng tinh anh. [Hướng dẫn cổng và đối thủ](HUONG-DAN-CHOI.md#hành-trình-2b--qua-bốn-cổng-tới-chốt-khe-nứt)
+
 2B.01 · Bộ điều khiển lượt hỗ trợ năm phòng, mã chọn riêng cho từng cổng và đặt lại toàn bộ lượt. Chế độ 2A vẫn dùng hai phòng.
 
 2B.02 · Sáu bố cục dùng chung dữ liệu cho đội hình và dự báo cổng. Mỗi lượt chọn thứ tự hai sân giữa và hướng xuất hiện của quái.
@@ -13,6 +15,8 @@ Game hành động roguelite 3D trên trình duyệt PC. Keneji dùng Mjölnir �
 2B.04 · Bào Tử (70 HP) khóa một vùng bán kính 2,25 m tại vị trí Keneji. Rời vòng tím trước khi hết một giây để tránh 13 sát thương. Vụ nổ xuyên vật cản. Choáng hoặc hạ Bào Tử sẽ hủy vòng.
 
 2B.05 · Hộ Vệ Khe Nứt (480 HP) đi cùng một hộ vệ nhỏ ở phòng năm. Ngắt dấu cam hoặc rời vùng. Cú dậm đỏ miễn choáng, gây 24 sát thương nặng. Khi giáp sáng xanh, phản công để gây 150% sát thương.
+
+2B.06 · Chọn `1` để tăng HP hoặc `2` để lần lượt mở Dash thứ ba, Búa sấm I, Chớp nhoáng và Búa sấm II. Mỗi cổng báo trước đội hình. Trộn hai nhánh tùy ý. Mỗi lượt mới xóa mọi thưởng.
 
 ## Bàn giao Phase 1.5
 

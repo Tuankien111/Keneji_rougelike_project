@@ -1,6 +1,6 @@
 # Keneji — Checklist phát triển game
 
-**Đã tích hợp 7/7 phần của Phase 1.5. Phase 2A đã có luồng chơi hai phòng và bộ kiểm thử bàn giao.** Mục tiêu của bản demo web là một lượt chơi 10–15 phút trên PC với hai vũ khí, nhiều cách kết hợp boon và phần thưởng tích lũy kể cả khi thua.
+**Đã tích hợp 7/7 phần của Phase 1.5. Đã có Hành trình 2A và bản chơi năm phòng 2B.01–06.** Mục tiêu của bản demo web là một lượt chơi 10–15 phút trên PC với hai vũ khí, nhiều cách kết hợp boon và phần thưởng tích lũy kể cả khi thua.
 
 Đánh dấu từng việc khi hoàn thành. Đánh dấu cả phase khi đã kiểm tra được kết quả bàn giao. Các số lượng nội dung sau Phase 1 là mục tiêu dự kiến để cân bằng qua chơi thử.
 
@@ -47,7 +47,10 @@
   - [x] **2A** — Nối Trạm tiền tiêu và Khu phong tỏa qua Sinh lực hoặc Bước sấm. Chỉ nhận thưởng một lần. Trạng thái lượt ở trong bộ nhớ.
   - [x] **2A** — Nạp 70 năng lượng, trả búa về tay và hồi đủ Dash khi sang phòng. Võ đài 1B giữ năng lượng giữa các đợt trong cùng phòng.
   - [x] **2A** — Xem kết quả thắng hoặc thua, bắt đầu lượt mới và tải lại về phòng 1. Kiểm thử cả sáu chế độ trên Chromium. [Báo cáo #42](docs/kiem-tra-42/README.md)
-  - [ ] **2B** — Hoàn thiện một khu có nhiều bố cục phòng, điểm nghỉ, 4 loại quái thường, 1 tinh anh và 1 boss hai giai đoạn.
+  - [x] **2B.01–02** — Quản lý lượt năm phòng và sáu bố cục, thay đổi đội hình theo lộ trình.
+  - [x] **2B.03–05** — Liềm Tốc, Bào Tử và tinh anh Hộ Vệ Khe Nứt.
+  - [x] **2B.06** — Bốn lần chọn cổng, dự báo đội hình, tích lũy thưởng trong lượt. [Chi tiết](PHASE-02B.md)
+  - [ ] **2B.07–12** — Điểm nghỉ, môi trường và tạo hình, đưa Varkha vào hành trình, HUD tổng kết và kiểm thử toàn khu.
   - [ ] Thử một phòng mang dấu ấn hậu tận thế với mặt đường nứt, vạch sơn cũ, mảnh vỡ ở rìa sân và dấu tích cổng không gian. Giữ rõ đường đạn, vệt báo đòn và lối né.
   - [ ] Nâng cấp tạo hình Keneji, Mjölnir, giáp và chân côn trùng. Phân biệt Húc Giáp và Gai Nhãn qua dáng đứng và động tác chuẩn bị tấn công từ góc nhìn trên cao.
 

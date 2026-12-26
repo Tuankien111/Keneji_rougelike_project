@@ -1,4 +1,6 @@
-import type { RunRoom } from '../game/run';
+import { nextRoom, thunderUpgrades } from '../game/run';
+import type { RunRoom, RunSnapshot } from '../game/run';
+import { describeEnemies, roomLayout, roomName } from '../modules/run-rooms';
 import { Group, Matrix4, Mesh, Raycaster, Vector2, Vector3 } from 'three';
 import type { Camera, Material, Object3D } from 'three';
 import { buildRunFloor, buildRunGate } from './run-gate-scenery';
@@ -11,6 +13,7 @@ type RunGateOptions = {
 
 type RunGateFrame = {
   room: RunRoom;
+  snapshot?: RunSnapshot;
   reward: RunReward | null;
   choiceId: number | null;
   camera: Camera;
@@ -99,6 +102,23 @@ export function createRunGates({ viewport, onChoose }: RunGateOptions) {
   let cursor: { x: number; y: number } | null = null;
   let hovered: RunReward | null = null;
   let focused: RunReward | null = null;
+
+  function showPreview(snapshot: RunSnapshot) {
+    const room = nextRoom(snapshot.room);
+    const title = 'Chọn cổng đến ' + roomName(room, snapshot.route);
+    heading.textContent = title;
+    const panel = heading.parentElement!;
+    panel.setAttribute('aria-label', title);
+    panel.classList.add('journey-panel');
+    for (const [index, choice] of choices.entries()) {
+      const card = cards[index];
+      const upgrade = choice.reward === 'thunder' ? thunderUpgrades[snapshot.thunderRank ?? 0] : choice;
+      const danger = describeEnemies(roomLayout(room, choice.reward, snapshot.route));
+      card.querySelector<HTMLElement>('.run-gates-reward')!.textContent = upgrade.name;
+      card.querySelector<HTMLElement>('.run-gates-benefit')!.textContent = upgrade.benefit;
+      card.querySelector<HTMLElement>('.run-gates-threat')!.textContent = danger;
+    }
+  }
 
   function renderHighlight() {
     const highlight = keyboard?.reward ?? hovered ?? focused;
@@ -303,12 +323,13 @@ export function createRunGates({ viewport, onChoose }: RunGateOptions) {
     update(next: RunGateFrame) {
       if (disposed) return;
       frame = next;
-      floors[0].visible = next.room === 1;
-      floors[1].visible = next.room === 2;
+      floors[0].visible = next.room % 2 === 1;
+      floors[1].visible = !floors[0].visible;
       if (choiceId !== next.choiceId) {
         choiceId = next.choiceId;
         committed = false;
         shownAt = win.performance.now();
+        if (choiceId !== null && next.snapshot?.route !== undefined) showPreview(next.snapshot);
         setVisible(choiceId !== null);
         clearInput();
         if (choiceId !== null && doc.hasFocus() && !doc.hidden) heading.focus({ preventScroll: true });

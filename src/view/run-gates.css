@@ -23,6 +23,10 @@
   text-align: center;
 }
 
+.run-gates-panel.journey-panel {
+  width: min(760px, calc(100% - 20px));
+}
+
 .run-gates-panel h2 {
   margin: 0 0 8px;
   font-size: clamp(0.85rem, 1.6vw, 1.05rem);
