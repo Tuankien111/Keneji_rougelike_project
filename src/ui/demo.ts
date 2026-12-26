@@ -4,12 +4,8 @@ import type { RunSnapshot } from '../game/run';
 import { attunementScene } from '../view/attunement';
 import type { WebGLRenderer } from 'three';
 
-const symbols = {
-  storm: 'M22 3 6 21h11l-4 16 21-23H22l4-11Z',
-  ice: 'M20 2v36M5 11l30 18M5 29l30-18M15 6l5 5 5-5M15 34l5-5 5 5M6 17l6-2-1-6M29 31l-1-6 6-2M6 23l6 2-1 6M29 9l-1 6 6 2',
-  wind: 'M3 15h19a6 6 0 1 0-6-6M5 21h26a5 5 0 1 0-4-8M9 27h13a5 5 0 1 1-5 5',
-  fire: 'M20 3c3 12-10 12-8 21-3-2-4-5-4-7C-1 40 36 44 33 21c-1-5-5-12-13-18Zm1 18c0 6-8 6-4 13 4 5 13-3 4-13Z',
-};
+import { elementList, order, watchFace } from './watch';
+import { elementIcon, upcoming } from './element-icons';
 
 export function mountWatch(viewport: HTMLElement, transform: (form: Playable) => void) {
   const draw = attunementScene();
@@ -19,19 +15,16 @@ export function mountWatch(viewport: HTMLElement, transform: (form: Playable) =>
   const previewStats = document.createElement('section');
   previewStats.className = 'preview-stats';
   document.querySelector('.panel')!.prepend(previewStats);
-  const order: (Form | null)[] = ['storm', 'fire', null, 'ice', null, 'wind'];
   layer.innerHTML = `
     <header><small>KENEJI &nbsp; / &nbsp; 03 A</small><h2>Chọn nguyên tố</h2></header>
-    <div class="dial">${order.map((key,index) => `
-      <button class="sector" style="--angle:${index * 60}deg" data-form="${key ?? 'mystery'}"
-        aria-label="${key ? forms[key].name : 'Hệ bí ẩn'}">
-        <span>${key ? '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="' + symbols[key] + '"/></svg>' : '?'}</span>
-      </button>`).join('')}<i aria-hidden="true"></i></div>
+    ${watchFace()}
     <div class="form-copy"><strong></strong><span></span></div>
     <p role="status"></p>
     <button type="button" id="ready-form" disabled>Sẵn sàng</button>`;
   viewport.append(layer);
   const message = layer.querySelector('p')!;
+  const dial = layer.querySelector<HTMLElement>('.dial')!;
+  const insignia = layer.querySelector<HTMLElement>('.insignia')!;
   const name = layer.querySelector('.form-copy strong')!;
   const info = layer.querySelector('.form-copy span')!;
   const buttons = [...layer.querySelectorAll<HTMLButtonElement>('.sector')];
@@ -39,6 +32,12 @@ export function mountWatch(viewport: HTMLElement, transform: (form: Playable) =>
   let selected: Playable | undefined;
   let since = performance.now();
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function overview() {
+    if (selected) return;
+    name.textContent = 'Keneji';
+    info.textContent = 'Chưa chọn nguyên tố';
+    previewStats.innerHTML = elementList();
+  }
   function preview(key: Form) {
     const form = forms[key];
     previewStats.innerHTML = `<h2>${form.name} · ${form.weapon}</h2>
@@ -54,16 +53,28 @@ export function mountWatch(viewport: HTMLElement, transform: (form: Playable) =>
   }
   for (const [i, button] of buttons.entries()) {
     const key = order[i];
-    if (!key) {
-      button.onclick = () => { message.textContent = 'Hệ bí ẩn chưa thức tỉnh.'; };
+    if (key === 'grass' || key === 'earth') {
+      const unavailable = () => { message.textContent = 'Hệ ' + upcoming[key] + ' · Chưa mở'; };
+      button.onmouseenter = button.onfocus = button.onclick = unavailable;
+      button.onmouseleave = button.onblur = () => {
+        message.textContent = selected ? '' : 'Chọn một hệ để biến thân';
+      };
       continue;
     }
-    button.onmouseenter = button.onfocus = () => { if (!selected) preview(key); };
+    button.onmouseenter = button.onfocus = () => {
+      message.textContent = selected ? '' : 'Chọn một hệ để biến thân';
+      if (!selected) preview(key);
+    };
+    button.onmouseleave = button.onblur = overview;
     button.onclick = () => {
       if (key !== selected) since = performance.now();
       selected = key;
       preview(key);
-      for (const sector of buttons) sector.setAttribute('aria-pressed', String(sector === button));
+      dial.dataset.active = key;
+      insignia.innerHTML = elementIcon(key) + '<strong>' + forms[key].name + '</strong>';
+      for (const sector of buttons) {
+        if (sector.hasAttribute('aria-pressed')) sector.setAttribute('aria-pressed', String(sector === button));
+      }
       ready.disabled = false;
       ready.textContent = 'Sẵn sàng · ' + forms[key].name;
       message.textContent = '';
@@ -80,11 +91,15 @@ export function mountWatch(viewport: HTMLElement, transform: (form: Playable) =>
     since = performance.now();
     layer.hidden = false;
     previewStats.hidden = false;
-    for (const sector of buttons) sector.setAttribute('aria-pressed', 'false');
+    delete dial.dataset.active;
+    insignia.replaceChildren();
+    for (const sector of buttons) {
+      if (sector.hasAttribute('aria-pressed')) sector.setAttribute('aria-pressed', 'false');
+    }
     ready.disabled = true;
     ready.textContent = 'Sẵn sàng';
     message.textContent = 'Chọn một hệ để biến thân';
-    preview('wind');
+    overview();
   }
   open();
   return {

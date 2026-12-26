@@ -6,7 +6,7 @@ Game hành động roguelite 3D trên trình duyệt PC. Keneji dùng Mjölnir �
 
 Chọn **Demo 3A** trong bảng Chế độ hoặc mở `?encounter=run3a`. Đường dẫn cũ `?encounter=run2b` cũng mở demo. Trong [đợt 3A](https://github.com/Tuankien111/Keneji_rougelike_project/issues/35), phần cổng và Gió dự kiến ban đầu cho 3B và 3C đã được đưa vào bản chơi thử.
 
-- Đồng hồ có sáu phần. Chọn **Điện**, **Gió**, **Băng** hoặc **Lửa** để biến thân. Hai ô dấu hỏi dành cho hệ tương lai.
+- [Đồng hồ nguyên tố #47](docs/3a-dong-ho/README.md) có sáu huy hiệu riêng trên vành tròn. Chọn **Điện**, **Gió**, **Băng** hoặc **Lửa** để biến thân. **Cỏ** và **Đất** là hai hệ tiếp theo, hiện mờ kèm khóa.
 - [Bản cập nhật #39](https://github.com/Tuankien111/Keneji_rougelike_project/issues/39) thêm tạo hình giáp góc cạnh. Bấm từng hệ để xem trang bị và chỉ số. Đổi hệ tùy ý rồi nhấn **Sẵn sàng** để vào phòng 1.
 - Gió khởi đầu với A.SPD ×1,2. Thu nhiều lông chỉ hất mỗi địch một lần. Băng móc bằng găng, dựng dãy tinh thể bằng chuột phải và vào cuồng nộ trong Băng vực. Lửa dùng gậy gây đốt, Điện giữ Mijonia.
 - [Cập nhật #45 và ảnh trong trận](docs/3a-set-vang/README.md) chuyển sét vàng từ búa sang từng địch trúng đòn. Keneji hóa sét lao theo Mijonia, đáp xuống giữa các nhánh điện. Địch nhiễm điện giữ vòng báo dưới chân và có thêm dòng điện quanh thân.

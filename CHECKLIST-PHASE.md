@@ -57,7 +57,7 @@
 
 - [ ] **[Phase 3 — Chọn hệ và xây dựng sức mạnh trong lượt](PHASE-03.md)**
   - [x] **3A.01** — Tạo dữ liệu bốn hệ và [trạng thái lượt](SAVE-DESIGN.md). Kiểm tra HP, Mana, DMG, CR, CD, SPD và A.SPD của từng hệ.
-  - [x] **3A.02** — Mở đồng hồ trước phòng đầu, hiển thị sáu phần bằng nhau với bốn biểu tượng và hai dấu hỏi. Xem và đổi hệ tự do trước khi nhấn **Sẵn sàng** để vào phòng.
+  - [x] **3A.02** — Mở đồng hồ trước phòng đầu, hiển thị [sáu huy hiệu riêng](docs/3a-dong-ho/README.md) với bốn hệ chơi được, Cỏ và Đất chưa mở. Xem và đổi hệ tự do trước khi nhấn **Sẵn sàng** để vào phòng.
   - [x] **3A.03** — Dùng Điện làm mốc. Chỉ chạm nhanh chuột trái mới cho phép chí mạng và tăng nhịp theo A.SPD. Thử combo, Dash Strike, bắn lẻ và đối chiếu với đòn chuột phải hoặc nhấn giữ. SPD chỉ đổi tốc độ di chuyển. Kiểm tra 75 Mana, thời gian vận chiêu, Dash và chờ ném lại búa khi nâng tốc độ. Kiểm tra chơi lại đưa về đồng hồ.
   - [x] **3A.04** — Bảng test thu gọn, chỉnh chỉ số theo lượt và dọn quái bằng đòn 9.999 sát thương. Kiểm tra cả bốn hệ qua trạm tới Varkha.
   - [x] **3B.01** — Khai báo chín nâng cấp và ba độ hiếm. Cho phép nhận CR ở 73% và 74%, chỉ cộng đến 75%. Từ lần rút sau, loại các mục đã đạt trần, gồm CR 75% và A.SPD 2,5. Sau khi dành chỗ cho Rare, rút đều từng nâng cấp Common và Uncommon hợp lệ, không lặp trong cặp. Thử cặp HP và Mana, loại Mana cho Gió.
