@@ -19,16 +19,19 @@ Hướng dẫn này dành cho bản chơi trên máy tính. Xem [README](README.
 Chọn **Hành trình 2B** trong bảng Chế độ. Dọn Trạm tiền tiêu, Khu phong tỏa, Ga đổ nát và Đường vành đai rồi hạ cả đội tinh anh ở Chốt Khe Nứt. Từ đó đi qua trạm tiếp tế để đến phòng 6 và đánh Varkha. Hai sân giữa có thể đổi thứ tự. Ở bốn phòng đầu, sau khi dọn quái và chờ hết đạn, đọc đội hình trên từng thẻ trước khi bấm số, nhấp thẻ hoặc nhấp lòng cổng.
 
 - **1 · Sinh lực** cộng 25 HP hiện tại và tối đa mỗi lần. Chọn bốn lần có thể đạt 200 HP.
-- **2 · Nhánh sấm** nâng cấp theo số lần chọn cổng này. Bước sấm cho Dash thứ ba. Búa sấm I đưa sát thương ném/thu lên 32/16. Chớp nhoáng rút khoảng chờ giữa hai Dash xuống 0,35 giây. Búa sấm II đưa sát thương ném/thu lên 36/18. Mỗi lượt Dash vẫn hồi độc lập sau 1,5 giây.
+- **2 · Bước sấm** cho Dash thứ ba. Cổng lướt sau đó biến thành cổng **Búa sấm** với biểu tượng búa. Các cấp I, II, III lần lượt nâng sát thương ném/thu lên 32/16, 34/17 và 36/18. Từ cấp II, khoảng chờ giữa hai Dash rút xuống 0,35 giây. Một lượt Dash vẫn hồi sau 1,5 giây.
+- **3 · Mana** cộng 35 năng lượng tối đa, đủ thêm một cú lao theo búa mỗi phòng. Chọn bốn lần nâng mức đầy từ 70 lên 210.
 
-Có thể xen kẽ hai cổng. HP mang sang phòng sau, búa về tay, Dash và 70 năng lượng được nạp đầy. Nhấn `Esc` trong trận để tạm dừng hoặc tiếp tục. Nhấn `R` hoặc tải lại để xóa mọi thưởng và bắt đầu lượt mới.
+Có thể xen kẽ cả ba cổng. HP mang sang phòng sau, búa về tay, Dash và năng lượng được nạp đầy theo mức mới. Nhấn `Esc` trong trận để tạm dừng hoặc tiếp tục. Nhấn `R` hoặc tải lại để xóa mọi thưởng và bắt đầu lượt mới.
 
 | Đối thủ mới | Cách đối phó |
 | --- | --- |
 | Liềm Tốc | Hai con áp sát lệch nhịp. Rời vòng cam hoặc dùng Dash Strike ngắt cú chém. |
 | Bào Tử | Vòng tím khóa tại vị trí cũ trong một giây. Chạy ra ngoài kể cả khi đang nấp sau tường. |
-| Hộ Vệ Khe Nứt | Ngắt dấu cam, né vòng dậm đỏ miễn choáng rồi phản công khi giáp chuyển xanh. Hạ cả quái đi cùng để mở trạm. |
+| Hộ Vệ Khe Nứt | Ngắt dấu cam hoặc đổi hướng để tránh đòn đón đầu. Né cú dậm khi đứng gần. Với vành gai đỏ, chạy vào tâm trống hoặc ra hẳn ngoài vòng. Khi Hộ Vệ còn nửa máu, để ý dấu thứ hai. Phản công khi giáp chuyển xanh. Hạ cả quái đi cùng để mở trạm. |
 | Varkha | Né ngang vệt húc đỏ, rời các vòng tím, Dash qua mép sóng vàng. Đánh vào lõi khi nó mở. Giáp vỡ ở 50% HP và sau cú húc có thêm vụ nổ trễ. |
+
+**Ngắm và ném búa** · Rê chuột trên sân để thấy dấu chữ thập, kể cả khi Varkha che điểm ngắm. Sau khi thu, chờ đúng 1 giây từ lúc búa về tay mới ném lại được. Trong lúc chờ vẫn có thể đánh gần và dùng chiêu lao. Tạm dừng cũng dừng bộ đếm.
 
 **Trạm tiếp tế** tự hồi một lần 30% HP tối đa, làm tròn tới đơn vị gần nhất và giới hạn ở mức đầy. Nếu có 126/200 HP, bạn sẽ rời trạm với 186/200 HP. Kiểm tra thưởng rồi chọn **Đến Giao lộ Khe Nứt** và **Bắt đầu trận Varkha**.
 
@@ -109,7 +112,7 @@ Thử nhấn `Space` khi vùng cam hoặc xanh vừa hiện để ngắt đòn 1
 1. Rê chuột lên mặt sân và bấm chuột phải để ném, tối đa 8 m tính từ Keneji. Tường và trụ bê tông chặn lượt ném, búa đáp ngay tại tường. Lượt bay về đi xuyên vật cản. Nếu đang đánh cận chiến, đợi hết đòn rồi bấm phải. Búa đang bay đi sẽ giữ điểm đáp ban đầu.
 2. Khi HUD báo **Bấm phải để thu búa**, bấm chuột phải lần nữa. Đi bộ hoặc nhấn `Space` theo hướng ngang trong lúc búa bay về để đổi quỹ đạo. Khi búa rời tay, bạn vẫn có thể đi và né. Muốn đánh hoặc giữ chuột trái để chuẩn bị, hãy đợi búa về tay rồi nhấn lại.
 3. Thử ném xuyên qua một đích. Mỗi chiều bay tính tối đa một lần trên mỗi đích, trừ 28 HP ở lượt đi và 14 HP ở lượt về. Để thấy riêng hiệu ứng của bãi điện, đặt lại sân và từ giữa sân ném đến khoảng `X 0 · Z -2.3`. Hai đích gần nằm trong bãi và hiện dấu choáng mà không mất máu.
-4. Thu búa ngay rồi ném sang một bên khi bãi xanh còn sáng. Bãi đầu vẫn nằm ở điểm cũ cho tới khi đủ 3 giây mô phỏng. Nếu búa đã đáp lần hai trước khi bãi tắt, búa vẫn nằm chờ thu về. Hãy thu rồi ném lại để lần đáp kế tiếp tạo bãi mới.
+4. Thu búa ngay, chờ 1 giây sau khi búa về tay rồi ném sang một bên khi bãi xanh còn sáng. Bãi đầu vẫn nằm ở điểm cũ cho tới khi đủ 3 giây mô phỏng. Nếu búa đã đáp lần hai trước khi bãi tắt, búa vẫn nằm chờ thu về. Hãy thu rồi ném lại để lần đáp kế tiếp tạo bãi mới.
 
 Lần đầu mỗi mục tiêu chạm một bãi sẽ bị choáng 0,35 giây, dù đứng sẵn lúc búa đáp hay đi vào sau. Giảm tốc chỉ kéo dài đến lần đầu rời bãi hoặc lúc bãi tắt. Nếu mục tiêu quay lại cùng bãi, nó tiếp tục di chuyển bình thường. Bãi mới có thể làm choáng và làm chậm mục tiêu đó lần nữa. Đích tập đứng yên nên chỉ thấy dấu choáng. Bãi điện không trừ máu hay gây nhiễm điện như chiêu lao chuột trái. Ném và thu không tốn năng lượng. Tạm dừng cũng dừng đồng hồ của bãi. Nhấn `R` để dọn bãi và đưa búa về tay.
 
@@ -130,7 +133,7 @@ Rào và tường cản cả đi bộ lẫn Dash. Có thể đi vòng hai bên. 
 
 **Lao theo búa.** Khi cầm búa, giữ chuột trái để xoay búa, rê chuột chọn hướng rồi thả trên mặt sân. Đường ngắm vàng và hai vòng đáp cho biết điểm tới, tối đa 8 m. Cú lao dừng tại vòng đáp, trước rào, tường hoặc trụ đầu tiên trên đường. Vòng cập nhật khi bạn đi chậm trong lúc xoay. Nhấn `Space` để hủy miễn phí. Đòn nặng có thể ngắt lúc xoay, nhưng khi đã lao, bạn vẫn tới điểm đáp và giảm 70% sát thương nhận vào. Đích tập không đánh trả, hãy mở trận Húc Giáp để thử phần này.
 
-**Năng lượng.** Thanh dưới chữ Mjölnir hiển thị 70/70. Mỗi cú lao trừ 35, nên bạn lao được hai lần rồi về 0. Khi thiếu năng lượng hoặc đã áp sát vật cản theo hướng ngắm, vòng đáp ẩn và thả chuột không mất điểm. HUD Mjölnir nói rõ lý do: thiếu năng lượng, chưa có điểm ngắm trên sân hoặc vật cản chặn đường lao. Hủy bằng `Space` hoặc bị ngắt trước khi lao cũng không mất điểm. Đánh thường, Dash, Dash Strike, ném và thu vẫn dùng được khi hết năng lượng. Năng lượng không tự hồi trong phòng, hồi đầy khi sang phòng mới. Cả ba đợt quái của 1B là một phòng. Trên sân tập, nhấn `R` để nạp lại.
+**Năng lượng.** Thanh dưới chữ Mjölnir ban đầu hiển thị 70/70. Cổng Mana trong 2B nâng mức tối đa. Mỗi cú lao trừ 35, nên bạn lao được hai lần rồi về 0. Khi thiếu năng lượng hoặc đã áp sát vật cản theo hướng ngắm, vòng đáp ẩn và thả chuột không mất điểm. HUD Mjölnir nói rõ lý do: thiếu năng lượng, chưa có điểm ngắm trên sân hoặc vật cản chặn đường lao. Hủy bằng `Space` hoặc bị ngắt trước khi lao cũng không mất điểm. Đánh thường, Dash, Dash Strike, ném và thu vẫn dùng được khi hết năng lượng. Năng lượng không tự hồi trong phòng, hồi đầy khi sang phòng mới. Cả ba đợt quái của 1B là một phòng. Trên sân tập, nhấn `R` để nạp lại.
 
 Ngắm sao cho quái nằm giữa đường lao hoặc giữa vùng đáp để gây đủ sát thương và choáng 1 giây. Rìa hai bên và vành ngoài chỉ gây nửa sát thương. Tia điện tỏa ra từ điểm đáp, và mục tiêu trúng hiện tia xanh cùng viền nhiễm điện quanh chân. Mỗi nhịp trừ máu trong 2 giây sau đó có một tia xanh riêng, kể cả khi số HP làm tròn chưa đổi. Một mục tiêu trúng nhiều vùng chỉ chịu đòn trực tiếp theo vùng mạnh nhất.
 

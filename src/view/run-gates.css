@@ -24,7 +24,7 @@
 }
 
 .run-gates-panel.journey-panel {
-  width: min(760px, calc(100% - 20px));
+  width: min(900px, calc(100% - 20px));
 }
 
 .run-gates-panel h2 {
@@ -50,6 +50,15 @@
   --gate-icon: polygon(34% 0, 66% 0, 66% 34%, 100% 34%, 100% 66%, 66% 66%, 66% 100%, 34% 100%, 34% 66%, 0 66%, 0 34%, 34% 34%);
 }
 
+.journey-panel .run-gates-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.run-gates [data-reward='mana'] {
+  --gate-ink: #98deff;
+  --gate-edge: #4b94cf;
+  --gate-surface: #142b43;
+  --gate-lit: #1f4669;
+  --gate-icon: polygon(50% 0, 87% 56%, 87% 77%, 70% 96%, 50% 100%, 30% 96%, 13% 77%, 13% 56%);
+}
+.run-gates [data-reward='hammer'],
 .run-gates [data-reward='thunder'] {
   --gate-ink: #ffd38e;
   --gate-edge: #b28053;
@@ -58,6 +67,9 @@
   --gate-icon: polygon(43% 0, 100% 0, 64% 37%, 98% 37%, 15% 100%, 35% 57%, 0 57%);
 }
 
+.run-gates [data-reward='hammer'] {
+  --gate-icon: polygon(0 0, 100% 0, 100% 40%, 60% 40%, 60% 100%, 40% 100%, 40% 40%, 0 40%);
+}
 .run-gates-card {
   display: grid;
   grid-template-columns: 25px minmax(0, 1fr) auto;

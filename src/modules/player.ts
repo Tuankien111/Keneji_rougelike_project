@@ -27,6 +27,8 @@ export interface PlayerEntity extends GameEntity {
   readonly damageTakenMultiplier: 0 | 0.3 | 1;
   readonly hammerState: 'held' | HammerPhase;
   energy: number;
+  maxEnergy: number;
+  nextThrowTick: number;
   hammerBonus: number;
   energyRoomId: string;
   specialFlight: SpecialFlight | null;
@@ -68,7 +70,8 @@ export function enterPlayerRoom(state: GameState, roomId: string) {
   const player = getPlayer(state);
   if (!player || player.energyRoomId === roomId) return;
   player.energyRoomId = roomId;
-  player.energy = specialConfig.maxEnergy;
+  player.energy = player.maxEnergy;
+  player.nextThrowTick = 0;
 }
 
 export function upgradePlayerDash(
@@ -95,6 +98,8 @@ function createPlayer(state: GameState): PlayerEntity {
     primaryPressedTick: null,
     primaryHeld: false,
     energy: specialConfig.maxEnergy,
+    maxEnergy: specialConfig.maxEnergy,
+    nextThrowTick: 0,
     hammerBonus: 0,
     energyRoomId: 'training',
     specialFlight: null,

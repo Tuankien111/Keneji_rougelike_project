@@ -3,6 +3,8 @@ export const simulationConfig = {
   maxFrameSeconds: 0.1,
 };
 
+export const wardenRing = { inner: 2.4, outer: 5.6 };
+
 // Metres on XZ. Ground and the entity origin are at Y = 0.
 export const arenaConfig = {
   halfWidth: 13,

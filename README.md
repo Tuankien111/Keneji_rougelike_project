@@ -16,7 +16,7 @@ Chọn **Hành trình 2B** hoặc mở `?encounter=run2b` để chơi bốn phò
 
 2B.05 · Hộ Vệ Khe Nứt (480 HP) đi cùng một hộ vệ nhỏ ở phòng năm. Ngắt dấu cam hoặc rời vùng. Cú dậm đỏ miễn choáng, gây 24 sát thương nặng. Khi giáp sáng xanh, phản công để gây 150% sát thương.
 
-2B.06 · Chọn `1` để tăng HP hoặc `2` để lần lượt mở Dash thứ ba, Búa sấm I, Chớp nhoáng và Búa sấm II. Mỗi cổng báo trước đội hình. Trộn hai nhánh tùy ý. Mỗi lượt mới xóa mọi thưởng.
+2B.06 · Chọn `1` để tăng HP, `2` để mở Dash thứ ba hoặc `3` để cộng 35 năng lượng tối đa. Khi đủ ba Dash, cổng `2` chuyển hẳn sang Búa sấm I–III. Mỗi cổng báo trước đội hình. Mỗi lượt mới xóa mọi thưởng.
 
 2B.07 · Trạm tiếp tế tự hồi 30% HP tối đa (làm tròn đến đơn vị gần nhất) sau khi hạ đội tinh anh. Kiểm tra máu, năng lượng và thưởng trước khi đi tiếp.
 
@@ -24,11 +24,17 @@ Chọn **Hành trình 2B** hoặc mở `?encounter=run2b` để chơi bốn phò
 
 2B.09 · Keneji có mũ giáp cánh bạc và khăn đỏ, Mjölnir có ấn sáng hai mặt. Quái húc khép ngà, quái bắn xòe cánh khi ngắm, Liềm Tốc trụ chân và Hộ Vệ ngả người trước đòn đánh.
 
-2B.10 · Từ trạm tiếp tế đi tới Giao lộ Khe Nứt để đấu Varkha hai pha. Giữ HP và nâng cấp, hồi Dash và 70 năng lượng. Hạ Varkha để thắng toàn khu.
+2B.10 · Từ trạm tiếp tế đi tới Giao lộ Khe Nứt để đấu Varkha hai pha. Giữ HP và nâng cấp, hồi đầy Dash và năng lượng. Hạ Varkha để thắng toàn khu.
 
 2B.11 · Đồng hồ chỉ tính thời gian chiến đấu. Trạm và bảng kết quả ghi số phòng đã dọn, số quái hạ được và tổng thời gian, kể cả phần đã đấu khi thua.
 
 2B.12 · [Ảnh và kết quả kiểm thử toàn khu](docs/kiem-tra-2b/README.md). Có thể thắng, thua và chơi lại từ đầu. Cấp nâng chỉ tồn tại trong lượt.
+
+### [Điều chỉnh sau chơi thử Phase 2](https://github.com/Tuankien111/Keneji_rougelike_project/issues/25)
+
+- Có [ba lựa chọn cổng trong 2B](docs/kiem-tra-2b/ba-cong.png). Năng lượng tối đa tăng từ 70 lên tới 210. 2A giữ hai cổng.
+- Mọi chế độ đều hiện con trỏ chữ thập khi ngắm. Sau khi Mjölnir về tay, chờ 1 giây để ném tiếp. Vẫn có thể đánh gần hoặc lao theo búa trong lúc chờ.
+- Hộ Vệ chọn dậm, vành gai hoặc đánh dấu theo khoảng cách. Khi còn nửa máu, đòn đánh dấu có lần thứ hai. Varkha có hiệu ứng đất bụi khi húc, tia nứt, sóng va đập và mảnh vỡ giáp ở cả hai chế độ. Sát thương của Varkha giữ nguyên.
 
 ## Bàn giao Phase 1.5
 

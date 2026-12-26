@@ -131,6 +131,7 @@ export function createArena(startWave = 0) {
     player.electrifiedUntil = 0;
     player.slowUntil = 0;
     const { dash } = player;
+    player.nextThrowTick = 0;
     dash.endTick = null;
     dash.lastStartTick = -Infinity;
     dash.blocked = false;

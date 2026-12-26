@@ -107,7 +107,7 @@ button:focus-visible, input:focus-visible, canvas:focus-visible {
 }
 .viewport canvas { display: block; width: 100%; height: 100%; }
 .viewport canvas:focus-visible { outline-offset: -3px; }
-.viewport[data-aiming] canvas { cursor: none; }
+.viewport[data-aiming] canvas { cursor: crosshair; }
 
 .stage > .combat-hud {
   display: grid;

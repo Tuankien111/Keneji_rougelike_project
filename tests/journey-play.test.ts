@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { getCombatHealth } from '../src/game/combat';
 import type { GroundPoint } from '../src/game/contracts';
-import { createRun } from '../src/game/run';
+import { createRun, secondGate } from '../src/game/run';
 import { createSimulation } from '../src/game/simulation';
 import type { ChargerEntity } from '../src/modules/charger';
 import { getPlayer } from '../src/modules/player';
@@ -27,6 +27,7 @@ function play(route: number, mask: number) {
       fightVarkha(sim, fighting);
       bossSeconds = sim.state.timeSeconds;
     } else {
+      let chargingAt: number | null = null;
       while (sim.state.tick < 4800 && fighting()) {
         const enemies = [...sim.state.entities.values()]
           .filter(e => e !== player && (getCombatHealth(e)?.hp ?? 0) > 0)
@@ -47,7 +48,15 @@ function play(route: number, mask: number) {
           const direction = danger ? { x: z, z: -x } : d > 1.3 ? { x, z } : { x: 0, z: 0 };
           sim.dispatch({ type: 'move', direction });
           if (danger) sim.dispatch({ type: 'dash' });
-          if (player.hammerState === 'grounded' || (player.hammerState === 'held' && d > 2.1 && d < 8)) {
+          if (chargingAt !== null) {
+            if (sim.state.tick - chargingAt >= 15) {
+              sim.dispatch({ type: 'primary', phase: 'released', aim, gesture: 'hold' });
+              chargingAt = null;
+            }
+          } else if (!danger && player.hammerState === 'held' && d > 3 && d < 8 && player.energy >= 35 && !player.melee) {
+            sim.dispatch({ type: 'primary', phase: 'pressed', aim });
+            chargingAt = sim.state.tick;
+          } else if (player.hammerState === 'grounded' || (player.hammerState === 'held' && sim.state.tick >= player.nextThrowTick && d > 2.1 && d < 8)) {
             sim.dispatch({ type: 'secondary', aim });
           } else if (d <= 2.1) {
             sim.dispatch({ type: 'primary', phase: 'pressed', aim });
@@ -61,7 +70,7 @@ function play(route: number, mask: number) {
     assert.ok(result !== 'fighting', `Lộ trình ${route}, cổng ${mask} kẹt ở phòng ${room}`);
     assert.ok(run.finish(result, getCombatHealth(player)!.hp, combat.stats()));
     if (result === 'defeat') break;
-    if (room < 5) assert.ok(run.choose(mask & (1 << (room - 1)) ? 'thunder' : 'vitality', run.status().choiceId));
+    if (room < 5) assert.ok(run.choose(mask & (1 << (room - 1)) ? secondGate(run.status()) : 'vitality', run.status().choiceId));
     if (room === 5) {
       sim.reset();
       assert.equal(combat.remaining(), 0);

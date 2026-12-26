@@ -5,6 +5,7 @@ import {
 import type { BufferGeometry, Material } from 'three';
 import { getCombatHealth } from '../game/combat';
 import type { GameEntity } from '../game/contracts';
+import { wardenRing } from '../game/config';
 import type { RiftEnemy } from '../modules/rift-enemy';
 import type { EntityView } from './entities';
 import { combatMotion } from './impact';
@@ -80,7 +81,15 @@ export function createRiftView(entity: Readonly<GameEntity>): EntityView {
   const ink = new MeshBasicMaterial({ color: spore ? 0xbb43ff : 0xff8835, transparent: true, opacity: 0.25, depthWrite: false, side: DoubleSide });
   const line = new MeshBasicMaterial({ color: spore ? 0xfabaff : 0xffcd67, side: DoubleSide });
   const ring = new RingGeometry(0.94, 1, 48);
-  part(warning, new CircleGeometry(1, 48), ink, 0, 0.038, 0).rotation.x = -Math.PI / 2;
+  const disk = part(warning, new CircleGeometry(1, 48), ink, 0, 0.038, 0);
+  disk.rotation.x = -Math.PI / 2;
+  const band = new Group();
+  warning.add(band);
+  if (elite) {
+    const inner = wardenRing.inner / wardenRing.outer;
+    part(band, new RingGeometry(inner, 1, 48), ink, 0, 0.038, 0).rotation.x = -Math.PI / 2;
+    part(band, new RingGeometry(inner, inner + 0.025, 48), line, 0, 0.05, 0).rotation.x = -Math.PI / 2;
+  }
   part(warning, ring, line, 0, 0.05, 0).rotation.x = -Math.PI / 2;
   const countdown = part(warning, ring, line, 0, 0.055, 0);
   countdown.rotation.x = -Math.PI / 2;
@@ -128,7 +137,11 @@ export function createRiftView(entity: Readonly<GameEntity>): EntityView {
       if (strike) {
         warning.position.set(strike.center.x - position.x, 0, strike.center.z - position.z);
         warning.scale.setScalar(strike.radius);
-        countdown.scale.setScalar(Math.max(0, (enemy.until - now) / strike.windup));
+        disk.visible = !strike.innerRadius;
+        band.visible = !!strike.innerRadius;
+        const inner = (strike.innerRadius ?? 0) / strike.radius;
+        const remaining = Math.max(0, (enemy.until - now) / strike.windup);
+        countdown.scale.setScalar(inner + (1 - inner) * remaining);
       }
     },
     dispose() {

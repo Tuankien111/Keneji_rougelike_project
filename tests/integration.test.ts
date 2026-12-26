@@ -146,6 +146,32 @@ for (const { phase, finalIndex, expiresAtTick } of [
   });
 }
 
+test('Hiệu ứng Varkha bám theo đòn thật, không lặp khi vẽ lại và được xóa khi tái đấu', () => {
+  const { sim, impacts, visible, enemy } = bossFixture();
+  const player = getPlayer(sim.state)!;
+  const seen = new Set<string>();
+  for (let i = 0; i < 720; i++) {
+    getCombatHealth(player)!.hp = 100;
+    sim.step();
+    impacts.update(sim.state);
+    const first = visible();
+    impacts.update(sim.state);
+    assert.deepEqual(visible(), first);
+    for (const name of first) seen.add(name);
+  }
+  for (const name of ['rush', 'rupture', 'quake']) assert.ok(seen.has(name), name);
+  sim.dispatch({ type: 'attack', attack: {
+    id: 'break', sourceId: player.id, area: { shape: 'circle', center: enemy().position, radius: 2 },
+    damage: 1500, impact: 'heavy',
+  } });
+  sim.step();
+  impacts.update(sim.state);
+  assert.ok(visible().includes('shatter'));
+  sim.reset();
+  impacts.update(sim.state);
+  assert.deepEqual(visible(), []);
+});
+
 test('Varkha trúng đòn thường có hiệu ứng va chạm trên thân', () => {
   const { sim, enemy, impacts, visible } = bossFixture();
   const player = getPlayer(sim.state)!;

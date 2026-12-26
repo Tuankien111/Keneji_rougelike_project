@@ -294,6 +294,28 @@ test('Bãi nhận nhiều đích độc lập, làm chậm đến lần rời đ
     [[left.id, 0, 0.35], [near.id, 0, 0.35], [late.id, 0, 0.35]]);
 });
 
+test('Ném búa chờ đúng 60 bước từ lúc về tay, không tính thời gian tạm dừng', () => {
+  const game = training();
+  game.at(1, secondary({ x: 6, z: 0 }));
+  game.until(() => game.hammer()?.phase === 'grounded', 30);
+  game.at(game.state.tick + 1, secondary(null));
+  game.until(() => !game.hammer(), 30);
+  const caught = game.state.tick;
+  assert.equal(game.player().nextThrowTick, caught + 60);
+  game.simulation.setPaused(true);
+  for (let i = 0; i < 60; i++) game.simulation.step();
+  game.simulation.setPaused(false);
+  assert.equal(game.state.tick, caught);
+  for (let tick = 1; tick < 60; tick++) {
+    game.at(caught + tick, secondary(right));
+    assert.equal(game.hammer(), undefined);
+  }
+  game.at(caught + 60, secondary(right));
+  assert.ok(game.hammer());
+  game.simulation.reset();
+  assert.equal(game.player().nextThrowTick, 0);
+});
+
 test('Mỗi chiều bay chỉ tính một lần trên Húc Giáp, lần lượt trừ 28 và 14 HP', () => {
   // Giữ vị trí thật lúc xuất hiện để cả sáu đường bay trúng cùng một mục tiêu.
   const receiver = required(chargerEncounter.simulation);
@@ -303,7 +325,7 @@ test('Mỗi chiều bay chỉ tính một lần trên Húc Giáp, lần lượt 
   const aim = { x: 0, z: -8 };
   assert.equal(health(charger), 120);
   for (const [outboundHp, returnHp] of [[92, 78], [50, 36], [8, 0]]) {
-    game.at(game.state.tick + 1, secondary(aim));
+    game.at(Math.max(game.player().nextThrowTick, game.state.tick + 1), secondary(aim));
     game.until(() => game.hammer()?.phase === 'grounded', 35);
     game.stepTo(game.state.tick + 1);
     assert.equal(health(charger), outboundHp);
@@ -442,18 +464,18 @@ test('Võ đài mang HP và năng lượng qua đợt, chơi lại theo mốc đ
   game.holdAt(1, { x: 2, z: 0 });
   game.stepTo(54);
   const charger = arena.status().enemies[0];
-  for (let tick = 55; tick <= 250 && arena.status().phase === 'fighting'; tick++) {
+  for (let tick = 55; tick <= 480 && arena.status().phase === 'fighting'; tick++) {
     const hammer = game.hammer();
     if (tick % 2 === 0 && (!hammer || hammer.phase === 'grounded')) {
       game.simulation.dispatch(secondary(charger.position));
     }
     game.simulation.step();
   }
-  assert.deepEqual(progress(), [1, 'cleared', 100, 70, 80, 35]);
+  assert.deepEqual(progress(), [1, 'cleared', 100, 70, 60, 35]);
   const oldField = required(game.field());
   pause();
   arena.advance();
-  assert.deepEqual(progress(), [2, 'intro', 80, 35, 80, 35]);
+  assert.deepEqual(progress(), [2, 'intro', 60, 35, 60, 35]);
   const shooter = arena.status().enemies[0];
   assert.equal(health(shooter), 60);
   assert.ok(!game.state.entities.has(charger.id) && !game.state.entities.has(oldField.id));
@@ -466,11 +488,11 @@ test('Võ đài mang HP và năng lượng qua đợt, chơi lại theo mốc đ
   game.stepTo(game.state.tick + 10);
   game.at(game.state.tick + 1, secondary({ x: 3, z: 0 }));
   game.until(() => !!game.field(), 10);
-  game.until(() => health(player) < 80, 145);
+  game.until(() => health(player) < 60, 145);
   assert.ok(game.field());
   pause();
   arena.replay();
-  assert.deepEqual(progress(), [2, 'intro', 80, 35, 80, 35]);
+  assert.deepEqual(progress(), [2, 'intro', 60, 35, 60, 35]);
   assert.equal(game.field(), undefined);
   assert.equal(player.hammerState, 'held');
   assert.notEqual(arena.status().enemies[0], shooter);
