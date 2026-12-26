@@ -1,3 +1,4 @@
+import { directDamage } from '../game/elements';
 import { simulationConfig } from '../game/config';
 import type { EntityId, GameContext, GameEntity, HitArea } from '../game/contracts';
 import { attackOverlaps, getCombatHealth } from '../game/combat';
@@ -104,7 +105,7 @@ export function createSpecialModule(): ArenaModule {
           const id = `${flight.id}-impact-${target.id}`;
           awaitingHit.set(id, target);
           const core = zone === 'core';
-          hitTarget(context, id, player.id, target, specialConfig.damage * (core ? 1 : 0.5), core);
+          hitTarget(context, id, player.id, target, directDamage(player.hero, specialConfig.damage) * (core ? 1 : 0.5), core);
         }
 
         const landing: SpecialLanding = {

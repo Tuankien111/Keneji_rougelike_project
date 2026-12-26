@@ -27,7 +27,7 @@ export function mountPlayerInput(input: ArenaInput) {
       refreshMovement();
     } else if (event.code === 'Space') {
       // Let Space keep its native behavior when a control has keyboard focus.
-      if (event.target instanceof HTMLElement && event.target.closest('button, input, a')) return;
+      if (event.target instanceof HTMLElement && event.target.closest('button, input, a, summary')) return;
       event.preventDefault();
       if (!event.repeat) dispatch({ type: 'dash' });
     }

@@ -1,6 +1,6 @@
 # Hướng dẫn chơi Keneji
 
-**Hành trình 2A và 2B chỉ giữ tiến độ trong lượt.** Tải lại trang hoặc đóng game sẽ kết thúc lượt hiện tại. [Kế hoạch Phase 3](PHASE-03.md) sẽ thêm bước chọn hệ trước phòng đầu. Hướng dẫn dưới đây mô tả bản đang chơi.
+**Demo 3A thay thế Hành trình 2B.** Đường dẫn cũ vẫn mở được demo. Tải lại trang hoặc đóng game sẽ kết thúc lượt hiện tại.
 
 Hướng dẫn này dành cho bản chơi trên máy tính. Xem [README](README.md) để biết cách mở game và tiến độ của từng phần.
 
@@ -12,17 +12,26 @@ Hướng dẫn này dành cho bản chơi trên máy tính. Xem [README](README.
 | Võ đài 1B, ba đợt | `http://localhost:5173/?encounter=arena` |
 | Varkha, Mẫu Chúa Khe Nứt | `http://localhost:5173/?encounter=boss` |
 | Hành trình 2A | `http://localhost:5173/?encounter=run` |
-| Hành trình 2B | `http://localhost:5173/?encounter=run2b` |
+| Demo 3A | `http://localhost:5173/?encounter=run3a` |
 
-## Hành trình 2B · Qua bốn cổng tới Varkha
+## Demo 3A · Từ đồng hồ đến Varkha
 
-Chọn **Hành trình 2B** trong bảng Chế độ. Dọn Trạm tiền tiêu, Khu phong tỏa, Ga đổ nát và Đường vành đai rồi hạ cả đội tinh anh ở Chốt Khe Nứt. Từ đó đi qua trạm tiếp tế để đến phòng 6 và đánh Varkha. Hai sân giữa có thể đổi thứ tự. Ở bốn phòng đầu, sau khi dọn quái và chờ hết đạn, đọc đội hình trên từng thẻ trước khi bấm số, nhấp thẻ hoặc nhấp lòng cổng.
+1. Rê chuột lên một phần đồng hồ để xem chỉ số. Chọn **Gió** hoặc **Điện**, chờ Keneji biến thân rồi bấm **Bắt đầu phòng 1**. Băng và Lửa chưa có bộ chiêu, bấm vào sẽ được nhắc chọn hệ khác.
+2. Di chuyển bằng `WASD`, ngắm bằng chuột, lướt bằng `Space`, tạm dừng bằng `Esc`. Nhấn `R` để bỏ lượt và về đồng hồ.
+3. Sau mỗi phòng thường và tinh anh, nhấn `1` / `2` hoặc bấm vào thẻ hay cổng để nhận một nâng cấp. Hai cổng cùng dẫn đến một nơi. Có năm lần chọn trước khi gặp Varkha. Nâng cấp cuối áp dụng trước khi trạm hồi HP.
 
-- **1 · Sinh lực** cộng 25 HP hiện tại và tối đa mỗi lần. Chọn bốn lần có thể đạt 200 HP.
-- **2 · Bước sấm** cho Dash thứ ba. Cổng lướt sau đó biến thành cổng **Búa sấm** với biểu tượng búa. Các cấp I, II, III lần lượt nâng sát thương ném/thu lên 32/16, 34/17 và 36/18. Từ cấp II, khoảng chờ giữa hai Dash rút xuống 0,35 giây. Một lượt Dash vẫn hồi sau 1,5 giây.
-- **3 · Mana** cộng 35 năng lượng tối đa, đủ thêm một cú lao theo búa mỗi phòng. Chọn bốn lần nâng mức đầy từ 70 lên 210.
+| Hệ | Chạm trái | Giữ trái | Chuột phải |
+| --- | --- | --- | --- |
+| Gió | Bắn một lông xuyên quái tới vật cản hoặc biên sân | Bắn quạt khi thả. Từ một lông, thêm một mỗi 0,25 giây. Sau 2 giây tự bắn toàn bộ lông sẵn sàng. | Thu tất cả lông về. Mỗi lông gây 50% sát thương trước chí mạng của lượt đi. |
+| Điện | Combo ba đòn hoặc đập ngay sau Dash | Thả để lao theo búa, tốn 35 trong 75 Mana ban đầu | Ném và thu búa. Chờ 1 giây sau khi thu mới ném tiếp. |
 
-Có thể xen kẽ cả ba cổng. HP mang sang phòng sau, búa về tay, Dash và năng lượng được nạp đầy theo mức mới. Nhấn `Esc` trong trận để tạm dừng hoặc tiếp tục. Nhấn `R` hoặc tải lại để xóa mọi thưởng và bắt đầu lượt mới.
+Gió không dùng Mana. Hết lông thì bấm phải để thu. Sang phòng mới có đủ tám lông. Chỉ chạm nhanh chuột trái mới được xét chí mạng và hưởng tốc độ đánh.
+
+### Cách thử nhanh năm lần nhận thưởng
+
+- Bấm **Bảng test** để ẩn hoặc hiện. Kéo thanh trước hoặc trong trận để chỉnh HP tối đa, Mana tối đa (Điện), DMG, CR, CD, SPD và A.SPD. Chỉnh HP và Mana tối đa sẽ thay đổi lượng hiện tại theo chênh lệch. Các giá trị theo bạn sang phòng sau, nâng cấp cộng tiếp trên giá trị đã chỉnh.
+- Bấm **Dọn quái** khi đang chiến đấu. Mỗi địch nhận một đòn 9.999 sát thương, kể cả tinh anh và boss. Đạn còn trên sân được dọn để bạn chọn thưởng ngay. Bấm **Bắt đầu phòng** sau khi chọn cổng.
+- Thử đặt CR ở 75% và A.SPD ở 2,5. Hai nâng cấp này sẽ bị loại khỏi lần rút tiếp theo. Gió cũng không gặp cổng Mana. Đặt lại bằng `R` rồi chọn hệ mới để đối chiếu chỉ số gốc.
 
 | Đối thủ mới | Cách đối phó |
 | --- | --- |
@@ -35,7 +44,7 @@ Có thể xen kẽ cả ba cổng. HP mang sang phòng sau, búa về tay, Dash 
 
 **Trạm tiếp tế** tự hồi một lần 30% HP tối đa, làm tròn tới đơn vị gần nhất và giới hạn ở mức đầy. Nếu có 126/200 HP, bạn sẽ rời trạm với 186/200 HP. Kiểm tra thưởng rồi chọn **Đến Giao lộ Khe Nứt** và **Bắt đầu trận Varkha**.
 
-**Kết quả** ghi thời gian chiến đấu, số quái hạ và phòng đã dọn. Thời gian chọn cổng, ở trạm hoặc tạm dừng được loại khỏi đồng hồ. Thắng khi hạ Varkha và còn HP. Gục ở bất cứ đâu đều kết thúc lượt. Chọn **Chơi lại từ đầu** hoặc nhấn `R` để về Trạm tiền tiêu. Có thể tập riêng trận cuối ở `?encounter=boss`.
+**Kết quả** ghi thời gian chiến đấu, số quái hạ và phòng đã dọn. Thời gian chọn cổng, ở trạm hoặc tạm dừng được loại khỏi đồng hồ. Thắng khi hạ Varkha và còn HP. Gục ở bất cứ đâu đều kết thúc lượt. Chọn **Chơi lại từ đầu** hoặc nhấn `R` để về đồng hồ. Có thể tập riêng trận cuối ở `?encounter=boss`.
 
 ## Hành trình 2A · Qua hai phòng
 
@@ -133,7 +142,7 @@ Rào và tường cản cả đi bộ lẫn Dash. Có thể đi vòng hai bên. 
 
 **Lao theo búa.** Khi cầm búa, giữ chuột trái để xoay búa, rê chuột chọn hướng rồi thả trên mặt sân. Đường ngắm vàng và hai vòng đáp cho biết điểm tới, tối đa 8 m. Cú lao dừng tại vòng đáp, trước rào, tường hoặc trụ đầu tiên trên đường. Vòng cập nhật khi bạn đi chậm trong lúc xoay. Nhấn `Space` để hủy miễn phí. Đòn nặng có thể ngắt lúc xoay, nhưng khi đã lao, bạn vẫn tới điểm đáp và giảm 70% sát thương nhận vào. Đích tập không đánh trả, hãy mở trận Húc Giáp để thử phần này.
 
-**Năng lượng.** Thanh dưới chữ Mjölnir ban đầu hiển thị 70/70. Cổng Mana trong 2B nâng mức tối đa. Mỗi cú lao trừ 35, nên bạn lao được hai lần rồi về 0. Khi thiếu năng lượng hoặc đã áp sát vật cản theo hướng ngắm, vòng đáp ẩn và thả chuột không mất điểm. HUD Mjölnir nói rõ lý do: thiếu năng lượng, chưa có điểm ngắm trên sân hoặc vật cản chặn đường lao. Hủy bằng `Space` hoặc bị ngắt trước khi lao cũng không mất điểm. Đánh thường, Dash, Dash Strike, ném và thu vẫn dùng được khi hết năng lượng. Năng lượng không tự hồi trong phòng, hồi đầy khi sang phòng mới. Cả ba đợt quái của 1B là một phòng. Trên sân tập, nhấn `R` để nạp lại.
+**Năng lượng.** Sân tập có 70/70 năng lượng. Điện trong Demo 3A có 75/75 và mỗi cổng Mana tăng mức tối đa thêm 35. Mỗi cú lao trừ 35. Khi thiếu năng lượng hoặc đã áp sát vật cản theo hướng ngắm, vòng đáp ẩn và thả chuột không mất điểm. HUD Mjölnir nói rõ lý do: thiếu năng lượng, chưa có điểm ngắm trên sân hoặc vật cản chặn đường lao. Hủy bằng `Space` hoặc bị ngắt trước khi lao cũng không mất điểm. Đánh thường, Dash, Dash Strike, ném và thu vẫn dùng được khi hết năng lượng. Năng lượng không tự hồi trong phòng, hồi đầy khi sang phòng mới. Cả ba đợt quái của 1B là một phòng. Trên sân tập, nhấn `R` để nạp lại.
 
 Ngắm sao cho quái nằm giữa đường lao hoặc giữa vùng đáp để gây đủ sát thương và choáng 1 giây. Rìa hai bên và vành ngoài chỉ gây nửa sát thương. Tia điện tỏa ra từ điểm đáp, và mục tiêu trúng hiện tia xanh cùng viền nhiễm điện quanh chân. Mỗi nhịp trừ máu trong 2 giây sau đó có một tia xanh riêng, kể cả khi số HP làm tròn chưa đổi. Một mục tiêu trúng nhiều vùng chỉ chịu đòn trực tiếp theo vùng mạnh nhất.
 
@@ -183,7 +192,7 @@ Muốn so sánh một đợt cụ thể, mở `?encounter=arena&wave=2` hoặc `
 
 ## Giới hạn bản thử
 
-- Chưa có âm thanh và màn chọn hệ.
+- Chưa có âm thanh. Băng và Lửa đang chờ bộ chiêu.
 - Tải lại trang sẽ mở trận từ đầu. Các nâng cấp mất khi kết thúc lượt.
 - Lượt bay về của Mjölnir và bãi điện không bị vật cản chặn. Bãi điện sát một bức tường có thể chạm quái ở phía bên kia.
 - Thông số quái, sát thương và nhịp đợt vẫn là bản thử. [Số đo và giới hạn kiểm chứng](docs/kiem-tra-28/README.md)

@@ -94,7 +94,8 @@ export function createCombatHud(hud: HTMLElement) {
       if (hurtReadout.value !== damage) hurtReadout.value = damage;
       hpPanel.toggleAttribute('data-hurt', !!hurt);
       const warning = getWarning(state, extraWarning);
-      const text = warning?.text ?? 'Chưa có đòn báo trước';
+      const label = warning?.text ?? 'Chưa có đòn báo trước';
+      const text = player.wing ? label.replace('Có thể ngắt', 'Né ngay') : label;
       if (warningReadout.value !== text) warningReadout.value = text;
       const phase = warning?.phase ?? '';
       if (warningReadout.dataset.phase !== phase) warningReadout.dataset.phase = phase;

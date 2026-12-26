@@ -1,7 +1,7 @@
 import type { Attack, EntityId, GameContext, GameEntity, GameEvent, GroundPoint, HitArea } from './contracts';
 
 export interface CombatHealth {
-  readonly maxHp: number;
+  maxHp: number;
   hp: number;
 }
 

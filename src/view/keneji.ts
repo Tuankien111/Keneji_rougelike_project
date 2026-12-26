@@ -200,7 +200,7 @@ export function createKeneji() {
     setHurt(fade: number) {
       armor.emissiveIntensity = fade * 0.78;
     },
-    pose(head: Vector3, yaw: number, lean: number, drop: number, stride: number, hasHammer: boolean) {
+    pose(head: Vector3, yaw: number, lean: number, drop: number, stride: number, hasHammer: boolean, watch = 0) {
       torso.position.set(0, 0.68 - drop, drop * 1.2);
       torso.rotation.set(lean, yaw, 0, 'YXZ');
       scarf.rotation.x = 0.42 + drop * 0.9 + Math.abs(stride) * 0.38;
@@ -223,6 +223,7 @@ export function createKeneji() {
         } else {
           hand.set(side * 0.36, 0.21, 0.2 + side * stride * 0.16).applyQuaternion(torso.quaternion).add(torso.position);
         }
+        if (watch && side > 0) hand.lerp(limb.set(0.02, 1.19, 0.55), watch);
         elbow.copy(shoulder).lerp(hand, 0.52).add(limb.set(side * 0.13, -0.11, -0.13));
         joint.position.copy(elbow);
         placeLimb(sleeve, shoulder, elbow);

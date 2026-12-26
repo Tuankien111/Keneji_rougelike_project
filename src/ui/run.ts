@@ -1,3 +1,4 @@
+import { forms, upgrades } from '../game/elements';
 import { specialConfig } from '../game/special';
 import { simulationConfig } from '../game/config';
 import { playerMaxHp } from '../game/combat';
@@ -20,7 +21,9 @@ function runRoomTitle({ room, route }: RunSnapshot) {
   return `Phòng ${room}/${route === undefined ? 2 : 6} · ${roomName(room, route)}`;
 }
 
-function describeReward({ reward, route, thunderRank = 0, maxHp, maxEnergy = specialConfig.maxEnergy }: RunSnapshot) {
+function describeReward({ hero, collected, reward, route, thunderRank = 0, maxHp, maxEnergy = specialConfig.maxEnergy }: RunSnapshot) {
+  if (hero) return forms[hero.form].name + ' · ' + (collected?.length
+    ? upgrades[collected[collected.length - 1]][1] + ' (' + collected.length + '/5)' : forms[hero.form].weapon);
   if (!reward) return 'Chưa chọn';
   if (route === undefined && (reward === 'vitality' || reward === 'thunder')) return `${rewards[reward].name} · ${rewards[reward].effect}`;
   const effects = [];
@@ -54,7 +57,7 @@ export function runOverlay(snapshot: RunSnapshot) {
     const healed = snapshot.recoveredHp ? `Hồi ${Math.round(snapshot.recoveredHp * 10) / 10} HP` : 'Máu đã đầy';
     return {
       title: 'Trạm tiếp tế',
-      detail: `${healed} · ${Math.ceil(hp)}/${maxHp} HP · ${energy}/${energy} năng lượng\nThưởng · ${describeReward(snapshot)}`,
+      detail: `${healed} · ${Math.ceil(hp)}/${maxHp} HP · ${snapshot.hero?.form === 'wind' ? '8/8 lông vũ' : energy + '/' + energy + ' năng lượng'}\nThưởng · ${describeReward(snapshot)}`,
       primary: 'Đến Giao lộ Khe Nứt',
     };
   }
@@ -65,12 +68,13 @@ export function runOverlay(snapshot: RunSnapshot) {
         detail: 'Varkha · Né ngang vệt húc đỏ, rời vòng nứt và Dash qua sóng chấn động. Đánh vào lõi xanh. Dưới 50% HP, cú húc có thêm vụ nổ trễ.',
         primary: 'Bắt đầu trận Varkha',
       };
+      const air = snapshot.hero?.form === 'wind';
       const tip = [
         'Dụ Húc Giáp đâm tường rồi áp sát Gai Nhãn.',
         'Né ngang khi vệt ngắm chuyển đỏ.',
-        'Liềm Tốc chém trong vòng cam. Dash Strike ngắt được đòn.',
+        air ? 'Thu lông xuyên qua Liềm Tốc khi nó áp sát.' : 'Liềm Tốc chém trong vòng cam. Dash Strike ngắt được đòn.',
         'Rời vòng tím của Bào Tử trước khi nó phát nổ.',
-        'Ngắt dấu cam, né dậm đỏ. Khi hiện vành gai, vào tâm hoặc ra ngoài. Coi chừng dấu kép khi Hộ Vệ còn nửa máu.',
+        air ? 'Né dấu cam và dậm đỏ. Khi hiện vành gai, vào tâm hoặc ra ngoài. Coi chừng dấu kép khi Hộ Vệ còn nửa máu.' : 'Ngắt dấu cam, né dậm đỏ. Khi hiện vành gai, vào tâm hoặc ra ngoài. Coi chừng dấu kép khi Hộ Vệ còn nửa máu.',
       ][room - 1];
       return {
         title: runRoomTitle(snapshot),
@@ -87,7 +91,7 @@ export function runOverlay(snapshot: RunSnapshot) {
   if (route !== undefined) {
     const result = phase === 'victory' ? 'Đã hạ Varkha' : 'Dừng ở ' + roomName(room, route);
     return {
-      title: phase === 'victory' ? 'Hoàn thành Hành trình 2B' : 'Keneji đã gục',
+      title: phase === 'victory' ? (snapshot.hero ? 'Hoàn thành Demo 3A' : 'Hoàn thành Hành trình 2B') : 'Keneji đã gục',
       detail: `${result} · ${Math.ceil(hp)}/${maxHp} HP\nThưởng · ${describeReward(snapshot)}`,
       primary: 'Chơi lại từ đầu',
     };
@@ -100,12 +104,12 @@ export function runOverlay(snapshot: RunSnapshot) {
 }
 
 export function mountRunHud(stage: HTMLElement, journey = false) {
-  const name = journey ? 'Hành trình 2B' : 'Hành trình 2A';
+  const name = journey ? 'Demo 3A' : 'Hành trình 2A';
   document.title = 'Keneji · ' + name;
   document.querySelector<HTMLElement>('#arena-mode')!.textContent = name;
   const tipTitle = document.querySelector<HTMLElement>('#run-tip h3')!;
   const tip = document.querySelector<HTMLElement>('#run-tip p')!;
-  const gateHelp = journey ? 'Chọn cổng bằng chuột hoặc phím <kbd>1</kbd> / <kbd>2</kbd> / <kbd>3</kbd>. Mana tăng 35 mỗi lần. Nhấn <kbd>R</kbd> để chơi lại.' : tip.innerHTML;
+  const gateHelp = journey ? 'Chọn cổng bằng chuột hoặc phím <kbd>1</kbd> / <kbd>2</kbd>. Nhấn <kbd>R</kbd> để chọn lại hệ.' : tip.innerHTML;
   let lastRoom = 0;
   document.querySelector<HTMLElement>('#training-tip')!.hidden = true;
   document.querySelector<HTMLElement>('#run-tip')!.hidden = false;
@@ -132,7 +136,7 @@ export function mountRunHud(stage: HTMLElement, journey = false) {
       if (journey) {
         if (snapshot.room !== lastRoom) {
           lastRoom = snapshot.room;
-          tipTitle.textContent = lastRoom === 6 ? 'Hạ Varkha' : lastRoom === 5 ? 'Mở trạm tiếp tế' : 'Qua bốn cổng';
+          tipTitle.textContent = lastRoom === 6 ? 'Hạ Varkha' : lastRoom === 5 ? 'Mở trạm tiếp tế' : 'Nâng cấp sau mỗi phòng';
           if (lastRoom === 6) tip.textContent = 'Né ngang vệt đỏ, rời vòng tím, Dash qua sóng vàng. Phản công khi lõi mở. Pha 2 có nổ trễ sau cú húc.';
           else if (lastRoom === 5) tip.textContent = 'Hạ cả Hộ Vệ và quái đi cùng. Trạm hồi tối đa 30% máu trước trận Varkha.';
           else tip.innerHTML = gateHelp;

@@ -1,3 +1,5 @@
+import { applyUpgrade, createFloor, newHero, setStat } from './elements';
+import type { Hero, Playable, Stat, Upgrade } from './elements';
 import { specialConfig } from './special';
 import { playerMaxHp } from './combat';
 
@@ -9,6 +11,9 @@ export type RoomStats = Readonly<{ ticks: number; kills: number }>;
 
 export type RunSnapshot = Readonly<{
   room: RunRoom;
+  hero?: Hero;
+  offers?: readonly Upgrade[];
+  collected?: readonly Upgrade[];
   route?: number;
   thunderRank?: number;
   maxEnergy?: number;
@@ -55,16 +60,48 @@ function startRun(choiceId: number, route?: number): RunSnapshot {
   });
 }
 
-export function createRun(mode: '2a' | '2b' = '2a', random = Math.random) {
-  const lastRoom = mode === '2b' ? 6 : 2;
-  const newRoute = () => mode === '2b' ? Math.floor(random() * 8) : undefined;
+export function createRun(mode: '2a' | '2b' | '3a' = '2a', random = Math.random) {
+  const demo = mode === '3a';
+  const lastRoom = mode === '2a' ? 2 : 6;
+  let floor: ReturnType<typeof createFloor> | undefined;
+  const newRoute = () => mode !== '2a' ? Math.floor(random() * 8) : undefined;
   let current = startRun(1, newRoute());
 
   return {
     status(): RunSnapshot {
       return current;
     },
+    transform(form: Playable) {
+      if (!demo || current.hero || current.phase !== 'intro' || (form !== 'wind' && form !== 'storm')) return false;
+      const hero = newHero(form);
+      floor = createFloor(random);
+      current = Object.freeze({ ...current, hero, hp: hero.hp, maxHp: hero.hp, maxEnergy: hero.mana, collected: [] });
+      return true;
+    },
+    edit(key: Stat, value: number, hp: number) {
+      if (!current.hero || !['intro', 'fighting'].includes(current.phase) || !Number.isFinite(hp) || hp <= 0) return;
+      const hero = setStat(current.hero, key, value);
+      const adjusted = Math.min(hero.hp, Math.max(Math.min(1, hp), hp + hero.hp - current.maxHp));
+      current = Object.freeze({ ...current, hero, hp: adjusted, maxHp: hero.hp, maxEnergy: hero.mana });
+      return current;
+    },
+    chooseGate(index: number, choiceId: number) {
+      const { offers, hero, room } = current;
+      if (current.phase !== 'choice' || current.choiceId !== choiceId || !hero || !offers || (index !== 0 && index !== 1)) return false;
+      const key = offers[index];
+      const next = applyUpgrade(hero, key);
+      const hp = current.hp + (next.hp - hero.hp);
+      const rest = room === 5;
+      const recoveredHp = rest ? Math.min(next.hp - hp, Math.round(next.hp * 0.3)) : 0;
+      current = Object.freeze({
+        ...current, hero: next, collected: [...current.collected!, key], offers: undefined,
+        maxHp: next.hp, maxEnergy: next.mana, dashCapacity: next.dash, hp: hp + recoveredHp, recoveredHp,
+        phase: rest ? 'rest' : 'intro', room: rest ? room : nextRoom(room),
+      });
+      return true;
+    },
     begin(): boolean {
+      if (demo && !current.hero) return false;
       if (current.phase !== 'intro') return false;
       current = Object.freeze({ ...current, phase: 'fighting' });
       return true;
@@ -73,7 +110,7 @@ export function createRun(mode: '2a' | '2b' = '2a', random = Math.random) {
       if (current.phase !== 'fighting' || (result !== 'cleared' && result !== 'defeat')) return false;
       if (!Number.isFinite(hp) || hp < 0 || hp > current.maxHp) return false;
 
-      if (mode === '2b') {
+      if (mode !== '2a') {
         if (![stats.ticks, stats.kills].every(value => Number.isSafeInteger(value) && value >= 0)) return false;
         current = Object.freeze({
           ...current,
@@ -90,11 +127,12 @@ export function createRun(mode: '2a' | '2b' = '2a', random = Math.random) {
       const clearedPhase = current.room === lastRoom ? 'victory' : 'choice';
       const phase = cleared ? clearedPhase : 'defeat';
       const choiceId = current.choiceId + (phase === 'choice' && current.room > 1 ? 1 : 0);
-      current = Object.freeze({ ...current, phase, hp, choiceId });
+      const offers = phase === 'choice' && current.hero ? floor!.offer(current.hero, current.room) : undefined;
+      current = Object.freeze({ ...current, phase, hp, choiceId, ...(offers && { offers }) });
       return true;
     },
     choose(reward: RunReward, choiceId: number): boolean {
-      if (current.phase !== 'choice' || choiceId !== current.choiceId) return false;
+      if (demo || current.phase !== 'choice' || choiceId !== current.choiceId) return false;
       if (reward !== 'vitality' && reward !== secondGate(current) && !(mode === '2b' && reward === 'mana')) return false;
 
       const bonus = reward === 'vitality' ? vitalityBonus : 0;
@@ -118,6 +156,7 @@ export function createRun(mode: '2a' | '2b' = '2a', random = Math.random) {
       return true;
     },
     reset(): void {
+      floor = undefined;
       current = startRun(current.choiceId + 1, newRoute());
     },
   };

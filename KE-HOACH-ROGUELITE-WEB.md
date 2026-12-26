@@ -53,7 +53,7 @@ Keneji phải đánh vào hang ổ DomoGon, hạ hắn, đoạt viên đá thờ
 | 1A • Đánh thử | Sân 3D, Keneji, nhóm đích tập, di chuyển, hồi Dash độc lập, combo ba đòn, phân biệt chạm với giữ chuột trái và Dash Strike. | Dash ngắt ngay đòn 1–2, đợi đòn 3 vung xong. Dash Strike đập choáng gần, sát thương bằng đòn 1. Đánh thường sau đó ra đòn 1. |
 | 1B • Chiến đấu | Quái lao thẳng gây đòn nặng, quái bắn đạn nhẹ từ xa, ném và thu búa, bãi điện, lao theo búa và chơi lại nhanh. | Đòn nhẹ không ngắt đánh thường hay vận chiêu. Đòn nặng ngắt vận chiêu. Nếu Keneji đã lao, nhận 30% sát thương và tiếp tục tới đích. Chủ dự án chơi thử 2–3 phút. Astra review mỗi bản tích hợp. |
 | 2 • Một lượt hoàn chỉnh | Một khu, phòng dựng sẵn, cửa có thưởng, 4 loại quái thường, 1 tinh anh và 1 boss có hai giai đoạn. | Có thể thắng, thua, bắt đầu lại. Người chơi biết cách đối phó từng loại quái và có lý do chọn cửa. |
-| 3A • Chọn hệ | Đồng hồ, chỉ số, sát thương và trạng thái mỗi lượt. Dùng Điện để kiểm tra trước. | Điện giữ cách đánh hiện tại, bắt đầu với 75 Mana. Chơi lại đưa về đồng hồ. |
+| 3A • Chọn hệ | Ưu tiên Gió, giữ Điện. Tích hợp sớm 3B và 3C, thêm bảng test và dọn quái 9.999 sát thương. | Điện giữ cách đánh hiện tại, bắt đầu với 75 Mana. Chơi lại đưa về đồng hồ. |
 | 3B • Cổng nâng cấp | Hai cổng ngẫu nhiên mỗi lần, ba độ hiếm và bộ lọc theo hệ. | Tuyến 2B có năm lần chọn. Thưởng sau tinh anh áp dụng trước khi vào trạm. |
 | 3C • Gió | Cánh, tám lông vũ, bắn thường, vận chiêu và thu hồi. | Chơi trọn tuyến bằng Gió, HUD và cổng phù hợp với hệ không dùng Mana. |
 | 3D • Băng | GalacGuanlet, đấu sĩ đỡ đòn. | Chốt bộ chiêu rồi kiểm thử lối đánh chậm, mạnh trước quái thường, tinh anh và boss. |
@@ -65,7 +65,7 @@ Keneji phải đánh vào hang ổ DomoGon, hạ hắn, đoạt viên đá thờ
 
 ## 4. Nhịp chơi và tiêu chí cho demo
 
-**Bản mốc.** [2B](PHASE-02B.md) đã có bốn phòng thường, một tinh anh, một trạm tiếp tế và Varkha hai giai đoạn. Giữ tuyến này để so sánh từng hệ. [Phase 3](PHASE-03.md) thay cách khởi đầu và cách nhận sức mạnh. [Trạng thái lượt](SAVE-DESIGN.md) mô tả những gì được giữ qua phòng, qua tầng và xóa khi chơi lại.
+**Bản mốc.** [2B](PHASE-02B.md) đã có bốn phòng thường, một tinh anh, một trạm tiếp tế và Varkha hai giai đoạn. Giữ tuyến này để so sánh từng hệ. [Demo 3A](PHASE-03.md) thay cách khởi đầu và cách nhận sức mạnh. [Trạng thái lượt](SAVE-DESIGN.md) mô tả những gì được giữ qua phòng, qua tầng và xóa khi chơi lại.
 
 **Ngân sách thời gian đề xuất.** Bốn phòng thường × 75 giây, tinh anh 105 giây, trạm nghỉ 45 giây, boss 150 giây. Dành thêm khoảng 90 giây cho chọn hệ, năm lần chọn cổng và chuyển phòng. Tổng khoảng 11 phút 30 giây. Đo lại khi chơi thử, không đặt giới hạn đếm ngược.
 

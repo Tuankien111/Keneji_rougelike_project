@@ -1,6 +1,13 @@
 # Phase 3 · Bốn dạng của Keneji
 
-**Kế hoạch sau [2B](PHASE-02B.md) · Chưa triển khai** · [Lộ trình](KE-HOACH-ROGUELITE-WEB.md) · [Checklist](CHECKLIST-PHASE.md) · [Trạng thái lượt](SAVE-DESIGN.md)
+**[Demo 3A](https://github.com/Tuankien111/Keneji_rougelike_project/issues/35) thay [2B](PHASE-02B.md) · Gió và Điện chơi được** · [Lộ trình](KE-HOACH-ROGUELITE-WEB.md) · [Checklist](CHECKLIST-PHASE.md) · [Trạng thái lượt](SAVE-DESIGN.md)
+
+### Kế hoạch và phạm vi đã bàn giao trong Demo 3A
+
+1. Ưu tiên Gió và nền tảng chỉ số. Giữ Điện làm mốc đối chiếu.
+2. Thêm đồng hồ, xem trước bốn dạng, biến thân và bắt đầu lượt. Khi chọn Băng hoặc Lửa, yêu cầu người chơi chọn lại.
+3. Đưa sớm phần cổng của 3B và bộ chiêu Gió của 3C vào cùng bản thử. Dùng một tầng sáu phòng. Kiểm tra nhiều tầng bằng mô phỏng quy tắc rút thưởng.
+4. Thêm bảng chỉnh chỉ số và dọn quái, thử cả hai hệ đến Varkha. [Hướng dẫn thử từng phòng](HUONG-DAN-CHOI.md). Việc cân bằng hai hệ qua chơi thực tế và thêm bộ chiêu Băng, Lửa thuộc các mốc tiếp theo.
 
 ## 1. Trải nghiệm một lượt
 
@@ -146,12 +153,12 @@ Chủ dự án sẽ mô tả bộ chiêu Băng và Lửa trước khi triển kh
 
 | Mốc đề xuất | Việc chính | Kiểm tra trước khi chuyển bước |
 | --- | --- | --- |
-| 3A · Nền tảng và Điện | Dữ liệu bốn hệ, đồng hồ, trang bị và vòng đời lượt. Dùng Điện làm hệ chơi thử đầu tiên. | Kiểm tra cả bốn hàng chỉ số. Giữ nhịp combo, ném, thu và chi phí lao. Chơi lại về đồng hồ. |
+| 3A · Nền tảng và Điện | Dữ liệu bốn hệ, đồng hồ, trang bị và vòng đời lượt. Ưu tiên Gió, dùng Điện để đối chiếu. | Kiểm tra cả bốn hàng chỉ số. Giữ nhịp combo, ném, thu và chi phí lao. Chơi lại về đồng hồ. |
 | 3B · Hai cổng | Thay thưởng cố định bằng chín nâng cấp. Tách đội hình khỏi cổng. Thêm bước chọn trước trạm. | Thử nhiều tầng giả lập, đủ và hết Rare, bỏ qua Uncommon, hai cổng HP và Mana cùng lúc, đạt trần Dash, CR và A.SPD, Gió không có Mana, nhấp đúp và chuyển phòng. Cùng hành trình cho ra cùng đội hình dù chọn cổng khác nhau. |
 | 3C · Gió | Cánh, HUD, tấn công và thu lông. | Chơi đến Varkha. Kiểm tra 0/1/8 lông, thả ngay trước và sau mốc 2 giây, thu khi di chuyển, không nhân đôi lông. |
 | 3D · Băng | Chốt kỹ năng rồi triển khai GalacGuanlet. | Kiểm tra 150 HP, 30 sát thương cơ bản, tốc độ đi 3,75 m/s, A.SPD 0,75 và khả năng đánh chậm trước tinh anh. |
 | 3E · Lửa | Chốt kỹ năng rồi triển khai FireStaff. | Kiểm tra đốt theo % HP, Mana hồi mỗi lần trúng, giới hạn Mana và tương tác với boss. Kiểm thử lại cả bốn hệ. |
 
-**Điểm cần sửa khi triển khai.** [Quản lý lượt](src/game/run.ts) hiện chuyển thẳng từ phòng 5 sang trạm và dùng nhánh thưởng Bước sấm → Búa sấm. Phase 3 bỏ nhánh cố định này cùng mốc chờ Dash 0,35 giây của 2B. Tách [bố trí phòng](src/modules/run-rooms.ts) khỏi loại thưởng, truyền chỉ số đã tính sang [chiến đấu](src/modules/run-combat.ts) và dùng cùng cặp thưởng cho [cổng](src/view/run-gates.ts) lẫn [giao diện](src/ui/run.ts).
+**Tích hợp.** [Chỉ số và nâng cấp](src/game/elements.ts) dùng chung cho bảng test và cổng. [Quản lý lượt](src/game/run.ts) xử lý thưởng trước trạm. [Bộ chiêu Gió](src/modules/wind.ts) dùng mô phỏng 60 Hz. [Kiểm thử Demo 3A](tests/demo-3a.test.ts) bao gồm hai lượt dọn nhanh tới Varkha.
 
-**Bàn giao.** Chơi đủ bốn hệ từ đồng hồ tới Varkha, kiểm tra thắng, thua, đổi hệ và khởi động lại. Giữ vòng ngắm, phong cách hình ảnh và tín hiệu báo đòn đã có. [Checklist](CHECKLIST-PHASE.md) theo dõi từng việc. Chỉ cập nhật hướng dẫn thao tác mới khi có bản chơi được.
+**Bàn giao cuối Phase 3.** Chơi đủ bốn hệ từ đồng hồ tới Varkha, kiểm tra thắng, thua, đổi hệ và khởi động lại. Giữ vòng ngắm, phong cách hình ảnh và tín hiệu báo đòn đã có. [Checklist](CHECKLIST-PHASE.md) theo dõi từng việc. Chỉ cập nhật hướng dẫn thao tác mới khi có bản chơi được.

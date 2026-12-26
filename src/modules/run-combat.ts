@@ -1,9 +1,10 @@
+import { createWing, windSimulation } from './wind';
 import { getBoss } from '../game/boss';
 import { createBossEncounter } from './boss';
 import { thunderUpgrades } from '../game/run';
 import type { RoomStats, RunSnapshot } from '../game/run';
 import { ensureCombatHealth, getCombatHealth } from '../game/combat';
-import type { GameEntity, GroundPoint } from '../game/contracts';
+import type { GameCommand, GameEntity, GameState, GroundPoint } from '../game/contracts';
 import { createRiftModule, spawnRift } from './rift-enemy';
 import { roomLayout } from './run-rooms';
 import { createShooterSimulation, spawnShooter } from '../game/shooter';
@@ -18,6 +19,21 @@ import { hasShooterProjectiles } from './shooter-encounter';
 import { createSpecialModule } from './special';
 
 type RunLoadout = Omit<RunSnapshot, 'phase' | 'choiceId'> & { phase?: RunSnapshot['phase'] };
+
+// Use the combat receivers so that deaths, the boss result and the five rewards still
+// follow the normal path. Stray shots must not kill the tester after clearing a room.
+export function clearTestRoom(state: GameState, dispatch: (cmd: GameCommand) => void) {
+  const player = getPlayer(state);
+  if (!player?.hero || state.paused) return;
+  for (const entity of state.entities.values()) {
+    if (entity.kind === 'projectile' && 'distanceTravelled' in entity) state.entities.delete(entity.id);
+  }
+  const id = 'test-clear-' + state.tick;
+  dispatch({ type: 'attack', attack: {
+    id, sourceId: player.id, impact: 'heavy', area: { shape: 'circle', center: { x: 0, z: 0 }, radius: 50 }, damage: 9999,
+  } });
+  dispatch({ type: 'attack-ended', attackId: id });
+}
 
 type RunCombatResult = 'fighting' | 'cleared' | 'defeat';
 
@@ -59,7 +75,7 @@ export function createRunCombat(getLoadout: () => RunLoadout): {
   const roomEntry: ArenaModule = {
     simulation: {
       reset({ state }) {
-        const { room, reward, route, hp, maxHp, maxEnergy, dashCapacity, thunderRank, phase } = getLoadout();
+        const { room, reward, route, hp, maxHp, maxEnergy, dashCapacity, thunderRank, phase, hero } = getLoadout();
         inFinalRoom = room === 6;
         layout = phase === 'rest' ? { obstacles: [], chargers: [], shooters: [] } : roomLayout(room, reward, route);
         outcome = 'fighting';
@@ -72,7 +88,11 @@ export function createRunCombat(getLoadout: () => RunLoadout): {
         player.facing = Math.PI;
         if (maxEnergy !== undefined) player.maxEnergy = maxEnergy;
         enterPlayerRoom(state, `run-room-${room}`);
-        if (dashCapacity === 3) {
+        if (hero) {
+          player.hero = hero;
+          if (hero.form === 'wind') player.wing = createWing();
+          upgradePlayerDash(player, { capacity: hero.dash === 3 ? 3 : undefined, minIntervalSeconds: hero.chain ? 0 : 0.5 });
+        } else if (dashCapacity === 3) {
           const upgrade = thunderUpgrades[(thunderRank ?? 1) - 1];
           player.hammerBonus = upgrade.hammerBonus;
           upgradePlayerDash(player, { capacity: 3, minIntervalSeconds: upgrade.interval });
@@ -137,7 +157,7 @@ export function createRunCombat(getLoadout: () => RunLoadout): {
 
   const modules = [
     createPlayerModule(), roomEntry, createObstaclesModule(() => layout.obstacles), attacksModule, hammerModule,
-    createSpecialModule(), createRiftModule(), createChargerModule(() => layout.chargers, { spawnOnReset: false }),
+    { simulation: windSimulation }, createSpecialModule(), createRiftModule(), createChargerModule(() => layout.chargers, { spawnOnReset: false }),
     {
       simulation: createShooterSimulation(getPlayer),
       views: { shooter: createShooterView, projectile: createShooterProjectileView },

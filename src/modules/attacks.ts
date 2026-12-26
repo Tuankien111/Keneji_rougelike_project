@@ -1,3 +1,4 @@
+import { directDamage } from '../game/elements';
 import type { Attack, GameContext, GameState, GroundPoint, HitArea } from '../game/contracts';
 import { simulationConfig } from '../game/config';
 import type { ArenaModule } from './extension';
@@ -81,7 +82,15 @@ function startAttack(player: PlayerEntity, combat: MeleeState, aim: GroundPoint 
   const dx = aim ? aim.x - player.position.x : 0;
   const dz = aim ? aim.z - player.position.z : 0;
   const facing = dx !== 0 || dz !== 0 ? Math.atan2(dx, dz) : player.facing;
-  combat.active = { id: `keneji-melee-${++attackSequence}`, kind, facing, startTick: tick, profile: profiles[kind] };
+  const source = profiles[kind];
+  const speed = player.hero?.haste ?? 1;
+  const profile = player.hero ? {
+    ...source, damage: directDamage(player.hero, source.damage, true),
+    impactTick: Math.ceil(source.impactTick / speed),
+    lastSampleTick: Math.ceil(source.lastSampleTick / speed),
+    durationTicks: Math.ceil(source.durationTicks / speed),
+  } : source;
+  combat.active = { id: `keneji-melee-${++attackSequence}`, kind, facing, startTick: tick, profile };
   if (kind === 3) player.dash.blocked = true;
   if (kind === 'dash-strike') combat.dashStrikeSpent = true;
   combat.nextHit = kind === 1 ? 2 : kind === 2 ? 3 : 1;
@@ -124,7 +133,7 @@ export const attacksModule: ArenaModule = {
       if (command.type !== 'primary') return;
       const player = getPlayer(state);
       const combat = combatBySimulation.get(state);
-      if (!player || !combat) return;
+      if (!player || player.wing || !combat) return;
 
       if (command.phase === 'pressed') {
         if (canUsePrimary(player, state.tick)) combat.press ??= { tick: state.tick, aim: command.aim };
