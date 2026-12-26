@@ -8,6 +8,7 @@ import type { ArenaModule } from './extension';
 import { getPlayer } from './player';
 
 export const riftTypes = {
+  spore: { name: 'Bào Tử', hp: 70, radius: 0.74, speed: 2.4 },
   reaper: { name: 'Liềm Tốc', hp: 45, radius: 0.48, speed: 6.2 },
 };
 
@@ -51,6 +52,12 @@ export function spawnRift(state: GameState, spawn: RiftSpawn) {
 function prepareStrike(enemy: RiftEnemy, player: GameEntity): Strike {
   const { x, z } = enemy.position;
   enemy.facing = Math.atan2(player.position.x - x, player.position.z - z);
+  if (enemy.species === 'spore') {
+    return {
+      center: { ...player.position }, radius: 2.25, damage: 13,
+      windup: 1, recovery: 1.9, warning: 'Bào Tử · Rời vòng tím',
+    };
+  }
   return {
     center: { x: x + Math.sin(enemy.facing) * 0.8, z: z + Math.cos(enemy.facing) * 0.8 },
     radius: 1.05, damage: 9, windup: 0.45, recovery: 1.1, warning: 'Liềm Tốc sắp chém',
@@ -64,7 +71,7 @@ function stepEnemy(enemy: RiftEnemy, player: GameEntity, dt: number, context: Ga
   const obstacles = getObstacles(state);
   const { strike } = enemy;
   if (strike) {
-    const blocked = firstObstacleContact(enemy.position, player.position, 0, obstacles);
+    const blocked = enemy.species === 'reaper' && firstObstacleContact(enemy.position, player.position, 0, obstacles);
     if (!blocked) {
       resolveAttackHit({
         id: enemy.id + '-strike-' + state.tick, sourceId: enemy.id,
@@ -80,7 +87,9 @@ function stepEnemy(enemy: RiftEnemy, player: GameEntity, dt: number, context: Ga
 
   enemy.phase = 'approach';
   const distance = Math.hypot(player.position.x - enemy.position.x, player.position.z - enemy.position.z);
-  if (distance > 1.5 || firstObstacleContact(enemy.position, player.position, 0, obstacles)) {
+  const outOfRange = enemy.species === 'spore' ? distance > 12 :
+    distance > 1.5 || firstObstacleContact(enemy.position, player.position, 0, obstacles);
+  if (outOfRange) {
     const speed = riftTypes[enemy.species].speed * ((enemy.slowUntil ?? 0) > now ? 0.5 : 1);
     advanceToward(enemy, player.position, obstacles, speed * dt);
     return;

@@ -101,7 +101,6 @@ export function roomLayout(room: RunRoom, reward: RunReward | null, route?: numb
   const support = { x: -8 * flank, z: 7 };
   if (right) shooters.push({ id: 'run-support', position: support, firstAimSeconds: 2.5 });
   else chargers.push({ id: 'run-wing', position: support, startDelaySeconds: 1.65 });
-  if (room >= 4) shooters.push({ id: 'run-lookout', position: { x: 9 * flank, z: 7 }, firstAimSeconds: 3.2 });
 
   const first = ((route ?? 0) >> 2) & 1;
   const obstacles = room === 5 ? checkpoint : crossings[room === 3 ? first : 1 - first];
@@ -109,6 +108,9 @@ export function roomLayout(room: RunRoom, reward: RunReward | null, route?: numb
     { id: 'sickle-west', species: 'reaper', position: { x: -3, z: -8 }, delay: 0.2 },
     { id: 'sickle-east', species: 'reaper', position: { x: 3, z: -8 }, delay: 1.2 },
   ];
+  if (room >= 4) {
+    rift.push({ id: 'spore', species: 'spore', position: { x: 9 * flank, z: 7 }, delay: 1.3 });
+  }
   return { obstacles, chargers, shooters, rift };
 }
 
