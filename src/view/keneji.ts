@@ -1,8 +1,10 @@
+import { createFireStaff } from './fire-staff';
+import { simulationConfig } from '../game/config';
 import type { Form } from '../game/elements';
 import { hookAngle } from '../modules/casting';
 import type { Caster, IceHook } from '../modules/casting';
 import {
-  BoxGeometry, BufferGeometry, Float32BufferAttribute, CatmullRomCurve3, ConeGeometry, TubeGeometry, CylinderGeometry, ExtrudeGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial,
+  BoxGeometry, BufferGeometry, Float32BufferAttribute, ConeGeometry, CylinderGeometry, ExtrudeGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial,
   Shape, SphereGeometry, Vector3,
 } from 'three';
 import type { Material } from 'three';
@@ -264,19 +266,9 @@ export function createKeneji() {
     return { side, sleeve, bracer, joint, glove };
   });
 
-  const flame = new MeshBasicMaterial({ color: 0xffc449 });
-  const gold = matte(0xffcf44), cap = matte(0xff7511), shoe = matte(0x202336);
-  function stroke(parent: Group, points: Dimensions[], radius: number, mat: Material) {
-    const path = new CatmullRomCurve3(points.map(p => new Vector3(...p)));
-    return part(parent, new TubeGeometry(path, 12, radius, 6, false), [0, 0, 0], mat);
-  }
-  const staff = new Group();
+  const fireStaff = createFireStaff(part);
+  const staff = fireStaff.root;
   root.add(staff);
-  part(staff,new CylinderGeometry(0.048,0.062,1.92,10),[0,0,0],shoe);
-  for (const h of [0.75,0.85,-0.89]) part(staff,new CylinderGeometry(0.077,0.077,0.076,10),[0,h,0],gold);
-  for (const s of [-1,1]) stroke(staff,[[0,0.77,0],[0.18*s,1,0],[0.146*s,1.26,0]],0.034,cap);
-  part(staff,new SphereGeometry(1,12,9),[0,1.084,0],flame).scale.set(0.112,0.174,0.105);
-  part(staff,new ConeGeometry(0.105,0.32,7),[0,1.246,0],flame);
   const shoulder = new Vector3();
   const hammerAxis = new Vector3();
   const elbow = new Vector3();
@@ -304,7 +296,7 @@ export function createKeneji() {
       torso.position.set(0, 0.68 - drop, drop * 1.2);
       torso.rotation.set(lean, yaw, 0, 'YXZ');
       staff.visible = form === 'fire';
-      staff.scale.setScalar(0.9);
+      if (staff.visible) fireStaff.update(tick * simulationConfig.stepSeconds, charging);
       const progress = cast ? Math.min(1, (tick - cast.start) / 21) : 1;
       const swing = Math.sin(progress * Math.PI);
       const progressHook = hook ? Math.min(1,(tick - hook.start + 1) / hook.ticks) : 0;
@@ -344,10 +336,11 @@ export function createKeneji() {
           glove.scale.setScalar((rage ? 1.19 : 1) + (active ? 0.14 * reach : 0));
         } else if (staff.visible && side > 0) {
           hand.set(0.56, 1.06 + (charging ? 0.32 : 0), 0.23 + swing * 0.21);
-          staff.position.copy(hand);
-          staff.rotation.set(swing * 0.7,0,-0.15);
+          staff.rotation.set(swing * 0.7, 0, -0.15);
+          staff.rotateY(-0.32);
         }
         if (watch && side > 0) hand.lerp(limb.set(0.02, 1.19, 0.55), watch);
+        if (staff.visible && side > 0) staff.position.copy(hand);
         elbow.copy(shoulder).lerp(hand, 0.52).add(limb.set(side * 0.13, -0.11, -0.13));
         joint.position.copy(elbow);
         placeLimb(sleeve, shoulder, elbow);
