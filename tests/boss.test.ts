@@ -169,6 +169,19 @@ test('bãi điện ngắt đúng lúc, giáp khóa chặn choáng và mỗi bãi
   assert.ok(enemyHp() < bossMaxHp);
 });
 
+test('Băng vực kéo dài cả thời gian có thể ngắt húc lẫn vệt báo xanh', () => {
+  const { sim, enemy, until, step, sample } = setup();
+  until(() => enemy().pose.interruptible);
+  const originalEnd = enemy().pose.stageEndsAt;
+  sim.state.frost = { start: sim.state.tick, end: sim.state.tick + 600, slow: 0.5, bonus: 25 };
+  step(24);
+  assert.ok(sim.state.timeSeconds > originalEnd);
+  assert.equal(enemy().telegraphs[0].state, 'interruptible');
+  assert.ok(Math.abs(enemy().pose.stageEndsAt - enemy().telegraphs[0].endsAt) < 1e-8);
+  sample('spire:1', { damage: 10, stunSeconds: 0.55 });
+  assert.equal(enemy().pose.stage, 'staggered');
+});
+
 test('né vòng nứt bằng cách chạy, lõi mở sau sóng và nhận sát thương từ cú lao và nhiễm điện', () => {
   const match = setup();
   const { enemy, player, sim, events, until, move, step, sample, hp } = match;

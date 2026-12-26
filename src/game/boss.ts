@@ -1,6 +1,6 @@
 import { attackOverlaps, ensureCombatHealth, getCombatHealth, playerMaxHp, resolveAttackHit } from './combat';
 import type { AttackHits } from './combat';
-import { arenaConfig } from './config';
+import { arenaConfig, simulationConfig } from './config';
 import type { Attack, GameContext, GameEntity, GameModule, GameState, GroundPoint, HitArea } from './contracts';
 
 export const bossId = 'varkha';
@@ -420,7 +420,10 @@ export function createBossSimulation(findPlayer: (state: GameState) => GameEntit
         if (!clear) return;
       }
       if (attack.targetId && attack.targetId !== enemy.id) return;
-      const interruptible = enemy.pose.interruptible && now < enemy.pose.stageEndsAt - epsilon;
+      // Commands arrive before this tick's movement and windup updates.
+      const frost = state.frost;
+      const delay = frost && state.tick < frost.end ? frost.slow * simulationConfig.stepSeconds : 0;
+      const interruptible = enemy.pose.interruptible && now < enemy.pose.stageEndsAt + delay - epsilon;
       const received = !interruptible && (attack.stunSeconds ?? 0) > 0 ? { ...attack, stunSeconds: 0 } : attack;
 
       // Two contacts cover both legs of a fresh throw. Refilling is independent of throw and recall speed.
@@ -484,6 +487,10 @@ export function createBossSimulation(findPlayer: (state: GameState) => GameEntit
         dt -= delay;
         nextAt += delay;
         if (cast) {
+          const pose = enemy.pose;
+          enemy.pose = {
+            ...pose, stageStartedAt: pose.stageStartedAt + delay, stageEndsAt: pose.stageEndsAt + delay,
+          };
           cast.start += delay;
           cast.impact += delay;
           cast.end += delay;
