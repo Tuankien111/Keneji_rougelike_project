@@ -1,76 +1,179 @@
-import { AdditiveBlending, CylinderGeometry, Group, InstancedMesh, MeshBasicMaterial, Object3D, Vector3 } from 'three';
+import {
+  DynamicDrawUsage, Float32BufferAttribute, InstancedBufferAttribute, InstancedBufferGeometry,
+  Mesh, ShaderMaterial, Vector3,
+} from 'three';
+import type { Object3D } from 'three';
 
-// Draw a branching bolt with a narrow white core and a wider, translucent corona.
-export function lightning(parent: Group) {
-  const root = new Group();
-  const shape = new CylinderGeometry(0.8, 1, 1, 5);
-  const core = new MeshBasicMaterial({ color: 0xe7ffff });
-  const glow = new MeshBasicMaterial({ color: 0x00beff, transparent: true, opacity: 0.52,
-    blending: AdditiveBlending, depthWrite: false });
-  const strokes = [core, glow].map(ink => {
-    const mesh = new InstancedMesh(shape, ink, 80);
-    mesh.frustumCulled = false;
-    root.add(mesh);
-    return mesh;
+export const thunderGold = 0xffe21c;
+
+// Expand each segment towards the camera in view space. A round cap joins the
+// kinks, keeping the white filament and amber glow readable from every angle.
+const capacities = {
+  'lightning-strike': 56, 'electric-current': 28, 'electric-perimeter': 128,
+  'lightning-landing': 160, 'lightning-flight': 52,
+};
+
+export function lightning(parent: Object3D, name: keyof typeof capacities) {
+  const capacity = capacities[name];
+  const geometry = new InstancedBufferGeometry();
+  geometry.setAttribute('position', new Float32BufferAttribute([0,-1,0, 1,-1,0, 1,1,0, 0,1,0], 3));
+  geometry.setIndex([0,1,2, 0,2,3]);
+  const starts = new InstancedBufferAttribute(new Float32Array(capacity * 4), 4).setUsage(DynamicDrawUsage);
+  const ends = new InstancedBufferAttribute(new Float32Array(capacity * 3), 3).setUsage(DynamicDrawUsage);
+  geometry.setAttribute('startWidth', starts);
+  geometry.setAttribute('endpoint', ends);
+  const material = new ShaderMaterial({
+    transparent: true, depthWrite: false, uniforms: { power: { value: 1 } },
+    vertexShader: `
+      attribute vec4 startWidth;
+      attribute vec3 endpoint;
+      varying vec3 line;
+      void main() {
+        vec3 a = (modelViewMatrix * vec4(startWidth.xyz,1.)).xyz;
+        vec3 b = (modelViewMatrix * vec4(endpoint,1.)).xyz;
+        float span = length(b.xy - a.xy);
+        vec2 dir = span > 0.0001 ? (b.xy - a.xy) / span : vec2(1.,0.);
+        float width = startWidth.w;
+        float along = mix(-width, span+width, position.x);
+        vec2 xy = a.xy + dir*along + vec2(-dir.y,dir.x)*position.y*width;
+        line = vec3(along/width, position.y, span/width);
+        gl_Position = projectionMatrix * vec4(xy,mix(a.z,b.z,position.x),1.);
+      }`,
+    fragmentShader: `
+      uniform float power;
+      varying vec3 line;
+      void main() {
+        float d = length(vec2(line.x-clamp(line.x,0.,line.z), line.y));
+        float core = 1.-smoothstep(.03,.22,d);
+        float arc = 1.-smoothstep(.18,.42,d);
+        vec3 ink = mix(vec3(1.,.74,.015),vec3(1.,.98,.035),arc);
+        ink = mix(ink,vec3(1.,1.,.94),core);
+        gl_FragColor = vec4(ink,power*max(arc,.48*(1.-smoothstep(.22,1.,d))));
+      }`,
   });
+  const root = new Mesh(geometry, material);
+  root.name = name;
+  root.frustumCulled = false;
+  root.visible = false;
   parent.add(root);
-  const up = new Vector3(0,1,0);
-  const axis = new Vector3(), start = new Vector3(), end = new Vector3(), point = new Vector3();
-  const cursor = new Object3D();
   let count = 0;
   function link(a: Vector3, b: Vector3, width: number) {
-    const length = axis.subVectors(b,a).length();
-    if (length < 0.001) return;
-    cursor.position.lerpVectors(a,b,0.5);
-    cursor.quaternion.setFromUnitVectors(up,axis.normalize());
-    for (const mesh of strokes) {
-      const radius = mesh.material === core ? width : width * 3.4;
-      cursor.scale.set(radius,length + width,radius);
-      cursor.updateMatrix();
-      mesh.setMatrixAt(count,cursor.matrix);
-    }
-    count++;
+    starts.setXYZW(count, a.x, a.y, a.z, width);
+    ends.setXYZ(count++, b.x, b.y, b.z);
   }
-  function flash(seconds: number, height: number, radius: number, power = 1) {
-    root.visible = power > 0;
-    if (!root.visible) return;
-    count = 0;
-    const frame = Math.floor(seconds * 18);
-    const width = Math.max(0.012, Math.min(0.048, radius * 0.032)) * Math.sqrt(power);
-    for (let i = 0; i < 7; i++) {
-      const angle = i * 2.4 + frame * 0.43;
-      const dx = Math.sin(angle), dz = Math.cos(angle);
-      start.set(0,0,0);
-      const fork = i < 2 && height > 0;
-      for (let j = 1; j <= 8; j++) {
-        const t = j / 8;
-        const noise = Math.sin(frame * 7.6 + j * 23.4 + i * 16.3);
-        const offset = noise * radius * 0.16;
-        const reach = radius * (fork ? t * (i ? -0.37 : 0.22) : t);
-        end.set(dx * reach - dz * offset, fork ? t * height * (i ? 0.71 : 1) :
-          radius * (0.15 + noise * 0.14 + (i % 2 ? 0 : t * 0.26)), dz * reach + dx * offset);
-        link(start,end,width * (fork ? 1.18 : 0.74) * (1.15 - t * 0.58));
-        if (j === 3 || j === 6) {
-          point.copy(end);
-          point.x += radius * (0.13 * dx + 0.28 * dz);
-          point.y += (fork ? -0.23 : 0.21) * radius;
-          point.z += radius * (0.13 * dz - 0.28 * dx);
-          link(end,point,width * 0.51);
-        }
-        start.copy(end);
+  const a = new Vector3(), b = new Vector3();
+  function arc(from: Vector3, to: Vector3, steps: number, width: number, jitter: number, seed: number) {
+    a.copy(from);
+    for (let i = 1; i <= steps; i++) {
+      const t = i / steps;
+      b.lerpVectors(from, to, t);
+      if (i < steps) {
+        const phase = seed * 7.43 + i * 19.73;
+        b.x += Math.sin(phase * 2.7) * jitter;
+        b.y += Math.cos(phase * 3.19) * jitter * 0.62;
+        b.z += Math.cos(phase * 5.13) * jitter;
       }
+      link(a,b,width * (1 - 0.34 * t));
+      a.copy(b);
     }
-    for (const mesh of strokes) {
-      mesh.count = count;
-      mesh.instanceMatrix.needsUpdate = true;
-    }
-    glow.opacity = 0.58 * power;
   }
-  root.visible = false;
-  return { root, flash, dispose() {
-    for (const mesh of strokes) mesh.dispose();
-    shape.dispose();
-    core.dispose();
-    glow.dispose();
+  function finish(power = 1) {
+    root.visible = power > 0 && count > 0;
+    material.uniforms.power.value = power;
+    geometry.instanceCount = count;
+    count = 0;
+    starts.needsUpdate = ends.needsUpdate = true;
+  }
+
+  const p = new Vector3(), q = new Vector3(), branch = new Vector3();
+  // A single descending channel with two unequal side forks and a contact star.
+  function strike(time: number, age: number, still: boolean, heavy: boolean) {
+    const seed = still ? 0 : Math.floor(time * 21);
+    const height = still ? 2.8 : heavy ? 7.6 : 6.2;
+    const width = (heavy ? 0.36 : 0.29) * (1 - age * 0.64);
+    p.set(0,0,0);
+    for (let i = 1; i <= 5; i++) {
+      const angle = seed + i * 2.38;
+      q.set(0.61 * Math.sin(angle), height * i / 5, 0.4 * Math.cos(angle));
+      arc(p,q,4,width,0.17,angle);
+      if (i === 2 || i === 4) {
+        branch.set(q.x + (i === 2 ? 1 : -1) * 0.84, q.y - height * 0.23, q.z + 0.54);
+        arc(q,branch,7,width * 0.33,0.18,angle + 2);
+      }
+      p.copy(q);
+    }
+    p.set(0,0,0);
+    for (let i = 0; i < 7; i++) {
+      const angle = seed + i * 6.28 / 7;
+      q.set(Math.sin(angle) * 0.82, 0.1 + i % 3 * 0.24, Math.cos(angle) * 0.82);
+      arc(p,q,3,width * 0.46,0.1,angle);
+    }
+    finish((still ? 0.58 : 1) * Math.min(1, (1 - age) * 2));
+  }
+
+  function current(time: number, radius: number) {
+    const frame = Math.floor(time * 15);
+    for (let i = 0; i < 4; i++) {
+      const angle = time * 3 + i * Math.PI / 2;
+      const level = 0.21 + i % 2 * 0.52;
+      p.set(Math.sin(angle) * radius, level * radius, Math.cos(angle) * radius);
+      q.set(Math.sin(angle + 1.34) * radius, (level + 0.92) * radius, Math.cos(angle + 1.34) * radius);
+      arc(p,q,7,0.129,0.21 * radius,frame + i);
+    }
+    finish(0.94);
+  }
+
+  function field(time: number, radius: number, power: number) {
+    const frame = Math.floor(time * 14);
+    const count = 68;
+    p.set(0,0.09,radius);
+    for (let i = 1; i <= count; i++) {
+      const angle = 2 * Math.PI * i / count;
+      const r = radius + (i === count ? 0 : 0.115 * Math.sin(i * 18.3 + frame));
+      q.set(Math.sin(angle) * r, 0.09, Math.cos(angle) * r);
+      link(p,q,0.15);
+      if (i % 8 === 0) {
+        branch.copy(q).multiplyScalar(0.52 + 0.26 * Math.sin(i * 4.7 + frame));
+        branch.y = 0.18 + 0.2 * (i % 3);
+        arc(q,branch,7,0.093,0.15,i + frame);
+      }
+      p.copy(q);
+    }
+    finish(power);
+  }
+
+  function erupt(time: number, radius: number, age: number, still: boolean) {
+    const frame = still ? 0 : Math.floor(time * 18);
+    for (let i = 0; i < 11; i++) {
+      const angle = i * 2.4;
+      const x = Math.sin(angle), z = Math.cos(angle);
+      const reach = radius * (0.52 + (i % 3) * 0.22);
+      p.set(x * 0.24,0.1,z * 0.24);
+      q.set(x * reach,0.13,z * reach);
+      arc(p,q,6,0.16,0.16,frame + i);
+      const height = (i % 2 ? 1.36 : 2.65) * (still ? 0.45 : 1 - age * 0.58);
+      branch.set(q.x + x * 0.42,height,q.z + z * 0.42);
+      arc(q,branch,8,i % 2 ? 0.14 : 0.23,0.23,frame - i);
+    }
+    finish((still ? 0.6 : 1) * (1 - age));
+  }
+
+  function flight(time: number, front: number, length: number) {
+    const frame = Math.floor(time * 24);
+    p.set(0,0.88,front);
+    q.set(0,0.81,-length);
+    arc(p,q,17,0.45,0.23,frame);
+    for (const side of [-1,1]) {
+      q.set(side * 0.55,0.8,-length * 0.85);
+      arc(p,q,12,0.16,0.24,frame + side);
+      q.set(side * 0.46,0.88,front - 0.82);
+      arc(p,q,4,0.22,0.07,frame + side);
+    }
+    finish();
+  }
+
+  return { root, strike, current, field, erupt, flight, dispose() {
+    geometry.dispose();
+    material.dispose();
   } };
 }

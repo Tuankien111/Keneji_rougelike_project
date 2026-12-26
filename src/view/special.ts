@@ -1,14 +1,15 @@
-import { BoxGeometry, CircleGeometry, Group, Mesh, MeshBasicMaterial, RingGeometry, Shape, ShapeGeometry } from 'three';
+import { BoxGeometry, CircleGeometry, Group, Mesh, MeshBasicMaterial, RingGeometry } from 'three';
 import type { GameEntity, GameState } from '../game/contracts';
 import { getObstacles } from '../game/obstacles';
-import { lightning } from './lightning';
+import { combatMotion } from './impact';
+import { lightning, thunderGold } from './lightning';
 import { getSpecialAim, specialConfig } from '../game/special';
 import type { SpecialLanding } from '../game/special';
 import type { PlayerEntity } from '../modules/player';
 import type { EntityView } from './entities';
 import { createMjolnir } from './keneji';
 
-const gold = 0xffd384;
+const gold = thunderGold;
 
 export function createSpecialPlayerEffects() {
   const root = new Group();
@@ -17,7 +18,6 @@ export function createSpecialPlayerEffects() {
   root.add(preview, trail);
 
   const guideInk = new MeshBasicMaterial({ color: gold, transparent: true, opacity: 0.78, depthWrite: false });
-  const trailInk = new MeshBasicMaterial({ color: gold, transparent: true, opacity: 0.68, depthWrite: false });
   const guide = new Mesh(new BoxGeometry(0.045, 0.009, 1), guideInk);
   const goal = new Group();
   preview.add(guide, goal);
@@ -28,15 +28,7 @@ export function createSpecialPlayerEffects() {
     goal.add(ring);
   }
 
-  const wedgeShape = new Shape();
-  wedgeShape.moveTo(-0.55, -0.25);
-  wedgeShape.lineTo(0.55, -0.25);
-  wedgeShape.lineTo(0, 2.2);
-  wedgeShape.closePath();
-  const wedge = new Mesh(new ShapeGeometry(wedgeShape), trailInk);
-  wedge.rotation.x = -Math.PI / 2;
-  wedge.position.y = 0.048;
-  trail.add(wedge);
+  const surge = lightning(trail, 'lightning-flight');
   const hammer = createMjolnir();
   trail.add(hammer.root);
 
@@ -44,10 +36,13 @@ export function createSpecialPlayerEffects() {
     root,
     update(player: PlayerEntity, state: Readonly<GameState>) {
       const flight = player.specialFlight;
-      trail.visible = flight !== null;
-      if (flight) {
+      trail.visible = !!flight && state.tick < flight.landingTick;
+      if (flight && trail.visible) {
         const remaining = Math.hypot(flight.destination.x - player.position.x, flight.destination.z - player.position.z);
-        hammer.root.position.set(0, 0.85, Math.min(remaining, 1.2));
+        const front = Math.min(remaining, 1.2);
+        const length = Math.min(4.7, Math.hypot(flight.origin.x - player.position.x, flight.origin.z - player.position.z));
+        surge.flight(combatMotion?.matches ? 0 : state.timeSeconds, front, length);
+        hammer.root.position.set(0, 0.85, front);
         hammer.root.rotation.x = -Math.PI / 2 + state.timeSeconds * 19;
       }
 
@@ -62,10 +57,9 @@ export function createSpecialPlayerEffects() {
     },
     dispose() {
       guide.geometry.dispose();
-      wedge.geometry.dispose();
+      surge.dispose();
       for (const ring of goal.children) if (ring instanceof Mesh) ring.geometry.dispose();
       guideInk.dispose();
-      trailInk.dispose();
       hammer.dispose();
     },
   };
@@ -74,13 +68,13 @@ export function createSpecialPlayerEffects() {
 export function createSpecialLandingView(entity: Readonly<GameEntity>): EntityView {
   const landing = entity as SpecialLanding;
   const root = new Group();
-  const bolts = lightning(root);
+  const bolts = lightning(root, 'lightning-landing');
   bolts.root.position.y = 0.12;
   const rim = new RingGeometry(specialConfig.landingCore, landing.radius, 64);
   const core = new CircleGeometry(specialConfig.landingCore, 48);
   const edge = new RingGeometry(landing.radius - 0.08, landing.radius, 64);
-  const rimInk = new MeshBasicMaterial({ color: 0xff9c46, transparent: true, depthWrite: false });
-  const coreInk = new MeshBasicMaterial({ color: 0xffe5a0, transparent: true, depthWrite: false });
+  const rimInk = new MeshBasicMaterial({ color: 0xffbe15, transparent: true, depthWrite: false });
+  const coreInk = new MeshBasicMaterial({ color: 0xfff67c, transparent: true, depthWrite: false });
   const edgeInk = new MeshBasicMaterial({ color: gold, transparent: true, depthWrite: false });
   const layers = [new Mesh(rim, rimInk), new Mesh(core, coreInk), new Mesh(edge, edgeInk)];
   for (const [index, mesh] of layers.entries()) {
@@ -93,7 +87,7 @@ export function createSpecialLandingView(entity: Readonly<GameEntity>): EntityVi
     root,
     update(_entity, { timeSeconds }) {
       const fade = Math.max(0, 1 - (timeSeconds - landing.createdAt) / specialConfig.landingFlashSeconds);
-      bolts.flash(timeSeconds,6,landing.radius,fade);
+      bolts.erupt(timeSeconds, landing.radius, 1 - fade, combatMotion?.matches ?? false);
       rimInk.opacity = fade * 0.31;
       coreInk.opacity = fade * 0.68;
       edgeInk.opacity = fade;

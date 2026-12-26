@@ -62,7 +62,7 @@ const suitFinish = { color: 0x28343d, roughness: 0.95 };
 const leatherFinish = { color: 0x7e3b2b, roughness: 0.91 };
 const steelFinish = { color: 0x496b76, metalness: 0.4, roughness: 0.54 };
 const silverFinish = { color: 0xa0c8cc, metalness: 0.22, roughness: 0.53 };
-const lightColor = 0x9bffee;
+const lightColor = 0xffec60;
 
 function buildMjolnirParts() {
   const root = new Group();

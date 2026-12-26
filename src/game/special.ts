@@ -20,6 +20,7 @@ export const specialConfig = {
 };
 
 export interface SpecialFlight {
+  readonly origin: GroundPoint;
   readonly id: string;
   readonly destination: GroundPoint;
   readonly landingTick: number;

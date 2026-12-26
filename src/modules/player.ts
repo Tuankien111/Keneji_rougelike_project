@@ -182,6 +182,7 @@ function startSpecial(player: PlayerEntity, aim: GroundPoint | null, state: Game
   const { destination, distance, facing } = trajectory;
   const flightTicks = Math.ceil(distance / (specialConfig.speed * stepSeconds));
   player.specialFlight = {
+    origin: player.position,
     id: `${player.id}-special-${state.tick}`,
     destination,
     landingTick: state.tick + flightTicks - 1,
