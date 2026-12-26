@@ -29,6 +29,6 @@ Không cần tài khoản, máy chủ hay bản lưu sức mạnh trên máy. N�
 1. Tầng 1 hiện Rare thêm Dash và HP. Chọn HP. Vẫn tính một lần HP, hết suất Rare tầng 1 và loại Rare thêm Dash ở tầng 2. Tầng 3 xét lại nếu chưa đạt trần.
 2. Bỏ qua cùng một Uncommon ba lần trong tầng. Từ lần thứ tư không được đưa nó vào hai cổng. Sang tầng mới xét lại từ 0.
 3. Chọn +35 Mana cho Điện khi đã tiêu gần hết Mana. Phòng kế tiếp bắt đầu với 110/110. Bắt đầu lượt khác bằng Gió phải mất cả chỉ số lẫn cổng Mana.
-4. Dùng Gió nâng A.SPD từ 1,5 lên 2,5 qua bốn lần chọn. Qua phòng hoặc tầng vẫn giữ 2,5 và không hiện lại cổng A.SPD. Kiểm tra tương tự với CR khi đạt 75%.
+4. Dùng Gió nâng A.SPD từ 1,5 lên 2,5 qua bốn lần chọn. Qua phòng hoặc tầng vẫn giữ 2,5 và không hiện lại cổng A.SPD. Thử cổng CR ở 73% và 74%. Nếu bỏ qua, giữ nguyên CR và cho phép rút lại. Nếu chọn, cả hai trường hợp đều đạt 75% và cổng CR biến mất từ lần rút kế tiếp, kể cả khi sang tầng.
 5. Bắn hết 8 lông trong một phòng. Chờ không tự thu. Kiểm tra chuột phải thu được lông và khi chuyển phòng không còn lông cũ bay về làm tăng số lông quá 8.
 6. Thử thua, thắng, chơi lại giữa trận, tải lại khi đang chọn thưởng và đổi hệ. Kiểm tra không mang HP, nâng cấp, lịch xuất hiện Rare hay mã chọn cũ sang lượt mới.
