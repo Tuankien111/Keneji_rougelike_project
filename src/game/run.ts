@@ -1,10 +1,12 @@
 import { playerMaxHp } from './combat';
 
-type RunReward = 'vitality' | 'thunder';
+export type RunRoom = 1 | 2 | 3 | 4 | 5;
+export type RunReward = 'vitality' | 'thunder';
 type RunPhase = 'intro' | 'fighting' | 'choice' | 'victory' | 'defeat';
 
-type RunSnapshot = Readonly<{
-  room: 1 | 2;
+export type RunSnapshot = Readonly<{
+  room: RunRoom;
+  route?: number;
   phase: RunPhase;
   reward: RunReward | null;
   hp: number;
@@ -15,9 +17,10 @@ type RunSnapshot = Readonly<{
 
 const vitalityBonus = 25;
 
-function startRun(choiceId: number): RunSnapshot {
+function startRun(choiceId: number, route?: number): RunSnapshot {
   return Object.freeze({
     room: 1,
+    ...(route === undefined ? {} : { route }),
     phase: 'intro',
     reward: null,
     hp: playerMaxHp,
@@ -27,8 +30,10 @@ function startRun(choiceId: number): RunSnapshot {
   });
 }
 
-export function createRun() {
-  let current = startRun(1);
+export function createRun(mode: '2a' | '2b' = '2a', random = Math.random) {
+  const lastRoom = mode === '2b' ? 5 : 2;
+  const newRoute = () => mode === '2b' ? Math.floor(random() * 256) : undefined;
+  let current = startRun(1, newRoute());
 
   return {
     status(): RunSnapshot {
@@ -44,8 +49,10 @@ export function createRun() {
       if (!Number.isFinite(hp) || hp < 0 || hp > current.maxHp) return false;
 
       const cleared = result === 'cleared' && hp > 0;
-      const clearedPhase = current.room === 1 ? 'choice' : 'victory';
-      current = Object.freeze({ ...current, phase: cleared ? clearedPhase : 'defeat', hp });
+      const clearedPhase = current.room === lastRoom ? 'victory' : 'choice';
+      const phase = cleared ? clearedPhase : 'defeat';
+      const choiceId = current.choiceId + (phase === 'choice' && current.room > 1 ? 1 : 0);
+      current = Object.freeze({ ...current, phase, hp, choiceId });
       return true;
     },
     choose(reward: RunReward, choiceId: number): boolean {
@@ -55,17 +62,17 @@ export function createRun() {
       const bonus = reward === 'vitality' ? vitalityBonus : 0;
       current = Object.freeze({
         ...current,
-        room: 2,
+        room: (current.room + 1) as RunRoom,
         phase: 'intro',
         reward,
         hp: current.hp + bonus,
         maxHp: current.maxHp + bonus,
-        dashCapacity: reward === 'thunder' ? 3 : 2,
+        dashCapacity: reward === 'thunder' ? 3 : current.dashCapacity,
       });
       return true;
     },
     reset(): void {
-      current = startRun(current.choiceId + 1);
+      current = startRun(current.choiceId + 1, newRoute());
     },
   };
 }

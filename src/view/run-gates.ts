@@ -1,3 +1,4 @@
+import type { RunRoom } from '../game/run';
 import { Group, Matrix4, Mesh, Raycaster, Vector2, Vector3 } from 'three';
 import type { Camera, Material, Object3D } from 'three';
 import { buildRunFloor, buildRunGate } from './run-gate-scenery';
@@ -9,7 +10,7 @@ type RunGateOptions = {
 };
 
 type RunGateFrame = {
-  room: 1 | 2;
+  room: RunRoom;
   reward: RunReward | null;
   choiceId: number | null;
   camera: Camera;
