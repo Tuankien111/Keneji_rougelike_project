@@ -4,9 +4,9 @@ Game hành động roguelite 3D trên trình duyệt PC. Keneji dùng Mjölnir �
 
 ## [Hành trình 2B](PHASE-02B.md)
 
-Chọn **Hành trình 2B** hoặc mở `?encounter=run2b` để chơi bốn phòng thường và một phòng tinh anh. [Hướng dẫn cổng và đối thủ](HUONG-DAN-CHOI.md#hành-trình-2b--qua-bốn-cổng-tới-chốt-khe-nứt)
+Chọn **Hành trình 2B** hoặc mở `?encounter=run2b` để chơi bốn phòng thường, một trận tinh anh, một trạm tiếp tế và trận Varkha hai pha. [Hướng dẫn cổng và đối thủ](HUONG-DAN-CHOI.md#hành-trình-2b--qua-bốn-cổng-tới-varkha)
 
-2B.01 · Bộ điều khiển lượt hỗ trợ năm phòng, mã chọn riêng cho từng cổng và đặt lại toàn bộ lượt. Chế độ 2A vẫn dùng hai phòng.
+2B.01 · Bộ điều khiển lượt hỗ trợ sáu phòng chiến đấu, mã chọn riêng cho từng cổng và đặt lại toàn bộ lượt. Chế độ 2A vẫn dùng hai phòng.
 
 2B.02 · Sáu bố cục dùng chung dữ liệu cho đội hình và dự báo cổng. Mỗi lượt chọn thứ tự hai sân giữa và hướng xuất hiện của quái.
 
@@ -27,6 +27,8 @@ Chọn **Hành trình 2B** hoặc mở `?encounter=run2b` để chơi bốn phò
 2B.10 · Từ trạm tiếp tế đi tới Giao lộ Khe Nứt để đấu Varkha hai pha. Giữ HP và nâng cấp, hồi Dash và 70 năng lượng. Hạ Varkha để thắng toàn khu.
 
 2B.11 · Đồng hồ chỉ tính thời gian chiến đấu. Trạm và bảng kết quả ghi số phòng đã dọn, số quái hạ được và tổng thời gian, kể cả phần đã đấu khi thua.
+
+2B.12 · [Ảnh và kết quả kiểm thử toàn khu](docs/kiem-tra-2b/README.md). Có thể thắng, thua và chơi lại từ đầu. Cấp nâng chỉ tồn tại trong lượt.
 
 ## Bàn giao Phase 1.5
 

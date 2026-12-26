@@ -74,3 +74,11 @@
   [data-journey] .overlay p, #run-summary { margin-bottom: 10px; }
   #run-summary { padding: 5px 0; }
 }
+
+/* Leave the action buttons on screen on smaller laptops. */
+@media (min-width: 761px) and (max-height: 820px) {
+  [data-journey] + .panel { padding: 10px 13px; }
+  [data-journey] + .panel .controls { row-gap: 5px; margin: 8px 0 10px; }
+  [data-journey] + .panel :is(.modes, .camera-panel) { margin-top: 10px; padding-top: 8px; }
+  [data-journey] + .panel .camera-sliders { gap: 6px; margin: 7px 0; }
+}

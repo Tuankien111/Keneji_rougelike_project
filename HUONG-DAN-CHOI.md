@@ -14,9 +14,9 @@ Hướng dẫn này dành cho bản chơi trên máy tính. Xem [README](README.
 | Hành trình 2A | `http://localhost:5173/?encounter=run` |
 | Hành trình 2B | `http://localhost:5173/?encounter=run2b` |
 
-## Hành trình 2B · Qua bốn cổng tới Chốt Khe Nứt
+## Hành trình 2B · Qua bốn cổng tới Varkha
 
-Chọn **Hành trình 2B** trong bảng Chế độ. Dọn Trạm tiền tiêu, Khu phong tỏa, Ga đổ nát và Đường vành đai rồi hạ cả đội tinh anh ở Chốt Khe Nứt. Hai sân giữa có thể đổi thứ tự. Mỗi lần dọn phòng và chờ hết đạn, đọc đội hình trên từng thẻ trước khi bấm số, nhấp thẻ hoặc nhấp lòng cổng.
+Chọn **Hành trình 2B** trong bảng Chế độ. Dọn Trạm tiền tiêu, Khu phong tỏa, Ga đổ nát và Đường vành đai rồi hạ cả đội tinh anh ở Chốt Khe Nứt. Từ đó đi qua trạm tiếp tế để đến phòng 6 và đánh Varkha. Hai sân giữa có thể đổi thứ tự. Ở bốn phòng đầu, sau khi dọn quái và chờ hết đạn, đọc đội hình trên từng thẻ trước khi bấm số, nhấp thẻ hoặc nhấp lòng cổng.
 
 - **1 · Sinh lực** cộng 25 HP hiện tại và tối đa mỗi lần. Chọn bốn lần có thể đạt 200 HP.
 - **2 · Nhánh sấm** nâng cấp theo số lần chọn cổng này. Bước sấm cho Dash thứ ba. Búa sấm I đưa sát thương ném/thu lên 32/16. Chớp nhoáng rút khoảng chờ giữa hai Dash xuống 0,35 giây. Búa sấm II đưa sát thương ném/thu lên 36/18. Mỗi lượt Dash vẫn hồi độc lập sau 1,5 giây.
@@ -27,7 +27,12 @@ Có thể xen kẽ hai cổng. HP mang sang phòng sau, búa về tay, Dash và 
 | --- | --- |
 | Liềm Tốc | Hai con áp sát lệch nhịp. Rời vòng cam hoặc dùng Dash Strike ngắt cú chém. |
 | Bào Tử | Vòng tím khóa tại vị trí cũ trong một giây. Chạy ra ngoài kể cả khi đang nấp sau tường. |
-| Hộ Vệ Khe Nứt | Ngắt dấu cam, né vòng dậm đỏ miễn choáng rồi phản công khi giáp chuyển xanh. Hạ cả quái đi cùng để thắng. |
+| Hộ Vệ Khe Nứt | Ngắt dấu cam, né vòng dậm đỏ miễn choáng rồi phản công khi giáp chuyển xanh. Hạ cả quái đi cùng để mở trạm. |
+| Varkha | Né ngang vệt húc đỏ, rời các vòng tím, Dash qua mép sóng vàng. Đánh vào lõi khi nó mở. Giáp vỡ ở 50% HP và sau cú húc có thêm vụ nổ trễ. |
+
+**Trạm tiếp tế** tự hồi một lần 30% HP tối đa, làm tròn tới đơn vị gần nhất và giới hạn ở mức đầy. Nếu có 126/200 HP, bạn sẽ rời trạm với 186/200 HP. Kiểm tra thưởng rồi chọn **Đến Giao lộ Khe Nứt** và **Bắt đầu trận Varkha**.
+
+**Kết quả** ghi thời gian chiến đấu, số quái hạ và phòng đã dọn. Thời gian chọn cổng, ở trạm hoặc tạm dừng được loại khỏi đồng hồ. Thắng khi hạ Varkha và còn HP. Gục ở bất cứ đâu đều kết thúc lượt. Chọn **Chơi lại từ đầu** hoặc nhấn `R` để về Trạm tiền tiêu. Có thể tập riêng trận cuối ở `?encounter=boss`.
 
 ## Hành trình 2A · Qua hai phòng
 

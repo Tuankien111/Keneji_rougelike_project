@@ -43,6 +43,9 @@ const probe = `
     };
   }
   if (run) window.runTest = {
+    resources() {
+      return { ...renderer.info.memory, programs: renderer.info.programs.length };
+    },
     snapshot() {
       const player = getPlayer(state);
       return {
@@ -175,8 +178,13 @@ async function waitReady(page, room, hp, slots) {
 }
 
 async function playJourney(page, url, key) {
-  await page.goto(`${url}?encounter=run2b&thu-nhap`);
+  if (!page.url().includes('run2b')) await page.goto(`${url}?encounter=run2b&thu-nhap`);
   await page.evaluate(() => window.runTest.advance(0, true));
+  async function capture(name) {
+    if (process.env.ANH_2B && key === '1') {
+      await page.screenshot({ path: `${process.env.ANH_2B}/${name}.png` });
+    }
+  }
   let hp = 100;
   let preview = '';
   for (let room = 1; room <= 5; room++) {
@@ -188,10 +196,13 @@ async function playJourney(page, url, key) {
     await page.evaluate(() => window.runTest.advance(1, true));
     const count = entry.kinds.filter(kind => ['charger', 'shooter', 'rift'].includes(kind)).length;
     await textIs(page, '#run-progress', `Còn ${count} quái`);
-    await page.evaluate((hp) => {
-      window.runTest.clearRoom({ hp, energy: 0, damage: 600 });
+    await page.evaluate(() => window.runTest.advance(75, true));
+    if (room === 4) await capture('pho-do-nat');
+    if (room === 5) await capture('ho-ve');
+    await page.evaluate(({ hp, room }) => {
+      window.runTest.clearRoom({ hp: room === 5 ? hp - 74 : hp, energy: 0, damage: 600 });
       window.runTest.advance(1, true);
-    }, hp);
+    }, { hp, room });
     if (room === 5) break;
     await textIs(page, '#status', 'Chọn cổng');
     const card = page.locator('.run-gates-card').nth(Number(key) - 1);
@@ -207,11 +218,18 @@ async function playJourney(page, url, key) {
   await textIs(page, '#summary-kills', '18');
   await textIs(page, '#summary-rooms', '5/6');
   await textIs(page, '#energy-readout', '70/70');
+  const maxHp = hp;
+  hp = hp - 74 + Math.round(hp * 0.3);
+  await textIs(page, '#run-time', '00:06');
+  await capture('tiep-te');
   await page.locator('#resume').click();
-  const entry = await waitReady(page, 6, [hp, hp], key === '2' ? 3 : 2);
+  const entry = await waitReady(page, 6, [hp, maxHp], key === '2' ? 3 : 2);
   assert.deepEqual(entry.kinds, ['player', 'boss']);
   await textIs(page, '.boss-hud-phase', 'Pha 1 · Giáp nguyên');
   await page.locator('#resume').click();
+  await page.evaluate(() => window.runTest.advance(83, true));
+  assert.ok(await page.locator('.actions').evaluate(node => node.getBoundingClientRect().bottom <= innerHeight));
+  await capture('varkha');
   await page.evaluate((hp) => {
     window.runTest.clearRoom({ hp, energy: 70, damage: 1600 });
     window.runTest.advance(1, true);
@@ -226,7 +244,9 @@ async function playJourney(page, url, key) {
   await textIs(page, '#summary-rooms', key === '1' ? '6/6' : '5/6');
   assert.equal(await page.locator('#run-summary').isVisible(), true);
   await textIs(page, '#run-progress', key === '1' ? 'Đã dọn 6/6 phòng' : 'Đã dọn 5/6 phòng');
-  await page.keyboard.press('r');
+  await capture('ket-qua');
+  if (key === '1') await page.locator('#resume').click();
+  else await page.keyboard.press('r');
   assert.equal(await page.locator('.boss-hud').isVisible(), false);
   assert.equal(await page.locator('#run-summary').isVisible(), false);
   await textIs(page, '#run-time', '00:00');
@@ -518,8 +538,19 @@ test('Chromium kiểm tra Hành trình và năm chế độ cũ', async (t) => {
     const url = `http://127.0.0.1:${server.address().port}/`;
     browser = await chromium.launch({ channel: 'chromium', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
     for (const viewport of viewports) {
-      await scenario(t, browser, viewport, '2B · qua bốn cổng, hạ đội tinh anh và chơi lại',
-        (page) => playJourney(page, url, viewport.width === 1366 ? '1' : '2'));
+      await scenario(t, browser, viewport, '2B · qua bốn cổng, tiếp tế, đấu Varkha và chơi lại',
+        async (page) => {
+          if (viewport.width !== 1366) return playJourney(page, url, '2');
+          const samples = [];
+          for (let i = 0; i < 3; i++) {
+            await playJourney(page, url, '1');
+            samples.push(await page.evaluate(() => window.runTest.resources()));
+          }
+          t.diagnostic('2B · tài nguyên sau ba lượt ' + JSON.stringify(samples));
+          assert.equal(samples[2].textures, samples[1].textures);
+          assert.equal(samples[2].programs, samples[1].programs);
+          assert.ok(Math.abs(samples[2].geometries - samples[1].geometries) <= 2);
+        });
       await scenario(t, browser, viewport, 'Lời nhắc khi búa nằm đất ở cổng và màn kết quả',
         (page) => groundedHammerHud(page, url, viewport.width === 1366));
       await scenario(t, browser, viewport, 'Vật che trên sân khi xoay camera', (page) => rotatedCover(page, url));
