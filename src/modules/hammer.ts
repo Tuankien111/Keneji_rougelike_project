@@ -22,7 +22,7 @@ const flightRadius = 0.34;
 const fieldRadius = 2.2;
 const fieldDurationTicks = Math.round(3 / simulationConfig.stepSeconds);
 const fieldStunSeconds = 0.35;
-const slowableKinds: ReadonlySet<string> = new Set(['target', 'charger', 'shooter', 'boss']);
+const slowableKinds: ReadonlySet<string> = new Set(['target', 'charger', 'shooter', 'boss', 'rift']);
 
 function launchHammer(player: PlayerEntity, aim: GroundPoint, { state }: GameContext) {
   const x = Math.max(-arenaConfig.halfWidth, Math.min(arenaConfig.halfWidth, aim.x)) - player.position.x;

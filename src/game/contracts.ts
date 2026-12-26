@@ -1,7 +1,7 @@
 export type GroundPoint = Readonly<{ x: number; z: number }>;
 export type EntityId = string;
 export type EntityKind = 'player' | 'target' | 'charger' | 'shooter' | 'boss' | 'obstacle' | 'projectile' | 'effect' | 'hammer' |
-  'electric-field' | 'special-landing';
+  'electric-field' | 'special-landing' | 'rift';
 
 export interface GameEntity {
   readonly id: EntityId;

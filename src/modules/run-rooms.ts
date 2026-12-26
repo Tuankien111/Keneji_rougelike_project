@@ -3,7 +3,11 @@ import type { ObstacleEntity } from '../game/obstacles';
 import type { RunReward, RunRoom } from '../game/run';
 import type { ChargerSpawn } from './charger';
 
+import { riftTypes } from './rift-enemy';
+import type { RiftSpawn } from './rift-enemy';
+
 interface RoomLayout {
+  readonly rift?: readonly RiftSpawn[];
   readonly obstacles: readonly ObstacleEntity[];
   readonly chargers: readonly ChargerSpawn[];
   readonly shooters: readonly {
@@ -101,9 +105,18 @@ export function roomLayout(room: RunRoom, reward: RunReward | null, route?: numb
 
   const first = ((route ?? 0) >> 2) & 1;
   const obstacles = room === 5 ? checkpoint : crossings[room === 3 ? first : 1 - first];
-  return { obstacles, chargers, shooters };
+  const rift: RiftSpawn[] = [
+    { id: 'sickle-west', species: 'reaper', position: { x: -3, z: -8 }, delay: 0.2 },
+    { id: 'sickle-east', species: 'reaper', position: { x: 3, z: -8 }, delay: 1.2 },
+  ];
+  return { obstacles, chargers, shooters, rift };
 }
 
 export function describeEnemies(layout: RoomLayout) {
-  return [layout.chargers.length + ' Húc Giáp', layout.shooters.length + ' Gai Nhãn'].join(' · ');
+  const counts = new Map([['Húc Giáp', layout.chargers.length], ['Gai Nhãn', layout.shooters.length]]);
+  for (const spawn of layout.rift ?? []) {
+    const { name } = riftTypes[spawn.species];
+    counts.set(name, (counts.get(name) ?? 0) + 1);
+  }
+  return [...counts].filter(([, count]) => count).map(([name, count]) => count + ' ' + name).join(' · ');
 }

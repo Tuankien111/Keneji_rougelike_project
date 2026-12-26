@@ -63,7 +63,7 @@ function distance(from: GroundPoint, to: GroundPoint) {
   return Math.hypot(to.x - from.x, to.z - from.z);
 }
 
-function face(charger: ChargerEntity, point: GroundPoint) {
+function face(charger: GameEntity, point: GroundPoint) {
   if (distance(charger.position, point) > roundoff) {
     charger.facing = Math.atan2(point.x - charger.position.x, point.z - charger.position.z);
   }
@@ -73,7 +73,7 @@ function insideArena(point: GroundPoint, radius: number) {
   return Math.abs(point.x) <= arenaConfig.halfWidth - radius && Math.abs(point.z) <= arenaConfig.halfDepth - radius;
 }
 
-function approachPoint(charger: ChargerEntity, goal: GroundPoint, obstacles: readonly ObstacleEntity[]) {
+function approachPoint(charger: GameEntity, goal: GroundPoint, obstacles: readonly ObstacleEntity[]) {
   const from = charger.position;
   const blocked = firstObstacleContact(from, goal, charger.radius, obstacles);
   if (!blocked) return goal;
@@ -104,7 +104,7 @@ function approachPoint(charger: ChargerEntity, goal: GroundPoint, obstacles: rea
   return waypoint ?? goal;
 }
 
-function advanceToward(charger: ChargerEntity, goal: GroundPoint, obstacles: readonly ObstacleEntity[], travel: number) {
+export function advanceToward(charger: GameEntity, goal: GroundPoint, obstacles: readonly ObstacleEntity[], travel: number) {
   const waypoint = approachPoint(charger, goal, obstacles);
   face(charger, waypoint);
   const left = distance(charger.position, waypoint);

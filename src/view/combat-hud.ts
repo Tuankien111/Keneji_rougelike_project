@@ -1,6 +1,7 @@
 import { getCombatHealth, playerMaxHp } from '../game/combat';
 import type { BossAttack, BossEntity, BossTelegraph } from '../game/boss';
 import type { GameState } from '../game/contracts';
+import type { RiftEnemy } from '../modules/rift-enemy';
 import type { Shooter } from '../game/shooter';
 import type { ChargerEntity } from '../modules/charger';
 import type { PlayerEntity } from '../modules/player';
@@ -59,6 +60,9 @@ export function getWarning(state: GameState, extra?: CombatWarning) {
     } else if (enemy.kind === 'shooter') {
       const { phase } = enemy as Shooter;
       if (phase === 'aiming' || phase === 'locked' || phase === 'volley') candidate = shooterWarnings[phase];
+    } else if (enemy.kind === 'rift') {
+      const { strike } = enemy as RiftEnemy;
+      if (strike) candidate = { text: strike.warning, phase: 'preparing' };
     } else if (enemy.kind === 'boss') {
       candidate = getBossWarning(enemy as BossEntity);
     }

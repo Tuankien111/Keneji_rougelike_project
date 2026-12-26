@@ -1,6 +1,7 @@
 import type { RunRoom } from '../game/run';
 import { ensureCombatHealth, getCombatHealth } from '../game/combat';
 import type { GameEntity, GroundPoint } from '../game/contracts';
+import { createRiftModule, spawnRift } from './rift-enemy';
 import { roomLayout } from './run-rooms';
 import { createShooterSimulation, spawnShooter } from '../game/shooter';
 import { createShooterProjectileView, createShooterView } from '../view/shooter';
@@ -51,6 +52,7 @@ export function createRunCombat(getLoadout: () => RunLoadout): {
         enterPlayerRoom(state, `run-room-${room}`);
         if (dashCapacity === 3) upgradePlayerDash(player, { capacity: 3 });
 
+        for (const spawn of layout.rift ?? []) enemies.push(spawnRift(state, spawn));
         for (const spawn of layout.chargers) {
           enemies.push(spawnCharger(state, { ...spawn, facing: facing(spawn.position, player.position) }, player.position));
         }
@@ -98,7 +100,7 @@ export function createRunCombat(getLoadout: () => RunLoadout): {
 
   const modules = [
     createPlayerModule(), roomEntry, createObstaclesModule(() => layout.obstacles), attacksModule, hammerModule,
-    createSpecialModule(), createChargerModule(() => layout.chargers, { spawnOnReset: false }),
+    createSpecialModule(), createRiftModule(), createChargerModule(() => layout.chargers, { spawnOnReset: false }),
     {
       simulation: createShooterSimulation(getPlayer),
       views: { shooter: createShooterView, projectile: createShooterProjectileView },
