@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { Box3, Scene, Vector3 } from 'three';
+import { arenaConfig, defaultCamera } from '../src/game/config';
+import { createRun } from '../src/game/run';
+import { createArenaCamera } from '../src/view/camera';
+import { buildDistrict } from '../src/view/district';
+
+test('District props project outside combat space and recover their full height', () => {
+  const scene = new Scene();
+  const district = buildDistrict(scene);
+  const view = createArenaCamera({} as HTMLCanvasElement);
+  const status = createRun('2b').status();
+  const { halfWidth, halfDepth } = arenaConfig;
+  const props = scene.children[0].children.filter(child => child.castShadow);
+  assert.equal(props.length, 8);
+  for (let azimuth = -180; azimuth <= 180; azimuth += 10) {
+    view.configure({ ...defaultCamera, azimuth, elevation: 30 });
+    district.update(status, view.camera);
+    const dir = view.camera.getWorldDirection(new Vector3());
+    for (const prop of props) {
+      const { min, max } = new Box3().setFromObject(prop);
+      const dx = dir.x * max.y / -dir.y;
+      const dz = dir.z * max.y / -dir.y;
+      assert.ok(min.x + Math.min(dx, 0) > halfWidth || max.x + Math.max(dx, 0) < -halfWidth ||
+        min.z + Math.min(dz, 0) > halfDepth || max.z + Math.max(dz, 0) < -halfDepth, prop.name);
+    }
+    assert.ok(props.some(child => child.scale.y === 1));
+  }
+  district.update({ ...status, room: 5, phase: 'rest' }, view.camera);
+  assert.ok(scene.getObjectByName('Trạm tiếp tế')?.visible);
+  assert.ok(!scene.getObjectByName('Dấu nứt')?.visible);
+});
