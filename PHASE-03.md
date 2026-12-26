@@ -27,7 +27,7 @@
 | Trạm tiếp tế | Hồi HP một lần | Giữ trạm hồi HP, không mở thêm cổng thưởng |
 | Hạ Varkha ở cuối lượt hoặc gục | Tổng kết | Tổng kết, chơi lại từ đồng hồ |
 
-Mỗi phòng chiến đấu là một round. Một tầng gồm nhiều phòng. Một lượt có thể đi qua nhiều tầng. Dùng tuyến 2B làm tầng đầu để kiểm tra. Hai cổng chỉ quyết định nâng cấp. Phòng và đội hình quái tiếp theo được xác định độc lập.
+Mỗi phòng chiến đấu là một round. Mỗi tầng có một hoặc nhiều phòng. Một lượt có thể đi qua nhiều tầng. Dùng tuyến 2B làm tầng 0 để kiểm tra. Hai cổng chỉ quyết định nâng cấp. Phòng và đội hình quái tiếp theo được xác định độc lập.
 
 Trên tuyến này, một lượt thắng có **5 lần chọn, 10 lần hiển thị nâng cấp và 5 nâng cấp được nhận**. Nếu sau này boss kết thúc một tầng nhưng vẫn còn ải trong cùng lượt, phòng đó vẫn có thưởng. Khi ấy tính lần xuất hiện vào tầng vừa đánh xong.
 
