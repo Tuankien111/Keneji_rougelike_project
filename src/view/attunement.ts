@@ -33,7 +33,7 @@ export function attunementScene() {
   };
   const watch = ring(0.116, 0.034);
   figure.add(watch);
-  watch.position.set(0.16, 1.23, 0.62);
+  watch.position.set(0.16, 1.23, 0.65);
   watch.rotation.x = -0.58;
   const disc = ring(0.92, 0.012);
   const rimDisc = ring(1.01, 0.042, muted);
@@ -41,7 +41,7 @@ export function attunementScene() {
   const head = new Vector3(1.01, 1.37, 0.35);
   return (renderer: WebGLRenderer, form: Playable | undefined, elapsed: number, t: number) => {
     const { clientWidth, clientHeight } = renderer.domElement;
-    const half = 1.76 * Math.max(1, 1.64 * clientHeight / clientWidth);
+    const half = 1.94 * Math.max(1, 1.64 * clientHeight / clientWidth);
     camera.top = half;
     camera.bottom = -half;
     camera.right = half * clientWidth / clientHeight;
@@ -49,7 +49,7 @@ export function attunementScene() {
     camera.updateProjectionMatrix();
     const progress = form ? Math.min(1, elapsed / 0.78) : 0;
     const ease = progress * progress * (3 - 2 * progress);
-    ink.color.setHex(form === 'storm' ? 0xffd878 : 0x68f9cd);
+    ink.color.setHex(form === 'storm' ? 0xffd878 : form === 'ice' ? 0x67ccff : form === 'fire' ? 0xff7336 : 0x68f9cd);
     rim.color.copy(ink.color);
     figure.position.x = disc.position.x = rimDisc.position.x = pulse.position.x = -camera.right * 0.48;
     figure.rotation.y = 0.4 + 0.1 * Math.sin(t * 1.5) + ease * Math.PI * 2;
@@ -61,7 +61,7 @@ export function attunementScene() {
     wings.update(t);
     const lift = Math.min(1, elapsed * 3) * (1 - ease);
     watch.visible = lift > 0.8;
-    body.pose(head, -0.16, 0.06, 0, 0, form === 'storm' && progress > 0.44, lift);
+    body.pose(head, -0.16, 0.06, 0, 0, form === 'storm' && progress > 0.44, lift, progress > 0.44 ? form : undefined);
     pulse.visible = !!form && progress < 1;
     pulse.position.y = progress * 2.6;
     pulse.scale.setScalar(0.8 + 0.48 * Math.sin(Math.PI * progress));

@@ -1,6 +1,7 @@
+import { casting, createCaster } from './casting';
 import { createWing, windSimulation } from './wind';
 import { getBoss } from '../game/boss';
-import { createBossEncounter } from './boss';
+import { broodSpawns, createBossEncounter } from './boss';
 import { thunderUpgrades } from '../game/run';
 import type { RoomStats, RunSnapshot } from '../game/run';
 import { ensureCombatHealth, getCombatHealth } from '../game/combat';
@@ -41,7 +42,7 @@ function facing(from: GroundPoint, to: GroundPoint) {
   return Math.atan2(to.x - from.x, to.z - from.z);
 }
 
-export function createRunCombat(getLoadout: () => RunLoadout): {
+export function createRunCombat(getLoadout: () => RunLoadout, hatchRandom = Math.random): {
   modules: ArenaModule[];
   boss: ReturnType<typeof createBossEncounter>;
   result: () => RunCombatResult;
@@ -53,7 +54,7 @@ export function createRunCombat(getLoadout: () => RunLoadout): {
   let layout = roomLayout(1, null);
   let enemies: GameEntity[] = [];
   let inFinalRoom = false;
-  const boss = createBossEncounter();
+  const boss = createBossEncounter(hatchRandom);
   const bossSimulation = boss.module.simulation!;
   const finalRoom: ArenaModule = {
     views: boss.module.views,
@@ -67,7 +68,12 @@ export function createRunCombat(getLoadout: () => RunLoadout): {
         if (inFinalRoom) bossSimulation.command?.(command, context);
       },
       step(dt, context) {
-        if (inFinalRoom) bossSimulation.step?.(dt, context);
+        if (!inFinalRoom) return;
+        bossSimulation.step?.(dt, context);
+        for (const { id } of broodSpawns) {
+          const hatchling = context.state.entities.get(id);
+          if (hatchling && !enemies.includes(hatchling)) enemies.push(hatchling);
+        }
       },
     },
   };
@@ -91,6 +97,7 @@ export function createRunCombat(getLoadout: () => RunLoadout): {
         if (hero) {
           player.hero = hero;
           if (hero.form === 'wind') player.wing = createWing();
+          if (hero.form === 'ice' || hero.form === 'fire') player.caster = createCaster();
           upgradePlayerDash(player, { capacity: hero.dash === 3 ? 3 : undefined, minIntervalSeconds: hero.chain ? 0 : 0.5 });
         } else if (dashCapacity === 3) {
           const upgrade = thunderUpgrades[(thunderRank ?? 1) - 1];
@@ -146,7 +153,7 @@ export function createRunCombat(getLoadout: () => RunLoadout): {
         ticks = state.tick;
         // Check after charges and projectiles resolve. A lethal last shot takes precedence.
         if (getCombatHealth(getPlayer(state))?.hp === 0) outcome = 'defeat';
-        else if (remaining() === 0 && !hasShooterProjectiles(state)) {
+        else if ((inFinalRoom && boss.result() === 'victory') || (remaining() === 0 && !hasShooterProjectiles(state))) {
           // Downed chargers can cover the gate apertures while the scene is paused.
           if (!inFinalRoom) for (const enemy of enemies) state.entities.delete(enemy.id);
           outcome = 'cleared';
@@ -157,7 +164,7 @@ export function createRunCombat(getLoadout: () => RunLoadout): {
 
   const modules = [
     createPlayerModule(), roomEntry, createObstaclesModule(() => layout.obstacles), attacksModule, hammerModule,
-    { simulation: windSimulation }, createSpecialModule(), createRiftModule(), createChargerModule(() => layout.chargers, { spawnOnReset: false }),
+    { simulation: windSimulation }, { simulation: casting }, createSpecialModule(), createRiftModule(), createChargerModule(() => inFinalRoom ? broodSpawns : layout.chargers, { spawnOnReset: false }),
     {
       simulation: createShooterSimulation(getPlayer),
       views: { shooter: createShooterView, projectile: createShooterProjectileView },

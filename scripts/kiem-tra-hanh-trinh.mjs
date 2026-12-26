@@ -223,14 +223,15 @@ async function playDemo(page, url, form) {
   await page.goto(url + (air ? '?encounter=run3a' : '?encounter=run2b'));
   const click = selector => page.locator(selector).click();
   const stat = key => page.locator('#stat-' + key);
-  for (const locked of ['fire', 'ice']) {
-    await click('[data-form=' + locked + ']');
-    assert.match(await page.locator('.attune p').textContent(), /Hãy chọn Gió hoặc Điện/);
-  }
+  assert.equal(await page.locator('.sector').count(), 6);
+  const hidden = page.locator('[data-form=mystery]');
+  assert.equal(await hidden.count(), 2);
+  await hidden.first().click();
+  assert.match(await page.locator('.attune p').textContent(), /bí ẩn/);
   await click('[data-form=' + form + ']');
   await page.locator('#resume').waitFor();
   assert.equal(await stat('mana').isVisible(), !air);
-  assert.equal(await stat('hp').inputValue(), air ? '75' : '100');
+  assert.equal(await stat('hp').inputValue(), ({ ice: '150', storm: '100', wind: '75', fire: '75' })[form]);
   await stat('hp').fill('450');
   await stat('dmg').fill('201');
   await stat('cr').fill('75');
@@ -251,9 +252,9 @@ async function playDemo(page, url, form) {
         const b = await page.locator('#arena').boundingBox();
         const x = b.x + b.width * 0.54, y = b.y + b.height * 0.33;
         await page.mouse.click(x, y);
-        await textIs(page, '#energy-readout', '7/8');
+        await textIs(page, '#energy-readout', '5/6');
         await page.mouse.click(x, y, { button: 'right' });
-        await textIs(page, '#energy-readout', '8/8');
+        await textIs(page, '#energy-readout', '6/6');
       }
     }
     if (room === 6) await checkBossAim(page);
@@ -584,6 +585,8 @@ test('Chromium kiểm tra Hành trình và năm chế độ cũ', async (t) => {
     for (const viewport of viewports) {
       await scenario(t, browser, viewport, '3A · biến thân, chỉnh chỉ số, dọn quái, năm cổng và Varkha',
         page => playDemo(page, url, viewport.width === 1366 ? 'wind' : 'storm'));
+      const caster = viewport.width === 1366 ? 'ice' : 'fire';
+      await scenario(t, browser, viewport, '3A · ' + caster + ' qua sáu phòng', page => playDemo(page, url, caster));
       await scenario(t, browser, viewport, 'Lời nhắc khi búa nằm đất ở cổng và màn kết quả',
         (page) => groundedHammerHud(page, url, viewport.width === 1366));
       await scenario(t, browser, viewport, 'Vật che trên sân khi xoay camera', (page) => rotatedCover(page, url));

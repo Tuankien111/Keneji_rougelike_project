@@ -1,5 +1,7 @@
+import type { Form } from '../game/elements';
+import type { Caster } from '../modules/casting';
 import {
-  BoxGeometry, CylinderGeometry, ExtrudeGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial,
+  BoxGeometry, CatmullRomCurve3, ConeGeometry, TubeGeometry, CylinderGeometry, ExtrudeGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial,
   Shape, SphereGeometry, Vector3,
 } from 'three';
 import type { BufferGeometry, Material } from 'three';
@@ -117,70 +119,114 @@ export function createKeneji() {
   const hammer = createMjolnir();
   root.add(torso, hammer.root);
 
-  const { box, plate, part, dispose } = createModelParts();
-  const suit = new MeshStandardMaterial(suitFinish);
-  const armor = new MeshStandardMaterial({ color: 0xffa94f, roughness: 0.72, emissive: 0xff3c36, emissiveIntensity: 0 });
-  const trim = new MeshStandardMaterial({ color: 0xffdd98, roughness: 0.65 });
-  const leather = new MeshStandardMaterial(leatherFinish);
-  const steel = new MeshStandardMaterial(steelFinish);
-  const silver = new MeshStandardMaterial(silverFinish);
-  const light = new MeshBasicMaterial({ color: lightColor });
-
-  plate(torso, [0.62, 0.68, 0.44], [0, 0.34, 0], suit);
-  plate(torso, [0.6, 0.36, 0.12], [0, 0.49, 0.22], armor);
-  box(torso, [0.27, 0.045, 0.025], [0, 0.5, 0.295], trim);
-  plate(torso, [0.62, 0.18, 0.49], [0, 0.07, 0], leather);
-  box(torso, [0.17, 0.14, 0.052], [0, 0.07, 0.258], silver);
-  plate(torso, [0.48, 0.45, 0.16], [0, 0.34, -0.245], steel);
-  for (const x of [-0.15, 0.15]) {
-    box(torso, [0.082, 0.47, 0.06], [x, 0.34, -0.33], trim);
-    box(torso, [0.082, 0.08, 0.14], [x, 0.595, -0.26], light);
+  const { box, part, dispose } = createModelParts();
+  const matte = (color: number) => new MeshStandardMaterial({ color, roughness: 0.72 });
+  const skin = matte(0xf6af77), hair = matte(0x25171d), shoe = matte(0x202336);
+  const armor = matte(0xe83d1b), cap = matte(0xff7511), pants = matte(0x215597);
+  const sole = matte(0xfff3df), iris = matte(0x673921), ink = matte(0x161320);
+  const gold = matte(0xffcf44), blue = matte(0x36bdff);
+  const light = new MeshBasicMaterial({ color: 0xd1ffff });
+  const flame = new MeshBasicMaterial({ color: 0xffc449 });
+  const ice = new MeshStandardMaterial({ color: 0x7ceafa, emissive: 0x1373ad, roughness: 0.2 });
+  armor.emissive.setHex(0xff503b);
+  function oval(parent: Group, at: Dimensions, size: Dimensions, mat: Material) {
+    const m = part(parent, new SphereGeometry(1, 20, 14), at, mat);
+    m.scale.set(...size);
+    return m;
   }
-
-  const helmet = new Group();
-  torso.add(helmet);
-  helmet.position.set(0, 0.84, 0.02);
-  plate(helmet, [0.43, 0.35, 0.43], [0, 0, 0], suit);
-  plate(helmet, [0.45, 0.14, 0.42], [0, 0.11, 0.005], trim);
-  plate(helmet, [0.36, 0.085, 0.04], [0, 0.015, 0.235], light);
-  box(helmet, [0.087, 0.032, 0.32], [0, 0.194, 0], armor);
-
-  const fabric = new MeshStandardMaterial({ color: 0xc03a27, roughness: 0.95 });
-  const scarf = new Group();
-  scarf.position.set(0, 0.62, -0.3);
-  torso.add(scarf);
-  for (const side of [-1, 1]) {
-    const fin = plate(helmet, [0.086, 0.37, 0.17], [side * 0.286, 0.12, -0.07], silver);
-    fin.rotation.set(-0.54, 0, side * -0.47);
-    box(helmet, [0.067, 0.21, 0.085], [side * 0.205, -0.07, 0.19], armor);
-    const fold = plate(scarf, [0.275, side < 0 ? 0.78 : 0.61, 0.042], [side * 0.16, -0.32, 0], fabric);
-    fold.rotation.z = side * 0.19;
+  function stroke(parent: Group, points: Dimensions[], radius: number, mat: Material) {
+    const path = new CatmullRomCurve3(points.map(p => new Vector3(...p)));
+    return part(parent, new TubeGeometry(path, 12, radius, 6, false), [0, 0, 0], mat);
   }
+  part(torso, new CylinderGeometry(0.305, 0.262, 0.55, 16), [0, 0.35, 0], armor).scale.z = 0.73;
+  oval(torso, [0, 0.56, 0], [0.312, 0.115, 0.202], armor);
+  oval(torso, [0, 0.61, 0.14], [0.143, 0.111, 0.074], shoe);
+  box(torso, [0.028, 0.42, 0.024], [0, 0.31, 0.207], sole);
+  box(torso, [0.047, 0.079, 0.036], [0, 0.46, 0.23], gold);
+  for (const s of [-1, 1]) {
+    stroke(torso, [[0, 0.5, 0.223], [s * 0.13, 0.64, 0.19], [s * 0.23, 0.67, 0.03]], 0.018, sole);
+    oval(torso, [s * 0.18, 0.64, -0.065], [0.12, 0.093, 0.15], armor);
+  }
+  part(torso, new CylinderGeometry(0.27, 0.27, 0.085, 16), [0, 0.056, 0], shoe).scale.z = 0.73;
+  box(torso, [0.146, 0.09, 0.037], [0, 0.052, 0.204], sole);
+  part(torso, new CylinderGeometry(0.122, 0.13, 0.22, 12), [0, 0.69, 0], skin);
 
-  const legs = [-1, 1].map((side) => {
+  const face = new Group();
+  torso.add(face);
+  face.position.set(0, 0.995, 0.028);
+  face.rotation.x = -0.11;
+  oval(face, [0, 0.027, -0.045], [0.39, 0.401, 0.366], hair);
+  oval(face, [0, -0.032, 0.048], [0.36, 0.348, 0.342], skin);
+  for (const s of [-1, 1]) {
+    oval(face, [0.354 * s, -0.083, 0.045], [0.072, 0.094, 0.061], skin);
+    oval(face, [0.36 * s, -0.079, 0.088], [0.039, 0.059, 0.026], matte(0xe78c63));
+    oval(face, [s * 0.143, 0, 0.356], [0.079, 0.077, 0.026], sole).rotation.y = s * 0.39;
+    oval(face, [s * 0.136, 0, 0.377], [0.046, 0.062, 0.017], iris);
+    oval(face, [s * 0.134, -0.003, 0.388], [0.03, 0.044, 0.012], ink);
+    oval(face, [s * 0.134 - 0.009, 0.019, 0.4], [0.011, 0.014, 0.005], light);
+    stroke(face, [[0.067*s, 0.104, 0.36], [0.145*s, 0.125, 0.324], [0.207*s, 0.105, 0.302]], 0.016, hair);
+    oval(face, [s * 0.307, 0.126, 0.113], [0.059, 0.16, 0.13], hair).rotation.z = s * 0.26;
+  }
+  oval(face, [0, -0.077, 0.387], [0.044, 0.034, 0.035], skin);
+  stroke(face, [[-0.117,-0.153,0.345],[-0.034,-0.178,0.359],[0.076,-0.168,0.352],[0.132,-0.134,0.343]],0.01,hair);
+  for (let i = -2; i <= 2; i++) {
+    const fringe = oval(face, [i * 0.094, 0.205 + 0.022 * (i % 2), 0.297 - Math.abs(i) * 0.026],
+      [0.07, 0.135, 0.057], hair);
+    fringe.rotation.z = -0.66;
+  }
+  const hat = new Group();
+  face.add(hat);
+  hat.rotation.z = 0.06;
+  hat.position.y = 0.185;
+  part(hat, new SphereGeometry(1, 28, 16, 0, Math.PI * 2, 0, Math.PI / 2), [0, 0, 0], cap).scale.set(0.427, 0.295, 0.422);
+  part(hat, new CylinderGeometry(0.424, 0.425, 0.084, 28), [0, 0.004, 0], cap);
+  oval(hat, [0, -0.012, -0.397], [0.384, 0.046, 0.327], cap).rotation.x = -0.32;
+  oval(hat, [0, 0.296, 0], [0.037, 0.027, 0.037], gold);
+  stroke(hat, [[0.05,0.19,0.345],[-0.045,0.096,0.418],[0.042,0.102,0.422],[-0.028,0.004,0.435]],0.019,gold);
+
+  const legs = [-1, 1].map(side => {
     const leg = new Group();
     root.add(leg);
-    leg.position.set(side * 0.2, 0.69, 0);
-    box(leg, [0.24, 0.42, 0.25], [0, -0.18, 0], suit);
-    plate(leg, [0.23, 0.27, 0.12], [0, -0.32, 0.13], armor);
-    plate(leg, [0.28, 0.24, 0.4], [0, -0.55, 0.066], suit);
-    box(leg, [0.235, 0.08, 0.11], [0, -0.52, 0.235], steel);
+    leg.position.set(side * 0.157, 0.7, 0);
+    part(leg, new CylinderGeometry(0.151, 0.113, 0.51, 12), [0,-0.21,0], pants);
+    oval(leg,[0,-0.31,0.026],[0.133,0.146,0.117],pants);
+    part(leg,new CylinderGeometry(0.143,0.14,0.224,12),[0,-0.5,0],shoe);
+    oval(leg,[0,-0.626,0.066],[0.154,0.067,0.232],sole);
+    oval(leg,[0,-0.574,0.063],[0.155,0.095,0.225],shoe);
+    oval(leg,[0,-0.574,0.214],[0.131,0.072,0.083],sole);
+    for (const h of [-0.505,-0.466]) box(leg,[0.174,0.018,0.055],[0,h,0.128],sole);
     return leg;
   });
 
-  const arms = [-1, 1].map((side) => {
-    const sleeve = new Group();
-    const bracer = new Group();
-    root.add(sleeve, bracer);
-    plate(sleeve, [side > 0 ? 0.37 : 0.29, 0.46, 0.34], [0, -0.26, 0], armor);
-    box(sleeve, [0.24, 0.075, 0.355], [0, -0.18, 0], trim);
-    box(sleeve, [0.2, 0.76, 0.2], [0, -0.62, 0], suit);
-    const joint = part(root, new SphereGeometry(0.108, 10, 6), [0, 0, 0], suit);
-    plate(bracer, [0.23, 0.7, 0.24], [0, -0.4, 0], steel);
-    plate(bracer, [0.24, 0.24, 0.25], [0, -0.92, 0], suit);
-    return { side, sleeve, bracer, joint };
+  const arms = [-1, 1].map(side => {
+    const sleeve = new Group(), bracer = new Group(), fist = new Group();
+    root.add(sleeve, bracer, fist);
+    part(sleeve, new CylinderGeometry(0.117, 0.088, 1.1, 12), [0, -0.49, 0], ink);
+    oval(sleeve,[0,0,0],[0.119,0.295,0.117],ink);
+    const joint = oval(root,[0,0,0],[0.083,0.084,0.083],skin);
+    part(bracer,new CylinderGeometry(0.078,0.07,1,12),[0,-0.5,0],skin);
+    part(bracer,new CylinderGeometry(0.1,0.094,0.41,14),[0,-0.77,0],armor);
+    oval(fist,[0,0,0],[0.093,0.118,0.094],skin);
+    if (side > 0) {
+      box(bracer,[0.173,0.36,0.16],[0,-0.67,0],shoe);
+      oval(bracer,[0.065,-0.67,0.069],[0.066,0.179,0.056],light);
+    }
+    const glove = new Group();
+    fist.add(glove);
+    oval(glove,[0,0,0],[0.207,0.21,0.221],ice);
+    for (const x of [-0.105,0,0.105]) {
+      part(glove,new ConeGeometry(0.081,0.246,5),[x,0.184,0.054],light).rotation.x=0.34;
+      box(glove,[0.085,0.116,0.118],[x,0,0.159],blue);
+    }
+    return { side, sleeve, bracer, joint, fist, glove };
   });
-
+  const staff = new Group();
+  root.add(staff);
+  part(staff,new CylinderGeometry(0.048,0.062,1.92,10),[0,0,0],shoe);
+  for (const h of [0.75,0.85,-0.89]) part(staff,new CylinderGeometry(0.077,0.077,0.076,10),[0,h,0],gold);
+  for (const s of [-1,1]) stroke(staff,[[0,0.77,0],[0.18*s,1,0],[0.146*s,1.26,0]],0.034,cap);
+  oval(staff,[0,1.084,0],[0.112,0.174,0.105],flame);
+  part(staff,new ConeGeometry(0.105,0.32,7),[0,1.246,0],flame);
   const shoulder = new Vector3();
   const hammerAxis = new Vector3();
   const elbow = new Vector3();
@@ -200,10 +246,15 @@ export function createKeneji() {
     setHurt(fade: number) {
       armor.emissiveIntensity = fade * 0.78;
     },
-    pose(head: Vector3, yaw: number, lean: number, drop: number, stride: number, hasHammer: boolean, watch = 0) {
+    pose(head: Vector3, yaw: number, lean: number, drop: number, stride: number, hasHammer: boolean, watch = 0,
+      form?: Form, cast?: Caster['pose'], tick = 0, charging = false) {
       torso.position.set(0, 0.68 - drop, drop * 1.2);
       torso.rotation.set(lean, yaw, 0, 'YXZ');
-      scarf.rotation.x = 0.42 + drop * 0.9 + Math.abs(stride) * 0.38;
+      staff.visible = form === 'fire';
+      const progress = cast ? Math.min(1, (tick - cast.start) / 21) : 1;
+      const swing = Math.sin(progress * Math.PI);
+      const slam = cast?.type === 'slam';
+      if (slam) torso.rotation.x += 0.55 * swing;
       hammer.root.visible = hasHammer;
       if (hasHammer) {
         hammer.root.position.copy(head);
@@ -216,14 +267,26 @@ export function createKeneji() {
         leg.position.y = 0.69 - drop * 0.65 + Math.max(0, stride * (index === 0 ? 1 : -1)) * 0.11;
         leg.rotation.x = (index === 0 ? stride : -stride) * 0.54 - drop * 1.15;
       }
-      for (const { side, sleeve, bracer, joint } of arms) {
+      for (const { side, sleeve, bracer, joint, fist, glove } of arms) {
         shoulder.set(side * 0.32, 0.55, 0.015).applyQuaternion(torso.quaternion).add(torso.position);
         if (side > 0 && hasHammer) {
           hand.copy(head).addScaledVector(hammerAxis, -0.78);
         } else {
           hand.set(side * 0.36, 0.21, 0.2 + side * stride * 0.16).applyQuaternion(torso.quaternion).add(torso.position);
         }
+        glove.visible = form === 'ice';
+        if (glove.visible) {
+          const hook = cast?.type === (side < 0 ? 'left' : 'right') || cast?.type === 'spire';
+          hand.set(side * (0.41 - (hook ? swing * 0.23 : 0)),
+            charging ? 1.53 : slam ? 1.11 - swing * 0.77 : 1.07 + (hook ? swing * 0.46 : 0),
+            0.36 + (hook || slam ? swing * 0.37 : 0));
+        } else if (staff.visible && side > 0) {
+          hand.set(0.56, 1.06 + (charging ? 0.32 : 0), 0.23 + swing * 0.21);
+          staff.position.copy(hand);
+          staff.rotation.set(swing * 0.7,0,-0.15);
+        }
         if (watch && side > 0) hand.lerp(limb.set(0.02, 1.19, 0.55), watch);
+        fist.position.copy(hand);
         elbow.copy(shoulder).lerp(hand, 0.52).add(limb.set(side * 0.13, -0.11, -0.13));
         joint.position.copy(elbow);
         placeLimb(sleeve, shoulder, elbow);

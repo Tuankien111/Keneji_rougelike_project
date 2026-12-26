@@ -107,10 +107,8 @@ test('HUD báo đòn theo vùng báo của Varkha thay vì báo chưa có đòn'
   assert.deepEqual([...seen].sort(), ['active', 'locked', 'preparing']);
 });
 
-for (const { phase, finalIndex, expiresAtTick } of [
-  { phase: 1, finalIndex: 2, expiresAtTick: 345 },
-  { phase: 2, finalIndex: 3, expiresAtTick: 392 },
-]) {
+for (const phase of [1, 2]) {
+  const finalIndex = phase === 1 ? 4 : 6;
   test(`HUD xóa cảnh báo khi vòng nứt cuối pha ${phase} vừa hết`, () => {
     const { sim, enemy, events } = bossFixture();
     const player = getPlayer(sim.state)!;
@@ -119,6 +117,7 @@ for (const { phase, finalIndex, expiresAtTick } of [
       id: 'vo-giap-dau-tran', sourceId: player.id, targetId: enemy().id,
       area: { shape: 'circle', center: enemy().position, radius: 0 }, damage: 1500, impact: 'heavy',
     } });
+    let expiresAtTick = 2000;
     let finalId: string | undefined;
     const echoWarnings = new Set<string>();
     while (sim.state.tick < expiresAtTick - 1) {
@@ -130,6 +129,7 @@ for (const { phase, finalIndex, expiresAtTick } of [
         zone.attack === 'fissures' && zone.id.endsWith(`-${finalIndex}`));
       if (!last) continue;
       finalId = last.id;
+      expiresAtTick = Math.ceil((last.resolvesAt + 0.11) * 60 - 1e-8);
       assert.equal(warning?.text, enemy().telegraphs.some((zone) => zone.state === 'active')
         ? 'Vết nứt đang bùng' : 'Vết nứt sắp bùng');
     }

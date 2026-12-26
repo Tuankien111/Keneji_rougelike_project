@@ -7,7 +7,7 @@ Bản 2.0 • [Thiết kế Phase 3](PHASE-03.md) · [Checklist](CHECKLIST-PHASE
 ## 1. Những quyết định đã có
 
 - Ưu tiên chơi đơn ngoại tuyến trên trình duyệt PC/laptop, điều khiển bằng chuột và bàn phím. Hình ảnh 3D, camera từ trên cao có góc cố định. Bản phát hành cần mở được khi mất Internet sau khi tải về, không yêu cầu tài khoản hay dịch vụ trực tuyến.
-- Mỗi lượt bắt đầu khi Keneji mở đồng hồ. Chọn một trong bốn phần bằng nhau trên mặt tròn để nhận hệ Điện, Băng, Lửa hoặc Gió. Keneji trang bị thần binh của hệ đã chọn rồi mới dịch chuyển tới phòng đầu.
+- Mỗi lượt bắt đầu khi Keneji mở đồng hồ. Đồng hồ có sáu phần bằng nhau, bốn biểu tượng Điện, Băng, Lửa, Gió và hai dấu hỏi. Keneji trang bị thần binh của hệ đã chọn rồi mới dịch chuyển tới phòng đầu.
 - Sức mạnh đến từ chỉ số xuất phát của hệ và các nâng cấp nhặt trong lượt. Thắng hay thua đều kết thúc lượt. Lần sau chọn lại hệ từ đầu, không có tài nguyên để mua chỉ số hay mở thần binh.
 - Sau mỗi phòng chiến đấu còn ải tiếp theo, chọn một trong hai cổng thưởng ngẫu nhiên khác nhau. Tính cả tinh anh, bỏ qua trạm nghỉ và trận cuối. Hai cổng cùng dẫn tới một nơi, lựa chọn thưởng không ảnh hưởng đội hình quái. Lọc thưởng theo hệ, giới hạn chỉ số và độ hiếm. Hướng mở rộng sau này là phối hợp hai hệ để tạo hiệu ứng đặc biệt.
 - Giữ phong cách đồ họa, cách di chuyển và vòng ngắm xanh của 2B. Tiếp tục cải thiện cảm giác va chạm và độ rõ của đòn boss.
@@ -55,9 +55,9 @@ Keneji phải đánh vào hang ổ DomoGon, hạ hắn, đoạt viên đá thờ
 | 2 • Một lượt hoàn chỉnh | Một khu, phòng dựng sẵn, cửa có thưởng, 4 loại quái thường, 1 tinh anh và 1 boss có hai giai đoạn. | Có thể thắng, thua, bắt đầu lại. Người chơi biết cách đối phó từng loại quái và có lý do chọn cửa. |
 | 3A • Chọn hệ | Ưu tiên Gió, giữ Điện. Tích hợp sớm 3B và 3C, thêm bảng test và dọn quái 9.999 sát thương. | Điện giữ cách đánh hiện tại, bắt đầu với 75 Mana. Chơi lại đưa về đồng hồ. |
 | 3B • Cổng nâng cấp | Hai cổng ngẫu nhiên mỗi lần, ba độ hiếm và bộ lọc theo hệ. | Tuyến 2B có năm lần chọn. Thưởng sau tinh anh áp dụng trước khi vào trạm. |
-| 3C • Gió | Cánh, tám lông vũ, bắn thường, vận chiêu và thu hồi. | Chơi trọn tuyến bằng Gió, HUD và cổng phù hợp với hệ không dùng Mana. |
-| 3D • Băng | GalacGuanlet, đấu sĩ đỡ đòn. | Chốt bộ chiêu rồi kiểm thử lối đánh chậm, mạnh trước quái thường, tinh anh và boss. |
-| 3E • Lửa | FireStaff, đánh xa, đốt theo % HP và hồi Mana khi trúng. | Chốt bộ chiêu, kiểm tra sát thương đốt và lượng hồi trước nhóm quái và boss. Hoàn tất bốn lựa chọn đầu lượt. |
+| 3C • Gió | Cánh, sáu lông vũ xếp quạt, bắn thường, vận chiêu và thu hồi. | Chơi trọn tuyến bằng Gió, HUD và cổng phù hợp với hệ không dùng Mana. |
+| 3D • Băng | GalacGuanlet, đấu sĩ đỡ đòn. | Đã có trong Demo 3A. Kiểm thử lối đánh chậm, mạnh trước quái thường, tinh anh và boss. |
+| 3E • Lửa | FireStaff, đánh xa, đốt theo % HP và hồi Mana khi trúng. | Đã có trong Demo 3A. Kiểm tra sát thương đốt và lượng hồi trước nhóm quái và boss. Hoàn tất bốn lựa chọn đầu lượt. |
 | 4 • Nâng cấp theo hệ | Mở rộng danh sách riêng từng hệ và thử hành trình nhiều tầng. | Từng hệ có lựa chọn phù hợp. Qua tầng vẫn giữ sức mạnh và tuân thủ giới hạn xuất hiện. |
 | 5 • Demo web | Hoàn thiện giao diện, hình ảnh, âm thanh, cân bằng và hiệu năng. | Thử đủ bốn hệ ngoại tuyến trên PC. Hướng tới 60 FPS và lượt thắng dài 10–15 phút. |
 | 6 • Kết hợp hai hệ | Thử hiệu ứng đặc biệt của một cặp hệ. | Xác định cách nhận hệ thứ hai trong lượt, điều kiện kích hoạt, giới hạn cộng dồn và tín hiệu nhận biết. |

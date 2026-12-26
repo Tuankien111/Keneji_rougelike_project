@@ -79,12 +79,20 @@ interface Cast {
 
 const attackOrder: readonly BossAttack[] = ['charge', 'fissures', 'quake'];
 const bossStart = { x: 0, z: -5.2 };
-const chargeRadius = 1.02;
+const chargeRadius = 1.28;
 const bossInset = 1.45;
 const quakeInner = 2.35;
-const quakeReach = 6.55;
+const quakeReach = 10.5;
 const quakeWidth = 0.65;
-const quakeTravel = 0.76;
+const quakeTravel = 1.02;
+const pulsePeriod = 1.58;
+const fissurePattern = {
+  1: { count: 5, interval: 0.55, radius: 1.56 },
+  2: { count: 7, interval: 0.5, radius: 1.72 },
+};
+export const eggSites = [{ x: -5.2, z: -2.7 }, { x: 5.2, z: -2.7 }, { x: 0, z: 4.3 }];
+export const eggHp = 100;
+export const sleepSeconds = 5;
 const shellThrowMultiplier = 0.5;
 const hammerHitCapacity = 2;
 const hammerHitRechargeSeconds = 0.32;
@@ -136,7 +144,8 @@ export function bossAreaOverlaps(area: BossArea, position: GroundPoint, radius: 
   return distance + radius + epsilon >= area.innerRadius && distance - radius - epsilon <= area.radius;
 }
 
-export function createBossSimulation(findPlayer: (state: GameState) => GameEntity | undefined) {
+export function createBossSimulation(findPlayer: (state: GameState) => GameEntity | undefined,
+  hatch?: (state: GameState, position: GroundPoint, index: number) => void) {
   let enemy: BossEntity;
   let result: BossResult = 'fighting';
   let cast: Cast | null = null;
@@ -155,7 +164,7 @@ export function createBossSimulation(findPlayer: (state: GameState) => GameEntit
       stageStartedAt: previous.stage === kind ? previous.stageStartedAt : now,
       stageEndsAt: end,
       interruptible: kind === 'windup' && cast?.attack === 'charge',
-      guarded: kind === 'locked' || kind === 'striking' || (kind === 'windup' && cast?.attack !== 'charge'),
+      guarded: kind === 'breaking' || kind === 'locked' || kind === 'striking' || (kind === 'windup' && cast?.attack !== 'charge'),
     };
   }
 
@@ -182,8 +191,9 @@ export function createBossSimulation(findPlayer: (state: GameState) => GameEntit
     const windup = attack === 'charge' ? (phaseTwo ? 0.69 : 0.79) : attack === 'quake'
       ? (phaseTwo ? 0.84 : 1.03) : (phaseTwo ? 0.74 : 0.83);
     const impact = now + windup;
+    const pattern = fissurePattern[enemy.pose.phase];
     const activeEnd = impact + (attack === 'charge' ? (phaseTwo ? 0.27 : 0.34) :
-      attack === 'quake' ? quakeTravel + 0.11 : (phaseTwo ? 1.57 : 1.37));
+      attack === 'quake' ? quakeTravel + 0.11 + pulsePeriod * (phaseTwo ? 2 : 1) : (pattern.count - 1) * pattern.interval + 0.15);
     const end = activeEnd + (attack === 'quake' ? (phaseTwo ? 1.62 : 1.93) : phaseTwo ? 0.63 : 0.86);
     cast = {
       attack, start: now, impact, activeEnd, end, id: `varkha-${++serial}`,
@@ -211,14 +221,14 @@ export function createBossSimulation(findPlayer: (state: GameState) => GameEntit
       plan.direction = unit(plan.origin, player.position, plan.direction);
       face(plan.direction);
       const distance = Math.hypot(player.position.x - plan.origin.x, player.position.z - plan.origin.z);
-      const reach = boundedDistance(plan.origin, plan.direction, Math.max(3.4, Math.min(7.6, distance + 1.25)));
+      const reach = boundedDistance(plan.origin, plan.direction, Math.max(4.2, Math.min(12, distance + 2.2)));
       const end = along(plan.origin, plan.direction, reach);
       if (now + epsilon >= lockAt) {
         plan.destination = end;
         if (phaseTwo) {
           const impactAt = plan.activeEnd + 0.95;
           plan.strikes.push({
-            id: `${plan.id}-echo`, area: { shape: 'circle', center: end, radius: 2.05 }, damage: 17,
+            id: `${plan.id}-echo`, area: { shape: 'circle', center: end, radius: 2.6 }, damage: 17,
             shownAt: plan.activeEnd, impactAt, endsAt: impactAt + 0.10,
           });
           plan.end = impactAt + 0.64;
@@ -242,12 +252,12 @@ export function createBossSimulation(findPlayer: (state: GameState) => GameEntit
   function fissures(plan: Cast, player: GameEntity, now: number) {
     const phaseTwo = enemy.pose.phase === 2;
     const index = plan.strikes.length;
-    if (now + epsilon >= plan.nextFissureAt && index < (phaseTwo ? 4 : 3)) {
-      const interval = phaseTwo ? 0.48 : 0.61;
+    const { count, interval, radius } = fissurePattern[enemy.pose.phase];
+    if (now + epsilon >= plan.nextFissureAt && index < count) {
       const impactAt = plan.impact + index * interval;
       const center = player.position;
       plan.strikes.push({
-        id: `${plan.id}-${index}`, area: { shape: 'circle', center, radius: phaseTwo ? 1.47 : 1.38 },
+        id: `${plan.id}-${index}`, area: { shape: 'circle', center, radius },
         shownAt: now, impactAt, endsAt: impactAt + 0.11, damage: phaseTwo ? 16 : 14,
       });
       face(unit(enemy.position, center, plan.direction));
@@ -257,27 +267,31 @@ export function createBossSimulation(findPlayer: (state: GameState) => GameEntit
   }
 
   function shockwave(plan: Cast, now: number): BossTelegraph[] {
-    if (now < plan.impact - epsilon) return [
+    if (now >= plan.activeEnd - epsilon) return [];
+    const wave = Math.max(0, Math.floor((now - plan.impact + pulsePeriod - quakeTravel - 0.11 + epsilon) / pulsePeriod));
+    const impact = plan.impact + wave * pulsePeriod;
+    const start = wave ? impact - pulsePeriod + quakeTravel + 0.11 : plan.start;
+    const id = plan.id + '-wave-' + wave;
+    if (now < impact - epsilon) return [
       {
-        id: `${plan.id}-sweep`, area: { shape: 'annulus', center: plan.origin, innerRadius: quakeInner, radius: quakeReach },
-        attack: plan.attack, state: 'warning', startsAt: plan.start, endsAt: plan.impact, resolvesAt: plan.impact,
+        id: id + '-sweep', area: { shape: 'annulus', center: plan.origin, innerRadius: quakeInner, radius: quakeReach },
+        attack: plan.attack, state: 'warning', startsAt: start, endsAt: impact, resolvesAt: impact,
       },
       {
-        id: plan.id, area: { shape: 'circle', center: plan.origin, radius: quakeInner },
-        attack: plan.attack, state: 'warning', startsAt: plan.start, endsAt: plan.impact, resolvesAt: plan.impact,
+        id, area: { shape: 'circle', center: plan.origin, radius: quakeInner },
+        attack: plan.attack, state: 'warning', startsAt: start, endsAt: impact, resolvesAt: impact,
       },
     ];
-    if (now >= plan.activeEnd - epsilon) return [];
     stage('striking', now, plan.activeEnd);
-    const elapsed = now - plan.impact;
+    const elapsed = now - impact;
     const innerRadius = quakeInner + Math.max(0, (elapsed - 0.11) / quakeTravel) * (quakeReach - quakeInner);
     return [{
-      id: plan.id,
+      id,
       area: elapsed < 0.11 ? { shape: 'circle', center: plan.origin, radius: quakeInner } : {
         shape: 'annulus', center: plan.origin, innerRadius,
         radius: Math.min(quakeReach, innerRadius + quakeWidth),
       },
-      attack: plan.attack, state: 'active', startsAt: plan.impact, endsAt: plan.activeEnd, resolvesAt: plan.impact,
+      attack: plan.attack, state: 'active', startsAt: impact, endsAt: impact + quakeTravel + 0.11, resolvesAt: impact,
     }];
   }
 
@@ -313,7 +327,7 @@ export function createBossSimulation(findPlayer: (state: GameState) => GameEntit
     } else {
       telegraphs = shockwave(plan, now);
       if (telegraphs[0]?.state === 'active') {
-        hitPlayer(plan.id, telegraphs[0].area, enemy.pose.phase === 2 ? 24 : 21, player, context);
+        hitPlayer(telegraphs[0].id, telegraphs[0].area, enemy.pose.phase === 2 ? 24 : 21, player, context);
       }
     }
 
@@ -344,6 +358,18 @@ export function createBossSimulation(findPlayer: (state: GameState) => GameEntit
     cancelCast();
     nextAt = now + (enemy.pose.phase === 2 ? 0.43 : 0.62);
     stage('approach', now, nextAt);
+  }
+
+  function wake(state: GameState) {
+    const now = state.timeSeconds;
+    if (enemy.pose.stage !== 'breaking' || now + epsilon < nextAt) return;
+    eggSites.forEach((_, index) => {
+      const egg = state.entities.get('egg-' + index);
+      if (!egg) return;
+      state.entities.delete(egg.id);
+      hatch?.(state, egg.position, index);
+    });
+    stage('approach', now, now);
   }
 
   const simulation: GameModule = {
@@ -381,8 +407,19 @@ export function createBossSimulation(findPlayer: (state: GameState) => GameEntit
       }
       if (result !== 'fighting' || command.type !== 'attack') return;
       const { attack } = command;
+      const { state } = context;
+      const now = state.timeSeconds;
+      wake(state);
+      const clear = attack.id.startsWith('test-clear-');
+      if (enemy.pose.stage === 'breaking') {
+        for (const egg of state.entities.values()) {
+          if (egg.kind !== 'egg' || (attack.targetId && egg.id !== attack.targetId)) continue;
+          resolveAttackHit(attack, egg, hits, context);
+          if (getCombatHealth(egg)?.hp === 0) state.entities.delete(egg.id);
+        }
+        if (!clear) return;
+      }
       if (attack.targetId && attack.targetId !== enemy.id) return;
-      const now = context.state.timeSeconds;
       const interruptible = enemy.pose.interruptible && now < enemy.pose.stageEndsAt - epsilon;
       const received = !interruptible && (attack.stunSeconds ?? 0) > 0 ? { ...attack, stunSeconds: 0 } : attack;
 
@@ -391,7 +428,12 @@ export function createBossSimulation(findPlayer: (state: GameState) => GameEntit
       const available = Math.min(hammerHitCapacity, hammerHitBudget + (now - hammerBudgetAt) / hammerHitRechargeSeconds);
       const armor = thrown && !enemy.pose.exposedCore ? shellThrowMultiplier : 1;
       const damageScale = thrown && available < 1 - epsilon ? 0 : armor;
-      const hit = resolveAttackHit(received, enemy, hits, context, damageScale);
+      // Stop even a lethal regular hit at half HP before emitting defeat events.
+      const hp = getCombatHealth(enemy)!;
+      const scale = damageScale * (enemy.damageTakenMultiplier ?? 1);
+      const capped = enemy.pose.phase === 1 && !clear && scale > 0
+        ? Math.min(received.damage, (hp.hp - hp.maxHp * bossBreakRatio) / scale) : received.damage;
+      const hit = resolveAttackHit({ ...received, damage: capped }, enemy, hits, context, damageScale);
       if (!hit) return;
       if (thrown && hit.damage > 0) {
         hammerHitBudget = Math.max(0, available - 1);
@@ -408,7 +450,14 @@ export function createBossSimulation(findPlayer: (state: GameState) => GameEntit
         health.hp = Math.min(health.hp, breakHp);
         cancelCast();
         order = 0;
-        nextAt = now + 1;
+        nextAt = now + sleepSeconds;
+        eggSites.forEach((site, index) => {
+          const nearBoss = Math.hypot(site.x - enemy.position.x, site.z - enemy.position.z) < 2.5;
+          const position = nearBoss ? { x: site.x, z: site.z + (site.z < 0 ? 4 : -4) } : site;
+          const egg: GameEntity = { id: 'egg-' + index, kind: 'egg', position, radius: 0.72, facing: 0 };
+          ensureCombatHealth(egg, eggHp);
+          state.entities.set(egg.id, egg);
+        });
         stage('breaking', now, nextAt, { phase: 2 });
       } else if (hit.stunSeconds > 0) {
         cancelCast();
@@ -428,12 +477,31 @@ export function createBossSimulation(findPlayer: (state: GameState) => GameEntit
       }
       const electrifiedUntil = enemy.electrifiedUntil ?? 0;
       if (enemy.pose.electrifiedUntil !== electrifiedUntil) enemy.pose = { ...enemy.pose, electrifiedUntil };
+      wake(state);
+      if (enemy.pose.stage === 'breaking') return;
+      const delay = dt * (state.frost?.slow ?? 0);
+      if (delay) {
+        dt -= delay;
+        nextAt += delay;
+        if (cast) {
+          cast.start += delay;
+          cast.impact += delay;
+          cast.end += delay;
+          cast.activeEnd += delay;
+          cast.nextFissureAt += delay;
+          for (const strike of cast.strikes) {
+            strike.shownAt += delay;
+            strike.impactAt += delay;
+            strike.endsAt += delay;
+          }
+        }
+      }
       if (cast) {
         updateCast(cast, player, dt, context);
         if (getCombatHealth(player)?.hp === 0) finish('defeat', now);
         return;
       }
-      if ((enemy.pose.stage === 'breaking' || enemy.pose.stage === 'staggered') && now < nextAt - epsilon) return;
+      if (enemy.pose.stage === 'staggered' && now < nextAt - epsilon) return;
 
       const attack = attackOrder[order % attackOrder.length];
       const distance = Math.hypot(player.position.x - enemy.position.x, player.position.z - enemy.position.z);

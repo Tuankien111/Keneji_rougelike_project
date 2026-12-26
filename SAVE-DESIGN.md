@@ -10,7 +10,7 @@
 | Bắt đầu tầng | Hệ, chỉ số và nâng cấp đã nhận trong lượt | Đặt bộ đếm từng Uncommon về 0. Chặn Rare đã hiện ở tầng ngay trước. Nếu còn Rare hợp lệ, chọn ngẫu nhiên một phòng có thưởng để hiện Rare. |
 | Dọn phòng còn ải tiếp theo | HP còn lại, nâng cấp, đường đi và đội hình kế tiếp | Rút hai thưởng khác nhau, ghi nhận cả hai lần xuất hiện ngay khi mở cổng. Gắn một mã cho lần chọn. |
 | Chọn cổng | Thông tin về cả hai thưởng đã hiện | Chỉ áp dụng nâng cấp được chọn một lần. Cả hai cổng cùng dẫn tới nơi đã định. |
-| Vào phòng chiến đấu tiếp theo | HP sau thưởng hoặc hồi ở trạm, các chỉ số, nâng cấp và giới hạn theo tầng | Nạp đầy Dash theo sức chứa. Hồi đầy Mana cho Điện, Băng, Lửa. Trả búa về tay Điện. Gió bắt đầu phòng mới với đủ 8 lông, kể cả khi chưa thu hết ở phòng trước. Xóa đạn, hiệu ứng phòng cũ và thao tác đang giữ. |
+| Vào phòng chiến đấu tiếp theo | HP sau thưởng hoặc hồi ở trạm, các chỉ số, nâng cấp và giới hạn theo tầng | Nạp đầy Dash theo sức chứa. Hồi đầy Mana cho Điện, Băng, Lửa. Trả búa về tay Điện. Gió bắt đầu phòng mới với đủ 6 lông, kể cả khi chưa thu hết ở phòng trước. Xóa đạn, hiệu ứng phòng cũ và thao tác đang giữ. |
 | Hạ tinh anh trên tuyến 2B | Áp dụng nâng cấp thứ năm trước khi vào trạm | Hồi 30% HP tối đa như trạm 2B một lần, làm tròn và không vượt HP tối đa. Rời trạm để vào trận Varkha. |
 | Kết thúc lượt | Chỉ giữ thông tin để hiển thị kết quả lượt vừa chơi | Thắng trận cuối hoặc gục không mở cổng. Chơi lại, khởi động lại hoặc tải lại sẽ bắt đầu lượt mới từ đồng hồ. |
 
@@ -30,5 +30,5 @@ Không cần tài khoản, máy chủ hay bản lưu sức mạnh trên máy. N�
 2. Bỏ qua cùng một Uncommon ba lần trong tầng. Từ lần thứ tư không được đưa nó vào hai cổng. Sang tầng mới xét lại từ 0.
 3. Chọn +35 Mana cho Điện khi đã tiêu gần hết Mana. Phòng kế tiếp bắt đầu với 110/110. Bắt đầu lượt khác bằng Gió phải mất cả chỉ số lẫn cổng Mana.
 4. Dùng Gió nâng A.SPD từ 1,5 lên 2,5 qua bốn lần chọn. Qua phòng hoặc tầng vẫn giữ 2,5 và không hiện lại cổng A.SPD. Thử cổng CR ở 73% và 74%. Nếu bỏ qua, giữ nguyên CR và cho phép rút lại. Nếu chọn, cả hai trường hợp đều đạt 75% và cổng CR biến mất từ lần rút kế tiếp, kể cả khi sang tầng.
-5. Bắn hết 8 lông trong một phòng. Chờ không tự thu. Kiểm tra chuột phải thu được lông và khi chuyển phòng không còn lông cũ bay về làm tăng số lông quá 8.
+5. Bắn hết 6 lông trong một phòng. Chờ không tự thu. Kiểm tra chuột phải thu được lông và khi chuyển phòng không còn lông cũ bay về làm tăng số lông quá 6. Kiểm tra Băng vực, trứng và sát thương đốt cũng được xóa khi chơi lại.
 6. Thử thua, thắng, chơi lại giữa trận, tải lại khi đang chọn thưởng và đổi hệ. Kiểm tra không mang HP, nâng cấp, lịch xuất hiện Rare hay mã chọn cũ sang lượt mới.

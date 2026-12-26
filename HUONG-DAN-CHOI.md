@@ -16,20 +16,26 @@ Hướng dẫn này dành cho bản chơi trên máy tính. Xem [README](README.
 
 ## Demo 3A · Từ đồng hồ đến Varkha
 
-1. Rê chuột lên một phần đồng hồ để xem chỉ số. Chọn **Gió** hoặc **Điện**, chờ Keneji biến thân rồi bấm **Bắt đầu phòng 1**. Băng và Lửa chưa có bộ chiêu, bấm vào sẽ được nhắc chọn hệ khác.
+1. Rê chuột lên biểu tượng để xem chỉ số. Chọn **Gió**, **Điện**, **Băng** hoặc **Lửa**, chờ Keneji biến thân rồi bấm **Bắt đầu phòng 1**. Hai ô dấu hỏi dành cho hệ bí ẩn.
 2. Di chuyển bằng `WASD`, ngắm bằng chuột, lướt bằng `Space`, tạm dừng bằng `Esc`. Nhấn `R` để bỏ lượt và về đồng hồ.
 3. Sau mỗi phòng thường và tinh anh, nhấn `1` / `2` hoặc bấm vào thẻ hay cổng để nhận một nâng cấp. Hai cổng cùng dẫn đến một nơi. Có năm lần chọn trước khi gặp Varkha. Nâng cấp cuối áp dụng trước khi trạm hồi HP.
 
 | Hệ | Chạm trái | Giữ trái | Chuột phải |
 | --- | --- | --- | --- |
-| Gió | Bắn một lông xuyên quái tới vật cản hoặc biên sân | Bắn quạt khi thả. Từ một lông, thêm một mỗi 0,25 giây. Sau 2 giây tự bắn toàn bộ lông sẵn sàng. | Thu tất cả lông về. Mỗi lông gây 50% sát thương trước chí mạng của lượt đi. |
+| Gió | Bắn một lông xuyên quái tới vật cản hoặc biên sân | Bắn quạt khi thả. Từ một lông, thêm một mỗi 0,25 giây. Sau 2 giây tự bắn toàn bộ lông sẵn sàng. | Thu tất cả lông về. Lông về hất nhẹ quái và không gây sát thương. |
+| Băng | Móc trái, phải luân phiên để dựng cột ngay trước mặt. Chạm sau Dash để đập đất hất tung quái. | Giữ 3 giây để tiêu hết Mana, tạo Băng vực trong 10 giây. | Dựng khối băng hất tung tại điểm ngắm, xa nhất 13 m. Hồi 3 giây. |
+| Lửa | Bắn cầu lửa gây đốt | Giữ 1,25 giây tạo Mặt trời tại điểm ngắm, đốt mạnh 5 giây. Tốn 30 Mana, hồi 7 giây. | Nổ lửa diện rộng tại điểm ngắm. Tốn 15 Mana, hồi 4 giây. |
 | Điện | Combo ba đòn hoặc đập ngay sau Dash | Thả để lao theo búa, tốn 35 trong 75 Mana ban đầu | Ném và thu búa. Chờ 1 giây sau khi thu mới ném tiếp. |
 
-Gió không dùng Mana. Hết lông thì bấm phải để thu. Sang phòng mới có đủ tám lông. Chỉ chạm nhanh chuột trái mới được xét chí mạng và hưởng tốc độ đánh.
+Gió không dùng Mana. Hết lông thì bấm phải để thu. Sang phòng mới có đủ sáu lông. Khi giữ, từng lông di chuyển từ lưng ra trước mặt. Chỉ chạm nhanh chuột trái mới được xét chí mạng và hưởng tốc độ đánh.
+
+**Băng** giảm một nửa sát thương nhận vào khi vận chiêu. Thả sớm sẽ hủy. Băng vực làm chậm di chuyển và nhịp đánh của địch từ 30% lên 90%, nhân đôi tốc độ đánh thường và cộng sát thương bằng nửa Mana đã tiêu. Tiêu 100 Mana nâng đòn cơ bản từ 30 lên 80.
+
+**Lửa** hồi 3 Mana cho mỗi mục tiêu trúng đòn trực tiếp. Đốt gây sát thương mỗi 0,5 giây, không hồi Mana. Đánh tiếp làm mới thời lượng đốt, không cộng dồn nhiều lần đốt trên cùng mục tiêu.
 
 ### Cách thử nhanh năm lần nhận thưởng
 
-- Bấm **Bảng test** để ẩn hoặc hiện. Kéo thanh trước hoặc trong trận để chỉnh HP tối đa, Mana tối đa (Điện), DMG, CR, CD, SPD và A.SPD. Chỉnh HP và Mana tối đa sẽ thay đổi lượng hiện tại theo chênh lệch. Các giá trị theo bạn sang phòng sau, nâng cấp cộng tiếp trên giá trị đã chỉnh.
+- Bấm **Bảng test** để ẩn hoặc hiện. Kéo thanh trước hoặc trong trận để chỉnh HP tối đa, Mana tối đa (Điện, Băng, Lửa), DMG, CR, CD, SPD và A.SPD. Chỉnh HP và Mana tối đa sẽ thay đổi lượng hiện tại theo chênh lệch. Các giá trị theo bạn sang phòng sau, nâng cấp cộng tiếp trên giá trị đã chỉnh.
 - Bấm **Dọn quái** khi đang chiến đấu. Mỗi địch nhận một đòn 9.999 sát thương, kể cả tinh anh và boss. Đạn còn trên sân được dọn để bạn chọn thưởng ngay. Bấm **Bắt đầu phòng** sau khi chọn cổng.
 - Thử đặt CR ở 75% và A.SPD ở 2,5. Hai nâng cấp này sẽ bị loại khỏi lần rút tiếp theo. Gió cũng không gặp cổng Mana. Đặt lại bằng `R` rồi chọn hệ mới để đối chiếu chỉ số gốc.
 
@@ -38,7 +44,7 @@ Gió không dùng Mana. Hết lông thì bấm phải để thu. Sang phòng m�
 | Liềm Tốc | Hai con áp sát lệch nhịp. Rời vòng cam hoặc dùng Dash Strike ngắt cú chém. |
 | Bào Tử | Vòng tím khóa tại vị trí cũ trong một giây. Chạy ra ngoài kể cả khi đang nấp sau tường. |
 | Hộ Vệ Khe Nứt | Ngắt dấu cam hoặc đổi hướng để tránh đòn đón đầu. Né cú dậm khi đứng gần. Với vành gai đỏ, chạy vào tâm trống hoặc ra hẳn ngoài vòng. Khi Hộ Vệ còn nửa máu, để ý dấu thứ hai. Phản công khi giáp chuyển xanh. Hạ cả quái đi cùng để mở trạm. |
-| Varkha | Né ngang vệt húc đỏ, rời các vòng tím, Dash qua mép sóng vàng. Đánh vào lõi khi nó mở. Giáp vỡ ở 50% HP và sau cú húc có thêm vụ nổ trễ. |
+| Varkha | Né ngang vệt húc đỏ, rời các vòng tím, Dash qua mép sóng vàng. Đánh vào lõi khi nó mở. Ở 50% HP, phá ba trứng trong 5 giây. Sau đó chú ý vụ nổ trễ cuối cú húc. |
 
 **Ngắm và ném búa** · Rê chuột trên sân để ngắm bằng vòng xanh. Vòng vẫn hiện khi trỏ vào Varkha hoặc vùng báo đòn. Con trỏ chuột hiện lại khi ra khỏi sân hoặc dùng giao diện. Sau khi thu, chờ đúng 1 giây từ lúc búa về tay mới ném lại được. Trong lúc chờ vẫn có thể đánh gần và dùng chiêu lao. Tạm dừng cũng dừng bộ đếm.
 
@@ -66,15 +72,16 @@ Nhấn `R`, **Lượt mới** hoặc **Chơi lại từ đầu** ở màn kết 
 
 ## Trận Varkha, Mẫu Chúa Khe Nứt
 
-Chọn **Varkha · Trận trùm** rồi nhấn **Bắt đầu** để vào Giao lộ Khe Nứt. Keneji vào sân với 100 HP, 70 năng lượng và hai lượt Dash. Thanh phía trên sân hiện tên, đòn đang ra, HP và pha của Varkha. Vạch giữa thanh đánh dấu mốc vỡ giáp ở 825/1.650 HP. Máu Keneji nằm ở ô **Máu Keneji** dưới sân. Ô **Báo đòn** chuyển vàng khi Varkha lấy đà húc còn ngắt được và đỏ khi hướng húc đã khóa, vết nứt, sóng chấn động hoặc vòng nổ trễ sắp tới.
+Chọn **Varkha · Trận trùm** rồi nhấn **Bắt đầu** để vào Giao lộ Khe Nứt. Keneji vào sân với 100 HP, 70 năng lượng và hai lượt Dash. Thanh phía trên sân hiện tên, đòn đang ra, HP và pha của Varkha. Vạch giữa thanh đánh dấu mốc ngủ đông ở 825/1.650 HP. Máu Keneji nằm ở ô **Máu Keneji** dưới sân. Ô **Báo đòn** chuyển vàng khi Varkha lấy đà húc còn ngắt được và đỏ khi hướng húc đã khóa, vết nứt, sóng chấn động hoặc vòng nổ trễ sắp tới.
 
 | Dấu hiệu | Cách xử lý |
 | --- | --- |
 | Dải mũi tên húc xanh, viền đứt nét | Varkha đang lấy đà. Ngắt bằng Dash Strike, vùng mạnh của cú lao hoặc lần chạm đầu vào bãi điện mới. Sau khi dải chuyển đỏ, hướng đã khóa và nó tiếp tục tấn công khi trúng đòn choáng. |
 | Dải húc đỏ | Chạy sang một bên vệt hoặc Dash qua. Ở pha 2, rời vòng cam ở điểm Varkha dừng trước khi vòng trong co hết. Cú nổ tính sát thương riêng. |
-| Các vòng nứt tím | Tiếp tục chạy ngang qua từng dấu. Tâm mỗi vòng cố định ngay khi xuất hiện. Pha 2 có bốn vòng ra nhanh hơn. |
-| Vòng bổ và vành sóng vàng | Đứng ngoài vành ngoài, hoặc đợi vòng bổ ở tâm tắt rồi Dash xuyên mép sóng đang lan. Khi vệt tắt và lõi xanh lộ ra, áp sát đánh combo. |
+| Các vòng nứt tím | Tiếp tục chạy ngang qua từng dấu. Tâm mỗi vòng cố định ngay khi xuất hiện. Pha 1 có năm vòng, pha 2 có bảy vòng ra nhanh hơn. |
+| Vòng bổ và vành sóng vàng | Có hai đợt ở pha 1 và ba đợt ở pha 2, lan tới 10,5 m. Đứng ngoài vành ngoài, hoặc đợi vòng bổ ở tâm tắt rồi Dash xuyên mép sóng đang lan. Khi vệt tắt và lõi xanh lộ ra, áp sát đánh combo. |
 
+- **Ngủ đông** xảy ra một lần ở 825 HP. Varkha miễn sát thương đủ 5 giây, kể cả khi trứng đã vỡ hết. Mỗi trứng có 100 HP. Lúc Varkha tỉnh dậy và mất giáp, mỗi trứng còn sống nở thành một quái thường ngẫu nhiên. Nút **Dọn quái** bỏ qua cơ chế này để thử kết quả ngay.
 - Varkha ép hai lưỡi hái về trước khi húc, gõ từng bên theo các vòng nứt và giương cả hai trước cú bổ. Dùng viền vùng báo để chọn hướng né. Vạch vàng mảnh quanh giao lộ đánh dấu mép sân. Phế tích và khe nứt xanh nằm ngoài vạch. Cảnh rìa có thể hạ xuống khi xoay hoặc hạ camera để giữ rõ Keneji và vùng báo.
 - Lõi hồng lộ ra khi giáp vỡ ở pha 2. Phản công khi lõi chuyển xanh sau sóng. Giáp giảm sát thương búa bay, còn lõi mở nhận thêm sát thương từ cả búa bay lẫn đánh thường. Varkha nhận tối đa hai lần sát thương búa bay liên tiếp, đủ cho cả lượt đi và về, rồi hồi một lần mỗi 0,32 giây mô phỏng. Ném và thu vẫn thực hiện được khi đã hết hạn mức, nhưng lần chạm dư không trừ máu. Trận mới bắt đầu với đủ hai lần.
 - Bãi điện có một lần tác động trên mỗi mục tiêu và có thể làm chậm Varkha khi áp sát. Bãi chạm đúng lúc hướng húc đã khóa sẽ không gây choáng. Cú lao trúng vẫn gây nhiễm điện.
@@ -192,7 +199,7 @@ Muốn so sánh một đợt cụ thể, mở `?encounter=arena&wave=2` hoặc `
 
 ## Giới hạn bản thử
 
-- Chưa có âm thanh. Băng và Lửa đang chờ bộ chiêu.
+- Chưa có âm thanh.
 - Tải lại trang sẽ mở trận từ đầu. Các nâng cấp mất khi kết thúc lượt.
 - Lượt bay về của Mjölnir và bãi điện không bị vật cản chặn. Bãi điện sát một bức tường có thể chạm quái ở phía bên kia.
 - Thông số quái, sát thương và nhịp đợt vẫn là bản thử. [Số đo và giới hạn kiểm chứng](docs/kiem-tra-28/README.md)
