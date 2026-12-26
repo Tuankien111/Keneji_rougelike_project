@@ -126,7 +126,7 @@ export function mountTesting(edit: (key: Stat, value: number) => void, clear: ()
   const hints = [...panel.querySelectorAll('.controls dd')];
   const original = hints.map(hint => hint.textContent);
   const wind = ['Bắn một lông', 'Bắn quạt · Tối đa 2 giây', 'Thu tất cả lông', 'Lướt né'];
-  const ice = ['Móc trái, phải luân phiên', 'Băng vực · Giữ 3 giây', 'Dãy băng · Tầm 13 m', 'Lướt + chạm trái để đập đất'];
+  const ice = ['Móc trái, phải luân phiên', 'Băng vực · Giữ 3 giây', 'Dãy băng · 13 m · Rộng ×1,5 khi cuồng nộ', 'Lướt + chạm trái để đập đất'];
   const fire = ['Cầu lửa · Đốt và hồi Mana', 'Vòng lửa · Thả quét sân · 30 Mana', 'Mưa tên ×2 · 15 Mana', 'Lướt né'];
   const history = testing.querySelector('p')!;
   let last: RunSnapshot | undefined;

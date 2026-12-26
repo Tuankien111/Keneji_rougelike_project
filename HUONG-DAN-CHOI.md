@@ -27,9 +27,9 @@ Hướng dẫn này dành cho bản chơi trên máy tính. Xem [README](README.
 | Lửa | Bắn cầu lửa gây đốt | Vòng lửa đi theo Keneji và đốt địch tới gần. Thả hoặc giữ đủ 4 giây để quét toàn sân. Tốn 30 Mana một lần, hồi 7 giây từ lúc phát sóng. | Hai đợt mưa tên rơi cách nhau 0,8 giây tại cùng điểm ngắm ban đầu. Tốn 15 Mana, hồi 4 giây. |
 | Điện | Combo ba đòn hoặc đập ngay sau Dash | Thả để lao theo búa, tốn 35 trong 75 Mana ban đầu | Ném và thu búa. Chờ 1 giây sau khi thu mới ném tiếp. |
 
-Gió khởi đầu với A.SPD ×1,2 và tốc chạy 150%. Gió không dùng Mana. Hết lông thì bấm phải để thu. Sang phòng mới có đủ sáu lông. Khi giữ, từng lông di chuyển từ lưng ra trước mặt. Chỉ chạm nhanh chuột trái mới được xét chí mạng và hưởng tốc độ đánh.
+Gió khởi đầu với A.SPD ×1,2 và tốc chạy 150%. Gió không dùng Mana. Hết lông thì bấm phải để thu. Sang phòng mới có đủ sáu lông. Khi giữ, từng lông di chuyển từ lưng ra trước mặt. Vệt gió dài theo lông bắn ra, tắt khi lông dừng và thu ngắn khi bay về. Chỉ chạm nhanh chuột trái mới được xét chí mạng và hưởng tốc độ đánh.
 
-**Băng** giảm một nửa sát thương nhận vào khi vận chiêu. Thả sớm sẽ hủy. Trong 10 giây Băng vực, Keneji chuyển sang trạng thái cuồng nộ với giáp trắng xanh và tinh thể xoáy quanh người. Băng vực làm chậm di chuyển và nhịp đánh của địch từ 30% lên 90%, nhân đôi tốc độ đánh thường và cộng sát thương bằng nửa Mana đã tiêu. Tiêu 100 Mana nâng đòn cơ bản từ 30 lên 80.
+**Băng** giảm một nửa sát thương nhận vào khi vận chiêu. Thả sớm sẽ hủy. Trong 10 giây Băng vực, Keneji chuyển sang trạng thái cuồng nộ với giáp trắng xanh và tinh thể xoáy quanh người. Băng vực làm chậm di chuyển và nhịp đánh của địch từ 30% lên 90%, nhân đôi tốc độ đánh thường và cộng sát thương bằng nửa Mana đã tiêu. Tiêu 100 Mana nâng đòn cơ bản từ 30 lên 80. Nhấn phải trong cuồng nộ để dựng dãy băng rộng và cao gấp 1,5 lần. Dãy này gây 100% sát thương sau thưởng Mana (80 trong ví dụ trên), hất mỗi mục tiêu một lần. Dãy thường gây 45%. Cả hai giữ tầm 13 m và hồi 3 giây.
 
 **Lửa** hồi 3 Mana cho mỗi mục tiêu trúng đòn trực tiếp. Đốt gây sát thương mỗi 0,5 giây, không hồi Mana. Đánh tiếp làm mới thời lượng đốt, không cộng dồn nhiều lần đốt trên cùng mục tiêu.
 

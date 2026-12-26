@@ -109,6 +109,8 @@ export function iceEffects(ground: Group) {
       const length = Math.hypot(dx,dz);
       ridge.position.set(cast.from.x,0,cast.from.z);
       ridge.rotation.y = Math.atan2(dx,dz);
+      // Scale across and up only. Keep the endpoint and the wave speed fixed.
+      ridge.scale.set(cast.scale, cast.scale, 1);
       for (const group of waves) group.visible = false;
       for (let i = 0; i < cast.ticks; i++) {
         const age = tick - cast.start - i;

@@ -68,7 +68,7 @@ Khi Gió chỉ còn một lông, **nhấn giữ** để bắn quạt vẫn đư�
 ### Băng · GalacGuanlet
 
 - Móc trái, phải luân phiên bằng găng. Vệt lạnh quét ngang, tầm ngoài 2,82 m tính từ tâm Keneji. Mỗi cú chỉ gây sát thương một lần trên từng địch.
-- Chạm trái ngay sau Dash để đập hai tay xuống đất, gây ×1,25 sát thương và hất tung. Chuột phải dựng dãy tinh thể từ Keneji đến điểm ngắm, tối đa 13 m. Mỗi địch dọc đường chỉ nhận ×0,45 sát thương và bị hất tung một lần. Hồi 3 giây, không tốn Mana.
+- Chạm trái ngay sau Dash để đập hai tay xuống đất, gây ×1,25 sát thương và hất tung. Chuột phải dựng dãy tinh thể từ Keneji đến điểm ngắm, tối đa 13 m. Mỗi địch dọc đường nhận sát thương và bị hất tung một lần. Bình thường, dãy rộng 1,64 m và gây ×0,45 sát thương. Nếu bấm phải trong 10 giây cuồng nộ, dãy rộng 2,46 m, cao gấp 1,5 lần và gây 100% sát thương cơ bản sau thưởng Mana. Kích thước và sát thương được xác định lúc bấm, kể cả khi cuồng nộ kết thúc giữa đường. Hồi 3 giây, không tốn Mana.
 - Giữ trái 3 giây khi còn Mana. Khi game nhận diện vận chiêu, sát thương nhận vào giảm 50%. Thả sớm hoặc Dash sẽ hủy. Khi đủ thời gian, tiêu hết Mana và tạo Băng vực toàn sân trong 10 giây.
 - Khi Băng vực hoạt động, Keneji vào cuồng nộ, giáp đổi sang trắng xanh, găng lớn hơn và tinh thể xoay quanh người. Băng vực giảm dần tốc độ di chuyển và nhịp tấn công của địch, từ chậm 30% lên chậm 90%. Keneji đánh thường nhanh gấp đôi. Cộng nửa số Mana đã tiêu vào sát thương cơ bản trước khi nhân hệ số chiêu. Ví dụ tiêu 100 Mana đổi đòn 30 thành 80.
 
@@ -97,6 +97,8 @@ Xạ thủ cơ động, vừa di chuyển vừa tấn công từ xa. Đôi cánh
 | Còn 3 lông | 1 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | Tự bắn 3 |
 
 Từng lông bay từ lưng đến trước mặt và xếp thành quạt. Đủ 6 lông ở giây 1,25, có thể thả ngay hoặc chờ đến giây thứ 2.
+
+**Cánh và vệt gió.** Sáu lông uốn dần từ gốc tới ngọn. Mỗi lông đang bay có một vệt xoáy trắng xanh. Vệt dừng khi lông chạm biên hoặc vật cản, thu ngắn và đảo chiều xoáy khi lông quay về.
 
 **Đường bay và thu hồi.** Lượt đi xuyên qua quái, dừng ở vật cản hoặc biên sân và chờ thu. Trong phòng, chỉ bấm chuột phải mới thu lông. Hết lông thì không bắn được và không tự thu. Sang phòng chiến đấu mới, Keneji có lại đủ 6 lông.
 
