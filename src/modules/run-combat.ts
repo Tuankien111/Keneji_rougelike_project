@@ -1,3 +1,4 @@
+import type { RunRoom } from '../game/run';
 import { ensureCombatHealth, getCombatHealth } from '../game/combat';
 import type { GameEntity, GroundPoint } from '../game/contracts';
 import type { ObstacleEntity } from '../game/obstacles';
@@ -14,7 +15,7 @@ import { hasShooterProjectiles } from './shooter-encounter';
 import { createSpecialModule } from './special';
 
 interface RunLoadout {
-  readonly room: 1 | 2;
+  readonly room: RunRoom;
   readonly reward: 'vitality' | 'thunder' | null;
   readonly hp: number;
   readonly maxHp: number;

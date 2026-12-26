@@ -2,6 +2,10 @@
 
 Game hành động roguelite 3D trên trình duyệt PC. Keneji dùng Mjölnir để vượt qua những cổng không gian trên Trái Đất sau cuộc xâm lăng.
 
+## [Hành trình 2B](PHASE-02B.md)
+
+2B.01 · Bộ điều khiển lượt hỗ trợ năm phòng, mã chọn riêng cho từng cổng và đặt lại toàn bộ lượt. Chế độ 2A vẫn dùng hai phòng.
+
 ## Bàn giao Phase 1.5
 
 Đã tích hợp [7/7 phần](CHECKLIST-PHASE.md) vào `main` qua [PR #22](https://github.com/bwv-kien-lmt/rougelike_project/pull/22) và các PR #29–34. GPT-6.3-Astra đã duyệt bản cuối `3a74be4` của [PR #34](https://github.com/bwv-kien-lmt/rougelike_project/pull/34). Bản đã ghép `a526ce0` vượt qua kiểm tra kiểu, 50/50 kiểm thử và bước đóng gói.
