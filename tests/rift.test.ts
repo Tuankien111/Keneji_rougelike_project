@@ -8,6 +8,20 @@ import type { RiftSpawn } from '../src/modules/rift-enemy';
 import { getWarning } from '../src/view/combat-hud';
 import { createRiftView } from '../src/view/rift-enemy';
 
+test('Chân Liềm Tốc bước lệch nhịp rồi trụ lại khi vung liềm', () => {
+  const f = duel('reaper', -5);
+  const view = createRiftView(f.enemy);
+  const joints = view.root.getObjectsByProperty('name', 'Khớp chân');
+  assert.equal(joints.length, 6);
+  view.update?.(f.enemy, f.state);
+  assert.ok(joints.some(joint => joint.rotation.z !== 0));
+  f.ticks(40);
+  view.update?.(f.enemy, f.state);
+  assert.equal(f.enemy.phase, 'windup');
+  assert.ok(joints.every(joint => joint.rotation.z === 0));
+  view.dispose?.();
+});
+
 function duel(species: RiftSpawn['species'], z = -1) {
   const sim = createSimulation([createPlayerModule().simulation!, createRiftModule().simulation!], false);
   sim.reset();

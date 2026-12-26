@@ -57,6 +57,8 @@ export function createChargerView(initial: Readonly<ChargerEntity>, range: numbe
     head.add(plate);
     plates.push(plate);
     const wedge = mesh(plate, new DodecahedronGeometry(1, 0), edge, 0, 0.1, 0.39);
+    const tusk = mesh(plate, new CylinderGeometry(0.012, 0.137, 0.83, 6), gold, side * 0.14, 0.25, 0.89);
+    tusk.rotation.set(1.23, 0, side * 0.23);
     wedge.scale.set(0.33, 0.31, 0.67);
     mesh(plate, new SphereGeometry(0.12, 8, 6), eye, side * 0.23, 0.26, 0.54);
   }
@@ -139,10 +141,10 @@ export function createChargerView(initial: Readonly<ChargerEntity>, range: numbe
       fill.scale.x = ratio;
       fill.position.x = -0.8 + 0.8 * ratio;
 
-      body.position.y = down ? -0.42 : braced ? -0.13 : walking ? Math.sin(now * 13) * 0.055 : 0;
+      body.position.y = down ? -0.42 : braced ? -0.13 : walking && !still ? Math.sin(now * 13) * 0.055 : 0;
       body.rotation.x = down ? 0.21 : braced ? 0.17 : charging ? 0.12 : kind === 'recovering' ? -0.14 : 0;
       body.rotation.z = kind === 'stunned' && !still ? Math.sin(elapsed * 25) * 0.13 * Math.exp(-elapsed * 2) : 0;
-      head.rotation.x = tracking ? 0.095 * Math.sin(elapsed * 23) : 0;
+      head.rotation.x = tracking && !still ? 0.095 * Math.sin(elapsed * 23) : 0;
       for (const [index, plate] of plates.entries()) {
         const side = index === 0 ? -1 : 1;
         plate.rotation.y = side * (braced || charging ? -0.23 : 0.19);
@@ -152,10 +154,10 @@ export function createChargerView(initial: Readonly<ChargerEntity>, range: numbe
 
       for (const { row, side, upper, lower } of legs) {
         const cycle = now * (charging ? 27 : 12) + row * Math.PI + (side < 0 ? Math.PI : 0);
-        const moving = walking || charging;
+        const moving = !still && (walking || charging);
         const stride = moving ? Math.sin(cycle) * (charging ? 0.52 : 0.29) : 0;
         const lift = moving ? Math.max(0, Math.cos(cycle)) * 0.19 : 0;
-        const scrape = tracking && row === 0 ? Math.sin(elapsed * 26) * 0.21 : 0;
+        const scrape = !still && tracking && row === 0 ? Math.sin(elapsed * 26) * 0.21 : 0;
         const stem = 0.56 - row * 0.54;
         const spread = row === 1 ? 1.36 : 1.16;
         hip.set(side * 0.53, 0.64 + body.position.y, stem);

@@ -22,6 +22,8 @@ Chọn **Hành trình 2B** hoặc mở `?encounter=run2b` để chơi bốn phò
 
 2B.08 · Nhận biết các sân qua vạch sơ tán, vạch cách ly, đường ray ga, đường đôi và vết nứt xanh. Xe bỏ lại, dãy nhà vỡ và mảnh cổng ở ngoài sân hạ thấp khi xoay camera về tiền cảnh.
 
+2B.09 · Keneji có mũ giáp cánh bạc và khăn đỏ, Mjölnir có ấn sáng hai mặt. Quái húc khép ngà, quái bắn xòe cánh khi ngắm, Liềm Tốc trụ chân và Hộ Vệ ngả người trước đòn đánh.
+
 ## Bàn giao Phase 1.5
 
 Đã tích hợp [7/7 phần](CHECKLIST-PHASE.md) vào `main` qua [PR #22](https://github.com/bwv-kien-lmt/rougelike_project/pull/22) và các PR #29–34. GPT-6.3-Astra đã duyệt bản cuối `3a74be4` của [PR #34](https://github.com/bwv-kien-lmt/rougelike_project/pull/34). Bản đã ghép `a526ce0` vượt qua kiểm tra kiểu, 50/50 kiểm thử và bước đóng gói.

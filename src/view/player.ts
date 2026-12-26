@@ -199,7 +199,7 @@ export function createPlayerView(player: PlayerEntity): EntityView {
         }
       }
       head.set(pose[0], pose[1] + (melee || dashing || flying ? 0 : stride * 0.036), pose[2]);
-      keneji.pose(head, pose[3], pose[4], pose[5], stride, hasHammer && !flying);
+      keneji.pose(head, pose[3], pose[4], pose[5], still ? 0 : stride, hasHammer && !flying);
     },
     dispose() {
       keneji.dispose();
