@@ -18,7 +18,7 @@ function write(node: HTMLElement, value: string) {
 function describe(pose: BossPose) {
   if (pose.exposedCore) return 'Lộ lõi · Áp sát phản công';
   if (pose.interruptible) return 'Lấy đà · Có thể ngắt';
-  if (pose.stage === 'breaking') return 'Vỡ giáp';
+  if (pose.stage === 'breaking') return 'Ngủ đông';
   if (pose.stage === 'staggered') return 'Đã ngắt đòn';
   if (pose.stage === 'defeated') return 'Đã hạ gục';
   if (pose.attack) return attackNames[pose.attack] + (pose.guarded ? ' · Giáp chống choáng' : '');
@@ -37,7 +37,7 @@ export function bossOverlay(result: BossResult, tick: number, hp: number, energy
   if (tick === 0) return {
     title: bossName,
     detail: 'Né ngang khi vệt húc đỏ, chạy qua các dấu nứt và đứng ngoài vòng sóng hoặc Dash xuyên mép sóng. ' +
-      'Phản công khi lõi mở. Giáp vỡ ở 50% máu và cú húc có thêm đòn nổ trễ.',
+      'Phản công khi lõi mở. Khi Varkha còn 50% máu, phá 3 trứng trong 5 giây ngủ đông.',
     primary: 'Bắt đầu', status: 'Sẵn sàng',
   };
   return {
@@ -60,7 +60,7 @@ export function mountBossHud(viewport: HTMLElement) {
     <ul>
       <li><strong>Húc.</strong> Dải xanh đứt nét có thể ngắt bằng Dash Strike. Khi đỏ, né ngang. Pha 2 nổ trễ ở điểm dừng.</li>
       <li><strong>Nứt.</strong> Rời từng vòng tím trước khi vòng trong co hết.</li>
-      <li><strong>Bổ.</strong> Ra ngoài vành vàng hoặc Dash xuyên mép sóng. Lõi xanh lộ ra sau sóng.</li>
+      <li><strong>Bổ.</strong> Ra ngoài vành vàng hoặc Dash xuyên mép sóng. Lõi xanh lộ ra sau 2–3 đợt sóng.</li>
     </ul>`;
   document.querySelector<HTMLElement>('.modes')!.after(document.querySelector<HTMLElement>('.actions')!, guide);
 
@@ -77,7 +77,7 @@ export function mountBossBar(viewport: HTMLElement) {
       <output class="boss-hud-phase">Pha 1 · Giáp nguyên</output>
     </div>
     <div class="boss-hud-track" style="--boss-threshold:${(1 - bossBreakRatio) * 100}%">
-      <progress aria-label="Máu Varkha" aria-description="Vỡ giáp ở mốc 50 phần trăm" max="${bossMaxHp}" value="${bossMaxHp}"></progress>
+      <progress aria-label="Máu Varkha" aria-description="Ngủ đông 5 giây ở mốc 50 phần trăm" max="${bossMaxHp}" value="${bossMaxHp}"></progress>
       <span aria-hidden="true" class="boss-hud-threshold"></span>
     </div>
     <div class="boss-hud-detail">
@@ -100,8 +100,11 @@ export function mountBossBar(viewport: HTMLElement) {
       const phaseText = String(pose.phase);
       if (hud.dataset.phase !== phaseText) hud.dataset.phase = phaseText;
       hud.toggleAttribute('data-opening', pose.exposedCore || pose.interruptible);
-      write(phase, pose.phase === 1 ? 'Pha 1 · Giáp nguyên' : 'Pha 2 · Giáp vỡ');
-      write(action, pose.interruptible && getPlayer(state)?.wing ? 'Lấy đà · Né ngang' : describe(pose));
+      const sleeping = pose.stage === 'breaking';
+      write(phase, sleeping ? 'Ngủ đông · Miễn sát thương' : pose.phase === 1 ? 'Pha 1 · Giáp nguyên' : 'Pha 2 · Giáp vỡ');
+      const eggs = sleeping ? [...state.entities.values()].filter(e => e.kind === 'egg').length : 0;
+      write(action, sleeping ? 'Trứng ' + eggs + '/3 · ' + Math.max(0, pose.stageEndsAt - state.timeSeconds).toFixed(1) + ' s'
+        : pose.interruptible && (getPlayer(state)?.wing || getPlayer(state)?.hero?.form === 'fire') ? 'Lấy đà · Né ngang' : describe(pose));
       write(bossHp, `Varkha ${Math.ceil(health.hp)}/${health.maxHp} HP`);
       if (bossBar.value !== health.hp) bossBar.value = health.hp;
     },

@@ -157,6 +157,9 @@ function charge(charger: ChargerEntity, player: GameEntity, travel: number, cont
 
 function stepCharger(charger: ChargerEntity, player: GameEntity, dt: number, context: GameContext) {
   const phase = charger.phase;
+  const slow = context.state.frost?.slow ?? 0;
+  if ('until' in phase && phase.kind !== 'stunned') phase.until += slow * dt;
+  dt *= 1 - slow;
   const now = context.state.timeSeconds;
   const pace = (charger.slowUntil ?? 0) > now ? slowSpeedMultiplier : 1;
   switch (phase.kind) {

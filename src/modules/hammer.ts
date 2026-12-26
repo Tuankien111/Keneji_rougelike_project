@@ -159,7 +159,7 @@ export const hammerModule: ArenaModule = {
       if (command.type !== 'secondary') return;
       const { state } = context;
       const player = getPlayer(state);
-      if (!player || player.wing) return;
+      if (!player || (player.hero && player.hero.form !== 'storm')) return;
       const hammer = getHammer(state);
       if (hammer?.phase === 'grounded') setPhase(hammer, 'returning', state.timeSeconds);
       else if (!hammer && state.tick >= player.nextThrowTick && command.aim && !isMeleeActive(state) && player.primaryPressedTick === null &&

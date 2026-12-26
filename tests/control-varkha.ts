@@ -16,7 +16,7 @@ export function fightVarkha(sim: ReturnType<typeof createSimulation>, fighting: 
   let specialAt: number | null = null;
   let lockedSide = 1;
   let lastLane: string | undefined;
-  let dashedWave: number | null = null;
+  let dashedWave: string | null = null;
   while (sim.state.tick < 60 * 125 && fighting()) {
     const { pose, telegraphs } = enemy();
     const p = player();
@@ -45,22 +45,20 @@ export function fightVarkha(sim: ReturnType<typeof createSimulation>, fighting: 
       }
       direction = { x: pose.direction.z * lockedSide, z: -pose.direction.x * lockedSide };
     } else if (echo && now < echo.resolvesAt + 0.13) {
-      direction = distance < 2.85 ? { x: -toBoss.x, z: -toBoss.z } : still;
+      direction = distance < 3.15 ? { x: -toBoss.x, z: -toBoss.z } : still;
     } else if (pose.attack === 'fissures' && pose.stage !== 'recovery') {
       const bias = distance > 3 ? 0.69 : distance < 1.45 ? -0.5 : 0.05;
       const side = nearWall && tangent.x * towardMiddle.x + tangent.z * towardMiddle.z < 0 ? -1 : 1;
       direction = unit(tangent.x * side + toBoss.x * bias, tangent.z * side + toBoss.z * bias);
     } else if (pose.attack === 'quake' && !pose.exposedCore) {
-      if (ring && ring.area.shape === 'annulus' && dashedWave !== pose.attackStartedAt && distance < 6.9 &&
-          ring.area.radius + p.radius >= distance - 0.22) {
+      if (ring && ring.area.shape === 'annulus' && dashedWave !== ring.id && distance < 11 &&
+          ring.area.radius + p.radius >= distance - 0.35) {
         direction = toBoss;
         dash = true;
-        dashedWave = pose.attackStartedAt;
-      } else if (dashedWave === pose.attackStartedAt) {
-        direction = distance > 1.3 ? toBoss : still;
-      } else if (distance < 3.75) {
+        dashedWave = ring.id;
+      } else if (distance < 3.9) {
         direction = { x: -toBoss.x, z: -toBoss.z };
-      } else if (distance > 4.05 && pose.stage === 'windup') {
+      } else if (distance > 4.2) {
         direction = toBoss;
       }
     } else {
@@ -68,7 +66,18 @@ export function fightVarkha(sim: ReturnType<typeof createSimulation>, fighting: 
       fire = distance <= 2.22 && (pose.stage === 'recovery' || pose.stage === 'staggered' || pose.stage === 'breaking');
     }
 
-    const aim = enemy().position;
+    let aim = enemy().position;
+    if (pose.stage === 'breaking') {
+      const range = (point: GroundPoint) => Math.hypot(point.x - p.position.x, point.z - p.position.z);
+      const egg = [...sim.state.entities.values()].filter(e => e.kind === 'egg')
+        .sort((a,b) => range(a.position) - range(b.position))[0];
+      if (egg) {
+        aim = egg.position;
+        direction = range(aim) > 1.2 ? unit(aim.x - p.position.x, aim.z - p.position.z) : still;
+        fire = range(aim) < 2.1;
+        dash = range(aim) > 5 && now < pose.stageEndsAt - 0.55;
+      }
+    }
     sim.setAim(aim);
     sim.dispatch({ type: 'move', direction });
     if (dash) sim.dispatch({ type: 'dash' });

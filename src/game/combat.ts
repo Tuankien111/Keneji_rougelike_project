@@ -73,6 +73,9 @@ export function resolveAttackHit(attack: Attack, target: GameEntity, hits: Attac
 
   const damage = Math.min(health.hp, attack.damage * multiplier);
   health.hp -= damage;
+  if (attack.lift && stunSeconds > 0 && health.hp > 0 && target.kind !== 'egg' && target.kind !== 'boss') {
+    target.launch = { start: context.state.timeSeconds, duration: attack.lift };
+  }
   const hit: HitEvent = {
     type: 'hit', attackId: attack.id, sourceId: attack.sourceId, targetId: target.id,
     damage, impact: attack.impact, stunSeconds,

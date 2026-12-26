@@ -203,6 +203,9 @@ function seekFiringPosition(shooter: Shooter, player: GameEntity, dt: number, st
 
 function stepShooter(shooter: Shooter, player: GameEntity, dt: number, state: GameState, fire: (shooter: Shooter) => void) {
   const now = state.timeSeconds;
+  const slow = state.frost?.slow ?? 0;
+  if (shooter.phaseEndsAt >= now - dt && shooter.stunUntil <= now) shooter.phaseEndsAt += slow * dt;
+  dt *= 1 - slow;
   const phaseEnded = now + timeTolerance >= shooter.phaseEndsAt;
   if (shooter.phase === 'locked' || shooter.phase === 'volley') {
     updateAimLength(shooter, state);

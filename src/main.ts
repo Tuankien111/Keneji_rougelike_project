@@ -1,5 +1,7 @@
+import { castHint } from './modules/casting';
+import { forms } from './game/elements';
 import { mountTesting, mountWatch } from './ui/demo';
-import { chargeSize, readyFeathers } from './modules/wind';
+import { capacity as wingCapacity, chargeSize, readyFeathers } from './modules/wind';
 import './ui/demo.css';
 import { Color, PCFShadowMap, Scene, WebGLRenderer } from 'three';
 import { getCombatHealth } from './game/combat';
@@ -15,7 +17,7 @@ import { getSpecialAim, specialConfig } from './game/special';
 import type { SpecialAimStatus } from './game/special';
 import { createArena, parseArenaWave } from './modules/arena';
 import { attacksModule, canStartDashStrike } from './modules/attacks';
-import { createBossEncounter } from './modules/boss';
+import { bossPracticeEnemies, createBossEncounter } from './modules/boss';
 import { chargerEncounter, chargerEncounterObstacles, getCharger } from './modules/charger';
 import type { ChargerEntity } from './modules/charger';
 import { hammerModule } from './modules/hammer';
@@ -228,7 +230,7 @@ function initializeArena() {
   if (boss) scene.add(boss.telegraphs);
   if (runGates) scene.add(runGates.root);
   const modules = runCombat?.modules ?? (boss
-    ? [playerModule, attacksModule, hammerModule, createSpecialModule(), boss.module]
+    ? [playerModule, attacksModule, hammerModule, createSpecialModule(), ...bossPracticeEnemies(), boss.module]
     : arena ? [playerModule, arena.modules.obstacles, attacksModule, hammerModule, createSpecialModule(),
         arena.modules.chargers, arena.modules.shooters, arena.modules.waves]
     : isChargerEncounter
@@ -384,7 +386,7 @@ function initializeArena() {
       combatHud.update(player, state);
       updateDashHud(player, state.tick);
       const energy = player.wing ? readyFeathers(player.wing) : player.energy;
-      const capacity = player.wing ? 8 : player.maxEnergy;
+      const capacity = player.wing ? wingCapacity : player.maxEnergy;
       if (energyBar.max !== (capacity || 1)) energyBar.max = capacity || 1;
       setOutput(energyReadout, `${energy}/${capacity}`);
       if (energyBar.value !== energy) energyBar.value = energy;
@@ -414,6 +416,9 @@ function initializeArena() {
         strikeLabel = state.paused ? (run?.status().phase === 'choice' ? 'Chọn cổng' : 'Cánh Gió')
           : !energy ? 'Bấm phải để thu lông' : wing.pressed !== null ? 'Bắn quạt · ' + chargeSize(wing, state.tick) + ' lông'
           : 'Trái bắn · Phải thu';
+      }
+      if (player.caster) {
+        strikeLabel = state.paused ? forms[player.hero!.form].weapon : castHint(player, state);
       }
       strikeReadout.toggleAttribute('data-strike-ready', strikeReady);
       setOutput(strikeReadout, strikeLabel);
@@ -486,7 +491,7 @@ function initializeArena() {
       if (watch) {
         stagePanel.toggleAttribute('data-selecting', watch.active);
         testing?.(snapshot, state.paused);
-        document.getElementById('strike-heading')!.textContent = snapshot.hero?.form === 'wind' ? 'Cánh X' : 'Mijonia';
+        document.getElementById('strike-heading')!.textContent = snapshot.hero ? forms[snapshot.hero.form].weapon : 'Thần binh';
         document.getElementById('energy-label')!.firstChild!.textContent = snapshot.hero?.form === 'wind' ? 'Lông vũ ' : 'Mana ';
         if (watch.active) {
           if (bossHud) bossHud.element.hidden = true;

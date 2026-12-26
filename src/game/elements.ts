@@ -5,7 +5,7 @@ export const forms = {
   fire: { name: 'Lửa', weapon: 'FireStaff', role: 'Pháp sư hiệu ứng', hp: 75, mana: 75, dmg: 75, cr: 2, cd: 1.5, spd: 100, haste: 1 },
 };
 export type Form = keyof typeof forms;
-export type Playable = 'wind' | 'storm';
+export type Playable = Form;
 
 // Slider bounds are for the test panel. Only CR and attack speed have gameplay caps.
 export const controls = {

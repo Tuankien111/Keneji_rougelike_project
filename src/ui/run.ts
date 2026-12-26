@@ -57,7 +57,7 @@ export function runOverlay(snapshot: RunSnapshot) {
     const healed = snapshot.recoveredHp ? `Hồi ${Math.round(snapshot.recoveredHp * 10) / 10} HP` : 'Máu đã đầy';
     return {
       title: 'Trạm tiếp tế',
-      detail: `${healed} · ${Math.ceil(hp)}/${maxHp} HP · ${snapshot.hero?.form === 'wind' ? '8/8 lông vũ' : energy + '/' + energy + ' năng lượng'}\nThưởng · ${describeReward(snapshot)}`,
+      detail: `${healed} · ${Math.ceil(hp)}/${maxHp} HP · ${snapshot.hero?.form === 'wind' ? '6/6 lông vũ' : energy + '/' + energy + ' năng lượng'}\nThưởng · ${describeReward(snapshot)}`,
       primary: 'Đến Giao lộ Khe Nứt',
     };
   }
@@ -65,16 +65,16 @@ export function runOverlay(snapshot: RunSnapshot) {
     if (route !== undefined) {
       if (room === 6) return {
         title: runRoomTitle(snapshot),
-        detail: 'Varkha · Né ngang vệt húc đỏ, rời vòng nứt và Dash qua sóng chấn động. Đánh vào lõi xanh. Dưới 50% HP, cú húc có thêm vụ nổ trễ.',
+        detail: 'Varkha · Né húc, rời bãi nổ và tránh các đợt sóng. Khi Varkha còn 50% HP, phá ba trứng trong 5 giây trước khi chúng nở.',
         primary: 'Bắt đầu trận Varkha',
       };
       const air = snapshot.hero?.form === 'wind';
       const tip = [
         'Dụ Húc Giáp đâm tường rồi áp sát Gai Nhãn.',
         'Né ngang khi vệt ngắm chuyển đỏ.',
-        air ? 'Thu lông xuyên qua Liềm Tốc khi nó áp sát.' : 'Liềm Tốc chém trong vòng cam. Dash Strike ngắt được đòn.',
+        air ? 'Thu lông để hất nhẹ Liềm Tốc khi nó áp sát.' : snapshot.hero?.form === 'fire' ? 'Giữ khoảng cách và duy trì hiệu ứng đốt lên Liềm Tốc.' : 'Liềm Tốc chém trong vòng cam. Dash Strike ngắt được đòn.',
         'Rời vòng tím của Bào Tử trước khi nó phát nổ.',
-        air ? 'Né dấu cam và dậm đỏ. Khi hiện vành gai, vào tâm hoặc ra ngoài. Coi chừng dấu kép khi Hộ Vệ còn nửa máu.' : 'Ngắt dấu cam, né dậm đỏ. Khi hiện vành gai, vào tâm hoặc ra ngoài. Coi chừng dấu kép khi Hộ Vệ còn nửa máu.',
+        air || snapshot.hero?.form === 'fire' ? 'Né dấu cam và dậm đỏ. Khi hiện vành gai, vào tâm hoặc ra ngoài. Coi chừng dấu kép khi Hộ Vệ còn nửa máu.' : 'Ngắt dấu cam, né dậm đỏ. Khi hiện vành gai, vào tâm hoặc ra ngoài. Coi chừng dấu kép khi Hộ Vệ còn nửa máu.',
       ][room - 1];
       return {
         title: runRoomTitle(snapshot),
@@ -137,7 +137,7 @@ export function mountRunHud(stage: HTMLElement, journey = false) {
         if (snapshot.room !== lastRoom) {
           lastRoom = snapshot.room;
           tipTitle.textContent = lastRoom === 6 ? 'Hạ Varkha' : lastRoom === 5 ? 'Mở trạm tiếp tế' : 'Nâng cấp sau mỗi phòng';
-          if (lastRoom === 6) tip.textContent = 'Né ngang vệt đỏ, rời vòng tím, Dash qua sóng vàng. Phản công khi lõi mở. Pha 2 có nổ trễ sau cú húc.';
+          if (lastRoom === 6) tip.textContent = 'Né liên tiếp 2–3 sóng vàng. Khi Varkha ngủ đông, phá 3 trứng trong 5 giây.';
           else if (lastRoom === 5) tip.textContent = 'Hạ cả Hộ Vệ và quái đi cùng. Trạm hồi tối đa 30% máu trước trận Varkha.';
           else tip.innerHTML = gateHelp;
         }

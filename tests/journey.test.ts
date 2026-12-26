@@ -147,7 +147,10 @@ test('2B · cả 81 tổ hợp cổng, thưởng, đội tinh anh và hồi ph�
       } });
       sim.step();
       assert.equal(boss.pose.phase, 2);
-      if (damage === 1600) assert.equal(combat.result(), 'fighting');
+      if (damage === 1600) {
+        assert.equal(combat.result(), 'fighting');
+        for (let tick = 0; tick < 300; tick++) sim.step();
+      }
     }
     assert.equal(combat.result(), 'cleared');
     assert.ok(run.finish('cleared', getCombatHealth(hero)!.hp));

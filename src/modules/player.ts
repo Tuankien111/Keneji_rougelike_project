@@ -1,3 +1,4 @@
+import type { Caster } from './casting';
 import type { Hero } from '../game/elements';
 import type { Wing } from './wind';
 import { arenaConfig, simulationConfig } from '../game/config';
@@ -26,10 +27,11 @@ const staggerTicks = Math.ceil(0.32 / stepSeconds);
 
 export interface PlayerEntity extends GameEntity {
   readonly kind: 'player';
-  readonly damageTakenMultiplier: 0 | 0.3 | 1;
+  readonly damageTakenMultiplier: 0 | 0.3 | 0.5 | 1;
   readonly hammerState: 'held' | HammerPhase;
   hero?: Hero;
   wing?: Wing;
+  caster?: Caster;
   energy: number;
   maxEnergy: number;
   nextThrowTick: number;
@@ -119,6 +121,8 @@ function createPlayer(state: GameState): PlayerEntity {
     },
     get damageTakenMultiplier() {
       if (isDashing(this, state.tick)) return 0;
+      if (this.hero?.form === 'ice' && this.caster?.pressed != null &&
+          state.tick - this.caster.pressed >= primaryHoldTicks && this.energy > 0) return 0.5;
       return isSpecialFlying(this, state.tick) ? 0.3 : 1;
     },
     get hammerState() {
@@ -153,7 +157,7 @@ function finishDash(player: PlayerEntity, context: GameContext) {
 function startDash(player: PlayerEntity, context: GameContext): boolean {
   const { tick, aim } = context.state;
   const { dash } = player;
-  if (dash.blocked || player.damageTakenMultiplier !== 1 || tick < player.staggerUntilTick ||
+  if (dash.blocked || (player.damageTakenMultiplier !== 1 && player.damageTakenMultiplier !== 0.5) || tick < player.staggerUntilTick ||
       tick - dash.lastStartTick < dash.intervalTicks) return false;
   const slot = dash.readyTicks.findIndex((readyTick) => readyTick <= tick);
   if (slot === -1) return false;
@@ -245,7 +249,7 @@ export function createPlayerModule(): ArenaModule {
             if (startDash(player, context)) controls?.cancelPrimary();
             break;
           case 'primary':
-            if (player.wing) break;
+            if (player.wing || player.caster) break;
             if (command.phase !== 'pressed') {
               if (command.phase === 'released' && command.gesture === 'hold' && player.primaryPressedTick !== null) {
                 startSpecial(player, command.aim, context.state);

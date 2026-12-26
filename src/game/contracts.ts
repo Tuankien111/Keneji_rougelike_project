@@ -1,7 +1,7 @@
 export type GroundPoint = Readonly<{ x: number; z: number }>;
 export type EntityId = string;
 export type EntityKind = 'player' | 'target' | 'charger' | 'shooter' | 'boss' | 'obstacle' | 'projectile' | 'effect' | 'hammer' |
-  'electric-field' | 'special-landing' | 'rift';
+  'electric-field' | 'special-landing' | 'rift' | 'egg';
 
 export interface GameEntity {
   readonly id: EntityId;
@@ -9,6 +9,8 @@ export interface GameEntity {
   position: GroundPoint;
   radius: number;
   facing: number;
+  launch?: { start: number; duration: number };
+  burningUntil?: number;
   slowUntil?: number; // Simulation seconds. Movement receivers choose their slow speed.
   electrifiedUntil?: number; // Simulation seconds. Used by views.
   // Damage receivers use 1 when the entity has no modifier.
@@ -17,6 +19,7 @@ export interface GameEntity {
 
 export interface GameState {
   readonly entities: Map<EntityId, GameEntity>;
+  frost?: { start: number; end: number; bonus: number; slow: number };
   readonly paused: boolean;
   readonly aim: GroundPoint | null;
   readonly tick: number;
@@ -35,6 +38,7 @@ export interface Attack {
   readonly damage: number;
   readonly impact: 'light' | 'heavy';
   readonly delivery?: 'thrown-hammer';
+  readonly lift?: number;
   readonly stunSeconds?: number;
 }
 

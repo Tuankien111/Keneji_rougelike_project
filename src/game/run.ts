@@ -1,4 +1,4 @@
-import { applyUpgrade, createFloor, newHero, setStat } from './elements';
+import { applyUpgrade, createFloor, forms, newHero, setStat } from './elements';
 import type { Hero, Playable, Stat, Upgrade } from './elements';
 import { specialConfig } from './special';
 import { playerMaxHp } from './combat';
@@ -72,7 +72,7 @@ export function createRun(mode: '2a' | '2b' | '3a' = '2a', random = Math.random)
       return current;
     },
     transform(form: Playable) {
-      if (!demo || current.hero || current.phase !== 'intro' || (form !== 'wind' && form !== 'storm')) return false;
+      if (!demo || current.hero || current.phase !== 'intro' || !Object.hasOwn(forms, form)) return false;
       const hero = newHero(form);
       floor = createFloor(random);
       current = Object.freeze({ ...current, hero, hp: hero.hp, maxHp: hero.hp, maxEnergy: hero.mana, collected: [] });

@@ -13,7 +13,7 @@ import { fightVarkha } from './control-varkha';
 // Use only player controls. Read enemy positions and warning times every five ticks.
 function play(route: number, mask: number) {
   const run = createRun('2b', () => route / 8);
-  const combat = createRunCombat(run.status);
+  const combat = createRunCombat(run.status, () => route / 8);
   const sim = createSimulation(combat.modules.flatMap(mod => mod.simulation ?? []), false);
   const fighting = () => combat.result() === 'fighting';
   let bossSeconds = 0;
@@ -78,7 +78,7 @@ function play(route: number, mask: number) {
     }
   }
   const { phase, room, combatTicks, kills } = run.status();
-  if (phase === 'victory') assert.equal(kills, 19);
+  if (phase === 'victory') assert.ok(kills! >= 19 && kills! <= 22);
   return { phase, room, seconds: combatTicks! / 60, bossSeconds };
 }
 

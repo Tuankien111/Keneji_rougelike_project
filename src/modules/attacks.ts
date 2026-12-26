@@ -133,7 +133,7 @@ export const attacksModule: ArenaModule = {
       if (command.type !== 'primary') return;
       const player = getPlayer(state);
       const combat = combatBySimulation.get(state);
-      if (!player || player.wing || !combat) return;
+      if (!player || (player.hero && player.hero.form !== 'storm') || !combat) return;
 
       if (command.phase === 'pressed') {
         if (canUsePrimary(player, state.tick)) combat.press ??= { tick: state.tick, aim: command.aim };

@@ -36,6 +36,10 @@ export function createEntityViews(factories: EntityViewFactories) {
         entry.view.root.position.set(entity.position.x, 0, entity.position.z);
         entry.view.root.rotation.y = entity.facing;
         entry.view.update?.(entity, state);
+        if (entity.launch) {
+          const t = (state.timeSeconds - entity.launch.start) / entity.launch.duration;
+          if (t >= 0 && t < 1) entry.view.root.position.y += 4 * t * (1 - t) * entity.launch.duration * 1.8;
+        }
       }
     },
   };

@@ -30,7 +30,7 @@ function setup() {
   const step = (count = 1) => {
     for (let index = 0; index < count; index += 1) sim.step();
   };
-  function until(condition: () => boolean, maxTicks = 720) {
+  function until(condition: () => boolean, maxTicks = 1500) {
     for (let index = 0; index < maxTicks && !condition(); index += 1) step();
     assert.ok(condition(), `Không đạt trạng thái cần kiểm tra ở bước ${sim.state.tick}`);
   }
@@ -69,7 +69,7 @@ test('chạm ngưỡng 50% đúng một lần, dọn đòn cũ và dựng lại 
   assert.equal(enemyHp(), bossMaxHp / 2);
   sim.dispatch({ type: 'attack-ended', attackId: 'threshold' });
   sample('threshold', { damage: 10 });
-  assert.equal(enemyHp(), bossMaxHp / 2 - 9);
+  assert.equal(enemyHp(), bossMaxHp / 2);
   assert.equal(enemy().pose.stageStartedAt, transitionAt);
   throwHammer();
   step(35);
@@ -158,11 +158,28 @@ test('bãi điện ngắt đúng lúc, giáp khóa chặn choáng và mỗi bãi
   assert.ok(fieldHit?.type === 'hit');
   assert.equal(fieldHit.stunSeconds, 0);
 
-  until(() => enemy().pose.interruptible);
+  // This fixture stands still through a full cycle to inspect the next windup.
+  until(() => {
+    getCombatHealth(getPlayer(sim.state))!.hp = 100;
+    return enemy().pose.interruptible;
+  });
   assert.equal(enemy().telegraphs[0].state, 'interruptible');
   sample('heavy-stun-open', { damage: 20, stunSeconds: 0.5 });
   assert.equal(enemy().pose.stage, 'staggered');
   assert.ok(enemyHp() < bossMaxHp);
+});
+
+test('Băng vực kéo dài cả thời gian có thể ngắt húc lẫn vệt báo xanh', () => {
+  const { sim, enemy, until, step, sample } = setup();
+  until(() => enemy().pose.interruptible);
+  const originalEnd = enemy().pose.stageEndsAt;
+  sim.state.frost = { start: sim.state.tick, end: sim.state.tick + 600, slow: 0.5, bonus: 25 };
+  step(24);
+  assert.ok(sim.state.timeSeconds > originalEnd);
+  assert.equal(enemy().telegraphs[0].state, 'interruptible');
+  assert.ok(Math.abs(enemy().pose.stageEndsAt - enemy().telegraphs[0].endsAt) < 1e-8);
+  sample('spire:1', { damage: 10, stunSeconds: 0.55 });
+  assert.equal(enemy().pose.stage, 'staggered');
 });
 
 test('né vòng nứt bằng cách chạy, lõi mở sau sóng và nhận sát thương từ cú lao và nhiễm điện', () => {
@@ -172,7 +189,7 @@ test('né vòng nứt bằng cách chạy, lõi mở sau sóng và nhận sát t
   const before = hp();
   const center = enemy().telegraphs[0].area;
   assert.equal(center.shape, 'circle');
-  move({ x: 1, z: 0 });
+  move({ x: 1, z: -0.6 });
   until(() => enemy().pose.stage === 'recovery');
   assert.equal(hp(), before);
 

@@ -7,13 +7,13 @@ import type { PlayerEntity } from './player';
 
 type Feather = {
   id: string; position: GroundPoint; angle: number; phase: 'out' | 'waiting' | 'back';
-  damage: number; base: number;
+  damage: number;
 };
 export function createWing() {
   return { feathers: [] as Feather[], pressed: null as number | null, nextShot: 0, serial: 0 };
 }
 export type Wing = ReturnType<typeof createWing>;
-const capacity = 8;
+export const capacity = 6;
 export const readyFeathers = (wing: Wing) => capacity - wing.feathers.length;
 export const chargeSize = (wing: Wing, tick: number) => Math.min(readyFeathers(wing),
   1 + Math.floor((tick - (wing.pressed ?? tick)) * simulationConfig.stepSeconds / 0.25));
@@ -33,7 +33,7 @@ function release(player: PlayerEntity, context: GameContext, aim: GroundPoint | 
     wing.feathers.push({
       id: 'quill-' + ++wing.serial, position: { ...origin }, phase: 'out',
       angle: facing + (i - (count - 1) / 2) * 0.15,
-      base, damage: normal ? directDamage(player.hero, 20, true) : base,
+      damage: normal ? directDamage(player.hero, 20, true) : base,
     });
   }
   wing.nextShot = tick + Math.ceil(13 / (normal ? player.hero!.haste : 1));
@@ -95,7 +95,8 @@ export const windSimulation: GameModule = {
       f.position = pointAlong(from, end, Math.max(0, Math.min(1, fraction)));
       context.dispatch({ type: 'attack', attack: {
         id: f.id + '-' + f.phase, sourceId: player.id, impact: 'light',
-        area: { shape: 'capsule', from, to: f.position, radius: 0.13 }, damage: back ? f.base / 2 : f.damage,
+        area: { shape: 'capsule', from, to: f.position, radius: 0.13 }, damage: back ? 0 : f.damage,
+        ...(back && { lift: 0.24, stunSeconds: 0.24 }),
       } });
       if (fraction <= 1) {
         endLeg(f, context);

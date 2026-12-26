@@ -111,6 +111,9 @@ function prepareStrike(enemy: RiftEnemy, player: PlayerEntity, distance: number)
 function stepEnemy(enemy: RiftEnemy, player: PlayerEntity, dt: number, context: GameContext) {
   const { state } = context;
   const now = state.timeSeconds;
+  const slow = state.frost?.slow ?? 0;
+  if (enemy.phase === 'windup' || enemy.phase === 'recovery') enemy.until += slow * dt;
+  dt *= 1 - slow;
   if (now + 1e-8 < enemy.until) return;
   const obstacles = getObstacles(state);
   const { strike } = enemy;

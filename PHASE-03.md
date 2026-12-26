@@ -1,17 +1,17 @@
 # Phase 3 · Bốn dạng của Keneji
 
-**[Demo 3A](https://github.com/Tuankien111/Keneji_rougelike_project/issues/35) thay [2B](PHASE-02B.md) · Gió và Điện chơi được** · [Lộ trình](KE-HOACH-ROGUELITE-WEB.md) · [Checklist](CHECKLIST-PHASE.md) · [Trạng thái lượt](SAVE-DESIGN.md)
+**[Demo 3A](https://github.com/Tuankien111/Keneji_rougelike_project/issues/35) thay [2B](PHASE-02B.md) · Bốn hệ chơi được** · [Lộ trình](KE-HOACH-ROGUELITE-WEB.md) · [Checklist](CHECKLIST-PHASE.md) · [Trạng thái lượt](SAVE-DESIGN.md)
 
 ### Kế hoạch và phạm vi đã bàn giao trong Demo 3A
 
 1. Ưu tiên Gió và nền tảng chỉ số. Giữ Điện làm mốc đối chiếu.
-2. Thêm đồng hồ, xem trước bốn dạng, biến thân và bắt đầu lượt. Khi chọn Băng hoặc Lửa, yêu cầu người chơi chọn lại.
+2. Thêm đồng hồ, xem trước bốn dạng, biến thân và bắt đầu lượt. Hai ô dấu hỏi giữ chỗ cho hệ tương lai.
 3. Đưa sớm phần cổng của 3B và bộ chiêu Gió của 3C vào cùng bản thử. Dùng một tầng sáu phòng. Kiểm tra nhiều tầng bằng mô phỏng quy tắc rút thưởng.
-4. Thêm bảng chỉnh chỉ số và dọn quái, thử cả hai hệ đến Varkha. [Hướng dẫn thử từng phòng](HUONG-DAN-CHOI.md). Việc cân bằng hai hệ qua chơi thực tế và thêm bộ chiêu Băng, Lửa thuộc các mốc tiếp theo.
+4. Thêm bảng chỉnh chỉ số và dọn quái, thử cả bốn hệ đến Varkha. [Hướng dẫn thử từng phòng](HUONG-DAN-CHOI.md). Bản phản hồi [#37](https://github.com/Tuankien111/Keneji_rougelike_project/issues/37) đưa bộ chiêu Băng và Lửa vào demo để cân bằng qua chơi thực tế.
 
 ## 1. Trải nghiệm một lượt
 
-1. Trước khi dịch chuyển tới phòng đầu, Keneji mở đồng hồ. Màn hình hiện mặt tròn chia bốn phần bằng nhau, mỗi phần 90° ứng với Điện, Băng, Lửa hoặc Gió. Khi trỏ vào một hệ, đề xuất hiện vai trò, thần binh và chỉ số khởi đầu.
+1. Trước khi dịch chuyển tới phòng đầu, Keneji mở đồng hồ. Màn hình hiện mặt tròn chia sáu phần bằng nhau, mỗi phần 60°. Bốn phần hiện biểu tượng hệ và hai phần hiện dấu hỏi. Khi trỏ vào một hệ, đề xuất hiện vai trò, thần binh và chỉ số khởi đầu.
 2. Chọn một hệ. Keneji chuyển sang thế chiến đấu với thần binh tương ứng rồi dịch chuyển. Hệ đã chọn quyết định chỉ số, kỹ năng, tài nguyên và các nâng cấp hợp lệ trong lượt.
 3. Sau mỗi phòng chiến đấu đã vượt qua mà vẫn còn ải tiếp theo, mở **hai cổng mang hai nâng cấp ngẫu nhiên khác nhau**. Chọn đúng một. Phần thưởng có hiệu lực ngay và tiếp tục qua các phòng sau.
 4. Thắng hoặc thua đều kết thúc lượt. Khi chơi lại, mở đồng hồ và bắt đầu từ chỉ số gốc của hệ vừa chọn. Không có tiền nâng cấp, cửa hàng mua chỉ số hay yêu cầu tích lũy để mở hệ. Phối hợp hai nguyên tố là hướng phát triển sau này.
@@ -48,8 +48,8 @@ Chỉ đòn tấn công bằng **một lần chạm nhanh chuột trái** mới 
 
 | Thao tác | Ví dụ | Có thể chí mạng | Hưởng A.SPD |
 | --- | --- | --- | --- |
-| Chạm chuột trái | Từng đòn quật búa trong combo Điện, bắn lẻ một lông của Gió | Có | Có |
-| Chạm chuột trái ngay sau Dash | Cú đập Dash Strike của Điện | Có | Có, chỉ với cú đập |
+| Chạm chuột trái | Từng đòn quật búa trong combo Điện, bắn lẻ một lông của Gió, móc tạo cột băng hoặc bắn cầu lửa | Có | Có |
+| Chạm chuột trái ngay sau Dash | Cú đập Dash Strike của Điện hoặc Băng | Có | Có, chỉ với cú đập |
 | Nhấn giữ chuột trái | Vận chiêu lao theo búa, bắn quạt của Gió khi thả hoặc tự bắn | Không | Không |
 | Chuột phải | Ném và thu búa, thu lông vũ | Không | Không |
 
@@ -66,15 +66,20 @@ Khi Gió chỉ còn một lông, **nhấn giữ** để bắn quạt vẫn đư�
 
 ### Băng · GalacGuanlet
 
-Đấu sĩ đỡ đòn dùng một cặp găng tay băng. Đánh chậm, mỗi đòn có uy lực lớn. Bộ chiêu chi tiết sẽ được chủ dự án mô tả sau. Chưa quy định các chiêu chủ động hay hiệu ứng khống chế.
+- Móc trái, phải luân phiên. Cột băng mọc cách Keneji 1,52 m theo hướng ngắm, bán kính 1,12 m.
+- Chạm trái ngay sau Dash để đập hai tay xuống đất, gây ×1,25 sát thương và hất tung. Chuột phải dựng khối băng ở điểm ngắm trong tầm 13 m, gây ×0,45 sát thương và hất tung. Hồi 3 giây, không tốn Mana.
+- Giữ trái 3 giây khi còn Mana. Khi game nhận diện vận chiêu, sát thương nhận vào giảm 50%. Thả sớm hoặc Dash sẽ hủy. Khi đủ thời gian, tiêu hết Mana và tạo Băng vực toàn sân trong 10 giây.
+- Băng vực giảm dần tốc độ di chuyển và nhịp tấn công của địch, từ chậm 30% lên chậm 90%. Keneji đánh thường nhanh gấp đôi. Cộng nửa số Mana đã tiêu vào sát thương cơ bản trước khi nhân hệ số chiêu. Ví dụ tiêu 100 Mana đổi đòn 30 thành 80.
 
 ### Lửa · FireStaff
 
-Pháp sư đánh xa dùng gậy phép tạo chiêu lửa. Đốt theo phần trăm máu kẻ địch, hồi một lượng nhỏ Mana khi đánh trúng. Cần chốt bộ chiêu, mốc HP dùng để tính đốt, thời lượng, cộng dồn, lượng hồi và cách xử lý khi một chiêu trúng nhiều mục tiêu hoặc gây sát thương theo thời gian.
+- Chạm trái bắn cầu lửa gây ×0,65 sát thương trực tiếp. Chuột phải gây nổ tại điểm ngắm, bán kính 2,45 m, sát thương ×0,8, tốn 15 Mana và hồi 4 giây.
+- Giữ trái 1,25 giây tạo Mặt trời tại điểm ngắm, bán kính 3,6 m, sát thương ×1,4, tốn 30 Mana và hồi 7 giây.
+- Đòn trực tiếp hồi 3 Mana mỗi mục tiêu trúng. Đốt thường kéo dài 3 giây, gây 2 cộng 1,2% HP tối đa mỗi 0,5 giây, tối đa 14 mỗi nhịp trước giảm sát thương. Mặt trời tăng mức đốt lên ×1,75 trong 5 giây. Đốt không cộng dồn, không hồi Mana, không chí mạng. Bắn thường chỉ làm mới thời lượng đốt thường.
 
 ### Gió · X (tên tạm)
 
-Xạ thủ cơ động, vừa di chuyển vừa tấn công từ xa. Đôi cánh sau lưng giúp Keneji lơ lửng và có thể tách thành **8 lông vũ**. HUD thể hiện số lông sẵn sàng thay cho thanh Mana.
+Xạ thủ cơ động, vừa di chuyển vừa tấn công từ xa. Đôi cánh sau lưng giúp Keneji lơ lửng và có thể tách thành **6 lông vũ**. HUD thể hiện số lông sẵn sàng thay cho thanh Mana.
 
 | Thao tác | Hành vi |
 | --- | --- |
@@ -87,16 +92,16 @@ Xạ thủ cơ động, vừa di chuyển vừa tấn công từ xa. Đôi cánh
 
 | Thời gian giữ (giây) | 0 | 0,25 | 0,50 | 0,75 | 1,00 | 1,25 | 1,50 | 1,75 | 2,00 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Có đủ 8 lông | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | Tự bắn 8 |
+| Có đủ 6 lông | 1 | 2 | 3 | 4 | 5 | 6 | 6 | 6 | Tự bắn 6 |
 | Còn 3 lông | 1 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | Tự bắn 3 |
 
-Đủ 8 lông từ giây 1,75 vẫn có thể giữ đến giây thứ 2. Nếu thả ở giây 1,74 với đủ lông thì bắn 7. Nếu thả ở giây 1,75 thì bắn 8. Đạt số lông tối đa sớm không kích hoạt tự bắn.
+Từng lông bay từ lưng đến trước mặt và xếp thành quạt. Đủ 6 lông ở giây 1,25, có thể thả ngay hoặc chờ đến giây thứ 2.
 
-**Đường bay và thu hồi.** Lượt đi xuyên qua quái, dừng ở vật cản hoặc biên sân và chờ thu. Trong phòng, chỉ bấm chuột phải mới thu lông. Hết lông thì không bắn được và không tự thu. Sang phòng chiến đấu mới, Keneji có lại đủ 8 lông.
+**Đường bay và thu hồi.** Lượt đi xuyên qua quái, dừng ở vật cản hoặc biên sân và chờ thu. Trong phòng, chỉ bấm chuột phải mới thu lông. Hết lông thì không bắn được và không tự thu. Sang phòng chiến đấu mới, Keneji có lại đủ 6 lông.
 
-**Sát thương khi thu.** Mỗi lông bay về gây **50% sát thương lượt đi trước khi nhân CD**. Lượt về không thể chí mạng. Ví dụ nếu sát thương ban đầu của một lông là 15 và CD là ×1,5, lượt đi đánh thường gây 15 hoặc 22,5 khi chí mạng. Lượt về đều gây 7,5 trong cả hai trường hợp, trước khi tính giảm sát thương của mục tiêu.
+**Thu lông.** Lông về không gây sát thương, hất nhẹ quái có thể bị khống chế trong 0,24 giây.
 
-Mỗi lông chỉ ở một trạng thái tại một thời điểm. Tổng số lông sẵn sàng, đang bay ra, chờ thu và đang bay về luôn bằng 8. Thử thu khi đang chạy hoặc Dash, thu liên tiếp và bắn lúc hết lông.
+Mỗi lông chỉ ở một trạng thái tại một thời điểm. Tổng số lông sẵn sàng, đang bay ra, chờ thu và đang bay về luôn bằng 6. Thử thu khi đang chạy hoặc Dash, thu liên tiếp và bắn lúc hết lông.
 
 ## 4. Chín nâng cấp dùng chung
 
@@ -145,9 +150,9 @@ Ví dụ từ tầng 1 đến tầng 3, nếu tầng 1 đã hiện #1 và ngư�
 
 Vào trạm rồi tới Varkha, giữ đủ năm lần tăng chỉ số. Đổi một lần chọn trong ví dụ phải giữ nguyên đội hình phòng sau. Chơi lại bằng Điện thì DMG trở về 100%, CR 2%, SPD 100%, Mana 75 và mọi bộ đếm xuất hiện bắt đầu lại.
 
-## 5. Bộ chiêu còn chờ thiết kế
+## 5. Varkha sau cập nhật
 
-Chủ dự án sẽ mô tả bộ chiêu Băng và Lửa trước khi triển khai lần lượt 3D và 3E. Khi bổ sung từng chiêu, ghi rõ thao tác kích hoạt để áp dụng quy tắc đánh thường ở mục 2.
+Húc xa tối đa 12 m. Hai pha lần lượt tạo 5 và 7 bãi nổ, 2 và 3 đợt sóng lan tới 10,5 m. Varkha dừng ở 825 HP kể cả khi trúng đòn kết liễu, ngủ đông đúng 5 giây và miễn sát thương. Ba trứng có 100 HP mỗi quả. Hết giờ, boss thức dậy ngay và mỗi quả còn sống nở thành Húc Giáp, Gai Nhãn, Liềm Tốc hoặc quái bào tử. Hạ Varkha kết thúc lượt. Dọn quái trong bảng test bỏ qua ngủ đông.
 
 ## 6. Thứ tự thực hiện và nghiệm thu
 
@@ -155,10 +160,10 @@ Chủ dự án sẽ mô tả bộ chiêu Băng và Lửa trước khi triển kh
 | --- | --- | --- |
 | 3A · Nền tảng và Điện | Dữ liệu bốn hệ, đồng hồ, trang bị và vòng đời lượt. Ưu tiên Gió, dùng Điện để đối chiếu. | Kiểm tra cả bốn hàng chỉ số. Giữ nhịp combo, ném, thu và chi phí lao. Chơi lại về đồng hồ. |
 | 3B · Hai cổng | Thay thưởng cố định bằng chín nâng cấp. Tách đội hình khỏi cổng. Thêm bước chọn trước trạm. | Thử nhiều tầng giả lập, đủ và hết Rare, bỏ qua Uncommon, hai cổng HP và Mana cùng lúc, đạt trần Dash, CR và A.SPD, Gió không có Mana, nhấp đúp và chuyển phòng. Cùng hành trình cho ra cùng đội hình dù chọn cổng khác nhau. |
-| 3C · Gió | Cánh, HUD, tấn công và thu lông. | Chơi đến Varkha. Kiểm tra 0/1/8 lông, thả ngay trước và sau mốc 2 giây, thu khi di chuyển, không nhân đôi lông. |
-| 3D · Băng | Chốt kỹ năng rồi triển khai GalacGuanlet. | Kiểm tra 150 HP, 30 sát thương cơ bản, tốc độ đi 3,75 m/s, A.SPD 0,75 và khả năng đánh chậm trước tinh anh. |
-| 3E · Lửa | Chốt kỹ năng rồi triển khai FireStaff. | Kiểm tra đốt theo % HP, Mana hồi mỗi lần trúng, giới hạn Mana và tương tác với boss. Kiểm thử lại cả bốn hệ. |
+| 3C · Gió | Cánh, HUD, tấn công và thu lông. | Chơi đến Varkha. Kiểm tra 0/1/6 lông, thả ngay trước và sau mốc 2 giây, thu khi di chuyển, không nhân đôi lông. |
+| 3D · Băng | GalacGuanlet và Băng vực. | Kiểm tra 150 HP, 30 sát thương cơ bản, tốc độ đi 3,75 m/s, A.SPD 0,75 và khả năng đánh chậm trước tinh anh. |
+| 3E · Lửa | FireStaff và đốt theo thời gian. | Kiểm tra đốt theo % HP, Mana hồi mỗi lần trúng, giới hạn Mana và tương tác với boss. Kiểm thử lại cả bốn hệ. |
 
-**Tích hợp.** [Chỉ số và nâng cấp](src/game/elements.ts) dùng chung cho bảng test và cổng. [Quản lý lượt](src/game/run.ts) xử lý thưởng trước trạm. [Bộ chiêu Gió](src/modules/wind.ts) dùng mô phỏng 60 Hz. [Kiểm thử Demo 3A](tests/demo-3a.test.ts) bao gồm hai lượt dọn nhanh tới Varkha.
+**Tích hợp.** [Chỉ số và nâng cấp](src/game/elements.ts) dùng chung cho bảng test và cổng. [Quản lý lượt](src/game/run.ts) xử lý thưởng trước trạm. [Bộ chiêu Gió](src/modules/wind.ts) dùng mô phỏng 60 Hz. [Kiểm thử Demo 3A](tests/demo-3a.test.ts) bao gồm bốn lượt dọn nhanh tới Varkha.
 
 **Bàn giao cuối Phase 3.** Chơi đủ bốn hệ từ đồng hồ tới Varkha, kiểm tra thắng, thua, đổi hệ và khởi động lại. Giữ vòng ngắm, phong cách hình ảnh và tín hiệu báo đòn đã có. [Checklist](CHECKLIST-PHASE.md) theo dõi từng việc. Chỉ cập nhật hướng dẫn thao tác mới khi có bản chơi được.
