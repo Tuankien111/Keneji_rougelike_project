@@ -1,8 +1,9 @@
 import { Mesh, PlaneGeometry, ShaderMaterial } from 'three';
 
 // Six folded diamonds share a perimeter that fills once over the channel.
-export function frostSeal() {
+export function frostSeal(awakened = false) {
   const material = new ShaderMaterial({
+    defines: awakened ? { AWAKENED: 1 } : {},
     transparent: true, depthWrite: false,
     uniforms: { charge: { value: 0 } },
     vertexShader: `
@@ -19,6 +20,18 @@ export function frostSeal() {
         float a = atan(point.y,point.x+.00001);
         float sector = mod(a+.523599,1.047198)-.523599;
         vec2 s = r * vec2(cos(sector),abs(sin(sector)));
+        #ifdef AWAKENED
+        float trunk=max(s.y,s.x-.83);
+        float branches=min(abs(s.x-s.y-.41),abs(s.x-s.y-.62));
+        float twig=max(branches,s.y-.135);
+        float pointEdge=abs(abs(s.x-.84)*.77+s.y-.09);
+        float edge=min(trunk,min(twig,pointEdge));
+        float aa=clamp(fwidth(r),.008,.035);
+        float line=1.-smoothstep(.009,.015+aa,edge);
+        float ice=max(0.,1.-r);
+        gl_FragColor=vec4(mix(vec3(.12,.53,.93),vec3(.84,1.,1.),line),
+          charge*(line+.5*ice+.23*(1.-smoothstep(.01,.08,edge))));
+        #else
         float outer = abs(s.x-.49)*.51 + s.y - .201;
         float inset = abs(s.x-.62)*.56 + s.y - .105;
         float spine = max(s.y,abs(s.x-.33)-.18);
@@ -35,10 +48,11 @@ export function frostSeal() {
         vec3 tint = mix(vec3(.045,.39,.95),vec3(.45,.96,1.),light);
         tint += vec3(.42,.08,.04)*max(progress*rim,charge*line);
         gl_FragColor = vec4(tint,opacity*min(1.,charge*13.));
+        #endif
       }`,
   });
   const mesh = new Mesh(new PlaneGeometry(2,2),material);
-  mesh.name = 'Galacier seal';
+  mesh.name = awakened ? 'Frost domain' : 'Galacier seal';
   mesh.rotation.x = -Math.PI / 2;
   mesh.position.y = .085;
   return mesh;

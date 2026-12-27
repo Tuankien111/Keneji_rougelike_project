@@ -415,7 +415,9 @@ export function createKeneji(previewGrip?: Vector3) {
           glove.scale.setScalar((rage ? 1.19 : 1) + (active ? 0.14 * reach : 0));
         } else if (staff.visible && side > 0) {
           hand.set(0.56, 1.06 + (charging ? 0.32 : 0), 0.23 + swing * 0.21);
-          staff.rotation.set(swing * 0.7, 0, -0.15);
+          const arrow = cast?.type === 'arrow' && progress < 1;
+          if (arrow) hand.z += .44 * swing;
+          staff.rotation.set(arrow ? 1.38 * Math.sin(Math.PI * Math.sqrt(progress)) : swing * .7, 0, -.15);
           staff.rotateY(-0.32);
         }
         if (watch && side > 0) hand.lerp(limb.set(0.02, 1.19, 0.55), watch);

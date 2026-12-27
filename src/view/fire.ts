@@ -9,7 +9,7 @@ import type { PlayerEntity } from '../modules/player';
 import { fireFloor, fireParticle, fireVertex } from './fire-shaders';
 
 const tau = 2 * Math.PI;
-const floorKind = { mantle: 0, wave: 1, seal: 2 };
+const floorKind = { mantle: 0, wave: 1, seal: 2, impact: 3 };
 const airKind = { bolt: 0, arrow: 1, wisp: 2, burst: 3, ember: 4 };
 
 // One draw per layer, including overlapping casts in training. Refill only the visible records.
@@ -96,8 +96,9 @@ export function fireEffects(ground: Group) {
     for (const spark of c.sparks) {
       const { x, z } = spark.position;
       const dx = Math.sin(spark.angle), dz = Math.cos(spark.angle);
-      const trail = Math.min(3.15, Math.hypot(x - spark.origin.x, z - spark.origin.z));
-      air.add(bolt, x, 0.93, z, 0.97, 1, spark.end, -dx * trail, 0.08, -dz * trail);
+      const charged = spark.type === 'arrow';
+      const trail = Math.min(charged ? 4.5 : 3.15, Math.hypot(x - spark.origin.x, z - spark.origin.z));
+      air.add(charged ? arrow : bolt, x, .93, z, charged ? 1.21 : .92, 1, spark.end, -dx * trail, 0.08, -dz * trail);
       for (let i = 0; i < 9; i++) {
         const life = (i * .618 + 3 * t) % 1;
         const spread = Math.cos(i * 3.72) * life * .6;
@@ -107,8 +108,11 @@ export function fireEffects(ground: Group) {
     }
     for (const hit of c.zones) {
       const life = (state.tick - hit.start) / (hit.end - hit.start);
+      if (hit.type === 'arrow') {
+        floor.add(floorKind.impact, hit.center.x, .072, hit.center.z, hit.radius, life, 1-life);
+      }
       air.add(burst, hit.center.x, .9 + life * .6, hit.center.z, hit.radius, life, hit.start);
-      scatter(hit.center, .7, 1.6, life, 15);
+      scatter(hit.center, .7, hit.radius, life, 10);
     }
 
     for (const rain of c.rains) {
@@ -119,13 +123,13 @@ export function fireEffects(ground: Group) {
       const age = elapsed - rainDelay - volley * rainGap;
       const life = Math.max(0, age / 24);
       floor.add(floorKind.seal, x, .064, z, rainRadius, age / rainDelay, volley ? Math.min(1, 2 - 2 * life) : 1);
-      for (let i = 0; i < 19; i++) {
-        const a = i * 2.4 + volley * 1.1, r = rainRadius * Math.sqrt(i / 20);
+      for (let i = 0; i < 10; i++) {
+        const a = i * 2.4 + volley * 1.1, r = rainRadius * Math.sqrt(i / 11);
         const px = x + Math.sin(a) * r, pz = z + Math.cos(a) * r;
         if (outside(px, pz)) continue;
         if (age < 0) {
           const h = -age * (.27 + .022 * (i % 7));
-          air.add(arrow, px - h * .31, h + .16, pz + h * .1, .55, Math.min(1, (age + rainDelay + 1) / 6),
+          air.add(arrow, px - h * .31, h + .16, pz + h * .1, .72, Math.min(1, (age + rainDelay + 1) / 6),
             a, -1.02, 3.3 + .4 * Math.sin(a), .33);
         } else {
           const fade = 1 - life;
@@ -133,7 +137,7 @@ export function fireEffects(ground: Group) {
           air.add(wisp, px, .34, pz, .48, fade, i, Math.sin(a) * .27, fade * (1.15 + .48 * Math.sin(i)), Math.cos(a) * .27);
         }
       }
-      if (age >= 0) scatter(rain.center, .18, rainRadius * 1.14, life, 34);
+      if (age >= 0) scatter(rain.center, .18, rainRadius * 1.14, life, 16);
     }
 
     if (c.ring && c.pressed !== null) {

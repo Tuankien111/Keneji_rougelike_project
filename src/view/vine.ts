@@ -14,19 +14,21 @@ function weave(bind: boolean) {
   const palette = [0x143817, 0x23922d, 0x92df28, 0xf5ff9a, 0xc6ff43, 0x50c020, 0x11652b, 0x062d23].map(c => new Color(c));
   const steps = 64;
   const sides = palette.length;
-  const strands = bind ? 3 : 2;
+  const strands = bind ? 2 : 1;
   function vertex(x: number, y: number, z: number, color: Color) {
     xyz.push(x,y,z);
     rgb.push(color.r,color.g,color.b);
   }
   for (let strand = 0; strand < strands; strand++) {
+    let previous = 0;
     for (let i = 0; i <= steps; i++) {
+      const ring = xyz.length / 3;
       const t = i / steps;
-      const twist = bind ? (strand === 1 ? -0.76 : 0.83) : 2.6;
+      const twist = bind ? .94 : 1.76;
       const a = tau * (strand / strands + t * twist);
       const taper = bind ? 1 - t ** 4 : Math.min(1, t * 9, (1 - t) * 9);
-      const radius = bind ? 0.98 - 0.75 * t ** 3 : 0.092 * taper;
-      const width = bind ? 0.19 * taper : 0.094 - 0.03 * strand;
+      const radius = bind ? 1 - .46 * t ** 3 : .17 * taper;
+      const width = bind ? .18 * taper : .139;
       const y = bind ? t * (strand === 1 ? 2.12 : 2.56) : 0;
       for (let j = 0; j < sides; j++) {
         const b = j * tau / sides;
@@ -41,11 +43,12 @@ function weave(bind: boolean) {
         if (!i) continue;
         const k = xyz.length / 3 - 1;
         const next = j === sides - 1 ? k + 1 - sides : k + 1;
-        indices.push(k - sides, k, next, k - sides, next, next - sides);
+        indices.push(previous+j, k, next, previous+j, next, previous+(j+1)%sides);
       }
+      previous = ring;
 
-      // Alternating pointed leaves on the outside of each twist.
-      if (i % 16 === 7 && t < .89) {
+      // Leaves are appended after each ring, so remember its location for the next section.
+      if (i % (bind ? 16 : 9) === 6 && t < .89) {
         const base = xyz.length / 3;
         function leaf(u: number, r: number, offset: number, tone: number) {
           const x = Math.cos(a) * r - Math.sin(a) * offset;

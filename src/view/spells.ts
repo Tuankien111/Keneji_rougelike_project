@@ -34,14 +34,20 @@ export function createSpellView(ice: boolean) {
   const flakes = new Points(snow, new PointsMaterial({ color: 0xd4ffff, size: 0.085, transparent: true, opacity: 0.78 }));
   ground.add(field, flakes);
   const seal = frostSeal();
-  ground.add(seal);
+  const domain = frostSeal(true);
+  ground.add(seal, domain);
   function update(player: PlayerEntity, state: GameState) {
     const c = player.caster!;
     align(player);
     frostEffects.update(player, state);
     const t = state.timeSeconds;
-    field.visible = flakes.visible = !!state.frost;
+    field.visible = flakes.visible = domain.visible = !!state.frost;
     if (state.frost) {
+      const age = state.tick - state.frost.start;
+      const fade = Math.min(1, (state.frost.end - state.tick)/22);
+      domain.position.set(player.position.x, .073, player.position.z);
+      domain.scale.setScalar(2.35 + .3*Math.min(1, age/18));
+      domain.material.uniforms.charge.value = (.48 + .52*Math.max(0,1-age/60))*fade;
       const bounds = state.bounds ?? arenaConfig;
       field.scale.set(bounds.halfWidth / arenaConfig.halfWidth, bounds.halfDepth / arenaConfig.halfDepth, 1);
       flakes.scale.set(field.scale.x, 1, field.scale.y);
@@ -58,6 +64,6 @@ export function createSpellView(ice: boolean) {
   }
   return { root, update, dispose() {
     frostEffects.dispose();
-    for (const resource of [seal.geometry, seal.material, surface, frostInk, flakes.material, snow]) resource.dispose();
+    for (const resource of [domain.geometry, domain.material, seal.geometry, seal.material, surface, frostInk, flakes.material, snow]) resource.dispose();
   } };
 }

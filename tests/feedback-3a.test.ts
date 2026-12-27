@@ -265,6 +265,42 @@ test('Pyro · điểm nổ của cầu lửa đứng yên sau va chạm và tự
   assert.equal(attacks.length, 1);
 });
 
+test('Pyro · ngoài Phòng tập, mũi tên chỉ gây sát thương tức thì và giữ nguyên Mana', () => {
+  const { p, sim, step, target, tap, c, attacks } = practice('fire');
+  p.position = { x: 0, z: 5 };
+  p.energy = 17;
+  sim.dispatch({ type: 'dash' });
+  step(13);
+  tap();
+  step(185);
+  assert.equal(getCombatHealth(target)!.hp, 177.5);
+  assert.equal(p.energy, 17);
+  assert.equal(c.burns.size, 0);
+  assert.equal(attacks.length, 1);
+});
+
+test('Pyro · tên sau Dash bị chặn ở tường, hết thời gian nối chiêu sẽ bắn cầu lửa', () => {
+  const { p, sim, step, target, tap, c, attacks } = practice('fire');
+  p.position = { x: 0, z: 5 };
+  const wall: ObstacleEntity = { kind: 'obstacle', id: 'wall', position: { x: 0, z: 0 }, facing: 0, radius: .5, breakable: false };
+  sim.state.entities.set(wall.id, wall);
+  sim.dispatch({ type: 'dash' });
+  step(13);
+  tap();
+  assert.equal(c.sparks[0].type, 'arrow');
+  step(5);
+  assert.equal(c.sparks.length, 0);
+  assert.equal(attacks.length, 0);
+  assert.equal(c.burns.size, 0);
+  assert.equal(getCombatHealth(target)!.hp, 200);
+  step(30);
+  p.position = { x: 0, z: 5 };
+  sim.dispatch({ type: 'dash' });
+  step(30);
+  tap();
+  assert.equal(c.sparks[0].type, 'bolt');
+});
+
 test('Pyro · va tường chỉ tạo đốm lửa, không đốt hoặc hồi Mana', () => {
   const { p, sim, c, target, step, tap, attacks } = practice('fire');
   target.position = { x: 0, z: -6 };

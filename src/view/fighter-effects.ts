@@ -10,6 +10,7 @@ import type { Flourish } from '../modules/fighter';
 import { offset } from '../modules/ground-motion';
 import { leafGeometry } from './relics';
 import { dustCurl, earthSweep, splitRock } from './earth-geometry';
+import { crescent } from './element-stroke';
 import { vineEffects } from './vine';
 
 const up = new Vector3(0, 1, 0);
@@ -46,32 +47,6 @@ function fissures() {
   return shape;
 }
 
-// Taper both tips and blend a pale leading edge into a translucent green wake.
-function cuttingEdge() {
-  const positions: number[] = [], colors: number[] = [], indices: number[] = [];
-  const bands = [[1.035, 0xb9ff50, 0], [1, 0xfaffc0, 1], [0.957, 0xcaff6a, 1],
-    [0.886, 0x52ff47, 0.8], [0.71, 0x00e897, 0]];
-  for (let i = 0; i <= 36; i++) {
-    const t = i / 36;
-    const a = (2 * t - 1) * natureSkill.halfAngle;
-    const width = Math.sin(Math.PI * t);
-    for (const [j, [r, tint, alpha]] of bands.entries()) {
-      const d = 1 + width * (r - 1);
-      positions.push(Math.sin(a) * d, 0, Math.cos(a) * d);
-      const color = new Color(tint);
-      colors.push(color.r, color.g, color.b, alpha);
-      if (!i || !j) continue;
-      const k = i * bands.length + j, prev = k - bands.length;
-      indices.push(prev - 1, prev, k, k, k - 1, prev - 1);
-    }
-  }
-  const geometry = new BufferGeometry();
-  geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
-  geometry.setAttribute('color', new Float32BufferAttribute(colors, 4));
-  geometry.setIndex(indices);
-  return geometry;
-}
-
 export function fighterEffects(nature: boolean, grip: Group) {
   const root = new Group();
   const vines = nature ? vineEffects(root, grip) : undefined;
@@ -79,7 +54,7 @@ export function fighterEffects(nature: boolean, grip: Group) {
     color, side: DoubleSide, transparent: true, depthWrite: false, opacity,
   });
   const cracks = fissures();
-  const edge = cuttingEdge();
+  const edge = crescent('grass', 28, -natureSkill.halfAngle, natureSkill.halfAngle, 1, .31);
   const energy = new MeshBasicMaterial({ vertexColors: true, transparent: true, side: DoubleSide, depthWrite: false });
   // Shared opacity steps keep overlapping impacts independent without per-frame material allocation.
   const fades = nature ? [] : Array.from({ length: 12 }, (_, i) => {
@@ -88,10 +63,10 @@ export function fighterEffects(nature: boolean, grip: Group) {
     return material;
   });
   const fade = (opacity: number) => fades[Math.max(0, Math.ceil(opacity * 12) - 1)];
-  const mint = ink(0x81ffcd, 0.93);
+  const mint = ink(0xb0e638, .95);
   const rim = ink(nature ? 0xe8ff95 : 0xffec9e);
-  const glow = ink(nature ? 0x72ff37 : 0xffba54, 0.68);
-  const haze = ink(nature ? 0x14da63 : 0xf0b474, 0.23);
+  const glow = ink(nature ? 0x9bd733 : 0xffba54, 0.68);
+  const haze = ink(nature ? 0x91c125 : 0xf0b474, 0.23);
   const shard = new MeshStandardMaterial({ color: nature ? 0x5ac838 : 0x8c5641,
     flatShading: true, side: DoubleSide, emissive: nature ? 0x174d0b : 0x321313 });
   const dark = new MeshStandardMaterial({ color: nature ? 0x307335 : 0x463947, flatShading: true });
@@ -105,7 +80,7 @@ export function fighterEffects(nature: boolean, grip: Group) {
   const diamond = new OctahedronGeometry(1);
   const halo = new RingGeometry(0.96, 1, 64);
   const broad = new RingGeometry(0.77, 1, 64);
-  const blade = new RingGeometry(0.973, 1, 48, 0, Math.PI * 2 / 3);
+  const blade = crescent('grass', 21, -.81, .81, 1, .185);
   const pool: Mesh[] = [];
   let used = 0;
 
@@ -302,12 +277,19 @@ export function fighterEffects(nature: boolean, grip: Group) {
           .rotation.set(0.78 + t, a, i + t * 4, 'YXZ');
       }
       draw(diamond, rim, mid, 0.94, 0.15 * flash, 0.12 * flash, radius / 2).rotation.y = facing;
-      draw(diamond, glow, mid, 0.92, 0.48 * flash, 0.25 * flash, radius / 2).rotation.y = facing;
+      // Barbs grow from the central stem, then peel off in the direction of travel.
+      for (let i = 1; i <= 6; i++) {
+        const sign = i % 2 ? 1 : -1;
+        const base = offset(center, facing, radius*i/7);
+        const node = offset(base, facing+sign*Math.PI/2, .22*flash);
+        draw(chip, i%2 ? mint : rim, node, .96, .23*flash, .59*flash, .18*flash)
+          .rotation.set(Math.PI/2, facing+sign*.65, 0, 'YXZ');
+      }
       for (const side of [-1, 1]) {
         const trail = offset(mid, facing + Math.PI / 2, side * (0.18 + t * 0.56));
         draw(diamond, glow, trail, 0.81, 0.048 * flash, 0.05 * flash, radius * 0.46).rotation.y = facing + side * 0.064;
-        for (let i = 0; i < 12; i++) {
-          const at = offset(center, facing, radius * ((i * 0.078 + t * 0.3) % 1));
+        for (let i = 0; i < 6; i++) {
+          const at = offset(center, facing, radius * ((i * 0.16 + t * 0.3) % 1));
           const p = offset(at, facing + Math.PI / 2, side * (0.28 + rise * (0.54 + 0.44 * Math.sin(i * 4))));
           const size = Math.sqrt(1 - t);
           draw(chip, i % 3 === 1 ? mint : i % 3 ? shard : rim, p, 0.92 + Math.cos(5 * i) * rise * 0.86, 0.18 * size, 0.65 * size, 0.3 * size)
@@ -382,19 +364,16 @@ export function fighterEffects(nature: boolean, grip: Group) {
         const fade = Math.min(1, (age + 1) / 5, (duration - age) / 8);
         const pulse = 1 - (age % natureSkill.pulseTicks) / natureSkill.pulseTicks;
         circle(position, radius, 0.065, haze);
-        circle(position, radius * (1 - pulse * 0.23), 0.08, haze, true);
-        for (let i = 0; i < (empowered ? 7 : 5); i++) {
-          const ring = i < 3 ? radius * (0.94 + 0.045 * pulse) : i < 5 ? 3.45 : 2.36;
-          const a = i < 3 ? spin + i * 2.095 : -spin * 0.76 + i * Math.PI + ring;
-          const h = 0.8 + 0.32 * Math.sin(spin + i * 2.4) + (i >= 3 ? 0.42 : 0);
-          draw(edge, energy, position, h, ring, ring, ring).rotation.set(0, a, (i % 2 ? 0.19 : -0.17) * fade, 'YXZ');
-        }
         for (let i = 0; i < 3; i++) {
-          const a = spin + i * 2.094 + 0.37;
-          draw(blade, mint, position, 1.17, radius * 0.87)
-            .rotation.set(Math.PI / 2 + 0.2 * Math.sin(a), a, 0, 'YXZ');
+          const a = spin + i * Math.PI * 2 / 3;
+          const ring = radius * (.94 + .06 * pulse);
+          const tilt = .14 * Math.sin(a) * fade;
+          draw(blade, energy, position, .81, ring, fade, ring)
+            .rotation.set(0, a, tilt, 'YXZ');
+          if (empowered) draw(blade, energy, position, .65, ring*.74, fade, ring*.74)
+            .rotation.set(0, a-.51, -tilt, 'YXZ');
         }
-        for (let i = 0; i < 44; i++) {
+        for (let i = 0; i < 24; i++) {
           const life = (age / 50 + i * 0.618) % 1;
           const angle = spin * (i % 2 ? 0.71 : 0.48) + i * 2.4;
           const reach = radius * (0.36 + 0.59 * life + 0.07 * Math.cos(3 * angle));

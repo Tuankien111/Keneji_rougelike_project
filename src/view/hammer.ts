@@ -1,26 +1,44 @@
-import { CircleGeometry, Group, Mesh, MeshBasicMaterial, RingGeometry } from 'three';
+import { DoubleSide, CircleGeometry, Group, Mesh, MeshBasicMaterial, RingGeometry } from 'three';
 import type { GameEntity } from '../game/contracts';
 import type { ElectricFieldEntity, HammerEntity } from '../game/hammer';
 import type { EntityView } from './entities';
 import { combatMotion } from './impact';
 import { lightning, thunderGold } from './lightning';
+import { strokeBuilder } from './element-stroke';
 import { createMjolnir } from './keneji';
 
 export function createHammerView(entity: Readonly<GameEntity>): EntityView {
   const hammer = entity as Readonly<HammerEntity>;
   const root = new Group();
   const model = createMjolnir();
-  root.add(model.root);
+  const shape = strokeBuilder('storm');
+  for (const side of [-1, 1]) {
+    shape.add(14, .93, (t, edge) => {
+      const width = Math.sin(Math.PI*t);
+      return [side * (.16 + width*.24 + width*edge*.165), 1.12 - t*.28, -t*(side>0 ? 3.1 : 2.25)];
+    });
+  }
+  const trail = new Mesh(shape.finish(), new MeshBasicMaterial({
+    vertexColors: true, side: DoubleSide, transparent: true, depthWrite: false,
+  }));
+  trail.name = 'Mijonia trail';
+  root.add(model.root, trail);
 
   return {
     root,
     update(_entity, { timeSeconds }) {
       const grounded = hammer.phase === 'grounded';
       const elapsed = timeSeconds - hammer.phaseStartedAt;
+      trail.visible = !grounded && !combatMotion?.matches;
+      trail.scale.z = Math.min(1, elapsed*9);
       model.root.position.y = grounded ? 0.29 : 1.12;
       model.root.rotation.x = grounded ? -Math.PI / 2 : -Math.PI / 2 + elapsed * 16;
     },
-    dispose() { model.dispose(); },
+    dispose() {
+      trail.geometry.dispose();
+      trail.material.dispose();
+      model.dispose();
+    },
   };
 }
 
@@ -52,8 +70,8 @@ export function createElectricFieldView(entity: Readonly<GameEntity>): EntityVie
       const phase = still ? 0.62 : elapsed * 2 % 1;
       charge.field(still ? 0 : elapsed, field.radius, fade);
       fillInk.opacity = 0.17 * fade;
-      rimInk.opacity = 0.85 * fade;
-      pulseInk.opacity = 0.65 * (1 - phase) * fade;
+      rimInk.opacity = 0.33 * fade;
+      pulseInk.opacity = 0.32 * (1 - phase) * fade;
       ripple.scale.set(0.2 + phase * 0.8, 0.2 + phase * 0.8, 1);
     },
     dispose() {

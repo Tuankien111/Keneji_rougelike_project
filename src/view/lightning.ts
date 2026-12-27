@@ -4,10 +4,9 @@ import {
 } from 'three';
 import type { Object3D } from 'three';
 
-export const thunderGold = 0xffe21c;
+export const thunderGold = 0xffca32;
 
-// Expand each segment towards the camera in view space. A round cap joins the
-// kinks, keeping the white filament and amber glow readable from every angle.
+// View-space wedges with asymmetric facets, a white core and an amber penumbra.
 const capacities = {
   'lightning-strike': 56, 'electric-current': 28, 'electric-perimeter': 128,
   'lightning-landing': 160, 'lightning-flight': 52,
@@ -43,12 +42,15 @@ export function lightning(parent: Object3D, name: keyof typeof capacities) {
       uniform float power;
       varying vec3 line;
       void main() {
-        float d = length(vec2(line.x-clamp(line.x,0.,line.z), line.y));
-        float core = 1.-smoothstep(.03,.22,d);
-        float arc = 1.-smoothstep(.18,.42,d);
-        vec3 ink = mix(vec3(1.,.74,.015),vec3(1.,.98,.035),arc);
-        ink = mix(ink,vec3(1.,1.,.94),core);
-        gl_FragColor = vec4(ink,power*max(arc,.48*(1.-smoothstep(.22,1.,d))));
+        float u=clamp(line.x/max(line.z,.01),0.,1.);
+        float d=abs(line.y) + abs(line.x-clamp(line.x,0.,line.z))*.86;
+        float w=mix(.68,.35,u);
+        float aa=clamp(fwidth(d)*.52,.025,.25);
+        float core=1.-smoothstep(.13-aa,.13+aa,abs(line.y+.09)+d*.19);
+        float arc=1.-smoothstep(w-aa,w+aa,d);
+        vec3 ink=mix(vec3(.98,.49,.04),vec3(1.,.81,.17),step(-.12,line.y));
+        ink=mix(ink,vec3(1.,.99,.81),core);
+        gl_FragColor=vec4(ink,power*max(arc,.24*(1.-smoothstep(.2,1.,d))));
       }`,
   });
   const root = new Mesh(geometry, material);
@@ -88,17 +90,17 @@ export function lightning(parent: Object3D, name: keyof typeof capacities) {
   const p = new Vector3(), q = new Vector3(), branch = new Vector3();
   // A single descending channel with two unequal side forks and a contact star.
   function strike(time: number, age: number, still: boolean, heavy: boolean) {
-    const seed = still ? 0 : Math.floor(time * 21);
+    const seed = still ? 0 : Math.floor(time * 11);
     const height = still ? 2.8 : heavy ? 7.6 : 6.2;
-    const width = (heavy ? 0.36 : 0.29) * (1 - age * 0.64);
+    const width = (heavy ? .49 : .39) * (1 - age * 0.64);
     p.set(0,0,0);
     for (let i = 1; i <= 5; i++) {
       const angle = seed + i * 2.38;
       q.set(0.61 * Math.sin(angle), height * i / 5, 0.4 * Math.cos(angle));
-      arc(p,q,4,width,0.17,angle);
+      arc(p,q,1,width*(.8+.1*i),0,angle);
       if (i === 2 || i === 4) {
         branch.set(q.x + (i === 2 ? 1 : -1) * 0.84, q.y - height * 0.23, q.z + 0.54);
-        arc(q,branch,7,width * 0.33,0.18,angle + 2);
+        arc(q,branch,3,width*.42,.25,angle+2);
       }
       p.copy(q);
     }
@@ -106,7 +108,7 @@ export function lightning(parent: Object3D, name: keyof typeof capacities) {
     for (let i = 0; i < 7; i++) {
       const angle = seed + i * 6.28 / 7;
       q.set(Math.sin(angle) * 0.82, 0.1 + i % 3 * 0.24, Math.cos(angle) * 0.82);
-      arc(p,q,3,width * 0.46,0.1,angle);
+      arc(p,q,1,width*.42,0,angle);
     }
     finish((still ? 0.58 : 1) * Math.min(1, (1 - age) * 2));
   }
@@ -125,17 +127,17 @@ export function lightning(parent: Object3D, name: keyof typeof capacities) {
 
   function field(time: number, radius: number, power: number) {
     const frame = Math.floor(time * 14);
-    const count = 68;
+    const count = 32;
     p.set(0,0.09,radius);
     for (let i = 1; i <= count; i++) {
       const angle = 2 * Math.PI * i / count;
-      const r = radius + (i === count ? 0 : 0.115 * Math.sin(i * 18.3 + frame));
+      const r = radius + (i === count ? 0 : .19 * Math.sin(i * 2.47 + frame));
       q.set(Math.sin(angle) * r, 0.09, Math.cos(angle) * r);
-      link(p,q,0.15);
-      if (i % 8 === 0) {
+      link(p,q,.195);
+      if (i % 4 === 0) {
         branch.copy(q).multiplyScalar(0.52 + 0.26 * Math.sin(i * 4.7 + frame));
         branch.y = 0.18 + 0.2 * (i % 3);
-        arc(q,branch,7,0.093,0.15,i + frame);
+        arc(q,branch,3,.127,.25,i + frame);
       }
       p.copy(q);
     }
@@ -150,10 +152,10 @@ export function lightning(parent: Object3D, name: keyof typeof capacities) {
       const reach = radius * (0.52 + (i % 3) * 0.22);
       p.set(x * 0.24,0.1,z * 0.24);
       q.set(x * reach,0.13,z * reach);
-      arc(p,q,6,0.16,0.16,frame + i);
+      arc(p,q,3,.18,.22,frame+i);
       const height = (i % 2 ? 1.36 : 2.65) * (still ? 0.45 : 1 - age * 0.58);
       branch.set(q.x + x * 0.42,height,q.z + z * 0.42);
-      arc(q,branch,8,i % 2 ? 0.14 : 0.23,0.23,frame - i);
+      arc(q,branch,3,i % 2 ? .16 : .28,.32,frame-i);
     }
     finish((still ? 0.6 : 1) * (1 - age));
   }
@@ -162,10 +164,10 @@ export function lightning(parent: Object3D, name: keyof typeof capacities) {
     const frame = Math.floor(time * 24);
     p.set(0,0.88,front);
     q.set(0,0.81,-length);
-    arc(p,q,17,0.45,0.23,frame);
+    arc(p,q,6,.64,.29,frame);
     for (const side of [-1,1]) {
       q.set(side * 0.55,0.8,-length * 0.85);
-      arc(p,q,12,0.16,0.24,frame + side);
+      arc(p,q,5,.19,.28,frame+side);
       q.set(side * 0.46,0.88,front - 0.82);
       arc(p,q,4,0.22,0.07,frame + side);
     }

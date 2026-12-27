@@ -11,7 +11,7 @@ import type { ActiveMelee } from '../modules/attacks';
 import type { PlayerEntity } from '../modules/player';
 import type { EntityView } from './entities';
 import { combatMotion, playerHurt } from './impact';
-import { thunderGold } from './lightning';
+import { lightning, thunderGold } from './lightning';
 import { createKeneji } from './keneji';
 import { createSpecialPlayerEffects } from './special';
 
@@ -149,6 +149,7 @@ export function createPlayerView(player: PlayerEntity): EntityView {
     meleeMarker.add(mesh);
   }
   border.position.y += 0.003;
+  const smash = player.hero?.form === 'storm' ? lightning(meleeMarker, 'lightning-landing') : undefined;
   const head = new Vector3();
 
   return {
@@ -178,6 +179,7 @@ export function createPlayerView(player: PlayerEntity): EntityView {
       const melee = hasHammer ? player.melee : null;
       stance.rotation.y = melee ? melee.facing - player.facing : dashing ? dashYaw : 0;
       meleeMarker.visible = melee !== null;
+      if (smash) smash.root.visible = false;
       let pose: Pose = dashing || flying ? dash : ready;
       const moving = player.movement.x !== 0 || player.movement.z !== 0;
       const stride = dashing || flying ? 0.85 : moving && !melee && !staggered
@@ -204,6 +206,10 @@ export function createPlayerView(player: PlayerEntity): EntityView {
         }
         const elapsed = state.tick - melee.startTick;
         pose = attackPose(melee, elapsed);
+        if (smash && melee.kind === 'dash-strike' && area.shape === 'circle' && elapsed >= impactTick) {
+          smash.root.position.set(area.center.x, .065, area.center.z);
+          smash.erupt(state.timeSeconds, area.radius, (elapsed-impactTick)/(durationTicks-impactTick), still);
+        }
         const active = elapsed >= impactTick && elapsed <= lastSampleTick;
         const decay = (durationTicks - elapsed) / (durationTicks - lastSampleTick);
         fill.geometry = shape.fill;
@@ -233,6 +239,7 @@ export function createPlayerView(player: PlayerEntity): EntityView {
       wings?.dispose();
       keneji.dispose();
       special.dispose();
+      smash?.dispose();
       for (const geometry of geometries) geometry.dispose();
       for (const { fill, border } of shapes.values()) {
         fill.dispose();

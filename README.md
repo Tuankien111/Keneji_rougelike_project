@@ -6,6 +6,8 @@ Game hành động roguelite 3D trên trình duyệt PC. Keneji chọn nguyên t
 
 ## [Hai chế độ chơi](HUONG-DAN-CHOI.md)
 
+[Thử nghiệm #95](docs/4c/elemental-vfx/README.md) · Xem ảnh 20 kỹ năng của năm hệ theo phong cách Earth. Với Pyro, nhấn Space rồi chạm chuột trái ngay khi lướt xong để bắn một mũi tên lửa.
+
 [Cập nhật #93](https://github.com/Tuankien111/Keneji_rougelike_project/issues/93) · Earth húc 5 m trong 0,4 giây. Đá trồi lên theo đường húc, còn vết nứt vàng lan rộng qua ba lần giậm. [Xem bộ chiêu Earth](docs/4c/skills.md#earth--titanheart).
 
 [Cập nhật #89](https://github.com/Tuankien111/Keneji_rougelike_project/issues/89) · Earth húc 5 m và nhảy giậm ba nhịp. Pyro đốt mạnh 2 giây sau sóng lửa. Thunder hồi 3 Mana cho mỗi mục tiêu chịu sát thương từ một nhát Strike. [Xem ảnh và cách thử](docs/4c/skills.md).

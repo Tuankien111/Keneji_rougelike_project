@@ -196,6 +196,37 @@ test('Phòng tập · Nature trói liên tiếp, hồi đầy Mana, giữ nhịp
   assert.equal(p.energy, 75);
 });
 
+test('Pyro · Dash-Strike trúng địch gần trước, chỉ nổ lên địch khác và không kích hoạt đốt, chí mạng hoặc Mana', () => {
+  const { p, sim, step, primary, target, hits } = practice('fire');
+  p.hero = { ...p.hero!, cr: 100, cd: 4 };
+  p.energy = 0;
+  p.position = { x: 0, z: 5 };
+  const first = sim.state.entities.get('practice-target-2')!;
+  const outside = sim.state.entities.get('practice-target-3')!;
+  // Both candidates enter the same sweep. The more distant target is registered first.
+  first.position = { x: 0, z: -1.5 };
+  target.position = { x: 0, z: -1.69 };
+  outside.position = { x: 3, z: -1.5 };
+  sim.dispatch({ type: 'dash' });
+  step(13);
+  const origin = p.position.z;
+  primary();
+  const c = p.caster!;
+  assert.equal(c.sparks[0].type, 'arrow');
+  assert.ok(Math.abs(origin - c.sparks[0].position.z - 1.4) < 1e-6);
+  step(5);
+  assert.equal(getCombatHealth(first)!.hp, 77.5);
+  assert.equal(getCombatHealth(target)!.hp, 91);
+  assert.equal(getCombatHealth(outside)!.hp, 100);
+  assert.equal(c.zones[0].radius, 2);
+  assert.equal(c.burns.size, 0);
+  assert.equal(p.energy, 0);
+  assert.deepEqual(hits, ['arrow']);
+  c.next = 0;
+  primary();
+  assert.equal(c.sparks[0].type, 'bolt');
+});
+
 test('Phòng tập · Earth tiêu Giáp, hồi khi đánh trúng và giữ đủ các đợt địa chấn', () => {
   const { p, target, step, primary, special } = practice('earth');
   primary(12);

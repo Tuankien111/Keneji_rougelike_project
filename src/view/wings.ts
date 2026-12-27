@@ -66,7 +66,7 @@ export function createWings() {
   const target = new Vector3();
   const facing = new Euler();
   const rotation = new Quaternion();
-  const gust = gustGeometry();
+  const gust = gustGeometry(), line = gustGeometry(true);
   const blades = Array.from({ length: capacity }, () => {
     const { geometry, flex } = createVane();
     const blade = new Mesh(geometry, ink);
@@ -104,15 +104,17 @@ export function createWings() {
           const cos = Math.cos(player.facing), sin = Math.sin(player.facing);
           blade.position.set(dx * cos - dz * sin, f.phase === 'waiting' ? 0.38 : 0.84, dx * sin + dz * cos);
           blade.rotation.set(Math.PI / 2, f.angle - player.facing, 0, 'YXZ');
-          blade.scale.set(1.32, f.phase === 'waiting' ? 0.66 : 1.08, 1);
+          blade.scale.set(f.phase === 'waiting' ? 1.32 : 1.89, f.phase === 'waiting' ? .66 : 1.34, 1);
           blade.translateY(-blade.scale.y * 0.88);
           flex(0, 0);
           if (f.phase !== 'waiting') {
             const back = f.phase === 'back';
             const growth = Math.min(1, (tick - f.legStart + 1) / 9);
             trail.visible = true;
-            trail.rotation.y = time * (back ? -10 : 10) + i * 2.4;
-            const size = back ? 0.67 : 0.97;
+            const volley = !back && wing?.feathers.some(other => other !== f && other.legStart === f.legStart);
+            trail.geometry = volley ? line : gust;
+            trail.rotation.y = volley ? .3 * Math.sin(time * 8 + i) : time * (back ? -6 : 6) + i * 2.4;
+            const size = back ? .63 : .95;
             trail.scale.set(size, growth * size, size);
           }
           continue;
@@ -153,6 +155,7 @@ export function createWings() {
       ink.dispose();
       wind.dispose();
       gust.dispose();
+      line.dispose();
     },
   };
 }

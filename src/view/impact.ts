@@ -127,6 +127,7 @@ export function createCombatImpacts(reducedMotion: () => boolean) {
       start: -Infinity, kind: 'tap' as BurstKind, strength: 1,
       bolt: undefined as ReturnType<typeof lightning> | undefined,
       target: undefined as GameEntity | undefined,
+      elemental: false,
     };
   });
 
@@ -136,7 +137,7 @@ export function createCombatImpacts(reducedMotion: () => boolean) {
   let shattered = false;
   let attack: Attack | undefined;
   const seenLandings = new WeakSet<GameEntity>();
-  function emit(kind: BurstKind, at: GroundPoint, yaw: number, height: number, time: number, strength = 1, target?: GameEntity) {
+  function emit(kind: BurstKind, at: GroundPoint, yaw: number, height: number, time: number, strength = 1, target?: GameEntity, elementColor?: number) {
     const burst = pool[next];
     next = (next + 1) % pool.length;
     burst.kind = kind;
@@ -148,7 +149,8 @@ export function createCombatImpacts(reducedMotion: () => boolean) {
     burst.target = target;
     if (target) burst.bolt ??= lightning(burst.group, 'lightning-strike');
     else if (burst.bolt) burst.bolt.root.visible = false;
-    const color = target ? thunderGold : styles[kind].color;
+    burst.elemental = !!elementColor || !!target || kind === 'ice';
+    const color = target ? thunderGold : elementColor ?? styles[kind].color;
     burst.tint.color.setHex(color);
     burst.waveInk.color.setHex(color);
     burst.light.color.setHex(0xfff3db).lerp(burst.tint.color, 0.26);
@@ -197,6 +199,10 @@ export function createCombatImpacts(reducedMotion: () => boolean) {
         emit('ice', target.position, contact.yaw, height, state.timeSeconds, power);
         return;
       }
+      const form = source?.kind === 'player' ? (source as PlayerEntity).hero?.form : undefined;
+      if (form === 'fire' && event.attackId.startsWith('burn:')) return;
+      const color = event.damage <= 0 ? undefined :
+        form === 'grass' ? 0xb5e738 : form === 'wind' ? 0x65efbe : form === 'fire' ? 0xff8626 : undefined;
       const strength = kind === 'electric' || kind === 'stun' ? 1 : 0.63 + 0.37 * Math.min(1, event.damage / 20);
       // Legacy arenas equip Mijonia without an elemental loadout. Status ticks,
       // blocked hits and the debug clear must never call down a sky bolt.
@@ -204,7 +210,7 @@ export function createCombatImpacts(reducedMotion: () => boolean) {
       const strike = storm && event.damage > 0 && kind !== 'electric' && kind !== 'hurt' &&
         !event.attackId.startsWith('test-clear-');
       emit(kind, strike ? target.position : contact, contact.yaw, height, state.timeSeconds, strength,
-        strike ? target : undefined);
+        strike ? target : undefined, color);
       if (kind === 'hurt') {
         hurtByPlayer.set(target as PlayerEntity, { start: state.timeSeconds, damage: event.damage });
       }
@@ -288,7 +294,11 @@ export function createCombatImpacts(reducedMotion: () => boolean) {
         ring.position.set(0, 0.07 - height + index * 0.001, 0);
         ring.scale.set(radius * (kind === 'cleave' ? 0.61 : 1), radius, 1);
       }
-      const count = !ice || strength > 1 ? style.sparks : strength < 1 ? 3 : 5;
+      if (burst.elemental && !ice) {
+        flash.scale.multiplyScalar(1.45);
+        light.color.setHex(0xfff5d9);
+      }
+      const count = burst.elemental && !ice ? 7 : !ice || strength > 1 ? style.sparks : strength < 1 ? 3 : 5;
       for (const [index, shard] of shards.entries()) {
         shard.visible = index < (still ? Math.min(3, count) : count);
         if (!shard.visible) continue;
@@ -297,6 +307,15 @@ export function createCombatImpacts(reducedMotion: () => boolean) {
         const lift = style.height * Math.sin(eruption && !still ? age * Math.PI : travel * Math.PI * 0.86) * (0.57 + index % 4 * 0.12);
         shard.position.set(Math.sin(yaw) * range, lift - travel * height * 0.3, Math.cos(yaw) * range);
         shard.rotation.set(0.75, yaw, -0.52 + index % 3 * 0.44, 'YXZ');
+        if (burst.elemental && !ice) {
+          const a = index * 2 * Math.PI / count;
+          const size = (.63 + .2 * (index % 3)) * strength * fade;
+          const distance = size * .53 + .32 * travel;
+          shard.position.set(Math.sin(a)*distance, .14*Math.cos(a*2), Math.cos(a)*distance);
+          shard.rotation.set(-.24*Math.cos(a*2),a,0,'YXZ');
+          shard.scale.set(.13*size,.13*size,.58*size);
+          continue;
+        }
         if (ice) {
           shard.rotation.x = 1.12;
           shard.scale.set(.11,.36,.09).multiplyScalar(strength * (.48 + .52*fade));

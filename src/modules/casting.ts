@@ -3,13 +3,14 @@ import { arenaConfig } from '../game/config';
 import { attackOverlaps, getCombatHealth } from '../game/combat';
 import type { GameContext, GameEntity, GameModule, GameState, GroundPoint } from '../game/contracts';
 import { directDamage } from '../game/elements';
-import { canShatter, shatterPanel, firstObstacleContact, getObstacles, pointAlong } from '../game/obstacles';
+import { circleContact, canShatter, shatterPanel, firstObstacleContact, getObstacles, pointAlong } from '../game/obstacles';
 import { canUsePrimary, cooldownUntil, getPlayer, spendMana } from './player';
 import type { PlayerEntity } from './player';
 
 type Hook = 'left' | 'right';
-type Cast = Hook | 'slam' | 'ridge' | 'bolt' | 'rain' | 'wave';
-type Zone = { type: Cast; center: GroundPoint; radius: number; start: number; end: number };
+type Cast = Hook | 'slam' | 'ridge' | 'bolt' | 'arrow' | 'rain' | 'wave';
+type Zone = { center: GroundPoint; radius: number; start: number; end: number } &
+  ({ type: 'slam'; facing: number } | { type: 'bolt' | 'arrow' });
 type Sweep = { id: string; start: number; ticks: number; damage: number };
 export type IceHook = Sweep & { type: Hook; facing: number };
 export type IceRidge = Sweep & { scale: number; from: GroundPoint; to: GroundPoint };
@@ -27,7 +28,9 @@ function hookPoint(center: GroundPoint, hook: IceHook, progress: number) {
   return { x: center.x + hookReach * Math.sin(angle), z: center.z + hookReach * Math.cos(angle) };
 }
 
-type Spark = { origin: GroundPoint; position: GroundPoint; angle: number; damage: number; end: number };
+const boltSpeed = 21;
+export const dashArrow = { speed: boltSpeed * 2, radius: 2, direct: 1.5, splash: .6 } as const;
+type Spark = { type: 'arrow' | 'bolt'; origin: GroundPoint; position: GroundPoint; angle: number; damage: number; end: number };
 type Burn = { next: number; end: number; strongUntil: number };
 
 export function createCaster() {
@@ -82,11 +85,6 @@ function cast(ctx: GameContext, action: 'tap' | 'secondary' | 'hold', aim: Groun
   const target = point(player, aim, ice ? 13 : 48, state.bounds);
   const fury = frost && tick < frost.end ? frost : undefined;
   const base = directDamage(hero, 20) + (fury?.bonus ?? 0);
-  function erupt(type: Cast, center: GroundPoint, radius: number, damage: number, lift = 0) {
-    c.pose = { type, start: tick };
-    c.zones.push({ type, center, radius, start: tick, end: tick + 31 });
-    strike(ctx, type, center, radius, damage, lift);
-  }
 
   if (action === 'hold') {
     if (tick < c.ultimate) return;
@@ -120,26 +118,33 @@ function cast(ctx: GameContext, action: 'tap' | 'secondary' | 'hold', aim: Groun
     return;
   }
   const dashEnd = player.dash.endTick;
-  const slam = ice && !c.dashSpent && (pressedAt < c.dashUntil || (dashEnd !== null && pressedAt === dashEnd));
-  if (!slam && tick < c.next) return;
+  const followUp = !c.dashSpent && (pressedAt < c.dashUntil || (dashEnd !== null && pressedAt === dashEnd));
+  if (!followUp && tick < c.next) return;
   c.next = tick + Math.ceil((ice ? 22 : 19) / (hero.haste * (fury ? 2 : 1)));
-  const damage = base * (Math.random() * 100 < hero.cr ? hero.cd : 1);
-  if (slam) {
+  const arrow = followUp && !ice;
+  const damage = base * (!arrow && Math.random() * 100 < hero.cr ? hero.cd : 1);
+  const dx = target.x - player.position.x, dz = target.z - player.position.z;
+  const facing = dx || dz ? Math.atan2(dx, dz) : player.facing;
+  if (followUp) {
     c.dashSpent = true;
     c.dashUntil = 0;
-    erupt('slam', player.position, 2.4, damage * 1.25, 0.55);
+  }
+  if (followUp && ice) {
+    const radius = 2.4;
+    c.pose = { type: 'slam', start: tick };
+    c.zones.push({ type: 'slam', center: player.position, facing, radius, start: tick, end: tick + 31 });
+    strike(ctx, 'slam', player.position, radius, damage * 1.25, .55);
   } else if (ice) {
-    const dx = target.x - player.position.x, dz = target.z - player.position.z;
     const type = c.left ? 'left' : 'right';
     c.pose = { type, start: tick };
     c.hook = { type, id: type + ':' + ++c.serial, start: tick, damage,
-      ticks: Math.min(8, c.next - tick), facing: dx || dz ? Math.atan2(dx, dz) : player.facing };
+      ticks: Math.min(8, c.next - tick), facing };
     c.left = !c.left;
   } else {
-    const dx = target.x - player.position.x, dz = target.z - player.position.z;
-    c.pose = { type: 'bolt', start: tick };
-    c.sparks.push({ origin: player.position, position: player.position, angle: dx || dz ? Math.atan2(dx, dz) : player.facing,
-      damage: damage * 0.65, end: tick + 130 });
+    const type = arrow ? 'arrow' : 'bolt';
+    c.pose = { type, start: tick };
+    c.sparks.push({ type, origin: player.position, position: player.position, angle: facing,
+      damage: arrow ? base : damage * 0.65, end: tick + 130 });
   }
 }
 
@@ -196,6 +201,34 @@ function closeRing(p: PlayerEntity, c: Caster, tick: number, release: boolean) {
   c.waves.push({ center: { ...p.position }, radius: flameRadius, damage: directDamage(p.hero, 20) * 1.4, hit: new Set() });
 }
 
+// Resolve the earliest point on this tick's path, independently of entity insertion order.
+function arrowHit(ctx: GameContext, c: Caster, from: GroundPoint, to: GroundPoint, base: number) {
+  const { tick, entities } = ctx.state;
+  let first: GameEntity | undefined;
+  let fraction = Infinity;
+  const delta = { x: to.x - from.x, z: to.z - from.z };
+  for (const enemy of entities.values()) {
+    if (enemy.kind === 'player' || !getCombatHealth(enemy)?.hp) continue;
+    const origin = { x: from.x - enemy.position.x, z: from.z - enemy.position.z };
+    const t = circleContact(origin, delta, enemy.radius + .12);
+    if (t <= 1 && t < fraction) {
+      first = enemy;
+      fraction = t;
+    }
+  }
+  if (!first) return false;
+  const center = { ...first.position }, radius = dashArrow.radius;
+  c.zones.push({ type: 'arrow', center, radius, start: tick, end: tick + 19 });
+  strike(ctx, 'arrow', center, .12, base * dashArrow.direct, 0, first, from);
+  for (const enemy of entities.values()) {
+    if (enemy === first || enemy.kind === 'player' || !getCombatHealth(enemy)?.hp) continue;
+    if (attackOverlaps({ shape: 'circle', center, radius }, enemy)) {
+      strike(ctx, 'arrow', center, radius, base * dashArrow.splash, 0, enemy, center);
+    }
+  }
+  return true;
+}
+
 function fireStep(ctx: GameContext, c: Caster, dt: number) {
   const { state } = ctx;
   const tick = state.tick;
@@ -231,17 +264,22 @@ function fireStep(ctx: GameContext, c: Caster, dt: number) {
   }
   c.sparks = c.sparks.filter(spark => {
     const from = spark.position;
-    const end = { x: from.x + Math.sin(spark.angle) * dt * 21, z: from.z + Math.cos(spark.angle) * dt * 21 };
+    const distance = (spark.type === 'arrow' ? dashArrow.speed : boltSpeed) * dt;
+    const end = { x: from.x + Math.sin(spark.angle) * distance, z: from.z + Math.cos(spark.angle) * distance };
     const block = firstObstacleContact(from, end, 0.12, getObstacles(state));
     const to = spark.position = pointAlong(from, end, block?.fraction ?? 1);
     // Keep a short visual at the contact point even if the projectile and target disappear this tick.
     const burst = () => c.zones.push({ type: 'bolt', center: to, radius: 1.42, start: tick, end: tick + 26 });
-    for (const enemy of state.entities.values()) {
-      if (enemy.kind === 'player' || !getCombatHealth(enemy)?.hp ||
-          !attackOverlaps({ shape: 'capsule', from, to, radius: 0.18 }, enemy)) continue;
-      burst();
-      strike(ctx, 'bolt', enemy.position, 0.2, spark.damage, 0, enemy, from);
-      return false;
+    if (spark.type === 'arrow') {
+      if (arrowHit(ctx, c, from, to, spark.damage)) return false;
+    } else {
+      for (const enemy of state.entities.values()) {
+        if (enemy.kind === 'player' || !getCombatHealth(enemy)?.hp ||
+            !attackOverlaps({ shape: 'capsule', from, to, radius: 0.18 }, enemy)) continue;
+        burst();
+        strike(ctx, 'bolt', enemy.position, 0.2, spark.damage, 0, enemy, from);
+        return false;
+      }
     }
     if (block) {
       if (canShatter(block.obstacle)) shatterPanel(state, block.obstacle);
@@ -345,7 +383,7 @@ export function castHint(p: PlayerEntity, state: GameState) {
     return (ice ? 'Băng vực ' : 'Vòng lửa ') + Math.floor((state.tick - c.pressed) * 100 / duration) + '%';
   }
   if (state.frost) return 'Cuồng nộ ' + time(state.frost.end) + ' s · +' + state.frost.bonus + ' DMG';
-  if (ice && c.dashUntil > state.tick) return 'Chạm trái · Đập đất';
+  if (c.dashUntil > state.tick) return ice ? 'Chạm trái · Đập đất' : 'Chạm trái · Tên lửa';
   return (c.secondary > state.tick ? 'Phải ' + time(c.secondary) + ' s' : 'Phải sẵn sàng') +
     (c.ultimate > state.tick ? ' · Giữ ' + time(c.ultimate) + ' s' : ' · Giữ sẵn sàng');
 }

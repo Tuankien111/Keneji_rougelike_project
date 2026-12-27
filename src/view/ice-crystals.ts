@@ -8,7 +8,7 @@ export type Crystal = {
 const tau = 2 * Math.PI;
 const base = new Color(0x17348e);
 const snow = new Color(0xf1ffff);
-const blues = [0x1a69c6, 0x36dafa, 0x95faff, 0x10a4ed, 0x275eda, 0x44edff].map(c => new Color(c));
+const blues = [0x247aca, 0x5acaf9, 0xa0eaff, 0x219be5, 0x2959a2, 0x56c0ff].map(c => new Color(c));
 
 // Each cluster is one mesh. Split the faces at unequal heights for the blue fracture
 // planes, then bevel the shoulders and taper the glints towards the off-centre tip.
@@ -54,14 +54,14 @@ export function crystals(blades: Crystal[]) {
 // The open crown leaves Keneji visible. The Dash-Strike instead has a solid central spire.
 export function eruption(open: boolean) {
   const blades: Crystal[] = [];
-  if (!open) blades.push({ x: 0, z: 0, height: 3.85, radius: .68, leanX: .14, leanZ: -.23, roll: .35 });
-  const count = open ? 16 : 10;
+  if (!open) blades.push({ x: 0, z: 0, height: 4.28, radius: .77, leanX: .18, leanZ: .73, roll: .35 });
+  const count = open ? 12 : 7;
   for (let i = 0; i < count; i++) {
     const a = i * tau / count;
     const x = Math.sin(a), z = Math.cos(a);
     const tall = i % 2 === 0;
-    const distance = open ? 1.35 : .49;
-    const spread = open ? .61 : tall ? .69 : 1.15;
+    const distance = open ? 2.12 : .42;
+    const spread = open ? .84 : tall ? .64 : .89;
     blades.push({ x: x*distance, z: z*distance, leanX: x*spread, leanZ: z*spread,
       height: (tall ? 2.45 : 1.29) + .33*Math.sin(i*1.7), radius: tall ? .4 : .32, roll: i*2.4 });
   }
@@ -70,11 +70,11 @@ export function eruption(open: boolean) {
 
 export function ridgeCluster(index: number) {
   const blades: Crystal[] = [];
-  for (let i = -2; i <= 2; i++) {
+  for (let i = -1; i <= 1; i++) {
     const seed = Math.sin(index * 8.7 + i * 5.12);
     const side = Math.abs(i);
-    blades.push({ x: i*.16, z: .16*seed, height: (2.18 - side*.69)*(1+seed*.25), radius: .39-side*.085,
-      leanX: i*.28 + .1*seed, leanZ: .35 + .18*seed, roll: i*2.3 + index*.97 });
+    blades.push({ x: i*.34, z: .12*seed, height: (2.62 - side*1.42)*(1+seed*.3), radius: .42-side*.18,
+      leanX: i*.27 + .12*seed, leanZ: .84 + .22*seed, roll: i*2.3 + index*.97 });
   }
   return crystals(blades);
 }

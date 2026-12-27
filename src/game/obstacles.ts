@@ -36,7 +36,7 @@ export function pointAlong(from: GroundPoint, to: GroundPoint, fraction: number)
   return { x: from.x + (to.x - from.x) * fraction, z: from.z + (to.z - from.z) * fraction };
 }
 
-function circleContact(origin: GroundPoint, delta: GroundPoint, radius: number): number {
+export function circleContact(origin: GroundPoint, delta: GroundPoint, radius: number): number {
   const offset = origin.x ** 2 + origin.z ** 2 - radius ** 2;
   if (offset <= 0) return 0;
   const speedSquared = delta.x ** 2 + delta.z ** 2;

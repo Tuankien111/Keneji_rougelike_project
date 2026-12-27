@@ -3,22 +3,20 @@ import {
 } from 'three';
 import type { GameState, GroundPoint } from '../game/contracts';
 import { hookAngle, hookRadius, hookReach, ridgeLife } from '../modules/casting';
+import { crescent, indicesPerStep } from './element-stroke';
 import { crystals, eruption, ridgeCluster } from './ice-crystals';
 import type { PlayerEntity } from '../modules/player';
 
 const segments = 32;
 
-// A tapered ribbon following the knuckles, or winding up around the body in Băng vực.
-function ribbon(inner: number, outer: number, spiral = false) {
+// Two restrained spirals wrap the empowered gloves.
+function helixGeometry() {
   const vertices = [], indices = [];
   for (let i = 0; i <= segments; i++) {
     const t = i / segments;
-    const angle = spiral ? t * 3.88 : hookAngle('right', t);
-    const y = spiral ? t * 1.78 : 0.94 + t * 0.49;
-    const width = Math.sin(Math.PI * t * 0.89) ** 0.55;
-    for (const edge of [-1,1]) {
-      const radius = (inner + outer + edge * (outer - inner) * width) / 2;
-      vertices.push(radius * Math.sin(angle), y + edge * width * 0.094, radius * Math.cos(angle));
+    for (const side of [-1,1]) {
+      const r = 1 + side * .075 * Math.sin(t * Math.PI);
+      vertices.push(r * Math.sin(t*3.88), t*1.78, r * Math.cos(t*3.88));
     }
     const a = 2 * i;
     if (i) indices.push(a-2,a-1,a, a-1,a+1,a);
@@ -66,9 +64,12 @@ export function iceEffects(ground: Group) {
   const mist = new MeshBasicMaterial({ color: 0x33ddff, side: DoubleSide, transparent: true, opacity: .53, depthWrite: false });
   const spiral = new MeshBasicMaterial({ color: 0x83ecff, side: DoubleSide, transparent: true, opacity: .38, depthWrite: false });
   const slash = new Group(), fury = new Group();
-  const strips = [ribbon(hookReach - hookRadius, hookReach + hookRadius), ribbon(1.58, 1.78), ribbon(2.38, 2.46)];
-  strips.forEach((strip,i) => slash.add(new Mesh(strip, i ? white : mist)));
-  const helix = ribbon(.86,1.13,true);
+  const edge = crescent('ice', segments, hookAngle('right', 0), hookAngle('right', 1),
+    hookReach + hookRadius, 1.05, .52);
+  const slashMesh = new Mesh(edge, vapour);
+  slashMesh.name = 'Galacier hook';
+  slash.add(slashMesh);
+  const helix = helixGeometry();
   for (const angle of [0, Math.PI]) {
     const trail = new Mesh(helix, spiral);
     trail.rotation.y = angle;
@@ -97,14 +98,22 @@ export function iceEffects(ground: Group) {
     return mesh;
   }
 
-  function burst(center: GroundPoint, radius: number, age: number, open: boolean) {
+  function burst(center: GroundPoint, radius: number, age: number, open: boolean, facing = 0) {
     const { x, z } = center;
     const rise = Math.min(1, (age+.04)*5);
     const size = Math.min(rise, (1-age)*2.4);
+    // Move only the peak towards the punch. The fissures still mark the full radial hit.
+    const lead = open ? 0 : 1.27;
     draw(open ? 'Frost awakening' : 'Dash spire', open ? crown : spire, crystal,
-      x,0,z, .7+.3*rise, size, .7+.3*rise);
+      x+lead*Math.sin(facing),0,z+lead*Math.cos(facing), .7+.3*rise, size, .7+.3*rise).rotation.y = facing;
+    for (let i = 0; i < 9; i++) {
+      const a = i * Math.PI * 2 / 9;
+      const reach = radius * (.78 + .21 * Math.cos(4*i)) * rise;
+      draw('Frost fissure', fleck, i % 2 ? white : mist, x+Math.sin(a)*reach*.5,.083,
+        z+Math.cos(a)*reach*.5, .095*size, .033, reach*.5).rotation.y = a;
+    }
     if (age < .76) draw('Frost pulse', ring, mist, x,.08,z, radius * Math.min(1,.21+age*2)).rotation.x = -Math.PI/2;
-    for (let i = 0; i < 15; i++) {
+    for (let i = 0; i < 10; i++) {
       const a = i * 2.4, reach = radius * (.36 + .75 * (1 - (1-age)**3));
       const h = Math.sin(age * Math.PI);
       const dx = Math.sin(a) * reach, dz = Math.cos(a) * reach;
@@ -127,19 +136,19 @@ export function iceEffects(ground: Group) {
       const t = Math.min(1, age / hook.ticks);
       const end = Math.ceil(segments * t);
       const start = Math.floor(segments * Math.max(0, (age - hook.ticks) / 7));
-      for (const strip of strips) strip.setDrawRange(6 * start, 6 * (end - start));
-      slash.position.set(x,0,z);
+      edge.setDrawRange(indicesPerStep * start, indicesPerStep * (end - start));
+      slash.position.set(x,.81,z);
       slash.rotation.y = hook.facing;
       slash.scale.x = hook.type === 'right' ? 1 : -1;
-      for (let i = 0; i < 19; i++) {
-        const u = i / 19;
+      for (let i = 0; i < 11; i++) {
+        const u = i / 11;
         const life = (age - u * hook.ticks) / (hook.ticks + 7 - u * hook.ticks);
         if (life <= 0 || life >= 1) continue;
         const angle = hook.facing + hookAngle(hook.type, u);
         const r = hookReach + .27 + .42*Math.cos(i*2.4) + life*(.7+.3*Math.sin(i));
         const px = x+r*Math.sin(angle), pz = z+r*Math.cos(angle);
         const h = .88 + u*.54 + Math.sin(life*Math.PI)*(.14+.22*(i%4));
-        const s = (.23 + .12*(i%3)) * Math.sin(Math.PI * life)**.6;
+        const s = (.31 + .13*(i%3)) * Math.sin(Math.PI * life)**.6;
         draw('Hook splinter',chip,crystal,px,h,pz,s,1.28*s,s)
           .rotation.set(.52+life*.5,angle,slash.scale.x*(1.08+life*.94),'YXZ');
         if (frost && i%4 === 0) {
@@ -150,7 +159,7 @@ export function iceEffects(ground: Group) {
     }
 
     for (const zone of zones) {
-      if (zone.type === 'slam') burst(zone.center, zone.radius, (tick-zone.start)/(zone.end-zone.start), false);
+      if (zone.type === 'slam') burst(zone.center, zone.radius, (tick-zone.start)/(zone.end-zone.start), false, zone.facing);
     }
     fury.visible = !!frost;
     if (frost) {
@@ -194,6 +203,6 @@ export function iceEffects(ground: Group) {
 
   return { update, dispose() {
     for (const resource of [crystal, chip, spire, crown, ...clusters, curl, vapour, ring, fleck,
-      white, mist, spiral, ...strips, helix]) resource.dispose();
+      white, mist, spiral, edge, helix]) resource.dispose();
   } };
 }

@@ -99,7 +99,8 @@ Pyro mặc áo choàng đỏ viền vàng dài tới chân, có mũ trùm đầu
 
 - Chạm trái bắn cầu lửa gây ×0,65 sát thương trực tiếp. Chuột phải khóa một vùng bán kính 3,15 m tại điểm ngắm. Mưa tên rơi ở giây 0,4 và 1,2. Mỗi đợt gây ×0,65 sát thương. Cả chiêu tốn 15 Mana và hồi 4 giây.
 - Giữ trái tiêu 30 Mana một lần, tạo vòng lửa bán kính 2,95 m di chuyển cùng Keneji và đốt địch ở gần. Thả hoặc giữ đủ 4 giây để phát sóng từ vị trí hiện tại. Sóng quét toàn sân với tốc độ 24 m/s, gây ×1,4 sát thương một lần mỗi địch. Hồi 7 giây từ khi phát sóng. Dash hoặc đòn nặng ngắt vòng đang hoạt động và bắt đầu hồi chiêu.
-- Đòn trực tiếp hồi 3 Mana mỗi mục tiêu trúng. Đốt thường kéo dài 3 giây, gây 2 cộng 1,2% HP tối đa mỗi 0,5 giây, tối đa 14 mỗi nhịp trước giảm sát thương. Vòng Omega để lại đốt trong 2 giây. Sóng lửa tăng mức đốt lên ×1,75 trong 2 giây, tối đa bốn nhịp. Đốt không cộng dồn, không hồi Mana, không chí mạng. Bắn thường chỉ làm mới thời lượng đốt thường.
+- Cầu lửa, mưa tên và sóng lửa hồi 3 Mana mỗi mục tiêu trúng trực tiếp. Đốt thường kéo dài 3 giây, gây 2 cộng 1,2% HP tối đa mỗi 0,5 giây, tối đa 14 mỗi nhịp trước giảm sát thương. Vòng Omega để lại đốt trong 2 giây. Sóng lửa tăng mức đốt lên ×1,75 trong 2 giây, tối đa bốn nhịp. Đốt không cộng dồn, không hồi Mana, không chí mạng. Bắn thường chỉ làm mới thời lượng đốt thường.
+- [Thử nghiệm 4C](docs/4c/elemental-vfx/README.md) · Dash-Strike bắn một mũi tên gây sát thương trực tiếp và lan, không gây đốt, không chí mạng và không thay đổi Mana.
 
 ### Nature · Sylvaris
 
