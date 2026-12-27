@@ -8,7 +8,7 @@ import { canUsePrimary, cooldownUntil, getPlayer, spendMana } from './player';
 import type { PlayerEntity } from './player';
 
 type Move = 'cut' | 'reverse' | 'lash' | 'spin' | 'thorn' | 'roots' | 'seed' | 'storm' |
-  'punch' | 'clap' | 'slam' | 'ram' | 'crash' | 'rush' | 'quake' | 'shatter';
+  'punch' | 'clap' | 'slam' | 'ram' | 'crash' | 'rush' | 'quake' | 'shatter' | 'rubble' | 'stone-hit' | 'guard';
 export type Flourish = {
   move: Move; center: GroundPoint; facing: number; radius: number; start: number; duration: number;
 };
@@ -16,7 +16,7 @@ type Wave = Flourish & { id: string; damage: number; hit: Set<GameEntity> };
 type Storm = Flourish & { damage: number; empowered: boolean };
 export const earthSkill = {
   reach: 3.25, halfWidth: 1.365, clapCenter: 1.75, slamRadius: 3.9,
-  rushDistance: 5, rushTicks: 15, rushRadius: .78, rushCooldown: 300, rushDamage: .6, rushStun: .75,
+  rushDistance: 5, rushTicks: 24, rushRadius: .78, rushCooldown: 300, rushDamage: .6, rushStun: .75,
   holdTicks: Math.ceil(primaryHoldSeconds * 60), stompTicks: 24, stompPower: [.7, .9, 1.4],
   quakeRadii: [3.9, 6.5, 9.1],
 } as const;
@@ -262,6 +262,10 @@ function onContact(ctx: GameContext, p: PlayerEntity, enemy: GameEntity, id: str
     f.pulls.set(enemy, { start: tick, duration: move === 'roots' ? 24 : 10, destination });
   }
   const normal = leafCombo.some(name => name === move) || stoneCombo.some(name => name === move);
+  if (!f.nature && (normal || move === 'ram' || move === 'rush' || move === 'quake' || move === 'crash')) {
+    const heavy = move === 'slam' || move === 'ram' || move === 'quake';
+    effect(f, 'stone-hit', enemy.position, direction(p, enemy.position), heavy ? 1.1 : .8, tick, 12);
+  }
   if (normal && !f.rewarded.has(id)) {
     f.rewarded.add(id);
     if (f.nature) {
@@ -270,7 +274,10 @@ function onContact(ctx: GameContext, p: PlayerEntity, enemy: GameEntity, id: str
       p.energy = Math.min(p.maxEnergy, p.energy + 2);
       const hp = getCombatHealth(p)!;
       if (f.sap === 5) hp.hp = Math.min(hp.maxHp, hp.hp + 2);
-    } else p.armor = Math.min(p.hero!.armor, p.armor! + 3);
+    } else if (p.armor! < p.hero!.armor) {
+      p.armor = Math.min(p.hero!.armor, p.armor! + 3);
+      effect(f, 'guard', p.position, p.facing, .91, tick, 17);
+    }
   }
   const mark = f.marks.get(enemy);
   if (f.nature) {
@@ -396,6 +403,10 @@ export const fighterSimulation: GameModule = {
         if (along < 0 || firstObstacleContact(p.position, enemy.position, .01, obstacles)) continue;
         rush.hit.add(enemy);
         attack(ctx, 'rush', area, rush.damage, enemy);
+      }
+      // Anchor the wake to actual travel, including charges clipped by obstacles.
+      if ((tick - rush.start) % 2 === 0 && Math.hypot(p.position.x - rush.previous.x, p.position.z - rush.previous.z) > .001) {
+        effect(f, 'rubble', rush.previous, rush.facing, .36, tick, 32);
       }
       rush.previous = p.position;
       const expected = (tick - rush.start + 1) * rush.speed;

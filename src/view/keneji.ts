@@ -374,7 +374,7 @@ export function createKeneji(previewGrip?: Vector3) {
         if (rock) {
           const hit = move === 'punch' && side > 0 ? Math.sin(Math.PI * Math.sqrt(phase)) : 0;
           hand.set(side * (0.572 - 0.38 * hit), 0.805 + hit * 0.29,
-            0.29 + hit * 0.91 + stride * side * 0.12);
+            0.29 + hit * 1.36 + stride * side * 0.12);
           if (move === 'clap') {
             const close = Math.sin(Math.PI * phase) ** 4;
             hand.set(side * (0.57 + 0.88 * power - 1.23 * close), 0.8 + power * 0.24, 0.29 + close * 0.66);
@@ -388,7 +388,7 @@ export function createKeneji(previewGrip?: Vector3) {
           if (charging) hand.set(side * 0.53, 1.56, 0.43);
           fist.position.copy(hand);
           fist.rotation.set(-0.26 + hit * 0.3 + smash, -side * 0.17, -side * 0.24);
-          fist.scale.setScalar(charging ? 1.42 : 1 + (pound ? 0.48 : 0.15) * power);
+          fist.scale.setScalar(charging ? 1.42 : 1 + (pound ? 0.48 : 0.15) * power + .24 * hit);
         }
         if (leaf && side > 0) {
           const extension = move === 'roots' ? Math.min(1, phase * 6, (1 - phase) * 1.45)

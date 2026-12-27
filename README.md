@@ -6,6 +6,8 @@ Game hành động roguelite 3D trên trình duyệt PC. Keneji chọn nguyên t
 
 ## [Hai chế độ chơi](HUONG-DAN-CHOI.md)
 
+[Cập nhật #93](https://github.com/Tuankien111/Keneji_rougelike_project/issues/93) · Earth húc 5 m trong 0,4 giây. Đá trồi lên theo đường húc, còn vết nứt vàng lan rộng qua ba lần giậm. [Xem bộ chiêu Earth](docs/4c/skills.md#earth--titanheart).
+
 [Cập nhật #89](https://github.com/Tuankien111/Keneji_rougelike_project/issues/89) · Earth húc 5 m và nhảy giậm ba nhịp. Pyro đốt mạnh 2 giây sau sóng lửa. Thunder hồi 3 Mana cho mỗi mục tiêu chịu sát thương từ một nhát Strike. [Xem ảnh và cách thử](docs/4c/skills.md).
 
 Gai Nhãn có thanh máu đỏ trên đầu ngay khi xuất hiện. Thanh máu luôn nằm ngang khi xoay camera và giảm theo HP của từng con.

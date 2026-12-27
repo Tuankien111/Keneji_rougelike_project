@@ -115,7 +115,7 @@ Pyro mặc áo choàng đỏ viền vàng dài tới chân, có mũ trùm đầu
 - **Giáp Địa Tầng** nạp đầy đầu phòng. Khi còn Giáp, giảm 15% sát thương trước khi trừ Giáp rồi mới trừ HP. Giáp chống ngắt do quái thường. Strike trúng hồi 3 Giáp một lần mỗi đòn.
 - **Strike** đấm kéo quái phía trước, vỗ hai tay ép mục tiêu vào giữa rồi chụm hai nắm tay thành búa đập đất. Hệ số lần lượt là 100%, 110%, 160%. Hai đòn đầu có tầm 3,25 m. Tinh anh và boss miễn kéo. Cú đập tạo sóng bán kính 3,9 m quanh Keneji. Cú đập và Dash-Strike gây Rạn Nứt trong 5 giây, mỗi tầng tăng 8% sát thương nhận từ Earth, tối đa ba tầng.
 - **Dash-Strike** húc kèm một dãy cột đá trồi lên trong tầm 3,25 m theo hướng ngắm, gây 150% sát thương, đẩy quái thường tới 3 m. Va tường gây thêm 50% và choáng 0,75 giây.
-- **Special** húc thẳng 5 m trong 0,25 giây, dừng ở biên và vật cản. Mỗi địch trúng một lần, nhận 60% sát thương. Quái thường bị đẩy tới 3 m và choáng 0,75 giây. Tinh anh và boss miễn đẩy và choáng. Hồi 5 giây.
+- **Special** húc thẳng 5 m trong 0,4 giây, dừng ở biên và vật cản. Mỗi địch trúng một lần, nhận 60% sát thương. Quái thường bị đẩy tới 3 m và choáng 0,75 giây. Tinh anh và boss miễn đẩy và choáng. Hồi 5 giây.
 - **Omega Strike** tự bắt đầu sau khi giữ trái khoảng 0,18 giây. Tiêu tối đa 30 Giáp, cộng nửa số Giáp đã tiêu vào sát thương cơ bản. Ba cú giậm cách nhau 0,4 giây, lần lượt gây 70%, 90%, 140% giá trị đó trong bán kính 3,9 m, 6,5 m và 9,1 m. Hai nhịp đầu tại chỗ, nhịp cuối cho phép di chuyển ở 50% tốc độ. Không Dash hay dùng chiêu khác trong chuỗi. Hồi 8 giây.
 
 ### Gió · Skyreaver

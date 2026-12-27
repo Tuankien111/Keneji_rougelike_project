@@ -1,5 +1,5 @@
 import {
-  BoxGeometry, CylinderGeometry, BufferGeometry, Color, Float32BufferAttribute, ConeGeometry, DodecahedronGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial,
+  CylinderGeometry, BufferGeometry, Color, Float32BufferAttribute, DodecahedronGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial,
   MeshStandardMaterial, OctahedronGeometry, RingGeometry, Vector3,
 } from 'three';
 import type { Material } from 'three';
@@ -9,6 +9,7 @@ import { arcCenter, earthSkill, natureSkill } from '../modules/fighter';
 import type { Flourish } from '../modules/fighter';
 import { offset } from '../modules/ground-motion';
 import { leafGeometry } from './relics';
+import { dustCurl, earthSweep, splitRock } from './earth-geometry';
 import { vineEffects } from './vine';
 
 const up = new Vector3(0, 1, 0);
@@ -16,7 +17,7 @@ const up = new Vector3(0, 1, 0);
 // Forked fissures share a single mesh, scaled to each shock front.
 function fissures() {
   const positions: number[] = [], colors: number[] = [];
-  const hot = new Color(0xffed89), ember = new Color(0xf77813), crust = new Color(0x502618);
+  const hot = new Color(0xffedaa), ember = new Color(0xffbc50), crust = new Color(0x38221d);
   function segment(a: GroundPoint, b: GroundPoint, width: number, y: number, color: Color) {
     const angle = Math.atan2(b.x - a.x, b.z - a.z) + Math.PI / 2;
     const left = offset(a, angle, -width), right = offset(a, angle, width);
@@ -80,23 +81,30 @@ export function fighterEffects(nature: boolean, grip: Group) {
   const cracks = fissures();
   const edge = cuttingEdge();
   const energy = new MeshBasicMaterial({ vertexColors: true, transparent: true, side: DoubleSide, depthWrite: false });
+  // Shared opacity steps keep overlapping impacts independent without per-frame material allocation.
+  const fades = nature ? [] : Array.from({ length: 12 }, (_, i) => {
+    const material = energy.clone();
+    material.opacity = (i + 1) / 12;
+    return material;
+  });
+  const fade = (opacity: number) => fades[Math.max(0, Math.ceil(opacity * 12) - 1)];
   const mint = ink(0x81ffcd, 0.93);
   const rim = ink(nature ? 0xe8ff95 : 0xffec9e);
-  const glow = ink(nature ? 0x72ff37 : 0xff961f, 0.68);
-  const haze = ink(nature ? 0x14da63 : 0xff5d14, 0.23);
+  const glow = ink(nature ? 0x72ff37 : 0xffba54, 0.68);
+  const haze = ink(nature ? 0x14da63 : 0xf0b474, 0.23);
   const shard = new MeshStandardMaterial({ color: nature ? 0x5ac838 : 0x8c5641,
     flatShading: true, side: DoubleSide, emissive: nature ? 0x174d0b : 0x321313 });
   const dark = new MeshStandardMaterial({ color: nature ? 0x307335 : 0x463947, flatShading: true });
   const cap = new MeshStandardMaterial({ color: 0xe5a454, flatShading: true, emissive: 0x632503 });
   const column = new CylinderGeometry(0.91, 1.08, 1, 6);
-  const box = new BoxGeometry();
+  const facets = new MeshBasicMaterial({ vertexColors: true, side: DoubleSide });
+  const curl = dustCurl(), basalt = splitRock(), lightArc = earthSweep(false), dustArc = earthSweep(true);
+  const sand = ink(0xc7a07c, .32);
   const stone = new DodecahedronGeometry(1);
   const chip = nature ? leafGeometry() : stone;
   const diamond = new OctahedronGeometry(1);
-  const thorn = new ConeGeometry(1, 1, 5);
   const halo = new RingGeometry(0.96, 1, 64);
   const broad = new RingGeometry(0.77, 1, 64);
-  const halfRing = new RingGeometry(0.94, 1, 32, 1, 0, Math.PI);
   const blade = new RingGeometry(0.973, 1, 48, 0, Math.PI * 2 / 3);
   const pool: Mesh[] = [];
   let used = 0;
@@ -134,40 +142,99 @@ export function fighterEffects(nature: boolean, grip: Group) {
     draw(column, cap, top, h, width * 0.87, 0.055, width * 0.88).rotation.copy(base.rotation);
   }
 
+  function sweep(p: GroundPoint, angle: number, y: number, width: number, depth: number, height: number, gold = false, ink = energy) {
+    draw(gold ? lightArc : dustArc, ink, p, y, width, height, depth).rotation.y = angle;
+  }
+
+  function rock(p: GroundPoint, angle: number, h: number, width: number) {
+    draw(basalt, facets, p, 0, width, h, width * .78).rotation.y = angle;
+  }
+
+  function rubble(fx: Flourish, t: number) {
+    const { center, facing, radius, start } = fx;
+    const rise = Math.min(1, t * 5, (1 - t) * 2.25);
+    const side = Math.floor(start / 2) % 2 ? 1 : -1;
+    const size = radius * (.87 + .17 * Math.cos(start * 2)) * rise;
+    const normal = facing + side * Math.PI / 2;
+    const at = offset(center, normal, .29);
+    rock(at, normal + .64, size * 2.5, size);
+    rock(offset(center, normal, -.26), normal + 3.5, size * 1.32, size * .84);
+    draw(diamond, glow, center, .07, .085 * rise, .042, .45 * rise).rotation.y = facing;
+    const dust = offset(at, normal, .08 + t * (.61 + .3 * Math.cos(start)));
+    draw(stone, sand, dust, .13 + t * .32, .46 * rise, .35 * rise, .61 * rise).rotation.y = facing;
+    if (start % 4 < 2) {
+      draw(curl, energy, dust, .09, rise * .84, rise, rise * .94).rotation.y = normal - Math.PI / 2;
+    }
+    draw(stone, shard, dust, .17 + Math.sin(t * Math.PI) * .74, size * .37).rotation.set(t * 6, start, t * 4);
+  }
+
+  function contact(fx: Flourish, t: number) {
+    const { center, facing, radius } = fx;
+    const scale = radius * (1 - t * t);
+    draw(diamond, rim, center, .98, scale * .45, scale * .8).rotation.y = facing;
+    for (let i = 0; i < 7; i++) {
+      const a = facing + i * 2 * Math.PI / 7;
+      const size = scale * (i % 2 ? .66 : .98);
+      const p = offset(center, a, radius * (.32 + t * .74));
+      draw(diamond, i % 2 ? glow : rim, p, 1.01 + t * Math.cos(i), .12 * size, .16 * size, .74 * size)
+        .rotation.set(-.48 * Math.cos(i), a, 0, 'YXZ');
+    }
+  }
+
   function shock(fx: Flourish, t: number) {
     const { center, radius, move } = fx;
     const quake = move === 'quake';
-    const r = radius * Math.min(1, 0.14 + t * 2.8);
+    const r = radius * Math.min(1, .17 + t * 2.72);
     const pulse = Math.min(1, (1 - t) * 2.6);
-    const lift = Math.sin(Math.PI * t);
-    const count = quake ? 10 + Math.round(radius * 2) : 12;
-    draw(cracks, energy, center, 0.067, r, pulse, r).rotation.y = radius * 1.78;
-    // The outer line is the actual damage radius. The inner front travels out to meet it.
-    if (t < 0.82) circle(center, radius, 0.065, glow);
-    if (t < 0.48) circle(center, r, 0.09, rim);
-    circle(center, r, 0.055, haze, true);
+    const lift = Math.sin(Math.PI * Math.sqrt(t));
+    const count = quake ? 9 + Math.round(radius * 1.8) : 10;
+    const trace = fade(Math.min(1, (1 - t) ** 2 * 2.2));
+    draw(cracks, trace, center, .067, r, 1, r).rotation.y = radius * 1.78;
+    // The faint rim marks the actual hit radius while the dust catches up.
+    if (t < .7) circle(center, radius, .065, haze);
+    if (t < .36) circle(center, r, .09, rim);
+    for (let i = 0; i < 3 && t < .81; i++) {
+      const a = i * Math.PI * 2 / 3 + radius + t * .68;
+      const dust = fade((.81 - t) * .89);
+      sweep(center, a, .095, r, r, lift * 1.28, false, dust);
+      sweep(center, a - t, .12, r * .86, r * .86, lift * .84, true, dust);
+    }
     for (let i = 0; i < count; i++) {
-      const a = i * 2 * Math.PI / count + radius * 0.42;
-      const scale = 0.79 + Math.cos(i * 7.7) * 0.21;
-      const size = Math.min(radius * 0.135, 0.53) * scale;
-      const at = offset(center, a, r - size * 0.57);
-      const h = lift * scale * (quake ? .65 + radius * .145 : .72);
-      draw(stone, dark, at, h * 0.19, size * pulse, h * 0.56, size * pulse).rotation.y = a;
-      draw(stone, cap, at, h * 0.54, size * pulse, h * 0.28, size * pulse).rotation.y = a;
-      if (quake && i % 3 !== 1) {
-        const spike = offset(at, a - 0.16, -0.36);
-        draw(thorn, shard, spike, h * 0.43, size * 0.88, h * 1.72).rotation.set(0.5, a, 0, 'YXZ');
+      const a = (i + .19 * Math.sin(i * 4)) * 2 * Math.PI / count + radius * .42;
+      const scale = .78 + Math.cos(i * 7.7) * .22;
+      const size = Math.min(radius * .16, .72) * scale;
+      const at = offset(center, a, r - size * .68);
+      const h = lift * scale * (quake ? .85 + radius * .22 : radius * .32);
+      rock(at, a + .48 * Math.cos(i * 3.7), h, size * pulse);
+      const dust = offset(at, a + 1.28, size * .94);
+      draw(stone, sand, dust, .09 + h * .22, size * 1.52 * pulse, h * .59, size * pulse).rotation.y = a;
+      if (i % 3 === 0) {
+        draw(curl, trace, dust, .08, size * 1.92, h * .92, size * 1.82).rotation.y = a - 1.19;
       }
-      const debris = offset(center, a + 0.12, r * (0.72 + 0.42 * t));
-      draw(stone, i % 3 ? shard : rim, debris, 0.2 + h * 1.65, 0.12 * pulse, 0.19 * pulse)
+      if (i % 2 === 0) {
+        rock(offset(at, a - .92, -.52 * size), a - .49, h * .59, size * .77 * pulse);
+        draw(diamond, rim, offset(at, a, -size), h * .54, .062 * pulse, h * .78, .09 * pulse)
+          .rotation.set(.53, a, 0, 'YXZ');
+      }
+      const debris = offset(center, a + .12, r * (.72 + .42 * t));
+      draw(stone, i % 3 ? shard : rim, debris, .2 + h * 1.56, .14 * pulse, .22 * pulse)
         .rotation.set(i + t * 7, a, t * 9);
     }
   }
 
-  function burst(fx: Flourish, age: number) {
+  function burst(fx: Flourish, age: number, position: GroundPoint) {
     const { center, facing, move, radius } = fx;
     const t = age / fx.duration;
     const rise = Math.sin(Math.PI * t);
+    if (move === 'rubble') return rubble(fx, t);
+    if (move === 'stone-hit') return contact(fx, t);
+    if (move === 'guard') {
+      for (const side of [-1, 1]) {
+        const r = radius * (.92 + .22 * rise);
+        sweep(position, facing + side * Math.PI / 2 + t * 2, .12 + t * 1.6, r, r, rise * 1.65, true);
+      }
+      return;
+    }
     if (move === 'slam' || move === 'quake' || move === 'crash') {
       shock(fx, t);
       return;
@@ -179,7 +246,10 @@ export function fighterEffects(nature: boolean, grip: Group) {
         const a = facing + side * Math.PI / 2;
         const at = offset(mid, a, 0.33 + span * 1.15 * (1 - Math.min(1, t * 2)));
         pillar(at, a, 1.45 * rise, 0.42 * rise, -0.23);
-        draw(halfRing, glow, at, 0.85, rise * span * 0.68).rotation.set(Math.PI / 2, a, 0, 'YXZ');
+        const outside = offset(at, a, (1 - t) * .76);
+        sweep(outside, a + Math.PI, .48, rise * span, rise, rise * 1.6);
+        sweep(outside, a + Math.PI, 1.1, rise * span, .92 * rise, rise, true);
+        draw(curl, energy, outside, .12, rise, rise, rise).rotation.y = a + Math.PI / 2;
       }
       if (t > 0.36) {
         draw(diamond, rim, mid, 0.91, 0.25 * rise, 1.35 * rise, 0.22 * rise).rotation.y = facing;
@@ -193,11 +263,24 @@ export function fighterEffects(nature: boolean, grip: Group) {
     }
     if (move === 'ram' || move === 'punch') {
       const ram = move === 'ram';
+      if (!ram) {
+        const reach = radius * (.52 + .48 * Math.sin(Math.PI * Math.sqrt(t)));
+        const yaw = facing + .64 - 1.52 * t;
+        sweep(center, yaw, .64, 1.64 * rise, reach, rise);
+        sweep(center, yaw - .13, .84, 1.54 * rise, reach * .98, rise, true);
+        sweep(center, facing, .08, 1.15 * rise, reach * .71, .58);
+      }
       for (let i = 0; i < 5; i++) {
         const local = Math.max(0, Math.min(1, (t - i * 0.075) / 0.7));
         const size = Math.sin(local * Math.PI);
         const at = offset(center, facing, radius * (ram ? (i + 1) / 5 : 1 - i * 0.17));
-        if (ram) pillar(at, facing, size * (1.12 + i * 0.26), 0.5 * size, 0.42);
+        if (ram) {
+          pillar(at, facing, size * (1.12 + i * .26), .5 * size, .42);
+          const flank = offset(at, facing + Math.PI / 2, i % 2 ? .52 : -.52);
+          rock(flank, facing, size * (1 + i * .21), .44 * size);
+          sweep(at, facing, .11, size * 1.39, size * .83, size * 1.18);
+          draw(curl, energy, flank, .08, size, 1.28 * size, size).rotation.y = facing - Math.PI / 2;
+        }
         for (const side of [-1, 1]) {
           const a = facing + side * (ram ? 0.8 : -0.78);
           const p = offset(at, facing + side * Math.PI / 2, earthSkill.halfWidth * (ram ? 0.6 : 0.42) * size);
@@ -256,31 +339,26 @@ export function fighterEffects(nature: boolean, grip: Group) {
       root.position.set(-position.x, 0, -position.z).applyAxisAngle(up, -facing);
       vines?.update(f, state);
       if (f.rush) {
-        const { facing: angle, center, start } = f.rush;
-        const across = angle + Math.PI / 2;
-        const length = Math.hypot(position.x - center.x, position.z - center.z);
-        const midpoint = offset(center, angle, length / 2);
-        draw(halfRing, rim, offset(position, angle, .36), .81, .94)
-          .rotation.set(Math.PI / 2, angle, 0, 'YXZ');
+        const angle = f.rush.facing;
+        const front = offset(position, angle, .18);
+        sweep(front, angle, .36, 1.14, 1.15, 1.53);
+        sweep(front, angle, .89, 1.08, 1.12, .74, true);
         for (const side of [-1, 1]) {
-          draw(box, glow, offset(midpoint, across, side * .52), .08, .09, .07, length).rotation.y = angle;
-          for (let i = 0; i < 7; i++) {
-            const t = ((tick - start) / 12 + i / 7) % 1;
-            const at = offset(offset(position, angle, -t * length), across, side * (.63 + .46 * t));
-            const size = .23 * (1 - t);
-            draw(stone, i % 2 ? shard : dark, at, .09 + .55 * Math.sin(t * Math.PI),
-              size, size * 1.28).rotation.set(i, angle, t * 5);
-          }
+          const shoulder = offset(position, angle + Math.PI / 2, side * .76);
+          sweep(shoulder, angle + side * .84, .1, .83, .56, 1.3);
         }
       }
       if (f.quake) {
         const beat = (tick - f.quake.start) / earthSkill.stompTicks - f.quake.index;
         const reach = earthSkill.quakeRadii[f.quake.index];
         circle(position, .74, .07, dark, true);
-        circle(position, reach * (1 - beat * .83), .074, glow);
+        const inward = reach * (1 - beat * .83);
+        for (let i = 0; i < 3; i++) {
+          sweep(position, beat * 2.6 + i * 2.094, .074, inward, inward, .38, true);
+        }
         if (beat > .65) circle(position, reach, .075, haze);
       }
-      for (const fx of f.effects) burst(fx, tick - fx.start);
+      for (const fx of f.effects) burst(fx, tick - fx.start, position);
       for (const wave of f.waves) {
         const t = (tick - wave.start) / wave.duration;
         const center = arcCenter(wave, tick);
@@ -362,7 +440,7 @@ export function fighterEffects(nature: boolean, grip: Group) {
     },
     dispose() {
       vines?.dispose();
-      for (const item of new Set([edge, cracks, energy, mint, stone, chip, diamond, thorn, halo, broad, halfRing, column, box, cap, blade, rim, glow, haze, shard, dark])) item.dispose();
+      for (const item of new Set([edge, cracks, energy, ...fades, mint, stone, chip, diamond, basalt, curl, lightArc, dustArc, facets, sand, halo, broad, column, cap, blade, rim, glow, haze, shard, dark])) item.dispose();
     },
   };
 }

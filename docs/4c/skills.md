@@ -2,7 +2,13 @@
 
 ## Earth · Titanheart
 
-Giữ chuột trái khoảng 0,18 giây để bắt đầu Omega Strike. Sau khi Keneji nhảy, bạn có thể thả chuột. Earth tiêu tối đa 30 Giáp một lần. Mỗi điểm Giáp đã dùng cộng 0,5 sát thương vào đòn cơ bản trước khi tính từng nhịp.
+Trong Phòng tập, chọn Earth và dùng Omega Strike để tiêu bớt Giáp. Đến gần bia rồi bấm chuột trái ba lần theo nhịp để thử **Strike**. Cú đấm kéo và cú vỗ ép có vệt quét màu đất. Đòn thứ ba làm nứt mặt sân. Chớp vàng trên bia báo trúng đòn, còn ánh vàng quanh Keneji báo hồi Giáp.
+
+![Earth đấm trúng hai bia và hồi 3 Giáp](earth-strike.png)
+
+Để thử **Dash-Strike**, lướt bằng Space rồi bấm chuột trái. Cột đá và bụi cuộn trồi lên lần lượt theo hướng đánh.
+
+**Omega Strike** tạo ba vòng địa chấn. Vết nứt vàng và các mỏm đá đánh dấu từng lần đáp rồi mờ dần. Giữ chuột trái khoảng 0,18 giây để bắt đầu Omega Strike. Sau khi Keneji nhảy, bạn có thể thả chuột. Earth tiêu tối đa 30 Giáp một lần. Mỗi điểm Giáp đã dùng cộng 0,5 sát thương vào đòn cơ bản trước khi tính từng nhịp.
 
 | Lần đáp | Bán kính | Hệ số | Di chuyển |
 | --- | ---: | ---: | --- |
@@ -16,7 +22,7 @@ Các lần đáp cách nhau 0,4 giây. Earth có 25 sát thương cơ bản và 
 
 ![Địa chấn khi đáp lần thứ ba](earth-landing.png)
 
-Chuột phải húc 5 m theo hướng ngắm trong 0,25 giây. Cú húc dừng ở biên và vật cản, hồi 5 giây. Mỗi địch trúng một lần, nhận 60% sát thương cơ bản. Quái thường bị đẩy tối đa 3 m và choáng 0,75 giây. Tinh anh và boss chỉ nhận sát thương. Dash-Strike vẫn dựng cột đá.
+**Special** (chuột phải) húc 5 m theo hướng ngắm trong 0,4 giây. Đá trồi lên dọc đường húc rồi chìm xuống, không cản di chuyển. Cú húc dừng ở biên và vật cản, hồi 5 giây. Mỗi địch trúng một lần, nhận 60% sát thương cơ bản. Quái thường bị đẩy tối đa 3 m và choáng 0,75 giây. Tinh anh và boss chỉ nhận sát thương. Dash bằng Space giữ nguyên tốc độ.
 
 ![Earth húc theo hướng ngắm](earth-rush.png)
 

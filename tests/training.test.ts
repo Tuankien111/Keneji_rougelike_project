@@ -210,7 +210,8 @@ test('Phòng tập · Earth tiêu Giáp, hồi khi đánh trúng và giữ đủ
   special();
   assert.ok(p.fighter!.rush);
   assert.equal(p.fighter!.secondary, 0);
-  step(14);
+  step(22);
+  assert.equal(p.fighter!.rush, null);
   special({ x: 0, z: 5 });
   assert.ok(p.fighter!.rush);
 });

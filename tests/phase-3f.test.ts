@@ -294,11 +294,13 @@ test('Earth · giáp chặn 15%, chống ngắt, tràn vào HP, liên quyền h�
   const before = getCombatHealth(target)!.hp;
   tap();
   assert.equal(before - getCombatHealth(target)!.hp, 27);
+  assert.equal(f.effects.filter(fx => fx.move === 'guard').length, 1);
+  assert.equal(f.effects.filter(fx => fx.move === 'stone-hit').length, 1);
   step(301);
   assert.equal(f.marks.size, 0);
 });
 
-test('Earth · húc 5 m, đẩy và choáng từng mục tiêu một lần, khóa hướng, hồi 5 giây', () => {
+test('Earth · húc 5 m trong 0,4 giây, đẩy và choáng từng mục tiêu một lần, khóa hướng, hồi 5 giây', () => {
   const { p, f, enemy, step, special, sim, hits } = practice('earth');
   const first = enemy(2);
   const last = enemy(5, 'last');
@@ -309,11 +311,19 @@ test('Earth · húc 5 m, đẩy và choáng từng mục tiêu một lần, khó
   sim.dispatch({ type: 'move', direction: { x: 1, z: 0 } });
   sim.dispatch({ type: 'dash' });
   step(13);
+  assert.ok(Math.abs(p.position.z - 3.125) < 1e-6);
+  step(8);
+  assert.ok(f.rush);
+  step(1);
+  const trail = f.effects.filter(fx => fx.move === 'rubble');
+  assert.equal(trail.length, 12);
+  assert.ok(trail.every((fx, i) => Math.abs(fx.center.z - 5 * i / 12) < 1e-6));
   assert.ok(Math.abs(p.position.z - 5) < 1e-6);
   assert.equal(p.position.x, 0);
   assert.equal(f.rush, null);
   assert.equal(f.secondary, 301);
   assert.deepEqual(hits, ['rush', 'rush']);
+  assert.equal(f.effects.some(fx => fx.move === 'guard'), false);
   for (const victim of [first, last]) {
     assert.equal(victim.phase, 'stunned');
     assert.equal(getCombatHealth(victim)!.hp, 985);
@@ -325,6 +335,8 @@ test('Earth · húc 5 m, đẩy và choáng từng mục tiêu một lần, khó
   special(0);
   assert.equal(f.rush, null);
   assert.deepEqual(p.dash.readyTicks, [0, 0]);
+  step(32);
+  assert.equal(f.effects.length, 0);
 });
 
 test('Earth · giậm ba nhịp mỗi 0,4 giây, sát thương tăng dần, không cần gồng', () => {
@@ -393,6 +405,9 @@ test('Earth · húc dừng ở vật cản và biên sân, không xuyên tườn
   special(10);
   step(14);
   assert.ok(Math.abs(p.position.z - 1.55) < .001);
+  const path = p.fighter!.effects.filter(fx => fx.move === 'rubble');
+  assert.ok(path.length > 0 && path.every(fx => fx.center.z <= p.position.z));
+  assert.equal(p.fighter!.effects.some(fx => fx.move === 'stone-hit'), false);
   assert.equal(getCombatHealth(target)!.hp, 1000);
   p.position = { x: 0, z: -9 };
   step(300);
