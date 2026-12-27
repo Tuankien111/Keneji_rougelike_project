@@ -8,7 +8,7 @@ import type { WebGLRenderer } from 'three';
 import { elementList, order, watchFace } from './watch';
 import { elementIcon } from './element-icons';
 
-export function mountWatch(viewport: HTMLElement, transform: (form: Playable) => void) {
+export function mountWatch(viewport: HTMLElement, transform: (form: Playable) => void, training = false) {
   const draw = attunementScene();
   const layer = document.createElement('section');
   layer.className = 'attune';
@@ -17,7 +17,7 @@ export function mountWatch(viewport: HTMLElement, transform: (form: Playable) =>
   previewStats.className = 'preview-stats';
   document.querySelector('.panel')!.prepend(previewStats);
   layer.innerHTML = `
-    <header><small>KENEJI &nbsp; / &nbsp; 03 A</small><h2>Chọn nguyên tố</h2></header>
+    <header><small>KENEJI &nbsp; / &nbsp; ${training ? 'PHÒNG TẬP' : '03 A'}</small><h2>Chọn nguyên tố</h2></header>
     ${watchFace()}
     <div class="form-copy"><strong></strong><span></span></div>
     <p role="status"></p>
@@ -107,7 +107,7 @@ export function mountWatch(viewport: HTMLElement, transform: (form: Playable) =>
   };
 }
 
-export function mountTesting(edit: (key: Stat, value: number) => void, clear: () => void) {
+export function mountTesting(edit: (key: Stat, value: number) => void, clear?: () => void) {
   const panel = document.querySelector<HTMLElement>('.panel')!;
   const testing = document.createElement('details');
   testing.className = 'test-stats';
@@ -116,7 +116,8 @@ export function mountTesting(edit: (key: Stat, value: number) => void, clear: ()
     <button type="button" id="clear-room">Dọn quái <span>9 999 DMG</span></button><p></p>`;
   panel.prepend(testing);
   const clearButton = testing.querySelector('button')!;
-  clearButton.onclick = clear;
+  if (clear) clearButton.onclick = clear;
+  else clearButton.remove();
   const list = testing.querySelector('div')!;
   const sliders = (Object.keys(controls) as Stat[]).map(key => {
     const [name, min, max, step, unit] = controls[key];
@@ -141,6 +142,8 @@ export function mountTesting(edit: (key: Stat, value: number) => void, clear: ()
   const ice = ['Móc trái, phải luân phiên', 'Băng vực · Giữ 3 giây', 'Dãy băng · 13 m · Rộng ×1,5 khi cuồng nộ', 'Lướt + chạm trái để đập đất'];
   const fire = ['Cầu lửa · Đốt và hồi Mana', 'Vòng lửa · Thả quét sân · 30 Mana', 'Mưa tên ×2 · 15 Mana', 'Lướt né'];
   const history = testing.querySelector('p')!;
+  const tip = panel.querySelector<HTMLElement>(clear ? '#run-tip' : '#training-tip')!;
+  if (!clear) testing.open = false;
   let last: RunSnapshot | undefined;
   let wasPaused = false;
   return (snapshot: RunSnapshot, paused: boolean) => {
@@ -150,7 +153,7 @@ export function mountTesting(edit: (key: Stat, value: number) => void, clear: ()
     const hero = snapshot.hero;
     testing.hidden = !hero;
     actions.toggleAttribute('hidden', !hero);
-    panel.querySelector<HTMLElement>('#run-tip')!.hidden = !hero;
+    tip.hidden = !hero;
     panel.querySelector<HTMLElement>('.controls')!.hidden = !hero;
     panel.querySelector<HTMLElement>('#controls-heading')!.hidden = !hero;
     if (!hero) return;
@@ -164,7 +167,7 @@ export function mountTesting(edit: (key: Stat, value: number) => void, clear: ()
       input.value = String(hero[key]);
       output.value = String(hero[key]).replace('.', ',') + unit;
     }
-    history.textContent = snapshot.collected?.length
+    history.textContent = !clear ? 'Chỉnh chỉ số cho hệ đang tập. Đổi hệ sẽ đặt lại chỉ số.' : snapshot.collected?.length
       ? 'Đã nhận · ' + snapshot.collected.map(k => upgrades[k][1]).join(' · ')
       : 'Chỉnh trực tiếp trong lượt. Nhấn R để chọn lại hệ.';
   };

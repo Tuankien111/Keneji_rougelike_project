@@ -85,7 +85,7 @@ export function iceEffects(ground: Group) {
   });
 
   function update(player: PlayerEntity, state: GameState) {
-    const { hook, ridge: cast } = player.caster!;
+    const { hook, ridges } = player.caster!;
     const { x, z } = player.position;
     const { tick, timeSeconds: time } = state;
     slash.visible = !!hook;
@@ -103,22 +103,19 @@ export function iceEffects(ground: Group) {
       tip.scale.setScalar(Math.sin(Math.PI * age / (hook.ticks + 7)));
     }
 
-    ridge.visible = !!cast;
-    if (cast) {
+    let used = 0;
+    for (const cast of ridges) {
       const dx = cast.to.x - cast.from.x, dz = cast.to.z - cast.from.z;
-      const length = Math.hypot(dx,dz);
-      ridge.position.set(cast.from.x,0,cast.from.z);
-      ridge.rotation.y = Math.atan2(dx,dz);
-      // Scale across and up only. Keep the endpoint and the wave speed fixed.
-      ridge.scale.set(cast.scale, cast.scale, 1);
-      for (const group of waves) group.visible = false;
       for (let i = 0; i < cast.ticks; i++) {
         const age = tick - cast.start - i;
         if (age < 0 || age >= ridgeLife) continue;
-        const group = waves[i] ?? (waves[i] = cluster(i));
+        const group = waves[used] ?? (waves[used] = cluster(used));
+        used++;
         group.visible = true;
-        group.position.z = length * (i + 0.68) / cast.ticks;
-        group.scale.y = Math.min(1,(age + 1) / 4,(ridgeLife - age) / 14);
+        const fraction = (i + 0.68) / cast.ticks;
+        group.position.set(cast.from.x + dx * fraction, 0, cast.from.z + dz * fraction);
+        group.rotation.y = Math.atan2(dx, dz);
+        group.scale.set(cast.scale, cast.scale * Math.min(1,(age + 1) / 4,(ridgeLife - age) / 14), 1);
         const arc = Math.sin(Math.PI * age / ridgeLife);
         for (let j = 1; j < group.children.length; j += 2) {
           group.children[j].position.y = arc * arc * (0.47 + j * 0.15);
@@ -127,6 +124,7 @@ export function iceEffects(ground: Group) {
       }
     }
 
+    for (let i = used; i < waves.length; i++) waves[i].visible = false;
     fury.visible = !!state.frost;
     if (state.frost) {
       fury.position.set(x,0,z);

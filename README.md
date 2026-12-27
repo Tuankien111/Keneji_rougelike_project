@@ -2,6 +2,11 @@
 
 Game hành động roguelite 3D trên trình duyệt PC. Keneji chọn nguyên tố trên đồng hồ, vượt phòng và nhận nâng cấp trong từng lượt chơi.
 
+## [Hai chế độ chơi](HUONG-DAN-CHOI.md)
+
+- **Demo 3A · Varkha** (`?encounter=run3a`) cho chọn một trong sáu hệ để đi qua phòng 1–5, năm lần nhận nâng cấp, trạm tiếp tế và trận Varkha cuối lượt. Liên kết cũ `?encounter=boss` mở đầu lượt này.
+- **Phòng tập** (trang gốc hoặc `?encounter=training`) thay sân tập 1A. Chọn hệ, nhấn **Sẵn sàng** và thử chiêu trên ba bia tự hồi sinh. Kỹ năng và Dash hồi ngay, Mana luôn đầy sau khi dùng. Aero phải thu lông, Earth cần đánh trúng để hồi Giáp. Nhấn `R` để đổi hệ.
+
 ## [Thiết kế tiếp theo · Sáu hệ và bốn tầng](HE-KY-NANG-VA-HANH-TRINH.md)
 
 [Bản thiết kế #49](https://github.com/Tuankien111/Keneji_rougelike_project/issues/49) quy định tên **Pyro, Thunder, Galacier, Aero, Earth, Nature** và cách gọi **Strike, Dash-Strike, Omega Strike, Special**. Hành trình dự kiến đi từ mặt đất qua chiến hạm và tổng căn cứ tới trận DomoGon hai giai đoạn. Omega Special, triệu hồi Q và Elemental Zone F là các kỹ năng tương lai. F chỉ dùng một lần mỗi tầng.
@@ -66,13 +71,13 @@ Phần dưới ghi lại các mốc 2B trước khi Demo 3A thay thế chế đ�
 
 Đã tích hợp [7/7 phần](CHECKLIST-PHASE.md) vào `main` qua [PR #22](https://github.com/bwv-kien-lmt/rougelike_project/pull/22) và các PR #29–34. GPT-6.3-Astra đã duyệt bản cuối `3a74be4` của [PR #34](https://github.com/bwv-kien-lmt/rougelike_project/pull/34). Bản đã ghép `a526ce0` vượt qua kiểm tra kiểu, 50/50 kiểm thử và bước đóng gói.
 
-Để thử riêng Varkha, chạy `npm run dev` rồi thêm `?encounter=boss` vào địa chỉ cục bộ. Dùng `?encounter=boss&bong=nhe` để giảm độ phân giải bóng từ 2048 xuống 1024. Xem [hướng dẫn chơi](HUONG-DAN-CHOI.md) và [ảnh hai pha](docs/anh-27/README.md).
+Varkha là trận cuối Demo 3A. Dùng `?encounter=run3a&bong=nhe` để giảm độ phân giải bóng từ 2048 xuống 1024. Xem [hướng dẫn chơi](HUONG-DAN-CHOI.md) và [ảnh hai pha](docs/anh-27/README.md).
 
 Trong năm lượt đo với bóng mặc định, Chromium chạy ẩn trên Intel Iris Xe đạt khoảng 58–60 FPS ở khung trình duyệt 1366×768. Bóng nhẹ giảm 11–30% thời gian khung hình p95 trên SwiftShader. Chưa thấy mức cải thiện ổn định trên Iris Xe. Cần theo dõi bộ nhớ trong phiên chơi dài và lấy phản hồi người chơi về độ khó. Xem [phương pháp đo và giới hạn](docs/kiem-tra-28/README.md).
 
 ## Bàn giao Phase 2A
 
-Chọn **Hành trình 2A** trong bảng **Chế độ** ở bất kỳ trang nào hoặc mở `?encounter=run`. Dọn **Trạm tiền tiêu**, chọn **Sinh lực** hoặc **Bước sấm**, rồi bắt đầu phòng **Khu phong tỏa** ngay trên trang đó. Thanh trên sân hiện phòng, thưởng và tiến độ. HUD dưới sân hiện HP hiện tại/tối đa, từng lượt Dash và năng lượng. Khi đang đấu, `Esc` tạm dừng hoặc tiếp tục. Mất tiêu điểm tự dừng và bạn chủ động tiếp tục khi quay lại. `R` hoặc **Lượt mới** quay về màn giới thiệu phòng 1 với chỉ số ban đầu. Xem [hướng dẫn chơi Hành trình](HUONG-DAN-CHOI.md#hành-trình-2a--qua-hai-phòng) và [kế hoạch Phase 2A](PHASE-02A.md).
+Mở bản thử **Hành trình 2A** bằng liên kết cũ `?encounter=run`. Dọn **Trạm tiền tiêu**, chọn **Sinh lực** hoặc **Bước sấm**, rồi bắt đầu phòng **Khu phong tỏa** ngay trên trang đó. Thanh trên sân hiện phòng, thưởng và tiến độ. HUD dưới sân hiện HP hiện tại/tối đa, từng lượt Dash và năng lượng. Khi đang đấu, `Esc` tạm dừng hoặc tiếp tục. Mất tiêu điểm tự dừng và bạn chủ động tiếp tục khi quay lại. `R` hoặc **Lượt mới** quay về màn giới thiệu phòng 1 với chỉ số ban đầu. Xem [hướng dẫn chơi Hành trình](HUONG-DAN-CHOI.md#hành-trình-2a--qua-hai-phòng) và [kế hoạch Phase 2A](PHASE-02A.md).
 
 Lượt chơi chỉ tồn tại trong bộ nhớ. Khi chơi lại, Keneji trở về chỉ số khởi đầu.
 
@@ -90,7 +95,7 @@ Giữ chuột trái khi cầm búa để xem đường lao và hai vòng đáp, 
 
 ### #25 · Varkha, Mẫu Chúa Khe Nứt
 
-Chọn **Varkha · Trận trùm** trong bảng **Chế độ** hoặc mở `?encounter=boss`. Keneji có 100 HP và 70 năng lượng. Varkha có 1.650 HP, vỡ giáp ở mốc 50% và thêm đòn nổ trễ sau cú húc. Đọc vùng báo trên sân để né húc, vết nứt và sóng chấn động, rồi phản công khi lõi mở. `Esc` tạm dừng, `R` quay về màn giới thiệu, **Tái đấu** bắt đầu ngay một trận mới sau khi thắng hoặc thua. Xem [hướng dẫn trận Varkha](HUONG-DAN-CHOI.md#trận-varkha-mẫu-chúa-khe-nứt).
+Gặp Varkha sau trạm tiếp tế trong Demo 3A. Varkha có 1.650 HP, ngủ đông ở mốc 50% và thêm đòn nổ trễ sau cú húc. Xem [hướng dẫn trận Varkha](HUONG-DAN-CHOI.md#trận-varkha-mẫu-chúa-khe-nứt).
 
 Búa bay có thể gây sát thương cho Varkha hai lần liên tiếp, đủ cho một lượt đi và một lượt về. Hạn mức hồi một lần mỗi 0,32 giây mô phỏng, tích tối đa hai lần và nạp đầy khi tái đấu. Lúc hết hạn mức, búa vẫn ném và thu được. Lõi mở vẫn tăng sát thương cho những lượt trúng còn hạn mức.
 
@@ -100,7 +105,7 @@ Búa bay có thể gây sát thương cho Varkha hai lần liên tiếp, đủ c
 
 Ở 1366×768, hàng dưới sân gom máu, Dash, năng lượng và báo đòn. Góc mặc định xoay 22°, nghiêng 55° và chừa khoảng trên cho đầu búa. Camera đứng yên khi trúng đòn. Các thanh trượt vẫn dùng để chỉnh góc và thu phóng. Bật **Giảm chuyển động** trong hệ điều hành để ẩn vệt búa, vệt Dash và bụi mới, đồng thời giữ tín hiệu trúng đòn và báo nguy.
 
-Trong sân tập 1A, đi tới gần một đích và chạm trái ba lần để thử đòn bổ. Nhấn Space rồi chạm trái khi HUD báo **Chạm trái để đập** để thử Dash Strike. Đặt lại sân, ngắm đích, giữ rồi thả chuột trái để xem cú đáp và hai nhịp điện. HUD báo đòn ưu tiên tín hiệu khẩn nhất. Các mode có thể truyền thêm cảnh báo qua tham số `extraWarning` của `combatHud.update`. Hiệu ứng dùng vùng va chạm 2D của mô phỏng để đặt điểm trúng, với độ cao theo nhóm mục tiêu. Chưa có số đo hiệu năng trên máy cấu hình thấp.
+Trong Phòng tập, chọn Thunder, đi tới gần một đích và chạm trái ba lần để thử đòn bổ. Nhấn Space rồi chạm trái khi HUD báo **Chạm trái để đập** để thử Dash Strike. Đặt lại sân, ngắm đích, giữ rồi thả chuột trái để xem cú đáp và hai nhịp điện. HUD báo đòn ưu tiên tín hiệu khẩn nhất. Các mode có thể truyền thêm cảnh báo qua tham số `extraWarning` của `combatHud.update`. Hiệu ứng dùng vùng va chạm 2D của mô phỏng để đặt điểm trúng, với độ cao theo nhóm mục tiêu. Chưa có số đo hiệu năng trên máy cấu hình thấp.
 
 **Tích hợp với #23 và #25.** Trong trận Varkha, máu Keneji chỉ còn ở ô **Máu Keneji** dưới sân. Thanh trên sân dành cho Varkha, gồm tên, đòn đang ra, HP và pha trên một hàng cùng vạch vỡ giáp, nên sân cao hơn ở 1366×768 và 1280×820. Ô **Báo đòn** đọc vùng báo của Varkha: vàng khi lấy đà húc còn ngắt được, đỏ khi đã khóa hướng, khi vết nứt, sóng chấn động hoặc vòng nổ trễ sắp tới và khi đòn đang diễn ra. Varkha trúng đòn có tia và vệt ở ngang thân, chớp sáng khi trúng trực tiếp, vòng xanh dưới chân khi nhiễm điện và dấu vàng khi bị ngắt đòn hoặc vỡ giáp. Khi bật giảm chuyển động, Varkha không rung và dấu choáng đứng yên.
 
@@ -108,7 +113,7 @@ Khi giữ chuột trái, HUD Mjölnir dùng cùng quyết định `getSpecialAim
 
 ### #27 · Tạo hình Varkha và Giao lộ Khe Nứt
 
-Mở **Varkha · Trận trùm** hoặc `?encounter=boss` để vào Giao lộ Khe Nứt. Vạch vàng mảnh đánh dấu biên sân. Ngoài biên có phế tích thành phố, lối ga gãy và cổng không gian. Varkha có sáu chân khớp, hai lưỡi hái và nhiều lớp giáp. Khi sang pha 2, giáp tách để lộ lõi hồng. Lõi chuyển xanh lúc có thể phản công sau sóng chấn động.
+Cuối Demo 3A, Keneji vào Giao lộ Khe Nứt. Vạch vàng mảnh đánh dấu biên sân. Ngoài biên có phế tích thành phố, lối ga gãy và cổng không gian. Varkha có sáu chân khớp, hai lưỡi hái và nhiều lớp giáp. Khi sang pha 2, giáp tách để lộ lõi hồng. Lõi chuyển xanh lúc có thể phản công sau sóng chấn động.
 
 Mô hình đọc tư thế và thời điểm từ `BossPose`, còn vùng báo lấy từ `BossEntity.telegraphs` theo tọa độ thế giới. Khi hạ hoặc xoay camera, cảnh rìa tiền cảnh hạ theo độ vươn của nó trên mặt sân để giữ rõ Keneji và vùng báo. Bật **Giảm chuyển động** để dừng nhịp thân, xoay lõi, sao choáng và chuyển động ở cổng. Tư thế ra đòn và vùng báo vẫn theo nhịp trận. [Mô hình Varkha](src/view/varkha.ts) · [Giao lộ](src/view/varkha-arena.ts)
 
@@ -145,19 +150,19 @@ Tám ca bổ sung đầu tiên của Phase 2A nằm trong `tests/run.test.ts`.
 
 `tests/run-combat.test.ts` kiểm tra cả hai đội hình ở phòng 2, đạn đã bắn, ưu tiên tính thua, dừng chiến đấu khi chốt kết quả, dọn trạng thái khi reset, nhịp mở đòn và lượt Dash thứ ba. `tests/run-gates.test.ts` kiểm tra vị trí cổng, ray chọn khi xoay camera, giảm chuyển động và trang trí mặt sân. `npm test` tự tìm các tệp `tests/*.test.ts` hiện có.
 
-Chạy `node scripts/kiem-tra-hanh-trinh.mjs` với Playwright và Chromium đã cài. Nếu Playwright ở ngoài dự án, đặt `PLAYWRIGHT_41` thành đường dẫn thư mục gói. Bộ thử đóng gói trang game trong bộ nhớ, tự mở và đóng máy chủ tại cổng ngẫu nhiên trên `127.0.0.1`. Ở 1366×768 và 1280×820, bộ thử dùng đầu dò để dàn dựng tick cuối phòng, HP và năng lượng, rồi dùng thao tác Chromium để kiểm tra cả hai cổng, tiêu điểm, tạm dừng, mất tiêu điểm, kết quả và chơi lại ngay trên trang. Năm chế độ cũ được kiểm tra qua luồng mở, tạm dừng, tiếp tục và đặt lại.
+Chạy `node scripts/kiem-tra-hanh-trinh.mjs` với Playwright và Chromium đã cài. Nếu Playwright ở ngoài dự án, đặt `PLAYWRIGHT_41` thành đường dẫn thư mục gói. Bộ thử đóng gói trang game trong bộ nhớ, tự mở và đóng máy chủ tại cổng ngẫu nhiên trên `127.0.0.1`. Ở 1366×768 và 1280×820, bộ thử dùng đầu dò để dàn dựng tick cuối phòng, HP và năng lượng, rồi dùng thao tác Chromium để kiểm tra cả hai cổng, tiêu điểm, tạm dừng, mất tiêu điểm, kết quả và chơi lại ngay trên trang. Bộ thử cũng kiểm tra đổi hệ trong Phòng tập, liên kết cũ của Varkha và ba trận 1B.
 
 Tám ca hồi quy thử nhấp đúp đúng giữa nút **Bắt đầu phòng** và giữ nhấp thứ hai 245 ms, ở cả hai phòng và hai kích thước. Trên bản `35c2a82`, lần nhấn thứ hai đến sân và ra đòn cận chiến hoặc kích hoạt cú lao làm năng lượng giảm từ 70 xuống 35. Bộ thử gửi thao tác thật bằng Chromium và điều khiển tick mô phỏng để ghi đúng lúc nhận lệnh. Sau khi sửa, Keneji giữ 70 năng lượng, không vung búa, xoay búa hay lao. Một nhấp trái mới ngay tại điểm đó vẫn đánh được, nhấp đúp độc lập trên sân nối đủ hai đòn và nhấp phải vẫn gửi lệnh ném búa.
 
 `scripts/kiem-tra-2a.mjs` chạy bản `dist` theo nhịp trình duyệt. Kịch bản diệt quái phòng 1 bằng chuột và bàn phím Chromium ở cả hai nhánh, thử kết quả phòng 2, kiểm tra lần nhấn **Bắt đầu** lặp, giữ Space xuyên qua màn chọn và đo tài nguyên qua tám lần đổi phòng. Báo cáo ghi riêng các ca dàn dựng từ #40 và #41. [Lệnh tái hiện và kết quả](docs/kiem-tra-42/README.md)
 
-Ở năm chế độ cũ, bài thử ném và thu búa kết thúc trước khi nhấn `R` để thử Dash từ 100 HP, 70 năng lượng và 2/2 lượt. Trong Võ đài, bài thử bắt đầu lại đợt 1 rồi kiểm tra HUD chuyển từ 2/2 sang 1/2. Tùy chọn `--thu-dash-vo-dai` đạt 6/6 ca với độ trễ 200, 275 và 350 ms trên hai kích thước. Hai lượt `dist` đầy đủ đều đạt 5/5 ca. [Kết quả tái hiện và chạy lại](docs/kiem-tra-42/README.md#kiểm-thử-dash-trong-võ-đài)
+Ở ba trận 1B, bài thử ném và thu búa kết thúc trước khi nhấn `R` để thử Dash từ 100 HP, 70 năng lượng và 2/2 lượt. Trong Võ đài, bài thử bắt đầu lại đợt 1 rồi kiểm tra HUD chuyển từ 2/2 sang 1/2. Tùy chọn `--thu-dash-vo-dai` đạt 6/6 ca với độ trễ 200, 275 và 350 ms trên hai kích thước. Hai lượt `dist` đầy đủ đều đạt 5/5 ca. [Kết quả tái hiện và chạy lại](docs/kiem-tra-42/README.md#kiểm-thử-dash-trong-võ-đài)
 
 HUD Mjölnir hiện **Chọn cổng để tiếp tục** ở màn chọn và **Lượt đã kết thúc** ở màn kết quả. Bộ thử #41 xác nhận lời nhắc khi búa còn dưới đất, chuột phải tại cổng và thao tác thu búa trong trận. Có thể cài Playwright 1.64.1 cùng Chromium vào thư mục tạm hoặc dùng bản cài sẵn tương ứng. [Lệnh cài ngoài dự án và cách chạy](docs/kiem-tra-42/README.md#tái-hiện)
 
 ## Phase 1 · Bản thử chiến đấu
 
-**10/10 phần đã tích hợp, gồm #1–#10.** Sân tập 1A vẫn là chế độ mặc định với combo ba đòn, Dash Strike và ba đích tập. Ném, thu Mjölnir, bãi điện, lao theo búa với năng lượng 70/70 và phản ứng khi trúng đòn dùng chung ở mọi chế độ. Húc Giáp và Gai Nhãn có trận thử riêng. Phần #10 ghép cả hai vào [võ đài 1B](http://localhost:5173/?encounter=arena) gồm ba đợt trong một phòng, có màn mở đầu từng đợt, tạm dừng, chơi lại đợt, thắng thua và chơi lại từ đầu.
+**10/10 phần đã tích hợp, gồm #1–#10.** Ở Phase 1, sân tập 1A là chế độ mặc định với combo ba đòn, Dash Strike và ba đích tập. Ném, thu Mjölnir, bãi điện, lao theo búa với năng lượng 70/70 và phản ứng khi trúng đòn dùng chung ở mọi chế độ. Húc Giáp và Gai Nhãn có trận thử riêng. Phần #10 ghép cả hai vào [võ đài 1B](http://localhost:5173/?encounter=arena) gồm ba đợt trong một phòng, có màn mở đầu từng đợt, tạm dừng, chơi lại đợt, thắng thua và chơi lại từ đầu.
 
 | Issue | Phần việc | Phụ trách | Tiến độ |
 | --- | --- | --- | --- |
@@ -197,7 +202,7 @@ Mỗi PR cập nhật phần việc tương ứng, cách trải nghiệm và gi�
 
 **Phản hồi cần lấy từ chủ dự án.** Độ khó và nhịp của từng đợt, nhất là khoảng 0,5 giây giữa cú húc đầu và phát bắn đầu ở đợt 3. Quy tắc chơi lại đợt trả năng lượng về giá trị lúc bắt đầu đợt có ổn không. HP có nên giữ nguyên qua các đợt như hiện tại. Độ rõ của vệt húc, vệt ngắm và tín hiệu choáng, nhiễm điện khi có hai quái. Ảnh tham khảo cho góc camera cuối.
 
-## Chạy sân tập
+## Chạy Phòng tập
 
 Cần Node.js 20.19 trở lên trong dòng 20, hoặc Node.js 22.12 trở lên, và trình duyệt máy tính hỗ trợ WebGL 2. Chạy tại thư mục repo.
 
@@ -208,20 +213,20 @@ npm run dev
 
 Mở `http://localhost:5173/` hoặc địa chỉ Vite in trong terminal. Với PowerShell có thể dùng `npm.cmd` thay cho `npm`. TypeScript, Vite và Three.js dùng phiên bản khóa trong `package-lock.json`. Sân được dựng từ hình học trong mã nguồn, nên trang chạy không cần tải tài nguyên hình ảnh hay âm thanh bên ngoài.
 
-**Lần chơi đầu:** Từ vị trí xuất phát, rê chuột vào khoảng giữa hai đích đứng cạnh nhau. Nhấn `Space` khi đứng yên, rồi chạm nhanh chuột trái ngay khi Keneji dừng. Vòng tím cho biết vùng đập Dash Strike. Hai đích gần sẽ mất máu và hiện dấu choáng vàng. Chạm trái tiếp để thử lại đòn mở đầu.
+**Lần chơi đầu**, chọn Thunder và nhấn **Sẵn sàng**. Từ vị trí xuất phát, rê chuột vào khoảng giữa hai đích đứng cạnh nhau. Nhấn `Space` khi đứng yên, rồi chạm nhanh chuột trái ngay khi Keneji dừng. Vòng vàng cho biết vùng đập Dash Strike. Hai đích gần sẽ mất máu và hiện dấu choáng vàng. Chạm trái tiếp để thử lại đòn mở đầu.
 
 - Dùng `WASD` để di chuyển theo hướng màn hình. Rê chuột trên mặt sân để đổi hướng nhìn của Keneji, di chuyển vòng ngắm xanh và đọc tọa độ XZ. Khi con trỏ ra ngoài mặt sân, vòng ngắm ẩn đi.
-- Nhấn `Space` để Dash theo hướng di chuyển, hoặc theo hướng nhìn khi đứng yên. Keneji có vòng và vệt xanh ngọc khi lướt. HUD có thanh và thời gian hồi riêng cho từng lượt. Hai cú cách nhau ít nhất 0,5 giây. Mỗi lượt tự hồi sau 1,5 giây tính từ lúc dùng.
+- Nhấn `Space` để Dash theo hướng di chuyển, hoặc theo hướng nhìn khi đứng yên. Keneji có vòng và vệt xanh ngọc khi lướt. HUD có thanh và thời gian hồi riêng cho từng lượt. Trong Phòng tập, có thể lướt tiếp khi cú trước kết thúc.
 - Chạm nhanh chuột trái trên sân rồi nhả để đánh theo chuỗi 1–2–3. Đòn 1 quét ngang vùng cam, đòn 2 quét rộng ngược chiều trong vùng xanh, đòn 3 nhấc búa lên rồi bổ thẳng trong vùng đỏ. Sát thương thử lần lượt là 20, 25 và 35. Sân nhớ tối đa một lần chạm trong lúc đang vung. Nhấn `Space` để ngắt ngay đòn 1 hoặc 2. Với đòn 3, nhấn lại sau khi vùng đỏ tắt.
-- Khi Dash vừa dừng, chạm nhanh chuột trái để kích hoạt Dash Strike. Bạn có 0,25 giây sau khi Dash kết thúc để bắt đầu nhấn. Vòng tím đánh dấu vùng đập, gây 20 sát thương và choáng 0,5 giây. Lần đánh tiếp theo trở về đòn 1.
+- Khi Dash vừa dừng, chạm nhanh chuột trái để kích hoạt Dash Strike. Bạn có 0,25 giây sau khi Dash kết thúc để bắt đầu nhấn. Vòng vàng đánh dấu vùng đập, gây 20 sát thương và choáng 0,5 giây. Lần đánh tiếp theo trở về đòn 1.
 - Giữ chuột trái từ 180 ms khi cầm búa để xoay búa. Keneji đi chậm, đường ngắm và hai vòng đáp hiện tới điểm đáp dự kiến, tối đa 8 m. Thả chuột trên sân để lao theo búa, tốn 35 năng lượng. Nhấn `Space` trong lúc xoay để hủy miễn phí. Cấu hình thử gây 40 sát thương và choáng 1 giây cho đích trên đường lao hoặc trong vòng trong, 20 sát thương cho đích ở rìa hoặc vành ngoài. Cả hai vùng nhiễm điện 2 giây, mỗi giây trừ 0,05% HP tối đa. Mỗi đích chỉ nhận vùng mạnh nhất trong một cú lao.
-- HUD Mjölnir hiển thị năng lượng 70 → 35 → 0. Dưới 35, thả chuột sau khi giữ không lao và không mất điểm. Đánh thường, Dash, Dash Strike, ném và thu vẫn dùng được ở 0. Năng lượng không tự hồi trên sân tập, nhấn `R` để nạp lại.
+- Thunder có 75 Mana ban đầu. Trong Phòng tập, Mana nạp đầy ngay sau mỗi cú lao. Có thể ném lại ngay khi thu búa về tay.
 - Bấm chuột phải để ném Mjölnir về điểm ngắm, tối đa 8 m. Trong các trận có tường bê tông, búa đáp tại tường nếu đường ném chạm tường. Chờ búa đáp và bấm phải lần nữa để gọi về. Đi bộ hoặc Dash khi búa đang về để bẻ đường bay. Hai thao tác không tốn năng lượng. Mỗi đích trúng đường bay chịu 28 sát thương ở lượt đi và 14 ở lượt về, tối đa một lần mỗi chiều.
 - Khi búa rời tay, dùng `WASD` và `Space` để di chuyển hoặc né. Bãi điện xanh đứng yên đúng 3 giây mô phỏng kể từ lúc tạo. Trong thời gian đó vẫn ném, gây sát thương theo đường bay và thu búa bình thường. Bãi tiếp theo chỉ xuất hiện khi có lần đáp mới đúng lúc bãi cũ tắt hoặc muộn hơn. Búa đang nằm đất sẽ chờ thu về.
 - Lần đầu mỗi mục tiêu chạm một bãi, kể cả khi đi vào sau lúc búa đáp, bãi gây choáng 0,35 giây và làm chậm đến khi mục tiêu rời bãi lần đầu hoặc bãi tắt. Quay lại cùng bãi không kích hoạt lại hiệu ứng. Một bãi mới có thể tác động lại. Bãi không trừ HP hay gây nhiễm điện.
 - Dùng thanh **Xoay**, **Độ nghiêng**, **Thu phóng** để đổi góc nhìn trực giao. Nút **Đặt lại** trong mục Camera khôi phục góc ban đầu.
 - Nhấn `Esc` để tạm dừng hoặc tiếp tục. Đổi tab hay chuyển sang cửa sổ khác sẽ dừng mô phỏng và hủy đầu vào đang giữ. Khi quay lại, nhấn **Tiếp tục** hoặc `Esc`.
-- Nhấn `R` hoặc **Đặt lại sân** để đưa Keneji về giữa sân, đưa búa về tay, dọn bãi điện, nạp lại lượt né và năng lượng, khôi phục ba đích tập. Camera có nút đặt lại riêng.
+- Nhấn `R` hoặc **Đổi hệ** để về đồng hồ. Camera có nút đặt lại riêng.
 
 Để mở bản đóng gói trên máy, chạy `npm run build`, rồi `npm run preview` và mở địa chỉ Vite in ra. Xem [hướng dẫn chơi](HUONG-DAN-CHOI.md) để thử camera và đặt lại các đích tập.
 
@@ -258,7 +263,7 @@ Khi render nhận kết quả lần đầu, giao diện gọi `simulation.setPau
 
 ## Chơi võ đài 1B
 
-Mở [võ đài 1B](http://localhost:5173/?encounter=arena) hoặc thêm `?encounter=arena` vào địa chỉ Vite. Bảng **Chế độ** bên phải có liên kết tới sân tập, hai trận thử riêng và võ đài. Mỗi đợt mở bằng màn giới thiệu, đọc cách vượt đợt rồi chọn **Bắt đầu đợt** hoặc nhấn `Esc`. Bảng **Võ đài 1B** hiện số đợt, HP và trạng thái từng quái.
+Mở [võ đài 1B](http://localhost:5173/?encounter=arena) hoặc thêm `?encounter=arena` vào địa chỉ Vite. Đây là liên kết thử nghiệm cũ. Mỗi đợt mở bằng màn giới thiệu, đọc cách vượt đợt rồi chọn **Bắt đầu đợt** hoặc nhấn `Esc`. Bảng **Võ đài 1B** hiện số đợt, HP và trạng thái từng quái.
 
 | Đợt | Bố trí | Gợi ý |
 | --- | --- | --- |
@@ -304,7 +309,7 @@ Trang thử kiểm tra riêng phần cổng. Kiểm thử tích hợp [#41](http
 - **#3 và #5 · Đòn đánh.** Chỉ `released` với `gesture: 'tap'` mới ra đòn. Hướng đánh khóa theo điểm ngắm lúc nhả, dùng điểm nhấn hoặc hướng nhìn khi thiếu điểm đó. Cửa sổ Dash Strike tính lúc nhấn, nhận cả lần chạm mới ở tick Dash kết thúc, trước khi `dash-ended` được chuyển. `player.dash.blocked` khóa Dash khi đòn 3 đang vung. Mỗi đòn có một mã riêng dùng cho mọi mẫu `attack`, kèm `attack-ended` sau mẫu cuối hoặc khi Dash ngắt đòn. Đặt lại sân xóa cả đòn và lịch sử trúng. Hoạt ảnh và dấu vùng đọc `player.melee`, giữ thế hồi cuối khi mô phỏng dọn đòn hoặc bắt đầu đòn nối. [Module đòn đánh](src/modules/attacks.ts) · [Hiển thị Keneji](src/view/player.ts)
 - **#4 · Đích tập và xử lý trúng.** Xét giao nhau giữa bán kính đích và vùng tròn hoặc capsule của `attack` trên XZ, với dung sai 10⁻⁹ m tại biên. Mỗi đích chỉ nhận một lần trúng theo mã đòn, kể cả khi nhận mẫu ở các bước khác nhau hoặc hồi sinh lúc đòn còn hiệu lực. `hit` báo lượng HP thực mất, loại tác động và thời lượng choáng từ đòn. Khi cạn máu, đích phát thêm `entity-defeated`. Đòn nặng ngắt tư thế lấy đà mô phỏng của đích, và cả hai loại tác động có thể truyền `stunSeconds`. Đích nháy sáng khi trúng, có dấu vàng xoay khi choáng và hạ xuống khi cạn máu. [Module đích tập](src/modules/targets.ts)
 - **#6 và #21 · Mjölnir.** `player.hammerState` báo `held`, `outbound`, `grounded` hoặc `returning`. `getHammer(state)` trả thực thể XZ khi búa rời tay. Mỗi chiều bay phát mẫu capsule với `sourceId` của Keneji và một mã đòn dùng đến `attack-ended`. Module dọn bãi hết hạn trước khi xử lý búa đáp. Mỗi bãi ghi lần tiếp xúc đầu và lần rời đầu theo ID mục tiêu. Lần tiếp xúc đầu gửi `attack` với `targetId`, `damage: 0` và `stunSeconds: 0.35`, rồi gửi `attack-ended`. `stunSeconds` bằng 0 nếu Húc Giáp đang lao lúc ghi tiếp xúc. Bộ nhận đòn cũng kiểm tra trạng thái lao lúc nhận `attack`. Module chạy sau bước di chuyển của Keneji và trước bước di chuyển của quái. Mục tiêu còn trong lần tiếp xúc đầu nhận `slowUntil` tối đa đến tick kế tiếp hoặc lúc bãi tắt. Xóa bãi cũng dọn lịch sử tiếp xúc của bãi. [Module Mjölnir](src/modules/hammer.ts)
-- **#7 · Lao theo búa và năng lượng.** `player.energy` bắt đầu 70, `specialConfig.cost` là 35. `player.specialFlight` khác `null` trong lúc lao, `isSpecialFlying(player, tick)` báo trạng thái này. `damageTakenMultiplier` là 0 khi Dash, 0,3 khi lao và 1 ở trạng thái còn lại. Module nhận sát thương nhân hệ số này vào đòn nhắm Keneji. `hit` có `targetId` là Keneji và `impact: 'heavy'` khi hệ số bằng 1 sẽ làm khựng 0,32 giây, hủy lần giữ và ngắt đòn cận chiến. Đòn nhẹ không ngắt. Lúc đáp, mỗi mục tiêu nhận một `attack` có `targetId`, `sourceId` của Keneji và mã riêng, kèm `attack-ended`. Vùng mạnh có `impact: 'heavy'` và `stunSeconds: 1`, vùng yếu có `impact: 'light'`. Module nhận phải bỏ qua `attack` có `targetId` khác mục tiêu của mình. Sau khi nhận `hit` của cú lao, mục tiêu chịu thêm hai đòn nhẹ cách nhau 1 giây, mỗi đòn có mã riêng `<mã cú lao>-tick-1` và `-tick-2`. `electrifiedUntil` báo nhiễm điện cho view. Cú lao đọc HP của đích tập từ `practice` và HP của quái từ `getCombatHealth`, nên Gai Nhãn chỉ cần dùng `ensureCombatHealth` và `resolveAttackHit` như Húc Giáp. `enterPlayerRoom(state, roomId)` nạp đầy năng lượng khi đổi sang mã phòng mới và bỏ qua nếu vẫn cùng phòng. Sân tập dùng mã `training`. [Module lao theo búa](src/modules/special.ts) · [Cấu hình lao](src/game/special.ts)
+- **#7 · Lao theo búa và năng lượng.** `player.energy` bắt đầu 70, `specialConfig.cost` là 35. `player.specialFlight` khác `null` trong lúc lao, `isSpecialFlying(player, tick)` báo trạng thái này. `damageTakenMultiplier` là 0 khi Dash, 0,3 khi lao và 1 ở trạng thái còn lại. Module nhận sát thương nhân hệ số này vào đòn nhắm Keneji. `hit` có `targetId` là Keneji và `impact: 'heavy'` khi hệ số bằng 1 sẽ làm khựng 0,32 giây, hủy lần giữ và ngắt đòn cận chiến. Đòn nhẹ không ngắt. Lúc đáp, mỗi mục tiêu nhận một `attack` có `targetId`, `sourceId` của Keneji và mã riêng, kèm `attack-ended`. Vùng mạnh có `impact: 'heavy'` và `stunSeconds: 1`, vùng yếu có `impact: 'light'`. Module nhận phải bỏ qua `attack` có `targetId` khác mục tiêu của mình. Sau khi nhận `hit` của cú lao, mục tiêu chịu thêm hai đòn nhẹ cách nhau 1 giây, mỗi đòn có mã riêng `<mã cú lao>-tick-1` và `-tick-2`. `electrifiedUntil` báo nhiễm điện cho view. Cú lao đọc HP của đích tập và quái từ `getCombatHealth`, nên Gai Nhãn chỉ cần dùng `ensureCombatHealth` và `resolveAttackHit` như Húc Giáp. `enterPlayerRoom(state, roomId)` nạp đầy năng lượng khi đổi sang mã phòng mới và bỏ qua nếu vẫn cùng phòng. Phòng tập dùng mã `practice`. [Module lao theo búa](src/modules/special.ts) · [Cấu hình lao](src/game/special.ts)
 - **#8 · Húc Giáp.** `resolveAttackHit` xét va chạm, áp dụng `damageTakenMultiplier`, nhớ mục tiêu đã trúng theo mã đòn và phát `hit` với `impact` cùng lượng máu thực mất. Module nhận lệnh `attack-ended` để xóa mã. `createObstaclesModule` tạo vật cản XZ và giới hạn vị trí của Keneji trước khi lấy mẫu đòn đánh. [Hàm chiến đấu](src/game/combat.ts) · [Vật cản](src/game/obstacles.ts)
 - **#9 · Gai Nhãn.** `spawnShooter(state, id, position, facing?)` đặt một Gai Nhãn 60 HP qua `ensureCombatHealth`. `createShooterSimulation(getPlayer)` trả module điều khiển mọi Gai Nhãn và đạn trên sân. Module nhận đòn của Keneji qua `resolveAttackHit`, bỏ qua `attack` có `targetId` khác và xóa mã khi nhận `attack-ended`. Khi cạn máu, Gai Nhãn rời `state.entities`. Đạn là thực thể `projectile`, gây 6 sát thương nhẹ lên Keneji qua `resolveAttackHit`. Chỉ vật cản có `breakable: false` chặn tầm nhìn và đạn, mọi vật cản đều chặn di chuyển. Module không nạp năng lượng, phần chuyển đợt của #10 tự gọi `enterPlayerRoom` khi cần. [Gai Nhãn](src/game/shooter.ts) · [Trận thử](src/modules/shooter-encounter.ts)
 - **#10 · Võ đài 1B.** `createArena(startWave)` trả các module `obstacles`, `chargers`, `shooters`, `waves` và các lệnh `status`, `begin`, `advance`, `replay` cho giao diện. Vật cản dùng `createObstaclesModule`. `restore(state)` dựng lại vật cản bị phá và nhận vị trí mới của Keneji mà không quét va chạm từ vị trí cũ. Húc Giáp dùng `createChargerModule(spawns, { spawnOnReset: false })` và `spawnCharger(state, spawn, lastSeen)`. Gai Nhãn dùng `createShooterSimulation` và `spawnShooter`. Bộ điều khiển đợt gọi `enterPlayerRoom(state, 'arena-1b')` đúng một lần trong `reset()`, không gọi khi dựng đợt. Đợt được dựng khi mô phỏng đang dừng. Trước khi dựng lại hoặc sang đợt, giao diện gọi `simulation.discardPending()` để bỏ các lệnh `attack`, `attack-ended` và sự kiện còn chờ, nên mẫu đòn của đợt cũ không trúng quái của đợt mới. Bộ điều khiển không xử lý sự kiện, chỉ đọc HP ở `step()`, nên không phát `hit` lồng nhau và không sửa tập đang được duyệt. [Võ đài 1B](src/modules/arena.ts)

@@ -100,7 +100,9 @@ export function createCombatHud(hud: HTMLElement) {
       if (hurtReadout.value !== damage) hurtReadout.value = damage;
       hpPanel.toggleAttribute('data-hurt', !!hurt);
       const warning = getWarning(state, extraWarning);
-      const label = warning?.text ?? 'Chưa có đòn báo trước';
+      const label = player.training
+        ? (player.wing ? 'Chuột phải để thu lông' : player.armor !== undefined ? 'Đánh trúng để hồi Giáp' : 'Mana đầy sau mỗi chiêu')
+        : warning?.text ?? 'Chưa có đòn báo trước';
       const text = player.wing || player.fighter || player.hero?.form === 'fire' ? label.replace('Có thể ngắt', 'Né ngay') : label;
       if (warningReadout.value !== text) warningReadout.value = text;
       const phase = warning?.phase ?? '';

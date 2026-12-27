@@ -475,8 +475,8 @@ async function repeatRoutes(page, url, probe) {
 }
 
 const legacyModes = [
-  ['training', ''], ['charger', 'Bắt đầu'], ['shooter', 'Bắt đầu'],
-  ['arena', 'Bắt đầu đợt 1'], ['boss', 'Bắt đầu'],
+  ['charger', 'Bắt đầu'], ['shooter', 'Bắt đầu'],
+  ['arena', 'Bắt đầu đợt 1'],
 ];
 
 async function legacyReady(page, start) {
@@ -498,14 +498,9 @@ async function startLegacy(page, start) {
 
 async function oldModes(page, url, viewport, recallDelay) {
   const modes = recallDelay === undefined ? legacyModes : legacyModes.filter(([mode]) => mode === 'arena');
-  await page.goto(url);
   for (const [mode, start] of modes) {
-    if (mode !== 'training') {
-      await page.locator(`[data-mode="${mode}"]`).focus();
-      await Promise.all([page.waitForURL(`${url}?encounter=${mode}`), page.keyboard.press('Enter')]);
-    }
-    await page.waitForFunction((mode) => document.querySelector('[aria-current="page"]')?.dataset.mode === mode, mode);
-    assert.equal(await page.locator('.modes a').count(), 7);
+    await page.goto(url + '?encounter=' + mode);
+    assert.equal(await page.locator('.modes a').count(), 2);
     assert.equal(await page.locator('.run-hud').isVisible(), false);
     assert.equal(await page.locator('.run-gates').count(), 0);
     await legacyReady(page, start);
@@ -542,8 +537,7 @@ async function oldModes(page, url, viewport, recallDelay) {
     await page.keyboard.press('r');
     await legacyReady(page, start);
   }
-  await page.locator('[data-mode="run"]').focus();
-  await Promise.all([page.waitForURL(`${url}?encounter=run`), page.keyboard.press('Enter')]);
+  await page.goto(url + '?encounter=run');
   await intro(page, 1, 2);
 }
 
@@ -602,7 +596,7 @@ test('Chromium chạy bản dist Hành trình ở nhịp bình thường', async
       const win = viewport.width === 1366;
       await scenario(`${viewport.width}×${viewport.height} · ${win ? 'Sinh lực và thắng' : 'Bước sấm và thua'}`, viewport,
         (page) => playRoute(page, url, probe, { win, hold: !win, width: viewport.width }));
-      await scenario(`${viewport.width}×${viewport.height} · Năm chế độ cũ và bảng Chế độ`, viewport,
+      await scenario(`${viewport.width}×${viewport.height} · Ba trận 1B và bảng Chế độ`, viewport,
         (page) => oldModes(page, url, viewport));
     }
     await scenario('Vòng ngắm và tài nguyên qua tám lượt liên tiếp', viewports[0],

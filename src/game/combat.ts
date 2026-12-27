@@ -1,3 +1,4 @@
+import { isPracticeTarget } from './practice-target';
 import type { Attack, EntityId, GameContext, GameEntity, GameEvent, GroundPoint, HitArea } from './contracts';
 
 export interface CombatHealth {
@@ -16,6 +17,7 @@ const contactTolerance = 1e-9;
 export const playerMaxHp = 100;
 
 export function ensureCombatHealth(entity: GameEntity, maxHp: number): CombatHealth {
+  if (isPracticeTarget(entity)) return entity.practice;
   const existing = healthByEntity.get(entity);
   if (existing) return existing;
   const health = { hp: maxHp, maxHp };
@@ -24,7 +26,8 @@ export function ensureCombatHealth(entity: GameEntity, maxHp: number): CombatHea
 }
 
 export function getCombatHealth(entity: GameEntity | undefined): CombatHealth | undefined {
-  return entity && healthByEntity.get(entity);
+  if (!entity) return;
+  return isPracticeTarget(entity) ? entity.practice : healthByEntity.get(entity);
 }
 
 function closestPoint(from: GroundPoint, to: GroundPoint, point: GroundPoint): GroundPoint {

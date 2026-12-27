@@ -1,0 +1,144 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { getCombatHealth } from '../src/game/combat';
+import type { Form } from '../src/game/elements';
+import { createRun } from '../src/game/run';
+import { createSimulation } from '../src/game/simulation';
+import { getPlayer } from '../src/modules/player';
+import { createTraining } from '../src/modules/run-combat';
+import { readyFeathers } from '../src/modules/wind';
+
+function practice(form: Form) {
+  const run = createRun('3a');
+  run.transform(form);
+  run.begin();
+  const hits: string[] = [];
+  const modules = createTraining(run.status).flatMap(m => m.simulation ?? []);
+  const sim = createSimulation([...modules, {
+    event(event) {
+      if (event.type === 'hit' && event.targetId === 'practice-target-1') hits.push(event.attackId.split(':')[0]);
+    },
+  }], false);
+  sim.reset();
+  const p = getPlayer(sim.state)!;
+  const target = sim.state.entities.get('practice-target-1')!;
+  const aim = { x: 0, z: -6 };
+  target.position = { x: 0, z: -1.5 };
+  sim.setAim(aim);
+  function step(n = 1) {
+    for (let i = 0; i < n; i++) sim.step();
+  }
+  function primary(duration = 0) {
+    sim.dispatch({ type: 'primary', phase: 'pressed', aim });
+    step(duration);
+    sim.dispatch({ type: 'primary', phase: 'released', gesture: duration ? 'hold' : 'tap', aim });
+    step(2);
+  }
+  function special(point = aim) {
+    sim.dispatch({ type: 'secondary', aim: point });
+    step(2);
+  }
+  return { sim, p, target, hits, step, primary, special };
+}
+
+test('Phòng tập · Dash tiếp ngay sau hoạt ảnh, không ngắt cú đang lướt', () => {
+  const { sim, p, step } = practice('storm');
+  const dash = () => { sim.dispatch({ type: 'dash' }); step(); };
+  dash();
+  const first = p.dash.lastStartTick;
+  dash();
+  assert.equal(p.dash.lastStartTick, first);
+  step(10);
+  dash();
+  assert.equal(p.dash.lastStartTick, first + 12);
+  assert.deepEqual(p.dash.readyTicks, [0, 0]);
+});
+
+test('Phòng tập · Thunder ném lại ngay khi thu búa, lao không hao Mana', () => {
+  const { p, step, primary, special } = practice('storm');
+  special();
+  step(30);
+  assert.equal(p.hammerState, 'grounded');
+  special();
+  step(26);
+  assert.equal(p.hammerState, 'held');
+  special();
+  assert.equal(p.hammerState, 'outbound');
+  step(30);
+  special();
+  step(26);
+  primary(20);
+  assert.ok(p.specialFlight);
+  assert.equal(p.energy, 75);
+});
+
+test('Phòng tập · Pyro giữ đủ hai đợt mỗi lần gọi mưa, có thể phát sóng liên tiếp', () => {
+  const { p, target, hits, special, primary, step } = practice('fire');
+  special(target.position);
+  special(target.position);
+  assert.equal(p.energy, 75);
+  step(76);
+  assert.equal(hits.filter(hit => hit === 'rain').length, 4);
+  primary(18);
+  primary(18);
+  assert.equal(p.energy, 75);
+  assert.equal(p.caster!.waves.length, 2);
+});
+
+test('Phòng tập · Galacier vẫn vận đủ 3 giây, tính thưởng Mana trước khi nạp lại', () => {
+  const { p, sim, step, primary, special } = practice('ice');
+  primary(165);
+  assert.ok(!sim.state.frost);
+  primary(180);
+  const frost = () => sim.state.frost!;
+  assert.equal(frost().bonus, 37.5);
+  assert.equal(p.energy, 75);
+  const start = frost().start;
+  special();
+  special();
+  assert.deepEqual(p.caster!.ridges.map(r => r.scale), [1.5, 1.5]);
+  primary(180);
+  assert.ok(frost().start > start);
+  step(600);
+  assert.ok(!sim.state.frost);
+});
+
+test('Phòng tập · Nature trói liên tiếp, hồi đầy Mana, giữ nhịp liên trảm', () => {
+  const { p, target, hits, primary, special } = practice('grass');
+  special(target.position);
+  special(target.position);
+  assert.equal(hits.filter(hit => hit === 'roots').length, 2);
+  assert.equal(p.energy, 75);
+  primary();
+  primary();
+  assert.equal(p.fighter!.sap, 1);
+  primary(30);
+  assert.equal(p.fighter!.ultimate, 0);
+  assert.equal(p.energy, 75);
+});
+
+test('Phòng tập · Earth tiêu Giáp, hồi khi đánh trúng và giữ đủ các đợt địa chấn', () => {
+  const { p, target, step, primary, special } = practice('earth');
+  primary(150);
+  assert.equal(p.armor, 20);
+  primary();
+  assert.equal(p.armor, 23);
+  primary(18);
+  assert.equal(p.fighter!.quakes.length, 2);
+  step(180);
+  assert.equal(getCombatHealth(target)?.hp, 100);
+  special();
+  special();
+  special();
+  assert.ok(p.fighter!.wall);
+});
+
+test('Phòng tập · Aero vẫn phải thu lông thủ công', () => {
+  const { p, step, primary, special } = practice('wind');
+  primary(120);
+  step(100);
+  assert.equal(readyFeathers(p.wing!), 0);
+  special();
+  step(60);
+  assert.equal(readyFeathers(p.wing!), 8);
+});

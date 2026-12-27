@@ -1,18 +1,24 @@
 # Hướng dẫn chơi Keneji
 
-**Demo 3A thay thế Hành trình 2B.** Đường dẫn cũ vẫn mở được demo. Tải lại trang hoặc đóng game sẽ kết thúc lượt hiện tại.
+**Chọn Demo 3A để vượt ải hoặc Phòng tập để thử kỹ năng của sáu hệ.** Đổi chế độ, tải lại trang hoặc đóng game sẽ kết thúc lượt hiện tại.
 
 Hướng dẫn này dành cho bản chơi trên máy tính. Xem [README](README.md) để biết cách mở game và tiến độ của từng phần.
 
 | Chế độ | Địa chỉ khi chạy `npm run dev` |
 | --- | --- |
-| Sân tập 1A | `http://localhost:5173/` |
-| Trận thử Húc Giáp | `http://localhost:5173/?encounter=charger` |
-| Trận thử Gai Nhãn | `http://localhost:5173/?encounter=shooter` |
-| Võ đài 1B, ba đợt | `http://localhost:5173/?encounter=arena` |
-| Varkha, Mẫu Chúa Khe Nứt | `http://localhost:5173/?encounter=boss` |
-| Hành trình 2A | `http://localhost:5173/?encounter=run` |
-| Demo 3A | `http://localhost:5173/?encounter=run3a` |
+| Demo 3A · Varkha | `http://localhost:5173/?encounter=run3a` |
+| Phòng tập | `http://localhost:5173/?encounter=training` hoặc trang gốc |
+
+Các liên kết cũ `?encounter=boss` và `?encounter=run2b` mở Demo 3A từ đồng hồ. Các trận thử 1B và hành trình 2A vẫn truy cập được bằng địa chỉ cũ.
+
+## Phòng tập · Sáu hệ
+
+Chọn hệ trên đồng hồ rồi nhấn **Sẵn sàng** để vào sân có ba bia. Mỗi bia có 100 HP và tự hồi sinh sau 2 giây. Mở **Bảng test** để chỉnh chỉ số. Nhấn `R` để chọn lại hệ và đặt lại chỉ số.
+
+- Kỹ năng và Dash hồi ngay. Vẫn cần hoàn thành động tác, vận chiêu đủ lâu và giữ nhịp đánh thường của từng hệ.
+- Thunder, Pyro, Galacier và Nature đầy Mana ngay sau mỗi lần dùng chiêu. Galacier vẫn tính thưởng Băng vực theo Mana đã dùng.
+- Aero thu lông bằng chuột phải. Earth vẫn tiêu Giáp khi dùng địa chấn và cần đánh trúng để hồi Giáp.
+- Phòng tập không có cổng nâng cấp hay trạm tiếp tế.
 
 ## Demo 3A · Từ đồng hồ đến Varkha
 
@@ -60,11 +66,11 @@ Phòng 1–5 rộng 34 × 26 m, lần lượt có 3, 5, 6, 7 và 8 địch. Khi 
 
 **Trạm tiếp tế** tự hồi một lần 30% HP tối đa, làm tròn tới đơn vị gần nhất và giới hạn ở mức đầy. Nếu có 126/200 HP, bạn sẽ rời trạm với 186/200 HP. Kiểm tra thưởng rồi chọn **Đến Giao lộ Khe Nứt** và **Bắt đầu trận Varkha**.
 
-**Kết quả** ghi thời gian chiến đấu, số quái hạ và phòng đã dọn. Thời gian chọn cổng, ở trạm hoặc tạm dừng được loại khỏi đồng hồ. Thắng khi hạ Varkha và còn HP. Gục ở bất cứ đâu đều kết thúc lượt. Chọn **Chơi lại từ đầu** hoặc nhấn `R` để về đồng hồ. Có thể tập riêng trận cuối ở `?encounter=boss`.
+**Kết quả** ghi thời gian chiến đấu, số quái hạ và phòng đã dọn. Thời gian chọn cổng, ở trạm hoặc tạm dừng được loại khỏi đồng hồ. Thắng khi hạ Varkha và còn HP. Gục ở bất cứ đâu đều kết thúc lượt. Chọn **Chơi lại từ đầu** hoặc nhấn `R` để về đồng hồ.
 
 ## Hành trình 2A · Qua hai phòng
 
-1. Chọn **Hành trình 2A** rồi chọn **Bắt đầu phòng 1**. Tại **Trạm tiền tiêu**, Keneji có 100/100 HP, 70/70 năng lượng và hai lượt Dash. Né ngang khi quái khóa hướng, nấp sau tường cứng để tránh đạn và dụ Húc Giáp húc vào tường.
+1. Mở `?encounter=run` rồi chọn **Bắt đầu phòng 1**. Tại **Trạm tiền tiêu**, Keneji có 100/100 HP, 70/70 năng lượng và hai lượt Dash. Né ngang khi quái khóa hướng, nấp sau tường cứng để tránh đạn và dụ Húc Giáp húc vào tường.
 2. Hạ cả hai quái và chờ đạn bay hết để mở cổng. Bấm thẻ hoặc lòng cổng, dùng `1` / `2`, hoặc dùng `Tab` tới thẻ rồi nhấn `Enter` hay `Space`. Các thẻ vẫn dùng được khi cổng nằm ngoài khung camera.
 3. Đọc đội hình mới ở **Khu phong tỏa** rồi chọn **Bắt đầu phòng 2**. Cả hai cổng nạp đủ 70 năng lượng, trả búa về tay và hồi đủ lượt Dash. Thưởng vừa chọn hiện trên thanh phòng cho đến hết lượt.
 4. Dọn phòng 2 để thắng. Keneji gục ở phòng nào thì lượt kết thúc ở phòng đó. Màn kết quả ghi phòng đã tới, HP và thưởng.
@@ -82,7 +88,7 @@ Nhấn `R`, **Lượt mới** hoặc **Chơi lại từ đầu** ở màn kết 
 
 ## Trận Varkha, Mẫu Chúa Khe Nứt
 
-Chọn **Varkha · Trận trùm** rồi nhấn **Bắt đầu** để vào Giao lộ Khe Nứt. Keneji vào sân với 100 HP, 70 năng lượng và hai lượt Dash. Thanh phía trên sân hiện tên, đòn đang ra, HP và pha của Varkha. Vạch giữa thanh đánh dấu mốc ngủ đông ở 825/1.650 HP. Máu Keneji nằm ở ô **Máu Keneji** dưới sân. Ô **Báo đòn** chuyển vàng khi Varkha lấy đà húc còn ngắt được và đỏ khi hướng húc đã khóa, vết nứt, sóng chấn động hoặc vòng nổ trễ sắp tới.
+Sau phòng 5 và trạm tiếp tế, vào Giao lộ Khe Nứt cùng hệ và các nâng cấp đã chọn. Thanh phía trên sân hiện tên, đòn đang ra, HP và pha của Varkha. Vạch giữa thanh đánh dấu mốc ngủ đông ở 825/1.650 HP. Máu Keneji nằm ở ô **Máu Keneji** dưới sân. Ô **Báo đòn** chuyển vàng khi Varkha lấy đà húc còn ngắt được và đỏ khi hướng húc đã khóa, vết nứt, sóng chấn động hoặc vòng nổ trễ sắp tới.
 
 | Dấu hiệu | Cách xử lý |
 | --- | --- |
@@ -95,25 +101,25 @@ Chọn **Varkha · Trận trùm** rồi nhấn **Bắt đầu** để vào Giao 
 - Varkha ép hai lưỡi hái về trước khi húc, gõ từng bên theo các vòng nứt và giương cả hai trước cú bổ. Dùng viền vùng báo để chọn hướng né. Vạch vàng mảnh quanh giao lộ đánh dấu mép sân. Phế tích và khe nứt xanh nằm ngoài vạch. Cảnh rìa có thể hạ xuống khi xoay hoặc hạ camera để giữ rõ Keneji và vùng báo.
 - Lõi hồng lộ ra khi giáp vỡ ở pha 2. Phản công khi lõi chuyển xanh sau sóng. Giáp giảm sát thương búa bay, còn lõi mở nhận thêm sát thương từ cả búa bay lẫn đánh thường. Varkha nhận tối đa hai lần sát thương búa bay liên tiếp, đủ cho cả lượt đi và về, rồi hồi một lần mỗi 0,32 giây mô phỏng. Ném và thu vẫn thực hiện được khi đã hết hạn mức, nhưng lần chạm dư không trừ máu. Trận mới bắt đầu với đủ hai lần.
 - Bãi điện có một lần tác động trên mỗi mục tiêu và có thể làm chậm Varkha khi áp sát. Bãi chạm đúng lúc hướng húc đã khóa sẽ không gây choáng. Cú lao trúng vẫn gây nhiễm điện.
-- Hai cú lao tiêu hết 70 năng lượng. Năng lượng giữ nguyên khi vỡ giáp. Hãy dùng đánh thường, Dash, Dash Strike, ném và thu trong phần còn lại của trận. Nếu HUD nhắc **Rê chuột lên sân để chọn điểm đáp**, rê chuột vào mặt sân và cách vị trí Keneji rồi mới thả. Nếu HUD báo **Vật cản chặn đường lao · Đổi hướng**, hãy đổi hướng ngắm. Thả lúc vòng đáp ẩn giữ nguyên năng lượng.
-- Dùng `Esc` hoặc **Tạm dừng** để dừng và tiếp tục. Nhấn `R` hoặc **Đặt lại sân** để dựng lại trận và về màn **Bắt đầu**. Nút **Tái đấu** ở màn thắng hoặc thua đặt lại toàn bộ và vào đánh ngay.
+- Mỗi cú lao của Thunder tốn 35 Mana. Năng lượng giữ nguyên khi vỡ giáp. Hãy dùng đánh thường, Dash, Dash Strike, ném và thu trong phần còn lại của trận. Nếu HUD nhắc **Rê chuột lên sân để chọn điểm đáp**, rê chuột vào mặt sân và cách vị trí Keneji rồi mới thả. Nếu HUD báo **Vật cản chặn đường lao · Đổi hướng**, hãy đổi hướng ngắm. Thả lúc vòng đáp ẩn giữ nguyên năng lượng.
+- Nhấn `Esc` để tạm dừng hoặc tiếp tục. Nhấn `R` để bỏ lượt và về đồng hồ.
 - Khi vòng nứt cuối hết, ô **Báo đòn** xóa cảnh báo vết nứt. Ở pha 2, vẫn rời vòng nổ trễ màu cam sau cú húc. Bật **Giảm chuyển động** trong hệ điều hành để dừng xoay lõi, sao choáng và cổng. Hoạt ảnh mở giáp và vùng báo vẫn thể hiện diễn biến trận.
-- Nếu trận Varkha giật, mở `?encounter=boss&bong=nhe` để giảm độ phân giải bóng xuống 1024. Bỏ `&bong=nhe` để trở lại bóng 2048.
+- Nếu trận Varkha giật, mở `?encounter=run3a&bong=nhe` để giảm độ phân giải bóng xuống 1024. Bỏ `&bong=nhe` để trở lại bóng 2048.
 
-## Chơi thử 1A
+## Tập với Thunder
 
-1. Chạy `npm ci` rồi `npm run dev` trong thư mục repo. Mở địa chỉ Vite in ra. Nếu sân đang tạm dừng, chọn **Tiếp tục**.
+1. Chạy `npm ci` rồi `npm run dev` trong thư mục repo. Mở địa chỉ Vite in ra. Chọn **Phòng tập** → **Thunder** → **Sẵn sàng**.
 2. Rê chuột vào khoảng giữa hai đích đứng cạnh nhau. Từ vị trí đầu, nhấn `Space` khi đứng yên.
 3. Chạm nhanh chuột trái ngay khi vệt lướt tắt và HUD hiện **Chạm trái để đập**. Tìm vòng vàng của Dash Strike, thanh máu tụt và dấu choáng vàng trên hai đích. Đích đơn ở xa dùng để đối chiếu.
 
 - Dùng `WASD` để di chuyển Keneji theo màn hình. Rê chuột trên mặt sân để xoay Keneji và di chuyển vòng ngắm xanh. Tọa độ XZ xuất hiện dưới sân.
 - Nhấn `Space` để lướt theo hướng di chuyển. Khi đứng yên, Keneji lướt theo hướng nhìn. Vòng và vệt xanh ngọc báo đang lướt.
-- HUD **Dash** có thanh hồi và thời gian cho từng lượt. Bạn bắt đầu với 2 lượt và có thể lướt cách nhau 0,5 giây. Mỗi lượt hồi sau 1,5 giây riêng. Nếu lướt ở giây 0 và 0,5 thì lượt đầu hồi ở giây 1,5, lượt sau ở giây 2.
+- Trong Phòng tập, bạn có thể Dash tiếp ngay khi kết thúc cú trước. Trong Demo 3A, mỗi lượt Dash hồi sau 1,5 giây và khoảng chờ mặc định giữa hai cú là 0,5 giây.
 - Chạm nhanh chuột trái khi cầm búa để đánh. Giữ đủ 180 ms để xoay búa và chuẩn bị lao theo búa, xem phần bên dưới.
-- HUD dưới sân hiện **Máu Keneji**, số lượt **Dash**, năng lượng **Mjölnir** và **Báo đòn**. Khi bị thương, giáp Keneji sáng đỏ và ô máu hiện lượng HP vừa mất. Ô báo đòn hiện vàng khi quái chuẩn bị và đỏ khi quái khóa hướng hoặc tấn công. Hãy xem vệt trên sân để biết hướng né.
+- HUD dưới sân hiện HP, Dash, tài nguyên và lời nhắc dành cho hệ đang tập.
 - Chỉnh độ xoay, độ nghiêng và mức thu phóng trong bảng **Camera**. Nút **Đặt lại** đưa camera về góc nhìn toàn sân mặc định. Bật **Giảm chuyển động** trong hệ điều hành để giảm chuyển động của tia sét, vệt lướt và bụi.
 - Nhấn `Esc` để tạm dừng. Sân cũng tự dừng khi bạn đổi tab hoặc chuyển cửa sổ. Trong lúc tạm dừng, đồng hồ hồi Dash đứng yên. Quay lại rồi nhấn `Esc` hoặc **Tiếp tục**. Nhả rồi bấm lại các nút đang giữ.
-- Hai đích đứng cạnh nhau và một đích đứng xa hơn. Thanh xanh phía trên cho biết máu còn lại. Nhấn `R` hoặc **Đặt lại sân** để khôi phục cả ba, đưa Keneji về giữa sân, nạp đủ 2 lượt Dash và 70 năng lượng.
+- Hai đích đứng cạnh nhau và một đích đứng xa hơn. Thanh xanh phía trên cho biết máu còn lại. Nhấn `R` hoặc **Đổi hệ** để về đồng hồ.
 
 Sét vàng đánh xuống báo đòn búa trúng và gây sát thương. Các dấu vàng trên đầu báo choáng. Viền xanh quanh chân báo nhiễm điện. Đích cạn máu hồi đầy sau 2 giây khi sân đang chạy.
 
@@ -133,14 +139,14 @@ Thử nhấn `Space` khi vùng đánh vừa hiện để ngắt đòn 1 hoặc 2
 
 Đích tập đứng yên. Phế tích chỉ xuất hiện ngoài phần mặt sân di chuyển. Sân 1A dùng cấu hình Dash ban đầu. Hệ thống hỗ trợ tăng sức chứa lên 3 lượt hoặc rút ngắn khoảng cách giữa hai cú, với thời gian hồi của từng lượt vẫn là 1,5 giây khi có nâng cấp.
 
-## Ném và thu Mjölnir · Chơi thử trên sân tập
+## Ném và thu Mijonia trong Phòng tập
 
 1. Rê chuột lên mặt sân và bấm chuột phải để ném, tối đa 8 m tính từ Keneji. Tường và trụ bê tông chặn lượt ném, búa đáp ngay tại tường. Lượt bay về đi xuyên vật cản. Nếu đang đánh cận chiến, đợi hết đòn rồi bấm phải. Búa đang bay đi sẽ giữ điểm đáp ban đầu.
 2. Khi HUD báo **Bấm phải để thu búa**, bấm chuột phải lần nữa. Đi bộ hoặc nhấn `Space` theo hướng ngang trong lúc búa bay về để đổi quỹ đạo. Khi búa rời tay, bạn vẫn có thể đi và né. Muốn đánh hoặc giữ chuột trái để chuẩn bị, hãy đợi búa về tay rồi nhấn lại.
 3. Thử ném xuyên qua một đích. Mỗi chiều bay tính tối đa một lần trên mỗi đích, trừ 28 HP ở lượt đi và 14 HP ở lượt về. Để thấy riêng hiệu ứng của bãi điện, đặt lại sân và từ giữa sân ném đến khoảng `X 0 · Z -2.3`. Hai đích gần nằm trong bãi và hiện dấu choáng mà không mất máu.
-4. Thu búa ngay, chờ 1 giây sau khi búa về tay rồi ném sang một bên khi bãi điện vàng còn sáng. Bãi đầu vẫn nằm ở điểm cũ cho tới khi đủ 3 giây mô phỏng. Nếu búa đã đáp lần hai trước khi bãi tắt, búa vẫn nằm chờ thu về. Hãy thu rồi ném lại để lần đáp kế tiếp tạo bãi mới.
+4. Thu búa rồi ném ngay khi búa về tay. Hãy ném sang một bên khi bãi điện vàng còn sáng. Bãi đầu vẫn nằm ở điểm cũ cho tới khi đủ 3 giây mô phỏng. Nếu búa đã đáp lần hai trước khi bãi tắt, búa vẫn nằm chờ thu về. Hãy thu rồi ném lại để lần đáp kế tiếp tạo bãi mới.
 
-Lần đầu mỗi mục tiêu chạm một bãi sẽ bị choáng 0,35 giây, dù đứng sẵn lúc búa đáp hay đi vào sau. Giảm tốc chỉ kéo dài đến lần đầu rời bãi hoặc lúc bãi tắt. Nếu mục tiêu quay lại cùng bãi, nó tiếp tục di chuyển bình thường. Bãi mới có thể làm choáng và làm chậm mục tiêu đó lần nữa. Đích tập đứng yên nên chỉ thấy dấu choáng. Bãi điện không trừ máu hay gây nhiễm điện như chiêu lao chuột trái. Ném và thu không tốn năng lượng. Tạm dừng cũng dừng đồng hồ của bãi. Nhấn `R` để dọn bãi và đưa búa về tay.
+Lần đầu mỗi mục tiêu chạm một bãi sẽ bị choáng 0,35 giây, dù đứng sẵn lúc búa đáp hay đi vào sau. Giảm tốc chỉ kéo dài đến lần đầu rời bãi hoặc lúc bãi tắt. Nếu mục tiêu quay lại cùng bãi, nó tiếp tục di chuyển bình thường. Bãi mới có thể làm choáng và làm chậm mục tiêu đó lần nữa. Đích tập đứng yên nên chỉ thấy dấu choáng. Bãi điện không trừ máu hay gây nhiễm điện như chiêu lao chuột trái. Ném và thu không tốn năng lượng. Tạm dừng cũng dừng đồng hồ của bãi. Nhấn `R` để về đồng hồ.
 
 ## Trận thử Húc Giáp
 
@@ -159,11 +165,11 @@ Rào và tường cản cả đi bộ lẫn Dash. Có thể đi vòng hai bên. 
 
 **Lao theo búa.** Khi cầm búa, giữ chuột trái để xoay búa, rê chuột chọn hướng rồi thả trên mặt sân. Đường ngắm vàng và hai vòng đáp cho biết điểm tới, tối đa 8 m. Cú lao dừng tại vòng đáp, trước rào, tường hoặc trụ đầu tiên trên đường. Vòng cập nhật khi bạn đi chậm trong lúc xoay. Nhấn `Space` để hủy miễn phí. Đòn nặng có thể ngắt lúc xoay, nhưng khi đã lao, bạn vẫn tới điểm đáp và giảm 70% sát thương nhận vào. Đích tập không đánh trả, hãy mở trận Húc Giáp để thử phần này.
 
-**Năng lượng.** Sân tập có 70/70 năng lượng. Điện trong Demo 3A có 75/75 và mỗi cổng Mana tăng mức tối đa thêm 35. Mỗi cú lao trừ 35. Khi thiếu năng lượng hoặc đã áp sát vật cản theo hướng ngắm, vòng đáp ẩn và thả chuột không mất điểm. HUD Mjölnir nói rõ lý do: thiếu năng lượng, chưa có điểm ngắm trên sân hoặc vật cản chặn đường lao. Hủy bằng `Space` hoặc bị ngắt trước khi lao cũng không mất điểm. Đánh thường, Dash, Dash Strike, ném và thu vẫn dùng được khi hết năng lượng. Năng lượng không tự hồi trong phòng, hồi đầy khi sang phòng mới. Cả ba đợt quái của 1B là một phòng. Trên sân tập, nhấn `R` để nạp lại.
+**Năng lượng.** Thunder khởi đầu với 75 Mana. Mỗi cú lao tốn 35 Mana. Phòng tập nạp đầy ngay sau khi lao. Trong Demo 3A, mỗi cổng Mana tăng mức tối đa thêm 35 và Mana hồi đầy khi sang phòng. Khi thiếu Mana, bạn vẫn có thể đánh thường, Dash, Dash-Strike, ném và thu búa.
 
 Ngắm sao cho quái nằm giữa đường lao hoặc giữa vùng đáp để gây đủ sát thương và choáng 1 giây. Rìa hai bên và vành ngoài chỉ gây nửa sát thương. Tia điện tỏa ra từ điểm đáp, và mục tiêu trúng hiện tia xanh cùng viền nhiễm điện quanh chân. Mỗi nhịp trừ máu trong 2 giây sau đó có một tia xanh riêng, kể cả khi số HP làm tròn chưa đổi. Một mục tiêu trúng nhiều vùng chỉ chịu đòn trực tiếp theo vùng mạnh nhất.
 
-Thử trên sân. Đặt lại sân, giữ chuột trái, ngắm thẳng vào giữa hai đích gần rồi thả. Hai đích mất máu, hiện dấu choáng và viền xanh. Lao thêm lần nữa để thấy năng lượng về 0, rồi giữ và thả lần thứ ba để thấy Keneji không lao.
+Thử giữ chuột trái, ngắm giữa hai bia gần rồi thả. Quan sát sát thương, dấu choáng và viền nhiễm điện. Thử lao liên tiếp và kiểm tra Mana luôn đầy trong Phòng tập.
 
 **Thử với Húc Giáp.** Mở `?encounter=charger` và chọn **Bắt đầu**.
 

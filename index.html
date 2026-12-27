@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#111719">
-    <title>Keneji · Sân tập</title>
+    <title>Keneji · Phòng tập</title>
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
@@ -14,14 +14,14 @@
           <span class="wordmark-icon" aria-hidden="true"></span>
           <div>
             <h1>Keneji</h1>
-            <p id="arena-mode">Sân tập · Phase 1</p>
+            <p id="arena-mode">Phòng tập</p>
           </div>
         </div>
         <p class="status" id="status" role="status">Đang mở sân</p>
       </header>
 
       <div class="layout">
-        <section class="stage" aria-label="Sân tập 3D">
+        <section class="stage" aria-label="Phòng tập 3D">
           <section class="run-hud" aria-labelledby="run-room" hidden>
             <h2 id="run-room"></h2>
             <span id="run-reward"></span>
@@ -92,8 +92,8 @@
               <dt><kbd>Space</kbd></dt><dd>Lướt · Hủy đòn 1–2 hoặc vận chiêu</dd>
             </dl>
             <div class="tip" id="training-tip">
-              <h3>Thử Dash Strike</h3>
-              <p>Khi cầm búa, ngắm giữa hai đích đứng cạnh nhau từ vị trí đầu. Nhấn <kbd>Space</kbd> khi đứng yên, rồi chạm trái ngay khi HUD báo có thể đập.</p>
+              <h3>Phòng tập</h3>
+              <p>Kỹ năng và Dash hồi ngay. Bia tập tự hồi sinh sau 2 giây. Nhấn <kbd>R</kbd> để đổi hệ.</p>
             </div>
             <div class="tip" id="charger-tip" hidden>
               <h3>Húc Giáp</h3>
@@ -117,13 +117,8 @@
           </section>
           <nav class="modes" aria-labelledby="modes-heading">
             <h2 id="modes-heading">Chế độ</h2>
-            <a data-mode="training" href="./">Sân tập 1A</a>
-            <a data-mode="charger" href="./?encounter=charger">Húc Giáp</a>
-            <a data-mode="shooter" href="./?encounter=shooter">Gai Nhãn</a>
-            <a data-mode="arena" href="./?encounter=arena">Võ đài 1B</a>
-            <a class="mode-boss" data-mode="boss" href="./?encounter=boss">Varkha · Trận trùm</a>
-            <a data-mode="run" href="./?encounter=run">Hành trình 2A</a>
-            <a class="mode-run" data-mode="run3a" href="./?encounter=run3a">Demo 3A · Sáu hệ</a>
+            <a class="mode-run" data-mode="run3a" href="./?encounter=run3a">Demo 3A · Varkha</a>
+            <a class="mode-run" data-mode="training" href="./?encounter=training">Phòng tập</a>
           </nav>
           <section class="camera-panel" aria-labelledby="camera-heading">
             <div class="panel-heading">

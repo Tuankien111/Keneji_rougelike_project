@@ -2,7 +2,7 @@ import { attackOverlaps, getCombatHealth } from '../game/combat';
 import type { GameContext, GameEntity, GameModule, GroundPoint, HitArea } from '../game/contracts';
 import { directDamage } from '../game/elements';
 import { bounded, isHeavy, knockBack, offset, raiseWall } from './earth-wall';
-import { canUsePrimary, getPlayer } from './player';
+import { canUsePrimary, cooldownUntil, getPlayer, spendMana } from './player';
 import type { PlayerEntity } from './player';
 
 type Move = 'cut' | 'reverse' | 'thrust' | 'spin' | 'thorn' | 'roots' | 'seed' | 'blossom' |
@@ -20,7 +20,7 @@ export function createFighter(form: 'grass' | 'earth') {
     sap: 0, hadArmor: form === 'earth', decay: 0, serial: 0, lastReward: '', ramAngle: 0,
     marks: new Map<GameEntity, Mark>(), effects: [] as Flourish[], waves: [] as Wave[],
     wall: null as ReturnType<typeof raiseWall> | null, pose: null as Flourish | null,
-    quake: null as null | { center: GroundPoint; next: number; index: number; damage: number },
+    quakes: [] as { center: GroundPoint; next: number; index: number; damage: number }[],
   };
 }
 export type Fighter = ReturnType<typeof createFighter>;
@@ -107,12 +107,12 @@ function special(ctx: GameContext, p: PlayerEntity, aim: GroundPoint | null) {
   const distance = aim ? Math.hypot(aim.x - p.position.x, aim.z - p.position.z) : 3;
   const center = bounded(offset(p.position, facing, Math.min(distance, f.nature ? 12 : 10)), state);
   if (f.nature) {
-    p.energy -= 15;
-    f.secondary = tick + 240;
+    spendMana(p, 15);
+    f.secondary = cooldownUntil(p, tick, 240);
     effect(f, 'roots', center, facing, 3, tick, 90);
     attack(ctx, 'roots', { shape: 'circle', center, radius: 3 }, damage * 0.8);
   } else {
-    f.secondary = tick + 420;
+    f.secondary = cooldownUntil(p, tick, 420);
     f.wall = raiseWall(state, center, facing);
     const { from, to } = f.wall;
     effect(f, 'wall', center, facing, 1, tick);
@@ -128,8 +128,8 @@ function omega(ctx: GameContext, p: PlayerEntity, aim: GroundPoint | null, held:
   const damage = directDamage(p.hero, 20);
   if (f.nature) {
     if (p.energy < 30) return;
-    p.energy -= 30;
-    f.ultimate = tick + 360;
+    spendMana(p, 30);
+    f.ultimate = cooldownUntil(p, tick, 360);
     const ratios = [1.5 + 2 * Math.min(1, held / 120)];
     if (f.sap === 5) {
       f.sap = 0;
@@ -141,12 +141,12 @@ function omega(ctx: GameContext, p: PlayerEntity, aim: GroundPoint | null, held:
       f.waves.push({ ...release, radius: 16, duration: 40, start: tick + i * 10, damage: damage * ratio, hit: new Set() });
     });
   } else {
-    f.ultimate = tick + 480;
+    f.ultimate = cooldownUntil(p, tick, 480);
     const charge = Math.min(1, held / 150);
     const armor = p.armor ?? 0;
     const spent = Math.min(armor, 30 * charge);
     p.armor = armor - spent;
-    f.quake = { center: p.position, index: 0, next: tick, damage: damage * (0.5 + 0.5 * charge) + spent * 0.5 };
+    f.quakes.push({ center: p.position, index: 0, next: tick, damage: damage * (0.5 + 0.5 * charge) + spent * 0.5 });
     f.pose = { move: 'quake', center: p.position, facing, radius: 0, start: tick, duration: 28 };
     if (spent && !p.armor) effect(f, 'shatter', p.position, 0, 1.6, tick);
   }
@@ -277,14 +277,15 @@ export const fighterSimulation: GameModule = {
       delete state.earthWall;
       f.wall = null;
     }
-    const quake = f.quake;
-    if (quake && tick >= quake.next) {
+    for (const quake of f.quakes) {
+      if (tick < quake.next) continue;
       const radius = 3 + 2 * quake.index;
       attack(ctx, 'quake', { shape: 'circle', center: quake.center, radius }, quake.damage);
       effect(f, 'quake', quake.center, 0, radius, tick, 32);
       quake.next += 24;
-      if (++quake.index === 3) f.quake = null;
+      quake.index++;
     }
+    if (f.quakes.length) f.quakes = f.quakes.filter(quake => quake.index < 3);
     if (f.waves.length) advanceWaves(ctx, f);
     if (f.pose && tick >= f.pose.start + f.pose.duration) f.pose = null;
     f.effects = f.effects.filter(fx => tick < fx.start + fx.duration);
