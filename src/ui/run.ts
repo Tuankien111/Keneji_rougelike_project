@@ -71,15 +71,15 @@ export function runOverlay(snapshot: RunSnapshot, wave?: WaveInfo) {
     if (route !== undefined) {
       const spec = roomSpec(snapshot);
       if (spec) {
-        const label = spec.role === 'mini' ? 'Mini boss · Varkha' : spec.role === 'boss' ? 'Trận cuối · Mẫu tạm'
+        const label = spec.role === 'mini' ? 'Mini boss · Varkha' : spec.role === 'boss' ? 'Boss cuối · Kharvex, Đao Dực'
           : spec.role === 'elite' ? 'Tinh anh' : typeof spec.layout === 'number' ? 'Bố cục tạm' : spec.layout === 'warehouse' ? 'Phòng mẫu' : 'Phòng chiến đấu';
         const enemies = wave
           ? `${wave.total} quái · Mở đầu ${wave.opening} · Tiếp viện sau mỗi ${waveSize} quái bị hạ.\n`
-          : hasVarkha(snapshot) ? '' : describeEnemies(encounterLayout(snapshot)) + '. ';
+          : spec.role === 'boss' || hasVarkha(snapshot) ? '' : describeEnemies(encounterLayout(snapshot)) + '. ';
         return {
           title: runRoomTitle(snapshot),
           detail: `${spec.scene} · ${label}\n${enemies}${spec.tip}`,
-          primary: hasVarkha(snapshot) ? 'Bắt đầu trận Varkha' : `Bắt đầu phòng ${room}`,
+          primary: hasVarkha(snapshot) ? 'Bắt đầu trận Varkha' : spec.role === 'boss' ? 'Bắt đầu trận Kharvex' : `Bắt đầu phòng ${room}`,
         };
       }
       if (hasVarkha(snapshot)) return {
@@ -110,10 +110,10 @@ export function runOverlay(snapshot: RunSnapshot, wave?: WaveInfo) {
   }
   if (route !== undefined) {
     const spec = roomSpec(snapshot);
-    const result = phase === 'victory' ? (spec ? 'Đã vượt Đỉnh tháp neo' : 'Đã hạ Varkha')
+    const result = phase === 'victory' ? (spec ? 'Đã hạ Kharvex trên Đỉnh tháp neo' : 'Đã hạ Varkha')
       : 'Dừng ở ' + (spec?.name ?? roomName(room, route));
     return {
-      title: phase === 'victory' ? (snapshot.testStart ? 'Hoàn thành lượt test' : spec ? 'Hoàn thành Demo 4B' : snapshot.hero ? 'Hoàn thành Demo 3A' : 'Hoàn thành Hành trình 2B') : 'Keneji đã gục',
+      title: phase === 'victory' ? (snapshot.testStart ? 'Hoàn thành lượt test' : spec ? 'Hoàn thành Demo 4C' : snapshot.hero ? 'Hoàn thành Demo 3A' : 'Hoàn thành Hành trình 2B') : 'Keneji đã gục',
       detail: `${result} · ${Math.ceil(hp)}/${maxHp} HP\nThưởng · ${describeReward(snapshot)}`,
       primary: 'Chơi lại từ đầu',
     };
@@ -126,7 +126,7 @@ export function runOverlay(snapshot: RunSnapshot, wave?: WaveInfo) {
 }
 
 export function mountRunHud(stage: HTMLElement, journey = false, expanded = false) {
-  const name = expanded ? 'Demo 4B · Tầng 0' : journey ? 'Demo 3A' : 'Hành trình 2A';
+  const name = expanded ? 'Demo 4C · Tầng 0' : journey ? 'Demo 3A' : 'Hành trình 2A';
   document.title = 'Keneji · ' + name;
   document.querySelector<HTMLElement>('#arena-mode')!.textContent = name;
   const tipTitle = document.querySelector<HTMLElement>('#run-tip h3')!;

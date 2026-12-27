@@ -1,3 +1,4 @@
+import { getKharvex, moves } from '../game/kharvex';
 import { getCombatHealth, playerMaxHp } from '../game/combat';
 import type { BossAttack, BossEntity, BossTelegraph } from '../game/boss';
 import type { GameState } from '../game/contracts';
@@ -77,7 +78,10 @@ export function getWarning(state: GameState, extra?: CombatWarning) {
       const { strike } = enemy as RiftEnemy;
       if (strike) candidate = { text: strike.warning, phase: strike.armored ? 'locked' : 'preparing' };
     } else if (enemy.kind === 'boss') {
-      candidate = getBossWarning(enemy as BossEntity);
+      const duel = getKharvex(state);
+      if (!duel) candidate = getBossWarning(enemy as BossEntity);
+      else if (duel.area) candidate = { text: moves[duel.stage][0] + (duel.stage === 'pounce' ? ' · Rời điểm đáp'
+        : duel.stage === 'chop' ? ' · Né ngang' : ' · Né qua hông'), phase: 'locked' };
     }
     if (candidate && (!warning || warningPriority[candidate.phase] > warningPriority[warning.phase])) warning = candidate;
   }

@@ -294,25 +294,60 @@ export function buildDistrict(scene: Scene) {
     for (let i = -3; i <= 3; i++) paint(12 * sign, i * .64, 2.2, .18, verdigris, .4 * sign);
   }
   const infirmary = finish('Trạm y tế sân ga');
-  const firstHalf = { outpost: street, lanes, sinkhole: ringRoad, platform, signals, junction: hall };
+  const pylons: InstancedMesh[] = [];
+  for (const x of [-1, 1]) for (const z of [-1, 1]) {
+    for (const sign of [-1, 1]) {
+      box(sign * 1.1, 2.8, 0, .68, 5.6, 2, glass);
+      box(sign * 1.1, 3, -z, .15, 4.5, .1, 0xffb84a);
+      for (let i = 0; i < 4; i++) box(sign * 1.1, 1 + i, 0, .85, .28, 2.12, steel);
+    }
+    box(0, 5.6, 0, 3.6, .56, 2.6, steel);
+    box(0, 5.94, 0, 2.9, .12, 2.3, amber);
+    box(0, 3.4, 0, .52, 6.8, .52, verdigris);
+    pylons.push(batch('Cáp nâng', 10.2 * x, 12 * z, 0, true));
+  }
+  for (let i = -5; i <= 5; i++) {
+    box(3 * i, .006, 0, 2.96, .005, 25.4, i % 2 ? 0x263944 : 0x293e48);
+  }
+  for (const s of [-1, 1]) {
+    paint(16.65 * s, 0, .14, 25.5, amber);
+    paint(0, 12.72 * s, 33.4, .14, amber);
+    for (let i = -12; i <= 12; i++) {
+      paint(15.99 * s, i * .94, .74, .29, 0xad824a, -.53 * s);
+      paint(i * 1.24, 12.17 * s, .55, .15, steel);
+    }
+    for (const x of [-1, 1]) {
+      paint(12.6 * x, s * 6.8, .18, 9.4, steel);
+      paint(13.1 * x, s * 6.8, .06, 9.4, verdigris);
+    }
+  }
+  rim(10.7, .26, steel, 32);
+  rim(10.23, .09, 0xb89153, 32);
+  rim(7.9, .12, steel, 16);
+  rim(3, .14, 0x846947, 8);
+  for (const sign of [-1, 1]) for (let i = -1; i <= 1; i++)
+    paint(.65 * sign, i * .82, 1.55, .2, 0x97845c, -.56 * sign);
+  const summit = finish('Thang nâng chiến hạm');
+  const stages = { summit, outpost: street, lanes, sinkhole: ringRoad, platform, signals, junction: hall };
   const markings = [post, blockade, station, road, rift, supplies, lanes, freight];
-  const floors = new Set([...markings, ...Object.values(firstHalf), infirmary]);
+  const floors = new Set([...markings, ...Object.values(stages), infirmary]);
   const direction = new Vector3();
 
   return {
     update(snapshot: RunSnapshot, camera: Camera) {
       const { room, route, phase } = snapshot;
       const template = roomSpec(snapshot)?.layout;
-      const index = template === 'warehouse' ? 7 : template === 'summit' ? 4
+      const index = template === 'warehouse' ? 7 : template === 'summit' ? 0
         : typeof template === 'number' ? template - 1
         : room === 3 || room === 4 ? 2 + crossingIndex(room, route) : room - 1;
       const selected = phase === 'rest' ? (snapshot.floorZero ? infirmary : supplies)
-        : template && template in firstHalf ? firstHalf[template as keyof typeof firstHalf] : markings[index];
+        : template && template in stages ? stages[template as keyof typeof stages] : markings[index];
       for (const mesh of floors) mesh.visible = mesh === selected;
       const atStation = snapshot.floorZero && (phase === 'rest' || roomSpec(snapshot)?.scene === 'Ga phủ tơ');
-      for (const mesh of streetProps) mesh.visible = !atStation;
+      for (const mesh of pylons) mesh.visible = selected === summit;
+      for (const mesh of streetProps) mesh.visible = !atStation && selected !== summit;
       for (const mesh of stationProps) mesh.visible = !!atStation;
-      breach.visible = !atStation && (room >= 3 || phase === 'rest');
+      breach.visible = selected !== summit && !atStation && (room >= 3 || phase === 'rest');
       camera.getWorldDirection(direction);
       const { halfWidth, halfDepth } = districtConfig;
       for (const { mesh, bounds: { min, max } } of landmarks) {

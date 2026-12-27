@@ -2,7 +2,7 @@
 
 [Phản hồi sau Phase 3 · #73](https://github.com/Tuankien111/Keneji_rougelike_project/issues/73) · [Lộ trình](KE-HOACH-ROGUELITE-WEB.md) · [Checklist](CHECKLIST-PHASE.md) · [Bộ chiêu hiện hành](PHASE-03.md) · [Vòng đời lượt chơi](SAVE-DESIGN.md)
 
-**Trạng thái** · [Demo 4B và ảnh kiểm thử](docs/4b/README.md) đã có Phố vỡ, Ga phủ tơ, trạm sau phòng 6 và Varkha bắn tơ trong phòng 7. Tuyến 14 trận giữ 13 lần chọn nâng cấp như [4A](docs/4a/README.md). Kharvex thuộc 4C, các phòng 8–13 sẽ được hoàn thiện ở 4D.
+**Trạng thái** · [Demo 4C](docs/4c/README.md) có Kharvex ở phòng 14. Tuyến 14 trận giữ 13 lần chọn nâng cấp như [4A](docs/4a/README.md), trạm sau phòng 6 và Varkha ở phòng 7 như [4B](docs/4b/README.md). Tiếp theo là hoàn thiện phòng 8–13 ở 4D.
 
 ## Đích đến của Phase 4
 
@@ -77,7 +77,7 @@ Thời gian dưới đây tính từ lúc khóa hướng đến lúc chạm đò
 
 **Nhịp phản công.** Sau chuỗi ngắn, boss hạ càng và nghỉ 1,4 giây. Sau Bổ dọc, khớp vai mở sáng trong 3,6 giây dù đòn trúng hay hụt. Nếu Keneji thoát khỏi tầm trước nhát kế, boss ngắt chuỗi và để lộ sườn 1,4 giây. Khi bắt đầu nhát bổ, nó luôn đánh hết đòn đã khóa. Không dịch chuyển tức thì, quay theo người chơi giữa nhát hay chen đòn mới khi vừa vượt ngưỡng HP. Chỉ chọn chuỗi kế tiếp theo khoảng cách, hướng và chuỗi vừa dùng.
 
-**Giới hạn sát thương.** Thử 8 HP cho mỗi nhát nhẹ và 20 HP cho đòn kết thúc. Mỗi nhát chỉ tính một lần. Cả chuỗi dài nhất gây tối đa 68 HP trước giảm trừ. Kiểm tra riêng hệ 75 HP. Các nhát nhẹ cho phép tiếp tục di chuyển và Dash, còn đòn nặng có thể gây khựng sau khi chuỗi đã kết thúc. Chốt HP boss sau khi đo thời gian hạ với 13 lần chọn thưởng.
+**Giới hạn sát thương.** Thử 8 HP cho mỗi nhát nhẹ và 20 HP cho đòn kết thúc. Mỗi nhát chỉ tính một lần. Cả chuỗi dài nhất gây tối đa 68 HP trước giảm trừ. Kiểm tra riêng hệ 75 HP. Các nhát nhẹ cho phép tiếp tục di chuyển và Dash, còn đòn nặng có thể gây khựng sau khi chuỗi đã kết thúc. Bản 4C dùng thử 5.600 HP sau khi đo thời gian hạ với 13 lần chọn thưởng.
 
 ### Sáu lối chơi đối đầu cùng một bộ chiêu
 
@@ -115,7 +115,12 @@ Thời gian dưới đây tính từ lúc khóa hướng đến lúc chạm đò
 
 - [Kế hoạch, ảnh và cách thử](docs/4b/README.md) đi theo ba chặng. Phòng 1–3 dạy đổi làn và chọn lối tắt. Phòng 4–6 dạy đọc tín hiệu môi trường và dùng tơ cản quái. Phòng 7 kiểm tra né ngang khi Varkha khóa hướng.
 - [Kịch bản mô phỏng](tests/phase-4b.test.ts) kiểm tra hai loại bẫy, hai đầu dây, Strike của sáu hệ, tốc chạy khi dính tơ, giáp, trứng và cổng sau Varkha. Trước khi chốt cân bằng cần ghi số đòn khó nhìn theo hệ và HP còn lại khi thắng bằng thao tác thật.
-- 4C sẽ thử Kharvex trong phòng 14 trước khi hoàn thiện các phòng nối giữa hai boss ở 4D.
+
+### Kết quả 4C và điểm nối sang 4D
+
+- [Kế hoạch, ảnh và số đo](docs/4c/README.md) ghi lại trận trên thang nâng. Vào thử giữ HP và chỉ số của Keneji. Kharvex luôn bắt đầu ở 100% HP.
+- [Mô phỏng](tests/kharvex.test.ts) kiểm tra sáu hệ không dùng Rare, né sát biên và góc, chuỗi dài nhất và kỹ năng từng hệ. Cần đối chiếu chênh lệch thời gian hạ boss và khả năng chạy vòng né đòn khi người chơi tự điều khiển.
+- 4D dùng cùng cách báo hướng càng, cánh và dải bổ cho Liềm Gác và Bọ Kèn ở phòng 8–13. 4E đo lại thời gian cả lượt và cân bằng sau khi có kết quả chơi thực tế.
 
 ### Nền tảng từ 4A
 

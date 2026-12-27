@@ -4,7 +4,7 @@ export type DistrictTemplate = 1 | 2 | 3 | 4 | 5;
 
 interface RoomSpec {
   name: string;
-  scene: 'Phố vỡ' | 'Ga phủ tơ' | 'Vườn ươm' | 'Bãi tiếp vận';
+  scene: 'Phố vỡ' | 'Ga phủ tơ' | 'Vườn ươm' | 'Bãi tiếp vận' | 'Thang nâng chiến hạm';
   role: 'normal' | 'elite' | 'mini' | 'boss';
   layout: DistrictTemplate | 'outpost' | 'sinkhole' | 'platform' | 'signals' | 'junction' | 'lanes' | 'warehouse' | 'varkha' | 'summit';
   exit: 'next' | 'supply' | 'end';
@@ -38,8 +38,8 @@ export const floorZero: Readonly<Record<RunRoom, Readonly<RoomSpec>>> = {
     tip: 'Né qua hông Liềm Tốc rồi tập trung hạ quái tầm xa.' },
   13: { name: 'Cổng thang nâng', scene: 'Bãi tiếp vận', role: 'elite', layout: 5, exit: 'next',
     tip: 'Hộ Vệ giữ cổng. Né vành gai rồi phản công vào lúc nó hồi sức.' },
-  14: { name: 'Đỉnh tháp neo', scene: 'Bãi tiếp vận', role: 'boss', layout: 'summit', exit: 'end',
-    tip: 'Trận thử kết tuyến với Hộ Vệ và Liềm Gác. Kharvex sẽ xuất hiện trong 4C.' },
+  14: { name: 'Đỉnh tháp neo', scene: 'Thang nâng chiến hạm', role: 'boss', layout: 'summit', exit: 'end',
+    tip: 'Né điểm đáp, vòng qua càng gập. Khi hai càng khép, né ngang rồi phản công trong 3,6 giây.' },
 };
 
 export const floorRooms = Object.keys(floorZero).map(Number) as RunRoom[];

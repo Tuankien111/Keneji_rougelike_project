@@ -2,7 +2,7 @@
 
 Game hành động roguelite 3D trên trình duyệt PC. Keneji chọn nguyên tố trên đồng hồ, vượt phòng và nhận nâng cấp trong từng lượt chơi.
 
-**[Demo 4B · Tầng 0](docs/4b/README.md)** có 14 trận và một trạm tiếp tế sau phòng 6. Bảy phòng đầu dẫn từ Phố vỡ đến Ga phủ tơ, nơi Varkha canh lối vào Vườn ươm. Nửa sau vẫn dùng tuyến thử của 4A, gồm Kho nhựa cứng ở phòng 11 và đội hình tạm ở phòng 14. Kharvex dự kiến thử ở 4C. [Kế hoạch Phase 4](PHASE-04.md) · [Checklist](CHECKLIST-PHASE.md).
+**[Demo 4C · Tầng 0](docs/4c/README.md)** có 14 trận và một trạm tiếp tế sau phòng 6. Bảy phòng đầu dẫn từ Phố vỡ đến Ga phủ tơ, nơi Varkha canh lối vào Vườn ươm. Phòng 8–13 giữ bố cục thử đến 4D. Ở phòng 14, Kharvex chặn thang nâng lên chiến hạm. [Kế hoạch Phase 4](PHASE-04.md) · [Checklist](CHECKLIST-PHASE.md).
 
 ## [Hai chế độ chơi](HUONG-DAN-CHOI.md)
 
@@ -10,7 +10,7 @@ Game hành động roguelite 3D trên trình duyệt PC. Keneji chọn nguyên t
 
 Gai Nhãn có thanh máu đỏ trên đầu ngay khi xuất hiện. Thanh máu luôn nằm ngang khi xoay camera và giảm theo HP của từng con.
 
-- **Demo 4B · Tầng 0** (`?encounter=run4b`, tương thích `?encounter=run4a`) cho chọn một trong sáu hệ và nhận 13 nâng cấp trên tuyến đầy đủ. Bảng test cho vào từng phòng, giữ HP và các chỉ số hiện có. Khi vào phòng mới, các hệ dùng Mana được nạp đầy và Aero nhận đủ 8 lông vũ.
+- **Demo 4C · Tầng 0** (`?encounter=run4c`, tương thích `?encounter=run4b` và `?encounter=run4a`) cho chọn một trong sáu hệ và nhận 13 nâng cấp trên tuyến đầy đủ. Bảng test cho vào từng phòng, giữ HP và các chỉ số hiện có. Khi vào phòng mới, các hệ dùng Mana được nạp đầy và Aero nhận đủ 8 lông vũ.
 - Phòng thường 1–5 và 8–12 có **10–15 quái**, mở đầu 3–5 con. Cứ hạ đủ 3 con, vòng tím báo trước vị trí tiếp viện. Xem [quy tắc và ảnh](docs/4b/README.md#tiếp-viện-trong-phòng-thường).
 - **Phòng tập** (trang gốc hoặc `?encounter=training`) thay sân tập 1A. Chọn hệ, nhấn **Sẵn sàng** và thử chiêu trên ba bia tự hồi sinh. Kỹ năng và Dash hồi ngay, Mana luôn đầy sau khi dùng. Aero phải thu lông, Earth cần đánh trúng để hồi Giáp. Nhấn `R` để đổi hệ.
 

@@ -15,7 +15,8 @@ test('District props project outside combat space and recover their full height'
   const props = scene.children[0].children.filter(child => child.castShadow);
   assert.equal(props.filter(prop => prop.name === 'Mái ga').length, 4);
   assert.equal(props.filter(prop => prop.name === 'Cổng đường ray').length, 4);
-  assert.equal(props.length, 16);
+  assert.equal(props.filter(prop => prop.name === 'Cáp nâng').length, 4);
+  assert.equal(props.length, 20);
   for (let azimuth = -180; azimuth <= 180; azimuth += 10) {
     view.configure({ ...defaultCamera, azimuth, elevation: 30 });
     district.update(status, view.camera);
@@ -30,6 +31,10 @@ test('District props project outside combat space and recover their full height'
     assert.ok(props.some(child => child.scale.y === 1));
   }
   const floor = createRun('4b').status();
+  district.update({ ...floor, room: 14 }, view.camera);
+  assert.ok(scene.getObjectByName('Thang nâng chiến hạm')?.visible);
+  assert.ok(scene.getObjectByName('Cáp nâng')?.visible);
+  assert.ok(!scene.getObjectByName('Xe sơ tán')?.visible);
   district.update({ ...floor, room: 3 }, view.camera);
   assert.ok(scene.getObjectByName('Xe sơ tán')?.visible);
   assert.ok(!scene.getObjectByName('Mái ga')?.visible);
