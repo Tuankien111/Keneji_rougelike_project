@@ -1,6 +1,6 @@
 import { arenaConfig, simulationConfig } from '../game/config';
 import { getCombatHealth } from '../game/combat';
-import { bounded, offset } from './earth-wall';
+import { bounded, offset } from './ground-motion';
 import type { GameContext, GameEntity, GameModule, GroundPoint } from '../game/contracts';
 import { directDamage } from '../game/elements';
 import { firstObstacleContact, getObstacles, moveAgainstObstacles, pointAlong } from '../game/obstacles';

@@ -2,12 +2,13 @@ import { attackOverlaps, getCombatHealth } from '../game/combat';
 import type { GameContext, GameEntity, GameModule, GroundPoint, HitArea } from '../game/contracts';
 import { canShatter, shatterPanel, firstObstacleContact, getObstacles, isObstacle, moveAgainstObstacles, pointAlong, sweepObstacle } from '../game/obstacles';
 import { directDamage } from '../game/elements';
-import { bounded, isHeavy, knockBack, offset, raiseWall } from './earth-wall';
+import { bounded, isHeavy, knockBack, offset } from './ground-motion';
+import { primaryHoldSeconds } from './player-input';
 import { canUsePrimary, cooldownUntil, getPlayer, spendMana } from './player';
 import type { PlayerEntity } from './player';
 
 type Move = 'cut' | 'reverse' | 'lash' | 'spin' | 'thorn' | 'roots' | 'seed' | 'storm' |
-  'punch' | 'clap' | 'slam' | 'ram' | 'crash' | 'wall' | 'explode' | 'quake' | 'shatter';
+  'punch' | 'clap' | 'slam' | 'ram' | 'crash' | 'rush' | 'quake' | 'shatter';
 export type Flourish = {
   move: Move; center: GroundPoint; facing: number; radius: number; start: number; duration: number;
 };
@@ -15,7 +16,8 @@ type Wave = Flourish & { id: string; damage: number; hit: Set<GameEntity> };
 type Storm = Flourish & { damage: number; empowered: boolean };
 export const earthSkill = {
   reach: 3.25, halfWidth: 1.365, clapCenter: 1.75, slamRadius: 3.9,
-  wallRange: 13, wallRadius: 1.3, blastRadius: 2.86,
+  rushDistance: 5, rushTicks: 15, rushRadius: .78, rushCooldown: 300, rushDamage: .6, rushStun: .75,
+  holdTicks: Math.ceil(primaryHoldSeconds * 60), stompTicks: 24, stompPower: [.7, .9, 1.4],
   quakeRadii: [3.9, 6.5, 9.1],
 } as const;
 
@@ -40,8 +42,9 @@ export function createFighter(form: 'grass' | 'earth') {
     pulls: new Map<GameEntity, { start: number; duration: number; destination: GroundPoint }>(),
     vine: null as { start: number; tip: GroundPoint; target?: GameEntity } | null,
     marks: new Map<GameEntity, Mark>(), effects: [] as Flourish[], waves: [] as Wave[],
-    wall: null as ReturnType<typeof raiseWall> | null, pose: null as Flourish | null,
-    quakes: [] as { center: GroundPoint; next: number; index: number; damage: number }[],
+    pose: null as Flourish | null,
+    rush: null as (Flourish & { speed: number; hit: Set<GameEntity>; previous: GroundPoint; damage: number }) | null,
+    quake: null as { start: number; index: number; damage: number } | null,
   };
 }
 export type Fighter = ReturnType<typeof createFighter>;
@@ -79,7 +82,8 @@ function attack(ctx: GameContext, move: Move, area: HitArea, damage: number, tar
       id, sourceId: p.id, targetId: enemy.id, area, damage: damage * (1 + 0.08 * fracture),
       origin: area.shape === 'circle' ? area.center : area.from,
       impact: move === 'slam' || move === 'quake' || move === 'ram' ? 'heavy' : 'light',
-      stunSeconds: move === 'roots' && movable(enemy) ? natureSkill.vineStun : move === 'crash' ? 0.75 : 0,
+      stunSeconds: move === 'roots' && movable(enemy) ? natureSkill.vineStun
+        : move === 'rush' && movable(enemy) ? earthSkill.rushStun : move === 'crash' ? 0.75 : 0,
       ...(move === 'roots' && { delivery: 'vine' }),
     } });
   }
@@ -90,7 +94,7 @@ const leafCombo = ['cut', 'reverse', 'lash', 'spin'] as const;
 const stoneCombo = ['punch', 'clap', 'slam'] as const;
 
 export function fighterDashReady(p: PlayerEntity, tick: number) {
-  return !!p.fighter && !p.fighter.storm && !p.fighter.dashSpent && tick >= p.dash.lastStartTick && tick <= p.dash.lastStartTick + 27;
+  return !!p.fighter && !p.fighter.rush && !p.fighter.quake && !p.fighter.storm && !p.fighter.dashSpent && tick >= p.dash.lastStartTick && tick <= p.dash.lastStartTick + 27;
 }
 
 function strike(ctx: GameContext, p: PlayerEntity, aim: GroundPoint | null, dash: boolean) {
@@ -156,14 +160,6 @@ function special(ctx: GameContext, p: PlayerEntity, aim: GroundPoint | null) {
   const tick = state.tick;
   if (!canUsePrimary(p, tick)) return;
   const damage = directDamage(p.hero, 20);
-  if (f.wall) {
-    const { center, from, to, facing } = f.wall;
-    f.wall = null;
-    delete state.earthWall;
-    effect(f, 'explode', center, facing, earthSkill.blastRadius, tick);
-    attack(ctx, 'explode', { shape: 'capsule', from, to, radius: earthSkill.blastRadius }, damage * 1.2);
-    return;
-  }
   if (tick < f.secondary || (f.nature && p.energy < 15)) return;
   const facing = direction(p, aim);
   if (f.nature) {
@@ -178,13 +174,17 @@ function special(ctx: GameContext, p: PlayerEntity, aim: GroundPoint | null) {
     f.pose = { move: 'roots', center: p.position, facing, radius: 1, start: tick, duration: natureSkill.vineVisualTicks };
     if (target) attack(ctx, 'roots', { shape: 'circle', center: target.position, radius: 0.6 }, damage * 0.8, target);
   } else {
-    const distance = aim ? Math.hypot(aim.x - p.position.x, aim.z - p.position.z) : 3;
-    const center = bounded(offset(p.position, facing, Math.min(distance, earthSkill.wallRange)), state);
-    f.secondary = cooldownUntil(p, tick, 420);
-    f.wall = raiseWall(state, center, facing);
-    const { from, to } = f.wall;
-    effect(f, 'wall', center, facing, earthSkill.wallRadius, tick);
-    attack(ctx, 'wall', { shape: 'capsule', from, to, radius: earthSkill.wallRadius }, damage * 0.8);
+    f.secondary = cooldownUntil(p, tick, earthSkill.rushCooldown);
+    f.bufferedDash = null;
+    f.pressed = null;
+    f.dashSpent = true;
+    f.rush = {
+      move: 'rush', start: tick, center: p.position, previous: p.position, facing, damage: damage * earthSkill.rushDamage,
+      duration: earthSkill.rushTicks, radius: earthSkill.rushRadius, hit: new Set(),
+      speed: earthSkill.rushDistance / earthSkill.rushTicks,
+    };
+    f.ramAngle = facing;
+    f.pose = f.rush;
   }
 }
 
@@ -210,12 +210,13 @@ function omega(ctx: GameContext, p: PlayerEntity, aim: GroundPoint | null, held:
     f.pose = f.storm;
   } else {
     f.ultimate = cooldownUntil(p, tick, 480);
-    const charge = Math.min(1, held / 150);
     const armor = p.armor ?? 0;
-    const spent = Math.min(armor, 30 * charge);
+    const spent = Math.min(armor, 30);
     p.armor = armor - spent;
-    f.quakes.push({ center: p.position, index: 0, next: tick, damage: damage * (0.5 + 0.5 * charge) + spent * 0.5 });
-    f.pose = { move: 'quake', center: p.position, facing, radius: 0, start: tick, duration: 28 };
+    f.bufferedDash = null;
+    f.dashSpent = true;
+    f.quake = { start: tick, index: 0, damage: damage + spent * .5 };
+    f.pose = { move: 'quake', center: p.position, facing, radius: 0, start: tick, duration: earthSkill.stompTicks * 3 };
     if (spent && !p.armor) effect(f, 'shatter', p.position, 0, 1.6, tick);
   }
 }
@@ -280,6 +281,9 @@ function onContact(ctx: GameContext, p: PlayerEntity, enemy: GameEntity, id: str
       effect(f, 'seed', enemy.position, 0, 2, tick);
       attack(ctx, 'seed', { shape: 'circle', center: enemy.position, radius: 2 }, directDamage(p.hero, 12));
     }
+  } else if (move === 'rush') {
+    f.pulls.delete(enemy);
+    if (movable(enemy)) knockBack(ctx.state, enemy, f.ramAngle);
   } else if (move === 'slam' || move === 'ram') {
     const count = mark && tick < mark.end ? mark.count : 0;
     f.marks.set(enemy, { count: Math.min(3, count + 1), end: tick + 300 });
@@ -298,6 +302,7 @@ export const fighterSimulation: GameModule = {
     if (!p || !f) return;
     const tick = ctx.state.tick;
     if (cmd.type === 'attack-ended') f.rewarded.delete(cmd.attackId);
+    if (f.quake || f.rush) return;
     if (f.storm && tick < f.storm.start + f.storm.duration) return;
     if (cmd.type === 'secondary') special(ctx, p, cmd.aim);
     if (cmd.type === 'dash' && p.dash.lastStartTick === tick) {
@@ -346,7 +351,7 @@ export const fighterSimulation: GameModule = {
       strike(ctx, p, f.bufferedDash, true);
       f.bufferedDash = null;
     }
-    if (f.pressed !== null && tick - f.pressed >= (f.nature ? natureSkill.chargeTicks : 150)) {
+    if (f.pressed !== null && tick - f.pressed >= (f.nature ? natureSkill.chargeTicks : earthSkill.holdTicks)) {
       omega(ctx, p, state.aim, tick - f.pressed);
       f.pressed = null;
     }
@@ -380,19 +385,34 @@ export const fighterSimulation: GameModule = {
     for (const [enemy, mark] of f.marks) {
       if (tick >= mark.end || !getCombatHealth(enemy)?.hp || state.entities.get(enemy.id) !== enemy) f.marks.delete(enemy);
     }
-    if (f.wall && tick >= f.wall.end) {
-      delete state.earthWall;
-      f.wall = null;
+    if (f.rush) {
+      const rush = f.rush;
+      const area = { shape: 'capsule' as const, from: rush.previous, to: p.position, radius: rush.radius };
+      const obstacles = getObstacles(state);
+      for (const enemy of state.entities.values()) {
+        if (enemy === p || rush.hit.has(enemy) || !getCombatHealth(enemy)?.hp || !attackOverlaps(area, enemy)) continue;
+        const along = (enemy.position.x - rush.center.x) * Math.sin(rush.facing) +
+          (enemy.position.z - rush.center.z) * Math.cos(rush.facing);
+        if (along < 0 || firstObstacleContact(p.position, enemy.position, .01, obstacles)) continue;
+        rush.hit.add(enemy);
+        attack(ctx, 'rush', area, rush.damage, enemy);
+      }
+      rush.previous = p.position;
+      const expected = (tick - rush.start + 1) * rush.speed;
+      const travelled = Math.hypot(p.position.x - rush.center.x, p.position.z - rush.center.z);
+      if (travelled + 1e-6 < expected || tick - rush.start + 1 >= rush.duration) {
+        effect(f, 'crash', p.position, rush.facing, 1.2, tick, 14);
+        f.pose = f.rush = null;
+      }
     }
-    for (const quake of f.quakes) {
-      if (tick < quake.next) continue;
+    const quake = f.quake;
+    if (quake && tick - quake.start >= (quake.index + 1) * earthSkill.stompTicks) {
       const radius = earthSkill.quakeRadii[quake.index];
-      attack(ctx, 'quake', { shape: 'circle', center: quake.center, radius }, quake.damage);
-      effect(f, 'quake', quake.center, 0, radius, tick, 32);
-      quake.next += 24;
-      quake.index++;
+      const damage = quake.damage * earthSkill.stompPower[quake.index];
+      attack(ctx, 'quake', { shape: 'circle', center: p.position, radius }, damage);
+      effect(f, 'quake', p.position, 0, radius, tick, quake.index === 2 ? 34 : 23);
+      if (++quake.index === earthSkill.quakeRadii.length) f.quake = null;
     }
-    if (f.quakes.length) f.quakes = f.quakes.filter(quake => quake.index < earthSkill.quakeRadii.length);
     if (f.waves.length) advanceWaves(ctx, f, p.id);
     if (f.pose && tick >= f.pose.start + f.pose.duration) f.pose = null;
     f.effects = f.effects.filter(fx => tick < fx.start + fx.duration);
@@ -403,15 +423,17 @@ export function fighterHint(p: PlayerEntity, tick: number) {
   const f = p.fighter!;
   const time = (end: number) => end > tick ? ((end - tick) / 60).toFixed(1) + 's' : '✓';
   const status = f.nature ? 'Nhựa ' + f.sap + '/5' : 'Giáp ' + Math.ceil(p.armor!);
+  if (f.rush) return 'Húc thẳng';
+  if (f.quake) return f.quake.index === 2 ? 'Giậm 3/3 · Di chuyển chậm' : 'Giậm tại chỗ · ' + (f.quake.index + 1) + '/3';
   if (f.storm) return 'Bão kiếm' + (f.storm.empowered ? ' cường hóa' : '') + ' · ' + time(f.storm.start + f.storm.duration);
   if (fighterDashReady(p, tick)) {
-    return f.nature ? 'Trái · Đâm gieo hạt' : 'Trái · Húc vào tường';
+    return f.nature ? 'Trái · Đâm gieo hạt' : 'Trái · Cột đá';
   }
   if (f.pressed !== null && tick >= f.pressed + 10) {
     if (tick < f.ultimate) return 'Hồi chiêu ' + time(f.ultimate);
     if (f.nature && p.energy < natureSkill.mana) return 'Cần 30 Mana';
-    return (f.nature ? 'Bão kiếm ' : 'Địa chấn ') + Math.floor(100 * (tick - f.pressed) / (f.nature ? natureSkill.chargeTicks : 150)) + '%';
+    return f.nature ? 'Bão kiếm ' + Math.floor(100 * (tick - f.pressed) / natureSkill.chargeTicks) + '%' : 'Chuẩn bị giậm';
   }
-  const special = f.wall ? 'Phải nổ' : 'Phải ' + time(f.secondary);
+  const special = (f.nature ? 'Phải ' : 'Húc ') + time(f.secondary);
   return status + ' · ' + special + ' · Giữ ' + time(f.ultimate);
 }

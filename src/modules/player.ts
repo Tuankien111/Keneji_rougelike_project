@@ -6,7 +6,7 @@ import { arenaConfig, silkSlow, simulationConfig } from '../game/config';
 import type { GameContext, GameEntity, GameState, GroundPoint } from '../game/contracts';
 import { getHammer } from '../game/hammer';
 import type { HammerPhase } from '../game/hammer';
-import { getObstacles } from '../game/obstacles';
+import { getObstacles, moveAgainstObstacles } from '../game/obstacles';
 import { getSpecialAim, specialConfig } from '../game/special';
 import type { SpecialFlight } from '../game/special';
 import { createPlayerView } from '../view/player';
@@ -169,6 +169,7 @@ function finishDash(player: PlayerEntity, context: GameContext) {
 function startDash(player: PlayerEntity, context: GameContext): boolean {
   const { tick, aim } = context.state;
   const { dash } = player;
+  if (player.fighter?.rush || player.fighter?.quake) return false;
   if (dash.blocked || (player.damageTakenMultiplier !== 1 && player.damageTakenMultiplier !== 0.5) || tick < player.staggerUntilTick ||
       tick - dash.lastStartTick < dash.intervalTicks) return false;
   const slot = dash.readyTicks.findIndex((readyTick) => readyTick <= tick);
@@ -229,7 +230,9 @@ function movePlayer(player: PlayerEntity, dt: number, tick: number, bounds = are
 
   const speed = dashing ? dashSpeed : player.primaryHeld ? specialConfig.windupSpeed : walkSpeed * (player.hero?.spd ?? 100) / 100;
   const webbed = !dashing && tick <= (player.webbedUntilTick ?? -1);
-  const distance = speed * dt * (webbed ? silkSlow.speedMultiplier : 1);
+  const quake = player.fighter?.quake;
+  const mobility = !quake ? 1 : quake.index === 2 ? .5 : 0;
+  const distance = speed * dt * mobility * (webbed ? silkSlow.speedMultiplier : 1);
   const limitX = bounds.halfWidth - player.radius;
   const limitZ = bounds.halfDepth - player.radius;
   player.position = {
@@ -291,6 +294,18 @@ export function createPlayerModule(): ArenaModule {
           controls?.cancelPrimary();
         } else if (player.primaryPressedTick !== null) {
           player.primaryHeld = state.tick - player.primaryPressedTick >= primaryHoldTicks && !isMeleeActive(state);
+        }
+        const rush = player.fighter?.rush;
+        if (rush && state.tick >= player.staggerUntilTick) {
+          const { halfWidth, halfDepth } = state.bounds ?? arenaConfig;
+          const from = player.position;
+          const x = Math.sin(rush.facing), z = Math.cos(rush.facing);
+          const limit = (at: number, dir: number, extent: number) => dir === 0 ? Infinity
+            : (extent - player.radius - Math.sign(dir) * at) / Math.abs(dir);
+          const d = Math.max(0, Math.min(rush.speed, limit(from.x, x, halfWidth), limit(from.z, z, halfDepth)));
+          player.position = moveAgainstObstacles(from, { x: from.x + x * d, z: from.z + z * d }, player.radius, getObstacles(state));
+          player.facing = rush.facing;
+          return;
         }
         movePlayer(player, dt, state.tick, state.bounds);
         if (!player.specialFlight && state.tick >= player.staggerUntilTick) aimPlayer(player, state.aim);

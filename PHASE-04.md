@@ -88,7 +88,7 @@ Thời gian dưới đây tính từ lúc khóa hướng đến lúc chạm đò
 | Pyro | Mưa tên cố định dễ hụt khi boss bật ngang. | Bắt đầu mưa tên khi boss hạ càng để trúng hai đợt ở giây 0,4 và 1,2. Xả vòng lửa sớm trước cú bổ, duy trì đốt qua mốc đổi chuỗi. |
 | Aero | Chạy men tường dễ bị ép góc sau Đảo sườn. | Cắt ngang điểm đáp, thu lông khi đổi hướng rồi bắn quạt gần lúc boss mắc càng. Lốc và thu lông vẫn không gây sát thương. |
 | Nature | Ở trong bán kính bão 5 m suốt chuỗi dễ trúng nhát móc. | Gieo hạt từ 10 m, kích bằng Strike rồi Dash vòng sang bên cánh gập để bão tiếp tục chạm boss. Giữ miễn kéo và trói của boss. |
-| Earth | Đi bộ chậm, dễ mất Giáp nếu cố đánh đủ combo khi boss sắp xoay. | Lách khỏi trục chém, kích nổ tường ở điểm đáp, lấy lại Giáp bằng Strike và dồn ba nhịp địa chấn lúc boss mắc càng. Tường không chặn lưỡi chém. |
+| Earth | Đi bộ chậm, dễ mất Giáp nếu cố đánh đủ combo khi boss sắp xoay. | Húc qua sườn để rời trục chém, hồi Giáp bằng Strike và dồn ba nhịp giậm khi boss mắc càng. Kharvex miễn đẩy và choáng. |
 
 ### Kiểm tra né chuỗi với hai Dash gốc
 
@@ -127,7 +127,7 @@ Thời gian dưới đây tính từ lúc khóa hướng đến lúc chạm đò
 - [Dữ liệu tầng 0](src/game/floor-zero.ts) quy định cảnh, vai trò, bố cục, chỉ dẫn và lối ra. [Quản lý lượt](src/game/run.ts) giữ chỉ số và lịch thưởng qua Varkha. Bảng test có thể nhảy đến bất kỳ phòng nào khi còn sống. Giữ HP, chỉ số và các thưởng đã chọn. Vào phòng mới nạp đầy Mana và cấp đủ 8 lông cho Aero.
 - [Bố cục](src/modules/run-rooms.ts), [chiến đấu](src/modules/run-combat.ts) và [điểm vào game](src/main.ts) dùng cùng dữ liệu để đổi sân, camera, HUD và cổng. Sân Varkha có tơ trang trí tại bốn góc. Từ 4B Varkha có thể khóa hướng và bắn tơ. Phòng 14 tạm dùng Hộ Vệ và Liềm Gác để kiểm tra kết thúc lượt trước khi thử Kharvex.
 - [Cổng](src/game/elements.ts) xếp Rare vào một trong 13 phòng thưởng. Mỗi Uncommon hiện tối đa ba lần. Phòng 6 mở cổng trước trạm, phòng 7 mở cổng ngay tại sân Varkha. Khi có tầng 1, cần tính thêm lượt chọn sau boss cuối tầng 0.
-- Khi thử đòn, đối chiếu [Thunder](src/modules/attacks.ts), [búa](src/modules/hammer.ts), [cú lao](src/modules/special.ts), [Pyro và Galacier](src/modules/casting.ts), [Aero](src/modules/wind.ts), [Nature và Earth](src/modules/fighter.ts), [tường đá](src/modules/earth-wall.ts) và [di chuyển](src/modules/player.ts). Kiểm tra cả sát thương theo thời gian, đổi giai đoạn, xử lý đạn gặp tường và các kỹ năng còn hoạt động lúc kết thúc phòng.
+- Khi thử đòn, đối chiếu [Thunder](src/modules/attacks.ts), [búa](src/modules/hammer.ts), [cú lao](src/modules/special.ts), [Pyro và Galacier](src/modules/casting.ts), [Aero](src/modules/wind.ts), [Nature và Earth](src/modules/fighter.ts), [đẩy lùi](src/modules/ground-motion.ts) và [di chuyển](src/modules/player.ts). Kiểm tra cả sát thương theo thời gian, đổi giai đoạn, xử lý đạn gặp tường và các kỹ năng còn hoạt động lúc kết thúc phòng.
 
 ### Kiểm tra sơ bộ sức mạnh từ cổng
 

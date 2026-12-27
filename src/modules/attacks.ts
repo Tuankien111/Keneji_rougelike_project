@@ -52,6 +52,7 @@ interface PrimaryPress {
 interface MeleeState {
   active: ActiveMelee | null;
   nextHit: ComboHit;
+  manaStrikeId?: string;
   press: PrimaryPress | null;
   bufferedAim: { aim: GroundPoint | null } | null;
   dashEndedTick: number | null;
@@ -130,6 +131,10 @@ export const attacksModule: ArenaModule = {
       });
     },
     command(command, { state }) {
+      if (command.type === 'attack-ended') {
+        const combat = combatBySimulation.get(state);
+        if (combat?.manaStrikeId === command.attackId) delete combat.manaStrikeId;
+      }
       if (command.type !== 'primary') return;
       const player = getPlayer(state);
       const combat = combatBySimulation.get(state);
@@ -168,6 +173,8 @@ export const attacksModule: ArenaModule = {
       if (!melee) return;
       const elapsed = state.tick - melee.startTick;
       if (elapsed >= melee.profile.impactTick && elapsed <= melee.profile.lastSampleTick) {
+        // Receivers deduplicate contacts by attack id, even across multiple sampled frames.
+        if (player.hero?.form === 'storm' && melee.kind !== 'dash-strike') combat.manaStrikeId = melee.id;
         sampleAttack(player, melee, context);
       }
       if (elapsed + 1 < melee.profile.durationTicks) return;
@@ -182,6 +189,11 @@ export const attacksModule: ArenaModule = {
       const player = getPlayer(state);
       const combat = combatBySimulation.get(state);
       if (!player || !combat) return;
+      if (event.type === 'hit' && event.sourceId === player.id &&
+          event.attackId === combat.manaStrikeId && event.damage > 0) {
+        player.energy = Math.min(player.maxEnergy, player.energy + 3);
+        return;
+      }
       if (event.type === 'input-cancelled') {
         combat.press = null;
         combat.bufferedAim = null;

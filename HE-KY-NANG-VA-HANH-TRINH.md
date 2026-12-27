@@ -14,7 +14,7 @@
 | **Thunder** | Điện | `storm` | Đấu sĩ dùng Mijonia, chuyển giữa cận chiến và ném búa |
 | **Galacier** | Băng | `ice` | Đấu sĩ đỡ đòn dùng cặp găng Frostmaul |
 | **Aero** | Gió | `wind` | Xạ thủ cơ động dùng cánh Skyreaver và tám lông vũ, không dùng Mana |
-| **Earth** | Đất | `earth` | Người đá dùng lõi Titanheart, dựng tường và gây Rạn Nứt |
+| **Earth** | Đất | `earth` | Người đá dùng lõi Titanheart, húc đẩy và gây Rạn Nứt |
 | **Nature** | Cỏ | `grass` | Đấu sĩ dùng roi dây leo gai Sylvaris, gieo hạt và tích Nhựa Sống |
 
 Bảng trên dùng để đối chiếu tên. [Thứ tự trên đồng hồ](src/ui/watch.ts) vẫn là Pyro, Aero, Nature, Galacier, Earth, Thunder theo chiều kim đồng hồ từ vị trí 12 giờ.
@@ -32,12 +32,12 @@ Bảng trên dùng để đối chiếu tên. [Thứ tự trên đồng hồ](sr
 
 | Hệ | Strike | Dash-Strike | Omega Strike | Special |
 | --- | --- | --- | --- | --- |
-| Pyro | Bắn cầu lửa | Chưa có đòn riêng | Tạo vòng lửa đốt địch gần, thả hoặc đủ 4 giây để quét cả sân | Hai đợt mưa tên lửa cách nhau 0,8 giây tại cùng điểm ngắm |
-| Thunder | Combo ba đòn búa | Đập búa gây choáng | Xoay búa, thả để hóa sét lao theo búa | Ném búa tạo bãi điện, bấm lại để thu |
+| Pyro | Bắn cầu lửa | Chưa có đòn riêng | Tạo vòng lửa đốt địch gần, thả hoặc đủ 4 giây để quét cả sân và đốt mạnh 2 giây | Hai đợt mưa tên lửa cách nhau 0,8 giây tại cùng điểm ngắm |
+| Thunder | Combo ba đòn búa, hồi 3 Mana mỗi địch trúng từng nhát | Đập búa gây choáng | Xoay búa, thả để hóa sét lao theo búa | Ném búa tạo bãi điện, bấm lại để thu |
 | Galacier | Móc trái và phải luân phiên | Đập hai tay xuống đất, hất tung | Vận 3 giây, tiêu toàn bộ Mana để mở Băng vực 10 giây | Dựng dãy băng đến điểm ngắm, tối đa 13 m |
 | Aero | Bắn một lông vũ | Lốc 10 m cuốn và hất, không gây sát thương hay tốn lông | Xếp lông thành quạt, thả để bắn hoặc tự bắn sau 2 giây | Thu lông, hất mỗi địch một lần và không gây sát thương |
 | Nature | Quất roi phóng kiếm khí 8 m theo chuỗi bốn nhát | Đâm xuyên 7 m và gieo hạt | Bão kiếm bán kính 5 m theo Keneji trong 3 giây, cường hóa khi đủ Nhựa Sống | Roi 10 m gây sát thương và gieo hạt lên một địch, chỉ kéo và trói quái dưới tinh anh |
-| Earth | Đấm kéo, vỗ ép rồi đập đất | Húc kèm cột đá, đẩy quái thường | Đổi Giáp lấy ba đợt địa chấn | Dựng tường, bấm lại để kích nổ |
+| Earth | Đấm kéo, vỗ ép rồi đập đất | Húc kèm cột đá, đẩy quái thường | Giậm ba lần, di chuyển chậm ở nhịp cuối | Húc 5 m, đẩy và làm choáng quái thường |
 
 Áp dụng [quy tắc chí mạng và tốc độ đánh của Demo 3A](PHASE-03.md) cho các đòn hiện có. Tên nhóm kỹ năng không làm thay đổi chỉ số hay chi phí. Trong mã hiện tại, [special.ts](src/modules/special.ts) xử lý cú lao của Thunder, thuộc **Omega Strike**. Lệnh `secondary` từ [chuột phải](src/modules/player-input.ts) tương ứng với **Special**.
 

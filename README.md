@@ -6,7 +6,7 @@ Game hành động roguelite 3D trên trình duyệt PC. Keneji chọn nguyên t
 
 ## [Hai chế độ chơi](HUONG-DAN-CHOI.md)
 
-[Cập nhật #81](https://github.com/Tuankien111/Keneji_rougelike_project/issues/81) tăng tầm đánh và kỹ năng Earth khoảng 30% trong cả Demo và Phòng tập. Hai đòn đầu và Dash-Strike đạt 3,25 m, tường đặt xa 13 m và địa chấn ngoài cùng đạt 9,1 m.
+[Cập nhật #89](https://github.com/Tuankien111/Keneji_rougelike_project/issues/89) · Earth húc 5 m và nhảy giậm ba nhịp. Pyro đốt mạnh 2 giây sau sóng lửa. Thunder hồi 3 Mana cho mỗi mục tiêu chịu sát thương từ một nhát Strike. [Xem ảnh và cách thử](docs/4c/skills.md).
 
 Gai Nhãn có thanh máu đỏ trên đầu ngay khi xuất hiện. Thanh máu luôn nằm ngang khi xoay camera và giảm theo HP của từng con.
 

@@ -7,7 +7,7 @@ import type { GameState, GroundPoint } from '../game/contracts';
 import type { PlayerEntity } from '../modules/player';
 import { arcCenter, earthSkill, natureSkill } from '../modules/fighter';
 import type { Flourish } from '../modules/fighter';
-import { offset } from '../modules/earth-wall';
+import { offset } from '../modules/ground-motion';
 import { leafGeometry } from './relics';
 import { vineEffects } from './vine';
 
@@ -151,7 +151,7 @@ export function fighterEffects(nature: boolean, grip: Group) {
       const scale = 0.79 + Math.cos(i * 7.7) * 0.21;
       const size = Math.min(radius * 0.135, 0.53) * scale;
       const at = offset(center, a, r - size * 0.57);
-      const h = lift * scale * (quake ? 1.25 : 0.72);
+      const h = lift * scale * (quake ? .65 + radius * .145 : .72);
       draw(stone, dark, at, h * 0.19, size * pulse, h * 0.56, size * pulse).rotation.y = a;
       draw(stone, cap, at, h * 0.54, size * pulse, h * 0.28, size * pulse).rotation.y = a;
       if (quake && i % 3 !== 1) {
@@ -170,33 +170,6 @@ export function fighterEffects(nature: boolean, grip: Group) {
     const rise = Math.sin(Math.PI * t);
     if (move === 'slam' || move === 'quake' || move === 'crash') {
       shock(fx, t);
-      return;
-    }
-    if (move === 'wall' || move === 'explode') {
-      const blast = move === 'explode';
-      const across = facing + Math.PI / 2;
-      const reach = radius * Math.min(1, t * 3);
-      if (blast) {
-        draw(box, haze, center, 0.058, 4.4, 0.02, reach * 2).rotation.y = facing;
-        for (let i = -1; i <= 1; i++) {
-          const at = offset(center, across, i * 2.05);
-          draw(cracks, energy, at, 0.072, reach).rotation.y = facing + i * 0.4;
-          draw(thorn, glow, at, rise * 0.78, (1 - t) * 0.67, rise * 2.42).rotation.set(i * 0.24, across, 0, 'YXZ');
-          draw(thorn, rim, at, rise * 0.49, (1 - t) * 0.49, rise * 1.53);
-        }
-      }
-      // Two semicircles and the parallel seams outline the capsule across the wall.
-      for (const side of [-1, 1]) {
-        const end = offset(center, across, side * 2.2);
-        draw(halfRing, glow, end, 0.084, reach).rotation.set(Math.PI / 2, facing + side * Math.PI / 2, 0, 'YXZ');
-        draw(box, rim, offset(center, facing, side * reach), 0.06, 4.4, 0.04, 0.08 * rise).rotation.y = facing;
-        for (let i = 0; i < 12; i++) {
-          const p = offset(offset(center, across, (i - 5.5) * 0.4), facing, side * reach * (0.7 + 0.24 * Math.sin(i * 5)));
-          const size = (blast ? 0.24 : 0.12) * (1 - t);
-          draw(stone, i % 3 ? shard : rim, p, 0.09 + rise * (blast ? 2 : 0.74) * (1 + Math.sin(i) * 0.5),
-            size, size * 1.57).rotation.set(i, facing, t * 9);
-        }
-      }
       return;
     }
     if (move === 'clap') {
@@ -282,6 +255,31 @@ export function fighterEffects(nature: boolean, grip: Group) {
       root.rotation.y = -facing;
       root.position.set(-position.x, 0, -position.z).applyAxisAngle(up, -facing);
       vines?.update(f, state);
+      if (f.rush) {
+        const { facing: angle, center, start } = f.rush;
+        const across = angle + Math.PI / 2;
+        const length = Math.hypot(position.x - center.x, position.z - center.z);
+        const midpoint = offset(center, angle, length / 2);
+        draw(halfRing, rim, offset(position, angle, .36), .81, .94)
+          .rotation.set(Math.PI / 2, angle, 0, 'YXZ');
+        for (const side of [-1, 1]) {
+          draw(box, glow, offset(midpoint, across, side * .52), .08, .09, .07, length).rotation.y = angle;
+          for (let i = 0; i < 7; i++) {
+            const t = ((tick - start) / 12 + i / 7) % 1;
+            const at = offset(offset(position, angle, -t * length), across, side * (.63 + .46 * t));
+            const size = .23 * (1 - t);
+            draw(stone, i % 2 ? shard : dark, at, .09 + .55 * Math.sin(t * Math.PI),
+              size, size * 1.28).rotation.set(i, angle, t * 5);
+          }
+        }
+      }
+      if (f.quake) {
+        const beat = (tick - f.quake.start) / earthSkill.stompTicks - f.quake.index;
+        const reach = earthSkill.quakeRadii[f.quake.index];
+        circle(position, .74, .07, dark, true);
+        circle(position, reach * (1 - beat * .83), .074, glow);
+        if (beat > .65) circle(position, reach, .075, haze);
+      }
       for (const fx of f.effects) burst(fx, tick - fx.start);
       for (const wave of f.waves) {
         const t = (tick - wave.start) / wave.duration;
@@ -328,12 +326,6 @@ export function fighterEffects(nature: boolean, grip: Group) {
             0.17 * size, 0.62 * size, 0.28 * size).rotation.set(1.09, angle + 1.34, life * 6 + i, 'YXZ');
         }
       }
-      if (f.wall) {
-        const remaining = f.wall.end - tick;
-        const height = 0.13 + 0.08 * Math.sin(time * 5);
-        const half = Math.min(1, remaining / 15) * 2.5;
-        draw(diamond, glow, f.wall.center, height, half, 0.08, 0.42).rotation.y = f.wall.facing;
-      }
       for (const [enemy, mark] of f.marks) {
         const p = enemy.position;
         const h = 1.1 + enemy.radius * 1.4 + Math.sin(time * 5) * 0.09;
@@ -343,20 +335,9 @@ export function fighterEffects(nature: boolean, grip: Group) {
           draw(diamond, glow, at, h, 0.151, 0.29).rotation.y = time * 3;
         }
       }
-      if (f.wall && state.earthWall) {
-        const scale = Math.min(1, (f.wall.end - tick) / 15, (tick - f.wall.end + 241) / 10);
-        for (const [i, block] of state.earthWall.entries()) {
-          const h = (0.83 + 0.17 * Math.cos(i * 2.5)) * scale;
-          pillar(block.position, block.facing, 2.16 * h, 0.41, 0);
-          if (i % 2 === 0) {
-            const crest = offset(block.position, block.facing, -0.075);
-            draw(thorn, rim, crest, h * 2.22, 0.17, 0.48 * h).rotation.y = block.facing;
-          }
-        }
-      }
       const held = f.pressed === null ? 0 : tick - f.pressed;
-      const charging = held >= 10 && tick >= f.ultimate && (!nature || player.energy >= 30);
-      const progress = charging ? Math.min(1, held / (nature ? natureSkill.chargeTicks : 150)) : 0;
+      const charging = nature && held >= 10 && tick >= f.ultimate && player.energy >= 30;
+      const progress = charging ? Math.min(1, held / natureSkill.chargeTicks) : 0;
       if (charging) circle(position, 0.83 + progress * 0.63, 0.086, glow);
       const orbit = charging ? 15 : f.sap === 5 ? 9 : 0;
       for (let i = 0; i < orbit; i++) {

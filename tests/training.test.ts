@@ -56,6 +56,47 @@ test('Phòng tập · Dash tiếp ngay sau hoạt ảnh, không ngắt cú đang
   assert.deepEqual(p.dash.readyTicks, [0, 0]);
 });
 
+test('Thunder · mỗi mục tiêu mất máu bởi Strike hồi 3 Mana mỗi nhát, không vượt trần', () => {
+  const { sim, p, target, primary, step } = practice('storm');
+  p.training = false;
+  p.energy = 5;
+  const second = sim.state.entities.get('practice-target-2')!;
+  second.position = { x: .22, z: -1.25 };
+  for (const expected of [11, 17, 23]) {
+    primary();
+    step(24);
+    assert.equal(p.energy, expected);
+  }
+  p.energy = p.maxEnergy - 2;
+  primary();
+  step(24);
+  assert.equal(p.energy, p.maxEnergy);
+  target.position = second.position = { x: 8, z: 8 };
+  p.energy = 7;
+  primary();
+  step(24);
+  assert.equal(p.energy, 7);
+});
+
+test('Thunder · không hồi Mana từ Dash-Strike, ném và thu búa', () => {
+  const { sim, p, target, hits, primary, special, step } = practice('storm');
+  p.training = false;
+  p.energy = 5;
+  target.position = { x: 0, z: -4.5 };
+  sim.dispatch({ type: 'dash' });
+  step(13);
+  primary();
+  step(30);
+  assert.equal(p.energy, 5);
+  assert.ok(hits.length > 0);
+  special({ x: 0, z: -9 });
+  step(29);
+  special();
+  step(32);
+  assert.equal(p.energy, 5);
+  assert.ok(hits.length >= 3);
+});
+
 test('Phòng tập · Thunder ném lại ngay khi thu búa, lao không hao Mana', () => {
   const { p, step, primary, special } = practice('storm');
   special();
@@ -157,18 +198,21 @@ test('Phòng tập · Nature trói liên tiếp, hồi đầy Mana, giữ nhịp
 
 test('Phòng tập · Earth tiêu Giáp, hồi khi đánh trúng và giữ đủ các đợt địa chấn', () => {
   const { p, target, step, primary, special } = practice('earth');
-  primary(150);
+  primary(12);
   assert.equal(p.armor, 20);
-  primary();
-  assert.equal(p.armor, 23);
+  assert.equal(p.fighter!.ultimate, 0);
   primary(18);
-  assert.equal(p.fighter!.quakes.length, 2);
+  assert.equal(p.armor, 20);
   step(180);
   assert.equal(getCombatHealth(target)?.hp, 100);
+  primary();
+  assert.equal(p.armor, 23);
   special();
-  special();
-  special();
-  assert.ok(p.fighter!.wall);
+  assert.ok(p.fighter!.rush);
+  assert.equal(p.fighter!.secondary, 0);
+  step(14);
+  special({ x: 0, z: 5 });
+  assert.ok(p.fighter!.rush);
 });
 
 test('Aero · lốc sau Dash cuốn từng bia một lần, không gây sát thương hoặc tốn lông', () => {

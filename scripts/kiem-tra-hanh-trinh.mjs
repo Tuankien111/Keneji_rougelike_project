@@ -419,9 +419,7 @@ async function playDemo(page, url, form) {
         await page.mouse.click(x, y, { button: 'right' });
         if (form === 'grass') await textIs(page, '#energy-readout', '60/75');
         else {
-          await page.waitForFunction(() => document.querySelector('#strike-readout').textContent.includes('Phải nổ'));
-          await page.mouse.click(x, y, { button: 'right' });
-          await page.waitForFunction(() => !document.querySelector('#strike-readout').textContent.includes('Phải nổ'));
+          await page.waitForFunction(() => /Húc [0-9]/.test(document.querySelector('#strike-readout').textContent));
         }
       }
       await stat('spd').fill('200');

@@ -72,6 +72,7 @@ Khi Gió chỉ còn một lông, **nhấn giữ** để bắn quạt vẫn đư�
 
 Đấu sĩ toàn diện, chuyển linh hoạt giữa cận chiến và đánh xa. Mijonia là cây búa đang gọi là Mjölnir trong mã và hướng dẫn 2B. Đầu búa bằng thép sẫm với họa tiết vàng trên cả hai mặt, cán quấn da và quai đeo. Sét vàng đánh vào từng địch bị mất máu trực tiếp. Khi lao theo búa, Keneji hóa sét tới điểm đáp rồi hiện lại giữa các nhánh điện. Giữ combo ba đòn, Dash-Strike, ném và thu búa, bãi điện, vận chiêu và lao theo búa.
 
+- Mỗi nhát Strike hồi 3 Mana cho từng mục tiêu bị mất máu, tối đa bằng trần hiện tại. Dash-Strike, ném, thu búa, lao và nhiễm điện không hồi Mana.
 - Búa ném xuống đất tạo bãi có viền sét vàng. Bãi chỉ gây hiệu ứng khống chế. Đòn trượt, đòn bị chặn hết sát thương và nút Dọn quái không gọi sét.
 - Sau cú lao, địch nhiễm điện giữ vòng xanh và hai nhịp điện cũ, có thêm tia vàng chạy quanh thân. Mỗi nhịp sát thương theo thời gian chỉ phát hiệu ứng nhỏ.
 - Khi chưa nâng cấp và không chí mạng, đối chiếu combo 20/25/35, Dash-Strike 20, ném đi 28, thu về 14 và vùng mạnh của cú lao 40. Giữ tỉ lệ sát thương của từng chiêu khi DMG thay đổi.
@@ -98,7 +99,7 @@ Pyro mặc áo choàng đỏ viền vàng dài tới chân, có mũ trùm đầu
 
 - Chạm trái bắn cầu lửa gây ×0,65 sát thương trực tiếp. Chuột phải khóa một vùng bán kính 3,15 m tại điểm ngắm. Mưa tên rơi ở giây 0,4 và 1,2. Mỗi đợt gây ×0,65 sát thương. Cả chiêu tốn 15 Mana và hồi 4 giây.
 - Giữ trái tiêu 30 Mana một lần, tạo vòng lửa bán kính 2,95 m di chuyển cùng Keneji và đốt địch ở gần. Thả hoặc giữ đủ 4 giây để phát sóng từ vị trí hiện tại. Sóng quét toàn sân với tốc độ 24 m/s, gây ×1,4 sát thương một lần mỗi địch. Hồi 7 giây từ khi phát sóng. Dash hoặc đòn nặng ngắt vòng đang hoạt động và bắt đầu hồi chiêu.
-- Đòn trực tiếp hồi 3 Mana mỗi mục tiêu trúng. Đốt thường kéo dài 3 giây, gây 2 cộng 1,2% HP tối đa mỗi 0,5 giây, tối đa 14 mỗi nhịp trước giảm sát thương. Sóng lửa tăng mức đốt lên ×1,75 trong 5 giây. Đốt không cộng dồn, không hồi Mana, không chí mạng. Bắn thường chỉ làm mới thời lượng đốt thường.
+- Đòn trực tiếp hồi 3 Mana mỗi mục tiêu trúng. Đốt thường kéo dài 3 giây, gây 2 cộng 1,2% HP tối đa mỗi 0,5 giây, tối đa 14 mỗi nhịp trước giảm sát thương. Vòng Omega để lại đốt trong 2 giây. Sóng lửa tăng mức đốt lên ×1,75 trong 2 giây, tối đa bốn nhịp. Đốt không cộng dồn, không hồi Mana, không chí mạng. Bắn thường chỉ làm mới thời lượng đốt thường.
 
 ### Nature · Sylvaris
 
@@ -114,8 +115,8 @@ Pyro mặc áo choàng đỏ viền vàng dài tới chân, có mũ trùm đầu
 - **Giáp Địa Tầng** nạp đầy đầu phòng. Khi còn Giáp, giảm 15% sát thương trước khi trừ Giáp rồi mới trừ HP. Giáp chống ngắt do quái thường. Strike trúng hồi 3 Giáp một lần mỗi đòn.
 - **Strike** đấm kéo quái phía trước, vỗ hai tay ép mục tiêu vào giữa rồi chụm hai nắm tay thành búa đập đất. Hệ số lần lượt là 100%, 110%, 160%. Hai đòn đầu có tầm 3,25 m. Tinh anh và boss miễn kéo. Cú đập tạo sóng bán kính 3,9 m quanh Keneji. Cú đập và Dash-Strike gây Rạn Nứt trong 5 giây, mỗi tầng tăng 8% sát thương nhận từ Earth, tối đa ba tầng.
 - **Dash-Strike** húc kèm một dãy cột đá trồi lên trong tầm 3,25 m theo hướng ngắm, gây 150% sát thương, đẩy quái thường tới 3 m. Va tường gây thêm 50% và choáng 0,75 giây.
-- **Special** dựng tường ngang 5 m tại điểm ngắm cách tối đa 13 m, đẩy quái thường ra, gây 80% trong phạm vi 1,3 m dọc tường. Tường chặn quái và đạn trong 4 giây, Keneji đi xuyên được. Nhấn phải lần nữa để kích nổ gây 120% trong phạm vi 2,86 m dọc tường. Hồi 7 giây từ lúc dựng.
-- **Omega Strike** vận tối đa 2,5 giây, hồi 8 giây. Tạo ba địa chấn cách nhau 0,4 giây với bán kính lần lượt 3,9 m, 6,5 m và 9,1 m. Mỗi đợt gây 50–100% theo thời gian giữ, cộng 0,5 sát thương mỗi điểm Giáp đã tiêu. Chiêu dùng tối đa 30 Giáp, vẫn tung được khi hết Giáp.
+- **Special** húc thẳng 5 m trong 0,25 giây, dừng ở biên và vật cản. Mỗi địch trúng một lần, nhận 60% sát thương. Quái thường bị đẩy tới 3 m và choáng 0,75 giây. Tinh anh và boss miễn đẩy và choáng. Hồi 5 giây.
+- **Omega Strike** tự bắt đầu sau khi giữ trái khoảng 0,18 giây. Tiêu tối đa 30 Giáp, cộng nửa số Giáp đã tiêu vào sát thương cơ bản. Ba cú giậm cách nhau 0,4 giây, lần lượt gây 70%, 90%, 140% giá trị đó trong bán kính 3,9 m, 6,5 m và 9,1 m. Hai nhịp đầu tại chỗ, nhịp cuối cho phép di chuyển ở 50% tốc độ. Không Dash hay dùng chiêu khác trong chuỗi. Hồi 8 giây.
 
 ### Gió · Skyreaver
 
@@ -209,7 +210,7 @@ Húc xa tối đa 12 m. Hai pha lần lượt tạo 5 và 7 bãi nổ, 2 và 3 �
 | 3C · Gió | Cánh, HUD, tấn công và thu lông. | Chơi đến Varkha. Kiểm tra 0/1/8 lông, thả ngay trước và sau mốc 2 giây, thu khi di chuyển, không nhân đôi lông. |
 | 3D · Băng | Frostmaul và Băng vực. | Kiểm tra 150 HP, 30 sát thương cơ bản, tốc độ đi 3,75 m/s, A.SPD 0,75 và khả năng đánh chậm trước tinh anh. |
 | 3E · Lửa | Ignivar và đốt theo thời gian. | Kiểm tra đốt theo % HP, Mana hồi mỗi lần trúng, giới hạn Mana và tương tác với boss. Kiểm thử lại cả bốn hệ. |
-| 3F · Nature và Earth | Sylvaris, Titanheart, đồng hồ sáu hệ và cổng Giáp. | Kiểm tra combo, dấu hạt, Giáp, tường và năm lần chọn trước Varkha. |
+| 3F · Nature và Earth | Sylvaris, Titanheart, đồng hồ sáu hệ và cổng Giáp. | Kiểm tra combo, dấu hạt, Giáp, húc và năm lần chọn trước Varkha. |
 
 **Tích hợp.** [Chỉ số và nâng cấp](src/game/elements.ts) dùng chung cho bảng test và cổng. [Quản lý lượt](src/game/run.ts) xử lý thưởng trước trạm. [Bộ chiêu Gió](src/modules/wind.ts) dùng mô phỏng 60 Hz. [Kiểm thử Demo 3A](tests/demo-3a.test.ts) bao gồm bốn lượt dọn nhanh tới Varkha.
 

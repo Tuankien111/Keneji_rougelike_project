@@ -387,11 +387,28 @@ test('Lửa · vòng đốt theo người, trả 30 Mana một lần, tự quét
   assert.equal(c.ring, false);
   assert.equal(c.ultimate, sim.state.tick + 420);
   step();
-  assert.equal(c.burns.get(target)?.strongUntil, sim.state.tick + 300);
+  assert.equal(c.burns.get(target)?.strongUntil, sim.state.tick + 120);
   press();
   step(80);
   assert.equal(c.ring, false);
   assert.equal(attacks.filter(a => a.id.startsWith('wave:')).length, 1);
+});
+
+test('Pyro · sóng Omega chỉ đốt mạnh 4 nhịp trong hai giây, không còn đốt ở giây thứ ba', () => {
+  const { c, target, sim, step, press, attacks } = practice('fire');
+  target.position = { x: 0, z: -8 };
+  press();
+  step(18);
+  sim.dispatch({ type: 'primary', phase: 'released', gesture: 'hold', aim: null });
+  step(34);
+  const burn = c.burns.get(target)!;
+  assert.equal(burn.end, burn.strongUntil);
+  assert.equal(burn.end - burn.next, 90);
+  step(180);
+  const ticks = attacks.filter(a => a.id.startsWith('burn:'));
+  assert.equal(ticks.length, 4);
+  assert.ok(ticks.every(a => Math.abs(a.damage - 7.7) < 1e-6));
+  assert.equal(c.burns.size, 0);
 });
 
 test('Lửa · thả sớm phát sóng từ vị trí thả tới góc đối diện, chỉ trúng một lần', () => {

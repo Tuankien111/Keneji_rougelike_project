@@ -171,11 +171,12 @@ function iceStep(ctx: GameContext, player: PlayerEntity, c: Caster) {
   if (c.ridges.length) c.ridges = c.ridges.filter(ridge => tick - ridge.start < ridge.ticks + ridgeLife);
 }
 
-function ignite(c: Caster, enemy: GameEntity, tick: number, strong: boolean) {
+const omegaBurnTicks = 120;
+function ignite(c: Caster, enemy: GameEntity, tick: number, source: 'ring' | 'wave' | 'bolt' | 'rain') {
   const prev = c.burns.get(enemy);
-  const end = tick + (strong ? 300 : 180);
+  const end = tick + (source === 'wave' || source === 'ring' ? omegaBurnTicks : 180);
   c.burns.set(enemy, { next: prev?.next ?? tick + 30, end: Math.max(end, prev?.end ?? 0),
-    strongUntil: strong ? end : prev?.strongUntil ?? 0 });
+    strongUntil: source === 'wave' ? end : prev?.strongUntil ?? 0 });
   enemy.burningUntil = Math.max(enemy.burningUntil ?? 0, end / 60);
 }
 
@@ -210,7 +211,7 @@ function fireStep(ctx: GameContext, c: Caster, dt: number) {
       if (enemy === p || !getCombatHealth(enemy)?.hp) continue;
       if (c.ring) {
         if (Math.hypot(enemy.position.x - p.position.x, enemy.position.z - p.position.z) <= flameRadius + enemy.radius)
-          ignite(c,enemy,tick,false);
+          ignite(c, enemy, tick, 'ring');
       }
       for (const wave of c.waves) {
         if (wave.hit.has(enemy)) continue;
@@ -257,7 +258,9 @@ function fireStep(ctx: GameContext, c: Caster, dt: number) {
     if (tick >= burn.next) {
       // Refreshing a burn never postpones its tick or creates a second damage stream.
       burn.next += 30;
-      const damage = (2 + Math.min(12, hp.maxHp * 0.012)) * (tick <= burn.strongUntil ? 1.75 : 1);
+      // An existing burn due on the exact impact tick is still the previous pulse.
+      const empowered = tick > burn.strongUntil - omegaBurnTicks && tick <= burn.strongUntil;
+      const damage = (2 + Math.min(12, hp.maxHp * 0.012)) * (empowered ? 1.75 : 1);
       strike(ctx, 'burn', target.position, 0.1, damage, 0, target);
     }
   }
@@ -307,7 +310,7 @@ export const casting: GameModule = {
     if (type !== 'bolt' && type !== 'rain' && type !== 'wave') return;
     const enemy = state.entities.get(event.targetId);
     if (!enemy) return;
-    ignite(c, enemy, state.tick, type === 'wave');
+    ignite(c, enemy, state.tick, type);
     p.energy = Math.min(p.maxEnergy, p.energy + 3);
   },
   step(dt, ctx) {

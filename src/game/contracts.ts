@@ -23,7 +23,6 @@ export interface GameEntity {
 export interface GameState {
   bounds?: typeof import('./config').arenaConfig;
   readonly entities: Map<EntityId, GameEntity>;
-  earthWall?: import('./obstacles').ObstacleEntity[];
   frost?: { start: number; end: number; bonus: number; slow: number };
   readonly paused: boolean;
   readonly aim: GroundPoint | null;

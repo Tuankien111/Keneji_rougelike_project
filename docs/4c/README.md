@@ -50,6 +50,6 @@ Với 2.400 HP, Thunder kết thúc trận sau 10,7 giây. Chọn thử 5.600 HP
 ### Tình huống kiểm tra riêng
 
 - Đứng yên nhận cả chuỗi dài, Aero mất 68 HP và còn 7 HP. Từ giữa sân, sát mép phải và góc phải dưới, chịu nhát đầu rồi Dash sang trái và tiếp tục chạy giúp tránh nhát kế ở cả ba pha. Thử với một và hai lượt Dash sẵn sàng.
-- Earth có thể chờ 0,25 giây rồi bước ngang tránh cú vồ. Tường nổ gây sát thương nhưng không chặn càng. Thunder ném và thu búa được khi còn 5 Mana.
+- Earth có thể chờ 0,25 giây rồi bước ngang tránh cú vồ. Sau [cập nhật kỹ năng](skills.md), cú húc gây sát thương nhưng không đẩy hay ngắt chuỗi của Kharvex. Thunder ném và thu búa được khi còn 5 Mana.
 - Pyro trúng cả hai đợt mưa tên trong lúc hở sườn. Thiêu đốt tiếp tục qua mốc 70%. Nature gieo hạt được, không kéo hay trói boss. Thu lông và lốc Aero không gây thêm sát thương hoặc hất boss.
 - [Kiểm tra trình duyệt](../../scripts/kiem-tra-hanh-trinh.mjs) đi qua trạm, Varkha, 13 lần thưởng và màn thắng bằng Dọn quái. Kịch bản này kiểm tra luồng chuyển phòng và tách riêng khỏi số đo giao tranh.

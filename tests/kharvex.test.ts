@@ -182,8 +182,8 @@ test('4C · bỏ bước đảo bị chắn, bổ theo trục cũ dù Keneji đ�
     const x = wall ? 0 : -15.9;
     player.position = { x, z: 0 };
     boss.position = { x, z: -2 };
-    if (wall) state.earthWall = [{ id: 'pillar', kind: 'obstacle', facing: 0,
-      position: { x: -2, z: -2 }, radius: .3, breakable: false }];
+    if (wall) state.entities.set('pillar', { id: 'pillar', kind: 'obstacle', facing: 0,
+      position: { x: -2, z: -2 }, radius: .3 });
     step(70);
     assert.equal(boss.stage, 'chop');
     const aim = boss.facing;
@@ -274,21 +274,14 @@ test('4C · Pyro đánh trúng cả hai đợt mưa tên khi boss hở sườn, 
   assert.ok(boss.burningUntil! > state.timeSeconds);
 });
 
-test('4C · Earth dựng và nổ tường, lưỡi chém vẫn xuyên tường và trừ Giáp', () => {
-  const { sim, step, boss, player, enemy, state } = duel('earth');
-  boss.position = { x: 0, z: -2 };
-  const aim = { x: 0, z: -1 };
-  sim.dispatch({ type: 'secondary', aim });
-  step(37);
-  const afterWall = enemy.hp;
-  assert.ok(afterWall < kharvexHp);
-  assert.ok(player.armor! < 50);
-  assert.ok(state.earthWall?.length);
-  sim.dispatch({ type: 'secondary', aim });
-  step(2);
-  assert.ok(enemy.hp < afterWall);
-  assert.equal(state.earthWall, undefined);
-  assert.deepEqual(boss.position, { x: 0, z: -2 });
+test('4C · Earth húc trúng Kharvex chỉ gây sát thương, không đẩy hay ngắt chuỗi', () => {
+  const { sim, step, boss, enemy } = duel('earth');
+  boss.position = { x: 0, z: -4 };
+  sim.dispatch({ type: 'secondary', aim: boss.position });
+  step(20);
+  assert.equal(enemy.hp, kharvexHp - 15);
+  assert.equal(boss.stage, 'pounce');
+  assert.deepEqual(boss.position, { x: 0, z: -4 });
 });
 
 test('4C · thu lông và lốc Aero không gây thêm sát thương, không hất boss', () => {

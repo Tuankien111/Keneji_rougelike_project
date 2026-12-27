@@ -315,7 +315,20 @@ export function createKeneji(previewGrip?: Vector3) {
       const sideSign = move === 'reverse' || move === 'spin' ? -1 : 1;
       const sweep = storm ? 0.6 + 0.42 * Math.cos(phase * 24 * Math.PI) : sideSign * (1.68 - 3.36 * phase);
       const thrust = move === 'thorn' || move === 'roots';
-      const pound = move === 'slam' || move === 'quake';
+      const pound = move === 'slam';
+      const stomp = move === 'quake' && fighter?.quake;
+      const rush = move === 'rush';
+      // Plant both feet between hops. The floor indicator stays on the ground.
+      const beat = stomp ? (tick - stomp.start) / (pose!.duration / 3) - stomp.index : 0;
+      const flight = Math.max(0, (beat - .17) / .83);
+      const arc = 4 * flight * (1 - flight);
+      const crouch = stomp ? 1 - Math.min(1, beat / .17) : 0;
+      root.position.y = stomp ? arc * [1.12, 1.58, 2.38][stomp.index] : 0;
+      if (stomp || rush) {
+        drop += rush ? .16 : .25 * crouch;
+        stride = rush ? .46 * Math.sin(phase * 4 * Math.PI) : 0;
+        lean += rush ? .68 : .49 * crouch - .18 * arc;
+      }
       robe.rotation.x = Math.abs(stride) * 0.29 + drop * 0.8;
       robe.scale.y = 1 - drop * 0.75;
       cape.rotation.x = 0.12 + Math.abs(stride) * 0.4 + drop * 0.6;
@@ -346,7 +359,8 @@ export function createKeneji(previewGrip?: Vector3) {
       for (const [index, leg] of legs.entries()) {
         leg.position.x = (index ? 1 : -1) * (rock ? 0.186 : 0.127);
         leg.position.y = 0.69 - drop * 0.65 + Math.max(0, stride * (index === 0 ? 1 : -1)) * 0.11;
-        leg.rotation.x = (index === 0 ? stride : -stride) * 0.54 - drop * 1.15;
+        leg.rotation.x = (index === 0 ? stride : -stride) * 0.54 - drop * 1.15 - .7 * arc;
+        leg.rotation.z = (index ? 1 : -1) * (.17 * arc + .13 * crouch);
       }
       for (const { side, sleeve, bracer, joint, glove } of arms) {
         shoulder.set(side * 0.357, 0.55, 0.015).applyQuaternion(torso.quaternion).add(torso.position);
@@ -369,6 +383,8 @@ export function createKeneji(previewGrip?: Vector3) {
             hand.set(side * (0.57 - 0.36 * Math.min(1, power * 2.6)),
               0.81 + raised * 1.28 - smash * 0.53, 0.29 + power * 0.35 + smash * 0.35);
           } else if (move === 'ram') hand.set(side * 0.48, 0.86, 0.3 + 0.62 * power);
+          if (stomp) hand.set(side * (.61 + .32 * arc), .68 + 1.21 * arc - .3 * crouch, .38);
+          if (rush) hand.set(side * .39, 1.01, .92);
           if (charging) hand.set(side * 0.53, 1.56, 0.43);
           fist.position.copy(hand);
           fist.rotation.set(-0.26 + hit * 0.3 + smash, -side * 0.17, -side * 0.24);

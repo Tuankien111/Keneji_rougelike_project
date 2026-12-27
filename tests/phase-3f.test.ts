@@ -4,7 +4,6 @@ import { createBossSimulation, getBoss } from '../src/game/boss';
 import { ensureCombatHealth, getCombatHealth, resolveAttackHit } from '../src/game/combat';
 import { applyUpgrade, createFloor, newHero } from '../src/game/elements';
 import { createShooterSimulation } from '../src/game/shooter';
-import type { ShooterProjectile } from '../src/game/shooter';
 import { createSimulation } from '../src/game/simulation';
 import { createFighter, fighterSimulation } from '../src/modules/fighter';
 import { createPlayerModule, getPlayer } from '../src/modules/player';
@@ -299,53 +298,79 @@ test('Earth · giáp chặn 15%, chống ngắt, tràn vào HP, liên quyền h�
   assert.equal(f.marks.size, 0);
 });
 
-test('Earth · tường chặn đạn, húc gây choáng, kích nổ và hồi từ lúc dựng', () => {
-  const { p, f, enemy, step, tap, special, sim, hits } = practice('earth');
-  const target = enemy(5);
+test('Earth · húc 5 m, đẩy và choáng từng mục tiêu một lần, khóa hướng, hồi 5 giây', () => {
+  const { p, f, enemy, step, special, sim, hits } = practice('earth');
+  const first = enemy(2);
+  const last = enemy(5, 'last');
+  const behind = enemy(-.8, 'behind');
+  const outside = enemy(7, 'outside');
   special(7);
-  const shot: ShooterProjectile = { id: 'bullet', kind: 'projectile', position: { x: 0, z: 8 }, radius: 0.13,
-    direction: { x: 0, z: -1 }, distanceTravelled: 0, sourceId: 'enemy', facing: Math.PI };
-  sim.state.entities.set(shot.id, shot);
+  sim.setAim({ x: -5, z: 0 });
+  sim.dispatch({ type: 'move', direction: { x: 1, z: 0 } });
   sim.dispatch({ type: 'dash' });
-  tap();
-  step(20);
-  assert.equal(sim.state.entities.has(shot.id), false);
-  assert.equal(p.armor, 50);
-  assert.equal(target.phase, 'stunned');
-  assert.deepEqual(hits, ['ram', 'crash']);
-  special(1);
-  special(1);
-  assert.equal(sim.state.earthWall, undefined);
-  assert.equal(hits.at(-1), 'explode');
-  assert.equal(f.secondary, 421);
-  step(420);
-  p.position = { x: 0, z: -4 };
-  special(20);
-  assert.equal(f.wall?.center.z, p.position.z + 13);
-  step(240);
-  assert.equal(sim.state.earthWall, undefined);
+  step(13);
+  assert.ok(Math.abs(p.position.z - 5) < 1e-6);
+  assert.equal(p.position.x, 0);
+  assert.equal(f.rush, null);
+  assert.equal(f.secondary, 301);
+  assert.deepEqual(hits, ['rush', 'rush']);
+  for (const victim of [first, last]) {
+    assert.equal(victim.phase, 'stunned');
+    assert.equal(getCombatHealth(victim)!.hp, 985);
+  }
+  assert.equal(first.position.z, 5);
+  assert.equal(last.position.z, 8);
+  assert.equal(getCombatHealth(behind)!.hp, 1000);
+  assert.equal(getCombatHealth(outside)!.hp, 1000);
+  special(0);
+  assert.equal(f.rush, null);
+  assert.deepEqual(p.dash.readyTicks, [0, 0]);
 });
 
-test('Earth · ba chấn động cách nhau 24 bước, cộng 15 sát thương khi tiêu 30 Giáp', () => {
+test('Earth · giậm ba nhịp mỗi 0,4 giây, sát thương tăng dần, không cần gồng', () => {
   const { p, enemy, hold, step, hits } = practice('earth');
   const close = enemy(4.2);
   const middle = enemy(6.8, 'middle');
   const far = enemy(9.4, 'far');
   const outside = enemy(9.7, 'outside');
-  hold(150);
+  hold(11);
   assert.equal(p.armor, 20);
-  assert.equal(hits.length, 1);
+  assert.equal(hits.length, 0);
   step(23);
-  assert.equal(hits.length, 1);
+  assert.equal(hits.length, 0);
   step(1);
-  assert.equal(hits.length, 3);
+  assert.equal(getCombatHealth(close)!.hp, 972);
+  step(24);
+  assert.equal(getCombatHealth(close)!.hp, 936);
+  assert.equal(getCombatHealth(middle)!.hp, 964);
   step(24);
   assert.equal(getCombatHealth(close)!.hp, 880);
-  assert.equal(getCombatHealth(middle)!.hp, 920);
+  assert.equal(getCombatHealth(middle)!.hp, 908);
   assert.equal(getCombatHealth(outside)!.hp, 1000);
-  assert.equal(getCombatHealth(far)!.hp, 960);
+  assert.equal(getCombatHealth(far)!.hp, 944);
   hold(20);
   assert.equal(p.armor, 20);
+});
+
+test('Earth · tự nhảy khi giữ, hai nhịp tại chỗ, nhịp ba dịch tâm với 50% tốc chạy', () => {
+  const { p, f, sim, step, enemy } = practice('earth');
+  const target = enemy(9.8);
+  p.armor = 8;
+  sim.dispatch({ type: 'primary', phase: 'pressed', aim: target.position });
+  step(12);
+  assert.equal(f.quake?.index, 0);
+  assert.equal(p.armor, 0);
+  sim.dispatch({ type: 'move', direction: { x: 0, z: 1 } });
+  sim.dispatch({ type: 'dash' });
+  step(48);
+  assert.equal(f.quake?.index, 2);
+  assert.equal(p.position.z, 0);
+  step(24);
+  assert.ok(Math.abs(p.position.z - .7) < .001);
+  assert.equal(f.quake, null);
+  step();
+  assert.ok(Math.abs(getCombatHealth(target)!.hp - (1000 - 29 * 1.4)) < .001);
+  assert.equal(f.ultimate, 492);
 });
 
 test('Earth · Dash-Strike reaches 3.25 m after the dash and still pushes 3 m', () => {
@@ -361,18 +386,19 @@ test('Earth · Dash-Strike reaches 3.25 m after the dash and still pushes 3 m', 
   assert.equal(getCombatHealth(outside)!.hp, 1000);
 });
 
-test('Earth · wall eruption and detonation reach different bands and stop at the arena edge', () => {
-  const { f, enemy, special } = practice('earth');
-  const close = enemy(8.3);
-  const blast = enemy(6.8, 'blast');
-  const outside = enemy(6.5, 'outside');
-  special(20);
-  assert.equal(f.wall?.center.z, 10);
-  assert.equal(getCombatHealth(close)!.hp, 980);
-  assert.equal(getCombatHealth(blast)!.hp, 1000);
-  special(0);
-  assert.equal(getCombatHealth(blast)!.hp, 970);
-  assert.equal(getCombatHealth(outside)!.hp, 1000);
+test('Earth · húc dừng ở vật cản và biên sân, không xuyên tường trúng quái', () => {
+  const { sim, p, enemy, special, step } = practice('earth');
+  const target = enemy(3.4);
+  sim.state.entities.set('post', { id: 'post', kind: 'obstacle', position: { x: 0, z: 2.5 }, radius: .5, facing: 0 });
+  special(10);
+  step(14);
+  assert.ok(Math.abs(p.position.z - 1.55) < .001);
+  assert.equal(getCombatHealth(target)!.hp, 1000);
+  p.position = { x: 0, z: -9 };
+  step(300);
+  special(-14);
+  step(15);
+  assert.equal(p.position.z, -9.55);
 });
 
 test('Earth · cổng Giáp thay Mana tối đa ba lần mỗi tầng', () => {

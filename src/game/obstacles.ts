@@ -24,14 +24,12 @@ export function isObstacle(entity: GameEntity): entity is ObstacleEntity {
 }
 
 // Silk catches charging enemies, but players and their attacks can pass through.
-export function getObstacles(state: GameState, includeWall = true): ObstacleEntity[] {
-  return getEnemyObstacles(state, includeWall).filter(wall => wall.surface !== 'silk');
+export function getObstacles(state: GameState): ObstacleEntity[] {
+  return getEnemyObstacles(state).filter(wall => wall.surface !== 'silk');
 }
 
-export function getEnemyObstacles(state: GameState, includeWall = true): ObstacleEntity[] {
-  const obstacles = [...state.entities.values()].filter(isObstacle);
-  if (includeWall && state.earthWall) obstacles.push(...state.earthWall);
-  return obstacles;
+export function getEnemyObstacles(state: GameState): ObstacleEntity[] {
+  return [...state.entities.values()].filter(isObstacle);
 }
 
 export function pointAlong(from: GroundPoint, to: GroundPoint, fraction: number): GroundPoint {
