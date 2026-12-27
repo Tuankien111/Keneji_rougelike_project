@@ -35,6 +35,8 @@ Bộ búa ở 2B là nền cho Điện. [Thông số Phase 3](PHASE-03.md) ghi l
 
 ### Quy trình làm việc
 
+- Viết tiêu đề và nội dung commit, kể cả commit merge và squash, cùng tiêu đề và mô tả PR bằng tiếng Anh. Xem [quy ước của dự án](AGENTS.md) và [mẫu PR](.github/pull_request_template.md).
+
 - Chủ dự án chơi thử, điều phối viên chia việc và báo cáo. Mỗi phần có một issue và một PR do GPT-Sol thực hiện. GPT-6.3-Astra review độc lập, tác giả sửa lỗi và điều phối viên merge khi bản cuối đạt yêu cầu. Cập nhật README sau mỗi phần và mỗi phase.
 
 ## 2. Cốt truyện và cách đưa vào game

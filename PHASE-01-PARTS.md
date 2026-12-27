@@ -22,7 +22,7 @@ Sau 01 có thể làm 02 và 04 song song. Phần 03 cần điều khiển của
 ## Quy trình Git
 
 1. Mỗi phần bắt đầu từ main đã tích hợp các phần phụ thuộc. Agent nhận một issue và làm việc trên nhánh riêng. Đề xuất đặt tên nhánh `p1-01-foundation`, thay số và chủ đề tương ứng.
-2. Mọi commit dùng mẫu `refs #<mã issue> : <nội dung thực hiện> - <mô tả nếu có>`. Bỏ dấu gạch cuối nếu không có mô tả. Ví dụ `refs #3 : Thêm Dash Strike - Đưa combo về đòn đầu sau cú đập`.
+2. Viết commit và PR bằng tiếng Anh theo [quy ước dự án](AGENTS.md). Giữ mẫu `refs #<issue number> : <summary> - <optional detail>`. Ví dụ `refs #3 : Add Dash-Strike - Reset the combo after impact`.
 3. Cập nhật đúng dòng trong README, thêm ghi chú tính năng, cách trải nghiệm và giới hạn của phần đó. Hướng dẫn chơi phải khớp với tính năng đã có. Phần 05 tổng kết 1A. Phần 10 tổng kết 1B và toàn Phase 1. Bản tổng kết nêu rõ PR, phần đã chơi được, lỗi còn mở và phản hồi cần lấy.
 4. Agent đẩy nhánh và tạo PR về main, dùng `Closes #<mã issue>`, nêu thay đổi và bằng chứng thực tế. Không tự merge. Nếu các PR cùng sửa README, cập nhật theo main, giữ tiến độ đã có của các phần khác.
 5. Một GPT-6.3-Astra độc lập đọc diff trên đúng mã HEAD của PR, đối chiếu issue, các cơ chế liên quan và tài liệu. Ghi rõ phát hiện, tệp, mức độ, phạm vi chưa xác minh và kết luận. Nếu đổi mã, người viết sửa và Astra xem lại bản mới. Dùng kết luận của agent review độc lập khi các agent dùng chung tài khoản GitHub.
