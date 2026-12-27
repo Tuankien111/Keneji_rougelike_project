@@ -219,6 +219,39 @@ test('Pyro · va tường chỉ tạo đốm lửa, không đốt hoặc hồi M
   assert.equal(c.burns.size, 0);
 });
 
+test('Pyro · một vòng tăng kích thước, vùng đốt giữ nguyên và chuyển thành sóng khi thả', () => {
+  const { sim, p, c, step, press, target } = practice('fire');
+  const ground = new Group();
+  const view = fireEffects(ground);
+  const [floor, air] = ground.children;
+  assert.ok(floor instanceof Mesh && floor.geometry instanceof InstancedBufferGeometry);
+  const params = floor.geometry.getAttribute('params');
+  const sample = (ticks: number) => {
+    step(ticks);
+    view.update(p, sim.state);
+    assert.equal(floor.geometry.instanceCount, 1);
+    return params.getX(0);
+  };
+  target.position = { x: 0, z: -6 };
+  press();
+  const early = sample(15);
+  assert.ok(!air.visible);
+  target.position = { x: 0, z: -2.9 };
+  sample(1);
+  assert.ok(c.burns.has(target));
+  const middle = sample(104);
+  const late = sample(115);
+  assert.ok(early < middle && middle < late && late <= 2.95);
+  assert.equal(params.getY(0), 0);
+  sim.dispatch({ type: 'primary', phase: 'released', gesture: 'hold', aim: null });
+  assert.ok(sample(1) > late);
+  assert.equal(params.getY(0), 1);
+  step(60);
+  view.update(p, sim.state);
+  assert.ok(!floor.visible);
+  view.dispose();
+});
+
 test('Pyro · nhiều đợt mưa dùng lại hai lớp hiệu ứng và tự ẩn khi tắt', () => {
   const { sim, p, step, secondary } = practice('fire');
   p.training = true;

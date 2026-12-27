@@ -87,7 +87,7 @@ export function createPlayerView(player: PlayerEntity): EntityView {
   const keneji = createKeneji();
   const wings = player.wing ? createWings() : undefined;
   if (wings) root.add(wings.root);
-  const effects = player.fighter ? fighterEffects(player.fighter.nature) : undefined;
+  const effects = player.fighter ? fighterEffects(player.fighter.nature, keneji.vineGrip) : undefined;
   if (effects) root.add(effects.root);
   const spells = player.caster ? createSpellView(player.hero?.form === 'ice') : undefined;
   if (spells) root.add(spells.root);
@@ -160,7 +160,6 @@ export function createPlayerView(player: PlayerEntity): EntityView {
       const staggered = state.tick < player.staggerUntilTick;
       const still = combatMotion?.matches ?? false;
       keneji.setHurt(playerHurt(player, state.timeSeconds)?.fade ?? 0);
-      effects?.update(player, state);
       spells?.update(player, state);
       special.update(player, state);
       dashRing.visible = dashing;
@@ -226,6 +225,7 @@ export function createPlayerView(player: PlayerEntity): EntityView {
       keneji.pose(head, pose[3], pose[4], pose[5], still || wings ? 0 : stride, hasHammer && !flying, 0,
         player.hero?.form, player.caster?.pose, state.tick, player.caster?.pressed != null ||
           (fighter?.pressed != null && state.tick - fighter.pressed >= 10), !!state.frost, hook, fighter, player.armor === 0);
+      effects?.update(player, state);
     },
     dispose() {
       effects?.dispose();

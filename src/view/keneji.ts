@@ -284,6 +284,7 @@ export function createKeneji(previewGrip?: Vector3) {
 
   return {
     root,
+    vineGrip: nature.whip,
     setHurt(fade: number) {
       armor.emissiveIntensity = fade * 0.78;
     },
@@ -371,7 +372,8 @@ export function createKeneji(previewGrip?: Vector3) {
           fist.scale.setScalar(charging ? 1.42 : 1 + (pound ? 0.48 : 0.15) * power);
         }
         if (leaf && side > 0) {
-          const extension = storm ? Math.min(1, phase * 36, (1 - phase) * 36) : power;
+          const extension = move === 'roots' ? Math.min(1, phase * 6, (1 - phase) * 1.45)
+            : storm ? Math.min(1, phase * 36, (1 - phase) * 36) : power;
           hand.set(0.51, 0.84 + 0.045 * stride, 0.26);
           if (charging) hand.set(0.52, 1.19, 0.39);
           if (pose) hand.lerp(limb.set(thrust ? 0.15 : Math.sin(sweep) * 0.72,

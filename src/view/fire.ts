@@ -4,7 +4,7 @@ import {
 } from 'three';
 import { arenaConfig } from '../game/config';
 import type { GameState, GroundPoint } from '../game/contracts';
-import { flameRadius, rainDelay, rainGap, rainRadius } from '../modules/casting';
+import { channelTicks, flameRadius, rainDelay, rainGap, rainRadius } from '../modules/casting';
 import type { PlayerEntity } from '../modules/player';
 import { fireFloor, fireParticle, fireVertex } from './fire-shaders';
 
@@ -136,29 +136,14 @@ export function fireEffects(ground: Group) {
       if (age >= 0) scatter(rain.center, .18, rainRadius * 1.14, life, 34);
     }
 
-    function inferno(center: GroundPoint, radius: number, held: boolean) {
-      floor.add(held ? floorKind.mantle : floorKind.wave, center.x, .075, center.z, radius, 0, 1);
-      const count = held ? 34 : Math.min(270, Math.ceil(radius * 9));
-      for (let i = 0; i < count; i++) {
-        const a = i * tau / count + (held ? t * 1.56 : 0); // Orbit only while channeling.
-        const sin = Math.sin(a), cos = Math.cos(a);
-        const x = center.x + sin * radius, z = center.z + cos * radius;
-        if (outside(x,z)) continue;
-        const life = (i * .618 + t * 1.63) % 1;
-        const height = .66 + .5 * Math.sin(3 * a - 6.4 * t) + .19 * Math.cos(i * 2.4 + t * 12);
-        const lean = held ? .41 : .15;
-        air.add(wisp, x, .24, z, .49, held ? .82 : .69, i,
-          cos * lean - sin * .23, height * (held ? 1.22 : .63), -sin * lean - cos * .23);
-        const trail = held ? .2 * life : -life * 1.8;
-        air.add(ember, x + sin * trail, .52 + life * 1.84, z + cos * trail,
-          .075, 1 - life, i, cos * .14, .2, -sin * .14);
-      }
+    if (c.ring && c.pressed !== null) {
+      // Only the visible rim grows. Damage still uses flameRadius for the entire channel.
+      const charge = Math.min(1, (state.tick - c.pressed) / channelTicks.fire);
+      const radius = 1.64 + (flameRadius - 1.64) * charge;
+      floor.add(floorKind.mantle, player.position.x, .075, player.position.z, radius, charge, 1);
     }
-    if (c.ring) inferno(player.position, flameRadius, true);
     for (const wave of c.waves) {
-      inferno(wave.center, wave.radius, false);
-      const progress = (wave.radius - flameRadius) / 5;
-      if (progress < 1) scatter(wave.center, .6, 4.9, progress, 33);
+      floor.add(floorKind.wave, wave.center.x, .075, wave.center.z, wave.radius, 0, 1);
     }
     for (const [enemy, burn] of c.burns) {
       const strong = state.tick < burn.strongUntil;

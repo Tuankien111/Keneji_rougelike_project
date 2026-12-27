@@ -84,30 +84,70 @@ export const fireFloor = fireMath + `
       gl_FragColor=vec4(heat(h+.22*impact),fade*min(1.,light+h*1.3));
       return;
     }
-    // Swirling strands drift tangentially in the held ring and stream behind the moving front.
-    bool held = kind < .5;
-    if (d < (held ? -2.8 : -2.2)) discard;
-    float spin=a-time*(held ? 1.65 : .38);
-    float blade=sin(spin*3.+d*1.9);
-    vec2 flow=vec2(cos(spin),sin(spin))*(radius*1.85+d*1.1);
-    float n=billow(flow+vec2(time*.78, -time*.82));
-    float edge=d+.09*blade+.28*(n-.5);
-    float core=band(edge,.17);
-    float plume=band(edge+.13,.3+1.08*n*n);
-    float spiral=band(edge+.47-.23*blade,.105)*smoothstep(-.4,.9,cos(3.*spin));
-    float glint=band(edge-.34+.16*blade,.067)*smoothstep(-.5,.9,sin(6.*spin));
-    float wake=band(d+.76,1.28)*smoothstep(.35,.81,n)*.83;
-    float h=.74*core+.54*plume+.88*spiral+.89*glint+wake;
-    float halo=band(d,1.43)*.54;
-    if (held) {
-      float petals=band(d+1.05+.43*abs(sin(a*3.+time*1.34)),.085);
-      h+=.56*petals;
-      halo+=.15*band(d+.95,1.65);
-    } else {
-      h+=.83*band(d-.48-.042*sin(17.*a+time*4.),.085);
-      h+=.46*band(d+1.21+.25*n,.17)*smoothstep(.1,.7,n);
+    if (kind < .5) {
+      // One fine seal close to the feet. The detached flame can grow without obscuring it.
+      float theta = a + time*.33;
+      float sector = mod(theta + .523599, 1.047198) - .523599;
+      vec2 cell = r * vec2(cos(sector), sin(sector));
+      float node = length(cell - vec2(1.06, 0.));
+      float width = clamp(fwidth(r), .022, .095);
+      float rings = min(abs(r-1.31), abs(r-.62));
+      float triangle = abs(r*cos(mod(theta,2.094395)-1.047198)-.53);
+      float etch = min(rings, min(abs(r-1.06), triangle));
+      etch = min(max(etch, .17-node), abs(node-.14));
+      float marks = max(abs(r-1.2)-.038, abs(sin(sector*18.))*.36);
+      etch = min(etch, marks);
+      float seal = (1.-smoothstep(.008, .027+width, etch))*.76;
+      seal = max(seal,band(node,.085));
+      float aura = .19*band(etch,.15);
+      vec3 ink = mix(vec3(1.,.19,.015),vec3(1.,.65,.07),seal*.74);
+      if (d < -.63) {
+        gl_FragColor = vec4(ink, seal+aura);
+        return;
+      }
+
+      // Swept, pointed tongues along the same narrow band, with a saffron core.
+      float spin = a - time*1.28;
+      float u = fract(spin*5./6.283185);
+      float crest = sin(u*3.141593);
+      float edge = d + .056*sin(6.*spin+time*2.) + .02*sin(14.*spin-time*3.);
+      float w = .136+.075*sin(5.*spin)+.038*cos(9.*spin-time*2.)-.058*age;
+      float tongue = abs(edge - .49*u*u + .072*sin(6.283185*u)) - .103*crest;
+      float v = fract(u+.56);
+      float flick = abs(edge + .36*v*v - .057*sin(6.283185*v)) - .093*sin(v*3.141593);
+      float sdf = min(abs(edge)-w,min(tongue,flick));
+      float fill = 1.-smoothstep(-.022,.033,sdf);
+      float core = 1.-smoothstep(-.012,.033,abs(edge+.025)-.44*w+.013);
+      vec3 flame = mix(vec3(1.,.24,.008),vec3(1.,.81,.105),core);
+      float glow = .33*band(max(0.,sdf),.29);
+      float alpha = max(fill,glow);
+      gl_FragColor = vec4(mix(ink,flame,smoothstep(.0,.25,alpha)),max(alpha,seal+aura));
+      return;
     }
-    gl_FragColor=vec4(heat(h),min(1.,halo+h*1.4));
+
+    // Radial tongues share the expanding wavefront. Alternate longer flames with short sparks.
+    float span = min(4.2, radius*.51);
+    if (d < -span-.4 || d > .46) discard;
+    float angle = a / 6.283185 + .5;
+    float count = 36.;
+    float id = floor(angle*count);
+    float seed = hash(vec2(id, 4.3));
+    float depth = (radius-r) / span;
+    float u = fract(angle*count) - .5;
+    float extent = .5 + .35*mod(id,2.) + .15*seed;
+    float x = (depth - (1.-extent)) / extent;
+    float along = clamp(x,0.,1.);
+    float bend = (.12*sin(8.*along+id+time*6.)+.065*sin(14.*along+id))*sin(3.14159*along);
+    float w = (.31+.08*seed)*pow(max(0.,sin(3.14159*along)),.61)*(.61+.56*along);
+    float side = abs(u+bend);
+    float cut = max(side-w, max(-x,x-1.));
+    float aa = clamp(fwidth(u)*.68,.009,.068);
+    float outer = 1.-smoothstep(-aa,aa,cut);
+    float inner = (1.-smoothstep(-aa,aa,side-w*.5))*smoothstep(.15,.55,x);
+    float fleck = length(vec2((u+.39-.03*sin(x*10.))*14.,(depth-.72)*6.));
+    float opacity = max(outer, (1.-smoothstep(.53,1.,fleck))*step(.46,seed));
+    vec3 flame = mix(vec3(1.,.22,.008),vec3(1.,.79,.08),inner);
+    gl_FragColor=vec4(flame,max(opacity,.18*band(cut,.15)));
   }`;
 
 export const fireParticle = fireMath + `
