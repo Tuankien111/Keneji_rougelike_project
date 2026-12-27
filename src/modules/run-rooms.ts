@@ -6,7 +6,7 @@ import type { ChargerSpawn } from './charger';
 import { riftTypes } from './rift-enemy';
 import type { RiftSpawn } from './rift-enemy';
 
-interface RoomLayout {
+export interface RoomLayout {
   readonly rift?: readonly RiftSpawn[];
   readonly obstacles: readonly ObstacleEntity[];
   readonly chargers: readonly ChargerSpawn[];

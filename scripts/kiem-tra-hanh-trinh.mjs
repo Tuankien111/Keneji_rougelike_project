@@ -76,6 +76,17 @@ const probe = `
       for (let i = 0; i < ticks; i++) simulation.step();
       if (draw) render();
     },
+    defeatThree() {
+      const enemies = [...state.entities.values()].filter(e => ['rift', 'charger', 'shooter'].includes(e.kind));
+      for (const e of enemies.slice(0, 3)) simulation.dispatch({ type: 'attack', attack: {
+        id: 'rain:qa-' + e.id, sourceId: getPlayer(state).id, targetId: e.id,
+        area: { shape: 'circle', center: e.position, radius: 1 }, damage: 9999, impact: 'light',
+      } });
+      simulation.step();
+      render();
+      return { opening: enemies.length, markers: [...state.entities.values()].filter(e => e.kind === 'summon').length,
+        progress: document.getElementById('run-progress').textContent };
+    },
     clearRoom({ hp, energy, damage = 200 }) {
       if (state.paused) throw new Error('Phòng đang dừng');
       const player = getPlayer(state);
@@ -304,6 +315,14 @@ async function playFloor(page, url, fullRoute) {
     await overlay('intro');
     assert.match(await page.textContent('#run-room'), new RegExp('Phòng ' + room + '/14'));
     await click('#resume');
+    if (room === 1 || room === 8) {
+      const wave = await page.evaluate(() => window.runTest.defeatThree());
+      assert.ok(wave.opening >= 3 && wave.opening <= 5);
+      assert.equal(wave.markers, 3);
+      assert.match(wave.progress, /Đã hạ 3\/1[0-5] · Đang gọi 3/);
+      await page.waitForFunction(() => !window.runTest.snapshot().kinds.includes('summon'));
+      assert.equal(await page.locator('.run-gates-card:visible').count(), 0);
+    }
     if (room === 7) await checkBossAim(page);
     assert.equal(await page.locator('.boss-hud').isVisible(), room === 7);
     await click('#clear-room');

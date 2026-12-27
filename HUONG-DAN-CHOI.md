@@ -42,13 +42,19 @@ Gió khởi đầu với A.SPD ×1,2 và tốc chạy 150%. Gió không dùng Ma
 
 **Lửa** hồi 3 Mana cho mỗi mục tiêu trúng đòn trực tiếp. Đốt gây sát thương mỗi 0,5 giây, không hồi Mana. Đánh tiếp làm mới thời lượng đốt, không cộng dồn nhiều lần đốt trên cùng mục tiêu.
 
+### Tiếp viện trong phòng thường
+
+Phòng 1–5 và 8–12 có tổng cộng **10–15 quái**. Màn hình đầu phòng cho biết tổng số và số xuất hiện ban đầu, từ 3 đến 5 con. Cứ hạ đủ 3 con, tối đa 3 quái mới được gọi đến các điểm ngẫu nhiên. Vòng tím báo vị trí trước 0,8 giây. Khi số dự bị còn ít, chỉ những con còn lại xuất hiện.
+
+Ví dụ, phòng có 11 quái và mở đầu 4 con sẽ gọi thêm 3, 3 rồi 1 con khi bộ đếm đạt 3, 6 và 9. Kể cả lúc sân trống, bạn cần đợi tiếp viện và hạ đủ 11 con để mở cổng. Các trận tinh anh và boss giữ đội hình riêng.
+
 ### Cách thử nhanh 14 phòng và 13 lần nhận thưởng
 
 - Sau **Sẵn sàng**, mở **Bảng test**, chọn phòng rồi nhấn **Vào thử** và **Bắt đầu**. Dấu ★ đánh dấu phòng 1–7 và phòng mẫu 11. Bạn giữ HP, chỉ số và các nâng cấp đã nhận. Các phòng bỏ qua không cấp thưởng. Bộ đếm phòng tính từ điểm vào thử.
 - Thử phòng 2 và 11 với cùng một hệ. Ở phòng 2 có thể đánh vỡ từng đoạn rào cam. Ở phòng 11 phải lách qua khe giữa các kiện hàng. [Xem ảnh và cách đối chiếu](docs/4a/README.md).
 
 - Bấm **Bảng test** để ẩn hoặc hiện. Kéo thanh trước hoặc trong trận để chỉnh HP tối đa, Mana tối đa (Thunder, Galacier, Pyro, Nature), Giáp tối đa (Earth), DMG, CR, CD, SPD và A.SPD. Chỉnh HP và Mana tối đa sẽ thay đổi lượng hiện tại theo chênh lệch. Các giá trị theo bạn sang phòng sau, nâng cấp cộng tiếp trên giá trị đã chỉnh.
-- Bấm **Dọn quái** khi đang chiến đấu. Mỗi địch nhận một đòn 9.999 sát thương, kể cả tinh anh và boss. Đạn còn trên sân được dọn để bạn chọn thưởng ngay. Bấm **Bắt đầu phòng** sau khi chọn cổng.
+- Bấm **Dọn quái** khi đang chiến đấu. Mỗi địch nhận một đòn 9.999 sát thương, kể cả tinh anh và boss. Đạn, vòng triệu hồi và quái dự bị được dọn cùng lúc. Thống kê chỉ tính các quái thực sự bị hạ. Bấm **Bắt đầu phòng** sau khi chọn cổng.
 - Thử đặt CR ở 75% và A.SPD ở 2,5. Hai nâng cấp này sẽ bị loại khỏi lần rút tiếp theo. Gió cũng không gặp cổng Mana. Đặt lại bằng `R` rồi chọn hệ mới để đối chiếu chỉ số gốc.
 
 ### Từ Phố vỡ đến Ga phủ tơ

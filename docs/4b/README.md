@@ -4,6 +4,14 @@
 
 Mở `?encounter=run4b` hoặc link cũ `?encounter=run4a`. Chọn hệ, nhấn **Sẵn sàng** và bắt đầu phòng 1. Trong bảng test, **Vào thử** cho phép chuyển nhanh tới từng phòng, giữ HP và nâng cấp đang có. Bỏ qua phòng sẽ bỏ qua cả thưởng của phòng đó.
 
+## Tiếp viện trong phòng thường
+
+[Phản hồi #85](https://github.com/Tuankien111/Keneji_rougelike_project/issues/85) áp dụng cho phòng 1–5 và 8–12. Bắt đầu với 3–5 trong tổng 10–15 quái. Đội hình tiếp viện lấy từ các loại quái của chính phòng đó. Cứ hạ đủ ba con, tối đa ba vòng tím hiện ở những điểm trống ngẫu nhiên trong 0,8 giây. Nếu điểm bị chắn hoặc Keneji đến quá gần, vòng sẽ chuyển vị trí và báo lại. Đợt cuối chỉ gọi đủ số còn thiếu.
+
+![Vòng tím tại ba vị trí tiếp viện và bộ đếm quái](reinforcements.png)
+
+Thử dùng một đòn diện rộng hạ hết nhóm đầu. Cổng vẫn đóng trong lúc chờ. Dùng **Dọn quái** để bỏ qua các đợt còn lại khi kiểm thử nâng cấp. Các ảnh bố cục bên dưới được chụp trước khi thêm tiếp viện.
+
 ## Kế hoạch và cách thử
 
 | Chặng | Thao tác nên thử | Kết quả |
