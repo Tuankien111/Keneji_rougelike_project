@@ -19,6 +19,7 @@ Khi [mở hoặc tải lại game #65](https://github.com/Tuankien111/Keneji_rou
 
 Chọn **Demo 3A** trong bảng Chế độ hoặc mở `?encounter=run3a`. Đường dẫn cũ `?encounter=run2b` cũng mở demo. Trong [đợt 3A](https://github.com/Tuankien111/Keneji_rougelike_project/issues/35), phần cổng và Gió dự kiến ban đầu cho 3B và 3C đã được đưa vào bản chơi thử.
 
+- [Hiệu ứng #69](docs/3a-vine-pyro/README.md) · Dây leo nối tay Nature với mục tiêu bị kéo. Khi Pyro vận Omega Strike, ấn lửa hiện dưới chân, vòng lửa lớn dần rồi tỏa ra toàn sân khi thả.
 - [Bộ chiêu #67](docs/3f-combat/README.md) có huy hiệu lốc xoáy và Dash-Strike của Aero, roi kéo đơn mục tiêu của Nature, combo kéo → ép → đập cùng ba vòng địa chấn của Earth.
 - [Phase 3F #57](https://github.com/Tuankien111/Keneji_rougelike_project/issues/57) mở Nature với **Sylvaris** và Earth với lõi đá **Titanheart**. Từ [#61](https://github.com/Tuankien111/Keneji_rougelike_project/issues/61), Sylvaris là roi dây leo gai. Thử trói địch rồi quất kiếm khí để kích nổ hạt. Giữ trái rồi thả để tạo bão kiếm 3 giây quanh Keneji. [Bộ chiêu và chỉ số](PHASE-03.md) · [Roi gai](docs/3f/nature-whip.png) · [Bão kiếm](docs/3f/nature-storm.png) · [Ảnh Earth](docs/3f/earth.png)
 - [Aero xanh ngọc và Mijonia của Thunder #55](docs/3a-aero-thunder/README.md) khôi phục màu lông và vệt gió đầu 3A, phối khung cơ khí cùng tông. Búa có đầu thép vát, hoa văn sét vàng hai mặt, cán quấn da và quai đeo.

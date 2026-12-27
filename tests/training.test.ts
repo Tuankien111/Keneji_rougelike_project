@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { Vector3 } from 'three';
+import { createPlayerView } from '../src/view/player';
 import { getCombatHealth } from '../src/game/combat';
 import type { Form } from '../src/game/elements';
 import { createRun } from '../src/game/run';
@@ -101,6 +103,38 @@ test('Phòng tập · Galacier vẫn vận đủ 3 giây, tính thưởng Mana t
   assert.ok(frost().start > start);
   step(600);
   assert.ok(!sim.state.frost);
+});
+
+test('Nature · roi nối cổ tay với bia suốt cú kéo, dây quấn giữ tới hết choáng', () => {
+  const { p, sim, step, special, target } = practice('grass');
+  const view = createPlayerView(p);
+  p.position = { x: -2, z: 1 };
+  target.position = { x: 5, z: -2 };
+  special(target.position);
+  const render = (ticks: number) => {
+    step(ticks);
+    view.root.position.set(p.position.x, 0, p.position.z);
+    view.root.rotation.y = p.facing;
+    view.update!(p, sim.state);
+  };
+  render(6);
+  const whip = view.root.getObjectByName('Sylvaris')!;
+  const tether = view.root.getObjectByName('Sylvaris tether')!;
+  const bind = view.root.getObjectByName('Sylvaris bind')!;
+  for (const ticks of [0, 10, 8]) {
+    render(ticks);
+    assert.ok(tether.visible && bind.visible);
+    assert.ok(tether.getWorldPosition(new Vector3()).distanceTo(whip.getWorldPosition(new Vector3())) < 1e-6);
+    const tip = tether.localToWorld(new Vector3(1, 0, 0));
+    assert.ok(Math.hypot(tip.x - target.position.x, tip.z - target.position.z) < 1e-6);
+    assert.equal(bind.position.x, target.position.x);
+    assert.equal(bind.position.z, target.position.z);
+  }
+  render(14);
+  assert.ok(!tether.visible && bind.visible);
+  render(60);
+  assert.ok(!bind.visible);
+  view.dispose?.();
 });
 
 test('Phòng tập · Nature trói liên tiếp, hồi đầy Mana, giữ nhịp liên trảm', () => {

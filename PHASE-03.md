@@ -86,11 +86,11 @@ Khi Gió chỉ còn một lông, **nhấn giữ** để bắn quạt vẫn đư�
 
 ### Lửa · Ignivar
 
-[Đoạn chơi thử Pyro trong Phòng tập](docs/3a-lua/pyro.webp)
+[Omega Strike trong Phòng tập](docs/3a-vine-pyro/pyro.webp) · [Cầu lửa và mưa tên](docs/3a-lua/pyro.webp)
 
 - Cầu lửa có lõi trắng vàng, đuôi đỏ cam và tàn lửa. Khi chạm địch hoặc vật cản, vụ nổ tắt dần thành khói. Vụ nổ chỉ là hiệu ứng hình ảnh.
 - Ấn lửa đánh dấu vùng mưa tên xuyên suốt hai đợt. Mũi tên rực sáng theo hướng rơi, mặt đất lóe lên khi tên chạm sân.
-- Vòng lửa xoay quanh Keneji khi giữ chiêu. Khi thả, một vành sáng dẫn đầu sóng lửa. Địch trúng sóng có ngọn lửa lớn hơn khi bị đốt thường.
+- Khi vận Omega Strike, ấn lửa hiện dưới chân Keneji và một vòng lửa mảnh lớn dần. Bán kính thiêu đốt luôn là 2,95 m từ lúc vòng xuất hiện. Khi thả, ấn tắt và các ngọn lửa tỏa ra mọi hướng. Địch trúng sóng có ngọn lửa lớn hơn khi bị đốt thường.
 
 Pyro mặc áo choàng đỏ viền vàng dài tới chân, có mũ trùm đầu. Giữ mặt nạ, áo giáp bên trong và gậy Ignivar.
 
@@ -100,7 +100,7 @@ Pyro mặc áo choàng đỏ viền vàng dài tới chân, có mũ trùm đầu
 
 ### Nature · Sylvaris
 
-[Roi dây leo gai](docs/3f/nature-whip.png) · [Strike](docs/3f/nature-strike.png) · [Dash-Strike](docs/3f/nature-dash.png) · [Omega Strike](docs/3f/nature-storm.png)
+[Roi dây leo gai](docs/3f/nature-whip.png) · [Special](docs/3a-vine-pyro/nature.webp) · [Strike](docs/3f/nature-strike.png) · [Dash-Strike](docs/3f/nature-dash.png) · [Omega Strike](docs/3f/nature-storm.png)
 
 - **Sylvaris** là roi dây leo gai. **Strike** quất roi phóng kiếm khí hình lưỡi liềm 8 m theo hướng ngắm. Bốn nhịp gây lần lượt 100%, 100%, 120%, 150% sát thương cơ bản. Mỗi nhát xuyên nhiều mục tiêu, mỗi mục tiêu chỉ trúng một lần. Mỗi nhát trúng hồi 2 Mana và thêm một tầng Nhựa Sống.
 - **Nhựa Sống** tăng 5% tốc đánh mỗi tầng, tối đa năm tầng và giới hạn A.SPD 2,5. Từ nhát đạt năm tầng, mỗi Strike trúng hồi 2 HP. Sau 4 giây hụt nhịp, mất một tầng rồi giảm mỗi giây một tầng.

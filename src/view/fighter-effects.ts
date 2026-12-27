@@ -9,6 +9,7 @@ import { arcCenter, natureSkill } from '../modules/fighter';
 import type { Flourish } from '../modules/fighter';
 import { offset } from '../modules/earth-wall';
 import { leafGeometry } from './relics';
+import { vineEffects } from './vine';
 
 const up = new Vector3(0, 1, 0);
 
@@ -70,9 +71,9 @@ function cuttingEdge() {
   return geometry;
 }
 
-export function fighterEffects(nature: boolean) {
+export function fighterEffects(nature: boolean, grip: Group) {
   const root = new Group();
-  const tangent = new Vector3();
+  const vines = nature ? vineEffects(root, grip) : undefined;
   const ink = (color: number, opacity = 1) => new MeshBasicMaterial({
     color, side: DoubleSide, transparent: true, depthWrite: false, opacity,
   });
@@ -279,38 +280,7 @@ export function fighterEffects(nature: boolean) {
       const { tick, timeSeconds: time } = state;
       root.rotation.y = -facing;
       root.position.set(-position.x, 0, -position.z).applyAxisAngle(up, -facing);
-      if (f.vine) {
-        const { start, target, tip } = f.vine;
-        const age = tick - start;
-        const end = target?.position ?? tip;
-        const dx = end.x - position.x, dz = end.z - position.z;
-        const angle = Math.atan2(dx, dz);
-        const reach = Math.hypot(dx, dz) * Math.min(1, (age + 1) / 5, (25 - age) / 8);
-        let prev = position;
-        let y = 1.01;
-        for (let i = 1; i <= 18; i++) {
-          const u = i / 18;
-          const wave = Math.sin(Math.PI * u);
-          const a = u * 9 - age * 0.44;
-          const point = offset(offset(position, angle, u * reach), angle + Math.PI / 2, Math.sin(a) * wave * 0.24);
-          const height = 1.01 - u * 0.35 + Math.cos(a) * wave * 0.26;
-          const length = Math.hypot(point.x - prev.x, height - y, point.z - prev.z);
-          const mid = { x: (point.x + prev.x) / 2, z: (point.z + prev.z) / 2 };
-          const link = draw(column, i % 2 ? shard : glow, mid, (y + height) / 2, 0.078, length + 0.026, 0.078);
-          link.quaternion.setFromUnitVectors(up, tangent.set(point.x - prev.x, height - y, point.z - prev.z).normalize());
-          if (i % 2) draw(chip, i % 4 === 1 ? mint : rim, point, height, 0.093, 0.36, 0.22)
-            .rotation.set(1.25, angle + (i % 4 === 1 ? 1 : -1), age * 0.19, 'YXZ');
-          prev = point;
-          y = height;
-        }
-      }
-      if (nature) for (const enemy of state.entities.values()) {
-        if ((enemy.rootedUntil ?? 0) <= time) continue;
-        for (let i = 0; i < 3; i++) {
-          const ring = draw(broad, i === 1 ? shard : glow, enemy.position, 0.23 + i * 0.28, enemy.radius + 0.23);
-          ring.rotation.set(Math.PI / 2 + 0.21, time * 3 + i * 2, 0, 'YXZ');
-        }
-      }
+      vines?.update(f, state);
       for (const fx of f.effects) burst(fx, tick - fx.start);
       for (const wave of f.waves) {
         const t = (tick - wave.start) / wave.duration;
@@ -371,12 +341,6 @@ export function fighterEffects(nature: boolean) {
           draw(diamond, rim, at, h, 0.104, 0.216).rotation.y = time * 3;
           draw(diamond, glow, at, h, 0.151, 0.29).rotation.y = time * 3;
         }
-        if ((enemy.rootedUntil ?? 0) > time) {
-          for (let i = 0; i < 5; i++) {
-            const a = i * 1.257;
-            draw(thorn, shard, offset(p, a, enemy.radius), 0.37, 0.12, 1).rotation.set(-0.29, a, 0, 'YXZ');
-          }
-        }
       }
       if (f.wall && state.earthWall) {
         const scale = Math.min(1, (f.wall.end - tick) / 15, (tick - f.wall.end + 241) / 10);
@@ -415,6 +379,7 @@ export function fighterEffects(nature: boolean) {
       for (let i = used; i < pool.length; i++) pool[i].visible = false;
     },
     dispose() {
+      vines?.dispose();
       for (const item of new Set([edge, cracks, energy, mint, stone, chip, diamond, thorn, halo, broad, halfRing, column, box, cap, blade, rim, glow, haze, shard, dark])) item.dispose();
     },
   };

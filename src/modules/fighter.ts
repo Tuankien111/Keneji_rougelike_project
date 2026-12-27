@@ -14,7 +14,7 @@ export type Flourish = {
 type Wave = Flourish & { id: string; damage: number; hit: Set<GameEntity> };
 type Storm = Flourish & { damage: number; empowered: boolean };
 export const natureSkill = {
-  vineRange: 10, vineStun: 1.5,
+  vineRange: 10, vineStun: 1.5, vineVisualTicks: 34,
   range: 8, thrust: 7, waveTicks: 20, arcRadius: 2.2, halfAngle: Math.PI / 3,
   chargeTicks: 120, stormRadius: 5, stormTicks: 180, pulseTicks: 15, mana: 30,
 } as const;
@@ -163,7 +163,7 @@ function special(ctx: GameContext, p: PlayerEntity, aim: GroundPoint | null) {
     f.vine = { start: tick, tip, target };
     spendMana(p, 15);
     f.secondary = cooldownUntil(p, tick, 240);
-    f.pose = { move: 'roots', center: p.position, facing, radius: 1, start: tick, duration: 23 };
+    f.pose = { move: 'roots', center: p.position, facing, radius: 1, start: tick, duration: natureSkill.vineVisualTicks };
     if (target) attack(ctx, 'roots', { shape: 'circle', center: target.position, radius: 0.6 }, damage * 0.8, target);
   } else {
     const distance = aim ? Math.hypot(aim.x - p.position.x, aim.z - p.position.z) : 3;
@@ -344,7 +344,7 @@ export const fighterSimulation: GameModule = {
         }
       }
     }
-    if (f.vine && tick - f.vine.start >= 25) f.vine = null;
+    if (f.vine && tick - f.vine.start >= natureSkill.vineVisualTicks) f.vine = null;
     for (const [enemy, pull] of f.pulls) {
       const remaining = pull.duration + 1 - (tick - pull.start);
       if (remaining <= 0 || state.entities.get(enemy.id) !== enemy || !getCombatHealth(enemy)?.hp) {
