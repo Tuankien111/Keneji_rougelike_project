@@ -112,10 +112,10 @@ Pyro mặc áo choàng đỏ viền vàng dài tới chân, có mũ trùm đầu
 ### Earth · Titanheart
 
 - **Giáp Địa Tầng** nạp đầy đầu phòng. Khi còn Giáp, giảm 15% sát thương trước khi trừ Giáp rồi mới trừ HP. Giáp chống ngắt do quái thường. Strike trúng hồi 3 Giáp một lần mỗi đòn.
-- **Strike** đấm kéo quái phía trước, vỗ hai tay ép mục tiêu vào giữa rồi chụm hai nắm tay thành búa đập đất. Hệ số lần lượt là 100%, 110%, 160%. Hai đòn đầu có tầm 2,5 m. Tinh anh và boss miễn kéo. Cú đập tạo sóng bán kính 3 m quanh Keneji. Cú đập và Dash-Strike gây Rạn Nứt trong 5 giây, mỗi tầng tăng 8% sát thương nhận từ Earth, tối đa ba tầng.
-- **Dash-Strike** húc kèm một dãy cột đá trồi lên theo hướng ngắm, gây 150% sát thương, đẩy quái thường tới 3 m. Va tường gây thêm 50% và choáng 0,75 giây.
-- **Special** dựng tường ngang 5 m tại điểm ngắm cách tối đa 10 m, đẩy quái thường ra, gây 80%. Tường chặn quái và đạn trong 4 giây, Keneji đi xuyên được. Nhấn phải lần nữa để kích nổ gây 120%. Hồi 7 giây từ lúc dựng.
-- **Omega Strike** vận tối đa 2,5 giây, hồi 8 giây. Tạo ba địa chấn cách nhau 0,4 giây với bán kính 3, 5, 7 m. Mỗi đợt gây 50–100% theo thời gian giữ, cộng 0,5 sát thương mỗi điểm Giáp đã tiêu. Chiêu dùng tối đa 30 Giáp, vẫn tung được khi hết Giáp.
+- **Strike** đấm kéo quái phía trước, vỗ hai tay ép mục tiêu vào giữa rồi chụm hai nắm tay thành búa đập đất. Hệ số lần lượt là 100%, 110%, 160%. Hai đòn đầu có tầm 3,25 m. Tinh anh và boss miễn kéo. Cú đập tạo sóng bán kính 3,9 m quanh Keneji. Cú đập và Dash-Strike gây Rạn Nứt trong 5 giây, mỗi tầng tăng 8% sát thương nhận từ Earth, tối đa ba tầng.
+- **Dash-Strike** húc kèm một dãy cột đá trồi lên trong tầm 3,25 m theo hướng ngắm, gây 150% sát thương, đẩy quái thường tới 3 m. Va tường gây thêm 50% và choáng 0,75 giây.
+- **Special** dựng tường ngang 5 m tại điểm ngắm cách tối đa 13 m, đẩy quái thường ra, gây 80% trong phạm vi 1,3 m dọc tường. Tường chặn quái và đạn trong 4 giây, Keneji đi xuyên được. Nhấn phải lần nữa để kích nổ gây 120% trong phạm vi 2,86 m dọc tường. Hồi 7 giây từ lúc dựng.
+- **Omega Strike** vận tối đa 2,5 giây, hồi 8 giây. Tạo ba địa chấn cách nhau 0,4 giây với bán kính lần lượt 3,9 m, 6,5 m và 9,1 m. Mỗi đợt gây 50–100% theo thời gian giữ, cộng 0,5 sát thương mỗi điểm Giáp đã tiêu. Chiêu dùng tối đa 30 Giáp, vẫn tung được khi hết Giáp.
 
 ### Gió · Skyreaver
 

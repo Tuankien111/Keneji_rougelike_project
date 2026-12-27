@@ -160,18 +160,21 @@ test('Nature · roi gây sát thương và gieo hạt lên Varkha, không kéo, 
 
 test('Earth · đấm kéo phía trước, ép hai bên và đập quanh Keneji, không kéo Elite', () => {
   const { sim, enemy, tap, step, f } = practice('earth');
-  const unit = enemy(2.5);
-  const behind = enemy(-2.8, 'behind');
-  const far = enemy(4, 'far');
+  const unit = enemy(3.6);
+  const behind = enemy(-4.2, 'behind');
+  const far = enemy(4.5, 'far');
+  const outside = enemy(3.8, 'outside');
   const elite = spawnRift(sim.state, { species: 'warden', id: 'elite', position: { x: 0, z: 2 }, delay: 60 });
   tap();
   step(27);
   assert.ok(unit.position.z < 1.5);
   assert.equal(elite.position.z, 2);
   assert.equal(getCombatHealth(behind)!.hp, 1000);
-  unit.position = { x: 1, z: 1.35 };
+  assert.equal(getCombatHealth(outside)!.hp, 1000);
+  unit.position = { x: 1.8, z: 1.75 };
   tap();
   assert.equal(f.pose?.move, 'clap');
+  assert.equal(getCombatHealth(outside)!.hp, 1000);
   step(27);
   assert.ok(Math.abs(unit.position.x) < 0.01);
   assert.equal(elite.position.z, 2);
@@ -316,29 +319,60 @@ test('Earth · tường chặn đạn, húc gây choáng, kích nổ và hồi t
   assert.equal(hits.at(-1), 'explode');
   assert.equal(f.secondary, 421);
   step(420);
-  p.position = { x: 0, z: -2 };
+  p.position = { x: 0, z: -4 };
   special(20);
-  assert.equal(f.wall?.center.z, p.position.z + 10);
+  assert.equal(f.wall?.center.z, p.position.z + 13);
   step(240);
   assert.equal(sim.state.earthWall, undefined);
 });
 
 test('Earth · ba chấn động cách nhau 24 bước, cộng 15 sát thương khi tiêu 30 Giáp', () => {
   const { p, enemy, hold, step, hits } = practice('earth');
-  const close = enemy(2);
-  const far = enemy(6, 'far');
+  const close = enemy(4.2);
+  const middle = enemy(6.8, 'middle');
+  const far = enemy(9.4, 'far');
+  const outside = enemy(9.7, 'outside');
   hold(150);
   assert.equal(p.armor, 20);
   assert.equal(hits.length, 1);
   step(23);
   assert.equal(hits.length, 1);
   step(1);
-  assert.equal(hits.length, 2);
+  assert.equal(hits.length, 3);
   step(24);
   assert.equal(getCombatHealth(close)!.hp, 880);
+  assert.equal(getCombatHealth(middle)!.hp, 920);
+  assert.equal(getCombatHealth(outside)!.hp, 1000);
   assert.equal(getCombatHealth(far)!.hp, 960);
   hold(20);
   assert.equal(p.armor, 20);
+});
+
+test('Earth · Dash-Strike reaches 3.25 m after the dash and still pushes 3 m', () => {
+  const { sim, p, tap, step, enemy } = practice('earth');
+  p.position = { x: 0, z: -4 };
+  sim.dispatch({ type: 'dash' });
+  step(14);
+  const origin = p.position.z;
+  const target = enemy(origin + 3.6);
+  const outside = enemy(origin + 3.8, 'outside');
+  tap();
+  assert.ok(Math.abs(target.position.z - origin - 6.6) < 1e-6);
+  assert.equal(getCombatHealth(outside)!.hp, 1000);
+});
+
+test('Earth · wall eruption and detonation reach different bands and stop at the arena edge', () => {
+  const { f, enemy, special } = practice('earth');
+  const close = enemy(8.3);
+  const blast = enemy(6.8, 'blast');
+  const outside = enemy(6.5, 'outside');
+  special(20);
+  assert.equal(f.wall?.center.z, 10);
+  assert.equal(getCombatHealth(close)!.hp, 980);
+  assert.equal(getCombatHealth(blast)!.hp, 1000);
+  special(0);
+  assert.equal(getCombatHealth(blast)!.hp, 970);
+  assert.equal(getCombatHealth(outside)!.hp, 1000);
 });
 
 test('Earth · cổng Giáp thay Mana tối đa ba lần mỗi tầng', () => {

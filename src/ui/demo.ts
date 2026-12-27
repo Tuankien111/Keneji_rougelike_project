@@ -155,7 +155,7 @@ export function mountTesting(edit: (key: Stat, value: number) => void, clear?: (
   const hints = [...panel.querySelectorAll('.controls dd')];
   const original = hints.map(hint => hint.textContent);
   const grass = ['Kiếm khí ×4 · Xuyên địch 8 m', 'Bão kiếm · 5 m · 3 giây · 30 Mana', 'Roi trói · 10 m · 15 Mana', 'Lướt + trái · Đâm 7 m, gieo hạt'];
-  const earth = ['Kéo → Ép → Đập · +3 Giáp', 'Địa chấn ×3 · Tối đa 30 Giáp', 'Dựng tường · Bấm lại để nổ', 'Lướt + trái · Cột đá đẩy lùi'];
+  const earth = ['Kéo, ép 3,25 m · Đập 3,9 m · +3 Giáp', 'Địa chấn 3,9 / 6,5 / 9,1 m · Tối đa 30 Giáp', 'Tường tối đa 13 m · Bấm lại để nổ', 'Lướt + trái · Cột đá 3,25 m đẩy lùi'];
   const wind = ['Bắn một lông', 'Bắn quạt · Tối đa 2 giây', 'Thu tất cả lông', 'Lướt + trái · Lốc xoáy 10 m'];
   const ice = ['Móc trái, phải luân phiên', 'Băng vực · Giữ 3 giây', 'Dãy băng · 13 m · Rộng ×1,5 khi cuồng nộ', 'Lướt + chạm trái để đập đất'];
   const fire = ['Cầu lửa · Đốt và hồi Mana', 'Vòng lửa · Thả quét sân · 30 Mana', 'Mưa tên ×2 · 15 Mana', 'Lướt né'];

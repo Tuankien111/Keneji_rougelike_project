@@ -13,6 +13,12 @@ export type Flourish = {
 };
 type Wave = Flourish & { id: string; damage: number; hit: Set<GameEntity> };
 type Storm = Flourish & { damage: number; empowered: boolean };
+export const earthSkill = {
+  reach: 3.25, halfWidth: 1.365, clapCenter: 1.75, slamRadius: 3.9,
+  wallRange: 13, wallRadius: 1.3, blastRadius: 2.86,
+  quakeRadii: [3.9, 6.5, 9.1],
+} as const;
+
 export const natureSkill = {
   vineRange: 10, vineStun: 1.5, vineVisualTicks: 34,
   range: 8, thrust: 7, waveTicks: 20, arcRadius: 2.2, halfAngle: Math.PI / 3,
@@ -112,11 +118,11 @@ function strike(ctx: GameContext, p: PlayerEntity, aim: GroundPoint | null, dash
     return;
   }
   const radial = move === 'slam';
-  const reach = f.nature ? natureSkill.thrust : radial ? 3 : 2.5;
-  const radius = move === 'thorn' ? 0.62 : 1.05;
+  const reach = f.nature ? natureSkill.thrust : radial ? earthSkill.slamRadius : earthSkill.reach;
+  const radius = move === 'thorn' ? 0.62 : earthSkill.halfWidth;
   f.pose = effect(f, move, center, facing, reach, tick, Math.min(24, interval));
   const area: HitArea = radial ? { shape: 'circle', center, radius: reach }
-    : move === 'clap' ? { shape: 'circle', center: offset(center, facing, 1.35), radius: 1.15 }
+    : move === 'clap' ? { shape: 'circle', center: offset(center, facing, earthSkill.clapCenter), radius: reach - earthSkill.clapCenter }
     : { shape: 'capsule', from: center, to: offset(center, facing, reach - radius), radius };
   attack(ctx, move, area, damage);
 }
@@ -154,8 +160,8 @@ function special(ctx: GameContext, p: PlayerEntity, aim: GroundPoint | null) {
     const { center, from, to, facing } = f.wall;
     f.wall = null;
     delete state.earthWall;
-    effect(f, 'explode', center, facing, 2.2, tick);
-    attack(ctx, 'explode', { shape: 'capsule', from, to, radius: 2.2 }, damage * 1.2);
+    effect(f, 'explode', center, facing, earthSkill.blastRadius, tick);
+    attack(ctx, 'explode', { shape: 'capsule', from, to, radius: earthSkill.blastRadius }, damage * 1.2);
     return;
   }
   if (tick < f.secondary || (f.nature && p.energy < 15)) return;
@@ -173,12 +179,12 @@ function special(ctx: GameContext, p: PlayerEntity, aim: GroundPoint | null) {
     if (target) attack(ctx, 'roots', { shape: 'circle', center: target.position, radius: 0.6 }, damage * 0.8, target);
   } else {
     const distance = aim ? Math.hypot(aim.x - p.position.x, aim.z - p.position.z) : 3;
-    const center = bounded(offset(p.position, facing, Math.min(distance, 10)), state);
+    const center = bounded(offset(p.position, facing, Math.min(distance, earthSkill.wallRange)), state);
     f.secondary = cooldownUntil(p, tick, 420);
     f.wall = raiseWall(state, center, facing);
     const { from, to } = f.wall;
-    effect(f, 'wall', center, facing, 1, tick);
-    attack(ctx, 'wall', { shape: 'capsule', from, to, radius: 1 }, damage * 0.8);
+    effect(f, 'wall', center, facing, earthSkill.wallRadius, tick);
+    attack(ctx, 'wall', { shape: 'capsule', from, to, radius: earthSkill.wallRadius }, damage * 0.8);
   }
 }
 
@@ -250,7 +256,7 @@ function onContact(ctx: GameContext, p: PlayerEntity, enemy: GameEntity, id: str
   if ((move === 'roots' || move === 'punch' || move === 'clap') && movable(enemy)) {
     const distance = Math.hypot(enemy.position.x - p.position.x, enemy.position.z - p.position.z);
     const stop = p.radius + enemy.radius + 0.14;
-    const destination = move === 'clap' ? offset(p.position, f.pose?.facing ?? p.facing, Math.max(stop, 1.35))
+    const destination = move === 'clap' ? offset(p.position, f.pose?.facing ?? p.facing, Math.max(stop, earthSkill.clapCenter))
       : pointAlong(p.position, enemy.position, Math.min(1, stop / Math.max(distance, 0.01)));
     f.pulls.set(enemy, { start: tick, duration: move === 'roots' ? 24 : 10, destination });
   }
@@ -380,13 +386,13 @@ export const fighterSimulation: GameModule = {
     }
     for (const quake of f.quakes) {
       if (tick < quake.next) continue;
-      const radius = 3 + 2 * quake.index;
+      const radius = earthSkill.quakeRadii[quake.index];
       attack(ctx, 'quake', { shape: 'circle', center: quake.center, radius }, quake.damage);
       effect(f, 'quake', quake.center, 0, radius, tick, 32);
       quake.next += 24;
       quake.index++;
     }
-    if (f.quakes.length) f.quakes = f.quakes.filter(quake => quake.index < 3);
+    if (f.quakes.length) f.quakes = f.quakes.filter(quake => quake.index < earthSkill.quakeRadii.length);
     if (f.waves.length) advanceWaves(ctx, f, p.id);
     if (f.pose && tick >= f.pose.start + f.pose.duration) f.pose = null;
     f.effects = f.effects.filter(fx => tick < fx.start + fx.duration);
