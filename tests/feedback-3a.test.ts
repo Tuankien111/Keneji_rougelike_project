@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Group, InstancedBufferGeometry, Mesh } from 'three';
+import { createSpellView } from '../src/view/spells';
 import { fireEffects } from '../src/view/fire';
 import { districtConfig } from '../src/game/config';
 import { bossMaxHp, getBoss } from '../src/game/boss';
@@ -43,6 +44,67 @@ function practice(form: 'ice' | 'fire') {
   const secondary = (point = aim) => { sim.dispatch({ type: 'secondary', aim: point }); step(); };
   return { p, c: p.caster, target, sim, step, press, tap, secondary, attacks };
 }
+
+test('Galacier · ấn hoàn tất sau 3 giây, vòng nổ thuần hình ảnh và hơi lạnh chỉ trong Băng vực', () => {
+  const { p, sim, target, step, press, tap, attacks } = practice('ice');
+  const view = createSpellView(true);
+  const visible = (name: string) => !!view.root.getObjectByName(name)?.visible;
+  const render = () => view.update(p, sim.state);
+  tap();
+  step(5);
+  render();
+  assert.ok(visible('Hook splinter'));
+  assert.ok(!visible('Frozen breath'));
+  step(30);
+  const hp = getCombatHealth(target)!.hp;
+  attacks.length = 0;
+  press();
+  step(180);
+  render();
+  assert.ok(visible('Galacier seal'));
+  assert.ok(!visible('Frost awakening'));
+  step();
+  render();
+  assert.ok(!visible('Galacier seal'));
+  assert.ok(visible('Frost awakening'));
+  step(33);
+  render();
+  assert.ok(!visible('Frost awakening'));
+  assert.equal(attacks.length, 0);
+  assert.equal(getCombatHealth(target)!.hp, hp);
+  tap();
+  step(5);
+  render();
+  assert.ok(visible('Frozen breath'));
+  step(20);
+  render();
+  assert.ok(!visible('Frozen breath'));
+  view.dispose();
+});
+
+test('Galacier · trụ Dash-Strike và dãy Special là hai hiệu ứng riêng, tự thu khi hết chiêu', () => {
+  const { p, sim, step, tap, secondary } = practice('ice');
+  const view = createSpellView(true);
+  const sample = (name: string) => {
+    view.update(p, sim.state);
+    return view.root.getObjectByName(name);
+  };
+  sim.dispatch({ type: 'dash' });
+  step(15);
+  tap();
+  step(6);
+  assert.ok(sample('Dash spire')?.visible);
+  step(32);
+  assert.ok(!sample('Dash spire')?.visible);
+  secondary({ x: 9, z: 0 });
+  step(6);
+  const ridge = sample('Ice ridge')!;
+  assert.ok(ridge.visible);
+  assert.equal(ridge.scale.x, 1);
+  step(60);
+  assert.ok(!sample('Ice ridge')?.visible);
+  view.dispose();
+});
 
 test('Băng · móc luân phiên, khóa tầm 13 m, hồi chiêu và đập đất sau Dash', () => {
   const { p, c, target, sim, step, tap, secondary, attacks } = practice('ice');

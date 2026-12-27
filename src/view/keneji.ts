@@ -1,3 +1,4 @@
+import { crystals } from './ice-crystals';
 import { sylvaris, titanheart } from './relics';
 import type { Fighter } from '../modules/fighter';
 import { buildMijonia } from './mijonia';
@@ -224,6 +225,8 @@ export function createKeneji(previewGrip?: Vector3) {
   const ice = new MeshStandardMaterial({ color: 0x30a5ed, emissive: 0x084994, roughness: 0.18, flatShading: true });
   const frost = new MeshStandardMaterial({ color: 0xa7faff, emissive: 0x2889a5, roughness: 0.24, flatShading: true });
   const glint = new MeshBasicMaterial({ color: 0xe1ffff });
+  const claw = crystals([{ x: 0, z: 0, height: 1, radius: 1, leanX: 0, leanZ: 0, roll: .14 }]);
+  const frozen = new MeshBasicMaterial({ vertexColors: true });
   const arms = [-1,1].map(side => {
     const sleeve = new Group(), bracer = new Group();
     root.add(sleeve,bracer);
@@ -247,9 +250,9 @@ export function createKeneji(previewGrip?: Vector3) {
     for (let i = 0; i < 7; i++) {
       const a = 2 * Math.PI * i / 7;
       const length = 0.37 + 0.25 * (0.5 + Math.sin(i * 4.6) * 0.5);
-      const shard = part(glove, new ConeGeometry(0.138, length, 5),
-        [0.19 * Math.sin(a), 0.19 * Math.cos(a), -0.24], i % 2 ? ice : frost);
+      const shard = part(glove, claw, [0.19 * Math.sin(a), 0.19 * Math.cos(a), -0.09], frozen);
       shard.quaternion.setFromUnitVectors(up, new Vector3(Math.sin(a) * 0.43, Math.cos(a) * 0.43, -1).normalize());
+      shard.scale.set(.11, length, .11);
     }
     return { side, sleeve, bracer, joint, glove };
   });

@@ -1,5 +1,5 @@
 import {
-  DoubleSide, Group, Mesh, MeshBasicMaterial, OctahedronGeometry, RingGeometry, Shape, ShapeGeometry,
+  DoubleSide, Group, Mesh, MeshBasicMaterial, OctahedronGeometry, Path, RingGeometry, Shape, ShapeGeometry,
 } from 'three';
 import { getBoss } from '../game/boss';
 import type { Attack, GameEntity, GameModule, GameState, GroundPoint } from '../game/contracts';
@@ -9,8 +9,9 @@ import { lightning, thunderGold } from './lightning';
 import { impactContact, impactKind } from './impact-contact';
 import type { ImpactKind } from './impact-contact';
 
-type BurstKind = ImpactKind | 'landing' | 'rupture' | 'quake' | 'rush' | 'shatter';
+type BurstKind = ImpactKind | 'landing' | 'rupture' | 'quake' | 'rush' | 'shatter' | 'ice';
 const styles = {
+  ice:           { color: 0x41eaff, seconds: 0.27, reach: 1.24, height: 0.72, sparks: 8, dust: 0, bolts: 0, rings: 0 },
   rupture:       { color: 0xff65d7, seconds: 0.34, reach: 1.14, height: 1.58, sparks: 7, dust: 4, bolts: 3, rings: 1 },
   quake:         { color: 0xffad43, seconds: 0.44, reach: 2.12, height: 1.24, sparks: 8, dust: 5, bolts: 4, rings: 2 },
   rush:          { color: 0xff764e, seconds: 0.22, reach: 0.85, height: 0.64, sparks: 4, dust: 3, bolts: 0, rings: 0 },
@@ -42,6 +43,28 @@ export function playerHurt(player: PlayerEntity, time: number) {
   return { damage: hit.damage, fade: 1 - (time - hit.start) / hurtSeconds };
 }
 
+// A jagged hollow fracture leaves the target visible at the centre.
+function iceFracture() {
+  const rim = new Shape(), core = new Path();
+  for (let i = 0; i < 24; i++) {
+    const angle = i * Math.PI / 12;
+    const r = i % 3 ? .38 : i % 2 ? .74 : 1;
+    const inner = i % 3 ? .29 : .5;
+    const x = Math.sin(angle), y = Math.cos(angle);
+    if (i === 0) {
+      rim.moveTo(0,r);
+      core.moveTo(0,inner);
+    } else {
+      rim.lineTo(x*r,y*r);
+      core.lineTo(-x*inner,y*inner);
+    }
+  }
+  rim.closePath();
+  core.closePath();
+  rim.holes.push(core);
+  return new ShapeGeometry(rim);
+}
+
 function boltShape() {
   const shape = new Shape();
   shape.moveTo(0, 0);
@@ -68,13 +91,18 @@ export function createCombatImpacts(reducedMotion: () => boolean) {
   const diamond = new OctahedronGeometry(1);
   const arc = new RingGeometry(0.89, 1, 16, 1, 0.13, 1.36);
   const bolt = boltShape();
+  const fracture = iceFracture();
   const pool = Array.from({ length: burstCapacity }, () => {
     const group = new Group();
     const tint = ink();
     const light = ink();
     const dustInk = ink(0xd7b698);
     const waveInk = ink();
-    const shards = Array.from({ length: 8 }, (_, index) => new Mesh(diamond, index % 3 === 0 ? light : tint));
+    const shards = Array.from({ length: 8 }, (_, index) => {
+      const shard = new Mesh(diamond, index % 3 === 0 ? light : tint);
+      shard.name = 'Impact shard';
+      return shard;
+    });
     const dust = Array.from({ length: 5 }, () => new Mesh(diamond, dustInk));
     const bolts = Array.from({ length: 4 }, () => new Mesh(bolt, tint));
     const rings = Array.from({ length: 8 }, (_, index) => {
@@ -83,11 +111,19 @@ export function createCombatImpacts(reducedMotion: () => boolean) {
       return segment;
     });
     const flash = new Mesh(diamond, light);
-    group.add(...shards, ...dust, ...bolts, ...rings, flash);
+    const iceInk = ink(0x83faff);
+    // Keep the thin fracture legible over an opaque ridge or pillar.
+    iceInk.depthTest = false;
+    const crack = new Mesh(fracture, iceInk);
+    crack.renderOrder = 2;
+    crack.name = 'Ice fracture';
+    crack.rotation.x = -Math.PI / 2;
+    crack.position.y = .48;
+    group.add(...shards, ...dust, ...bolts, ...rings, flash, crack);
     group.visible = false;
     root.add(group);
     return {
-      group, tint, light, dustInk, waveInk, shards, dust, bolts, rings, flash,
+      group, tint, light, dustInk, waveInk, shards, dust, bolts, rings, flash, crack,
       start: -Infinity, kind: 'tap' as BurstKind, strength: 1,
       bolt: undefined as ReturnType<typeof lightning> | undefined,
       target: undefined as GameEntity | undefined,
@@ -155,6 +191,12 @@ export function createCombatImpacts(reducedMotion: () => boolean) {
       const incoming = state.entities.get(event.attackId)?.position ?? source?.position;
       const contact = impactContact(target, sample, incoming);
       const height = kind === 'stun' ? 0.08 : kind === 'electric' ? 0.65 : target.kind === 'target' ? 0.94 : target.kind === 'boss' ? 1.18 : 0.62;
+      if (source?.kind === 'player' && (source as PlayerEntity).hero?.form === 'ice' &&
+        event.damage > 0 && /^(left|right|ridge|slam):/.test(event.attackId)) {
+        const power = event.damage < 20 ? .68 : event.damage < 50 ? 1 : 1.36;
+        emit('ice', target.position, contact.yaw, height, state.timeSeconds, power);
+        return;
+      }
       const strength = kind === 'electric' || kind === 'stun' ? 1 : 0.63 + 0.37 * Math.min(1, event.damage / 20);
       // Legacy arenas equip Mijonia without an elemental loadout. Status ticks,
       // blocked hits and the debug clear must never call down a sky bolt.
@@ -229,23 +271,37 @@ export function createCombatImpacts(reducedMotion: () => boolean) {
       dustInk.opacity = 0.34 * fade ** 1.5;
       waveInk.opacity = (kind === 'landing' ? 0.56 : 0.79) * fade;
 
+      const ice = kind === 'ice';
+      burst.crack.visible = ice;
+      burst.crack.material.opacity = fade * (strength < 1 ? .7 : 1);
+      if (ice) {
+        burst.crack.scale.setScalar(reach * (.62 + .62 * travel));
+        light.color.setHex(0xeaffff);
+      }
       flash.visible = kind !== 'landing' && kind !== 'stun' && kind !== 'electric';
       flash.scale.set(0.21, kind === 'cleave' ? 0.57 : eruption ? 0.78 : 0.28, 0.18).multiplyScalar(strength * (0.46 + 0.54 * fade));
       flash.rotation.z = kind === 'cleave' ? -0.26 : 0.34;
+      if (ice) flash.scale.multiplyScalar(1.55);
       for (const [index, ring] of rings.entries()) {
         ring.visible = index < style.rings * 4;
         const radius = (0.36 + travel * reach) * (index < 4 ? 1 : 0.68);
         ring.position.set(0, 0.07 - height + index * 0.001, 0);
         ring.scale.set(radius * (kind === 'cleave' ? 0.61 : 1), radius, 1);
       }
+      const count = !ice || strength > 1 ? style.sparks : strength < 1 ? 3 : 5;
       for (const [index, shard] of shards.entries()) {
-        shard.visible = index < (still ? Math.min(3, style.sparks) : style.sparks);
+        shard.visible = index < (still ? Math.min(3, count) : count);
         if (!shard.visible) continue;
         const yaw = kind === 'cleave' ? (index - 3.5) * 0.37 : index * 2.4;
         const range = reach * travel * (0.45 + index % 3 * 0.23);
         const lift = style.height * Math.sin(eruption && !still ? age * Math.PI : travel * Math.PI * 0.86) * (0.57 + index % 4 * 0.12);
         shard.position.set(Math.sin(yaw) * range, lift - travel * height * 0.3, Math.cos(yaw) * range);
         shard.rotation.set(0.75, yaw, -0.52 + index % 3 * 0.44, 'YXZ');
+        if (ice) {
+          shard.rotation.x = 1.12;
+          shard.scale.set(.11,.36,.09).multiplyScalar(strength * (.48 + .52*fade));
+          continue;
+        }
         shard.scale.set(eruption ? 0.115 : 0.057, (eruption ? 0.42 : kind === 'cleave' ? 0.34 : 0.23) * strength, eruption ? 0.105 : 0.049).multiplyScalar(0.4 + fade * 0.6);
       }
       for (const [index, particle] of dust.entries()) {

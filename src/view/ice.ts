@@ -1,9 +1,9 @@
 import {
-  BufferGeometry, ConeGeometry, DoubleSide, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial,
-  MeshStandardMaterial, OctahedronGeometry,
+  BufferGeometry, DoubleSide, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, OctahedronGeometry, RingGeometry,
 } from 'three';
-import type { GameState } from '../game/contracts';
-import { hookAngle, hookRadius, hookReach, ridgeLife, ridgeRadius } from '../modules/casting';
+import type { GameState, GroundPoint } from '../game/contracts';
+import { hookAngle, hookRadius, hookReach, ridgeLife } from '../modules/casting';
+import { crystals, eruption, ridgeCluster } from './ice-crystals';
 import type { PlayerEntity } from '../modules/player';
 
 const segments = 32;
@@ -29,65 +29,98 @@ function ribbon(inner: number, outer: number, spiral = false) {
   return geometry;
 }
 
+// A curled strip with soft edges rises behind the strike. Vertex alpha keeps
+// the centre of the arc readable through the cold vapour.
+function vaporTrail() {
+  const points: number[] = [], colors: number[] = [], indices: number[] = [];
+  for (let i = 0; i <= segments; i++) {
+    const t = i / segments;
+    const a = -2.4 + t * 7.6;
+    const width = Math.sin(t * Math.PI);
+    for (let j = 0; j < 5; j++) {
+      const r = .86 - .76 * t + (j - 2) * .127 * width;
+      points.push(Math.cos(a)*r, t*.58 + Math.sin(a)*r*.44, Math.sin(a)*r);
+      colors.push(.46 + j*.12, .93, 1, [0,.26,.7,.37,0][j] * width);
+      const k = i*5 + j;
+      if (i && j) indices.push(k-6,k-5,k,k,k-1,k-6);
+    }
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new Float32BufferAttribute(points,3));
+  geometry.setAttribute('color', new Float32BufferAttribute(colors,4));
+  geometry.setIndex(indices);
+  return geometry;
+}
+
 export function iceEffects(ground: Group) {
-  const shard = new ConeGeometry(1, 1, 5);
+  const crystal = new MeshBasicMaterial({ vertexColors: true, side: DoubleSide });
+  const chip = crystals([{ x: 0, z: 0, height: 1, radius: .38, leanX: .18, leanZ: -.22, roll: .34 }]);
+  const spire = eruption(false), crown = eruption(true);
+  const clusters = [0,1,2,3].map(ridgeCluster);
+  const curl = vaporTrail();
+  const vapour = new MeshBasicMaterial({ vertexColors: true, side: DoubleSide, transparent: true, depthWrite: false });
+  vapour.forceSinglePass = true;
+  const ring = new RingGeometry(.97,1,72);
   const fleck = new OctahedronGeometry(1);
   const white = new MeshBasicMaterial({ color: 0xe5ffff, side: DoubleSide });
-  const blue = new MeshStandardMaterial({ color: 0x339eff, flatShading: true, emissive: 0x0659a6, roughness: 0.2 });
-  const cyan = new MeshStandardMaterial({ color: 0x9ff8ff, flatShading: true, emissive: 0x2386bc, roughness: 0.17 });
-  const mist = new MeshBasicMaterial({ color: 0x33ddff, side: DoubleSide, transparent: true, opacity: 0.65, depthWrite: false });
-  const spiral = new MeshBasicMaterial({ color: 0x83ecff, side: DoubleSide, transparent: true, opacity: 0.56, depthWrite: false });
-  const slash = new Group(), ridge = new Group(), fury = new Group();
-  ground.add(slash, ridge, fury);
-  const strips = [ribbon(hookReach - hookRadius, hookReach + hookRadius), ribbon(1.58, 1.86), ribbon(2.38, 2.48)];
+  const mist = new MeshBasicMaterial({ color: 0x33ddff, side: DoubleSide, transparent: true, opacity: .53, depthWrite: false });
+  const spiral = new MeshBasicMaterial({ color: 0x83ecff, side: DoubleSide, transparent: true, opacity: .38, depthWrite: false });
+  const slash = new Group(), fury = new Group();
+  const strips = [ribbon(hookReach - hookRadius, hookReach + hookRadius), ribbon(1.58, 1.78), ribbon(2.38, 2.46)];
   strips.forEach((strip,i) => slash.add(new Mesh(strip, i ? white : mist)));
-  const tip = new Group();
-  slash.add(tip);
-  for (let i = 0; i < 9; i++) {
-    const splinter = new Mesh(shard, i % 3 ? cyan : white);
-    splinter.rotation.set(0.7 * Math.cos(i * 3.8), 0, i * 2.4);
-    splinter.scale.set(0.102, 0.33 + i * 0.066, 0.125);
-    splinter.translateY(splinter.scale.y * 0.41);
-    tip.add(splinter);
-  }
-
-  const waves: Group[] = [];
-  function cluster(index: number) {
-    const group = new Group();
-    for (let i = -2; i <= 2; i++) {
-      const seed = Math.sin(index * 8.7 + i * 5.12);
-      const blade = new Mesh(shard, i === 0 ? cyan : Math.abs(i) === 1 ? blue : white);
-      const height = (2.18 - Math.abs(i) * 0.71) * (1 + seed * 0.37);
-      const width = 0.4 - Math.abs(i) * 0.11;
-      blade.position.set(i * ridgeRadius * 0.29, height * 0.43, 0.13 * seed);
-      blade.rotation.set(0.22 + 0.38 * seed, seed * 2, -i * 0.29 + 0.14 * seed);
-      blade.scale.set(width, height, width + 0.07);
-      group.add(blade);
-      const chip = new Mesh(fleck, i % 2 ? white : cyan);
-      chip.scale.set(0.053, 0.126, 0.054);
-      chip.position.set(0.86 * Math.sin(i * 4.1 + index), 0, seed * 0.46);
-      chip.rotation.z = seed * 3;
-      group.add(chip);
-    }
-    ridge.add(group);
-    return group;
-  }
-  const helix = ribbon(0.86, 1.21, true);
+  const helix = ribbon(.86,1.13,true);
   for (const angle of [0, Math.PI]) {
     const trail = new Mesh(helix, spiral);
     trail.rotation.y = angle;
     fury.add(trail);
   }
-  const fragments = Array.from({ length: 14 }, (_, i) => {
-    const bit = new Mesh(fleck, i % 2 ? white : cyan);
-    fury.add(bit);
-    return bit;
-  });
+  ground.add(slash, fury);
+
+  // Reuse meshes across attacks, including simultaneous Special casts in training.
+  const pool: Mesh<BufferGeometry, MeshBasicMaterial>[] = [];
+  let used = 0;
+  function draw(name: string, geometry: BufferGeometry, material: MeshBasicMaterial,
+    x: number, y: number, z: number, width: number, height = width, depth = width) {
+    if (used === pool.length) {
+      const mesh = new Mesh(geometry, material);
+      pool.push(mesh);
+      ground.add(mesh);
+    }
+    const mesh = pool[used++];
+    mesh.name = name;
+    mesh.visible = true;
+    mesh.geometry = geometry;
+    mesh.material = material;
+    mesh.position.set(x,y,z);
+    mesh.scale.set(width,height,depth);
+    mesh.rotation.set(0,0,0);
+    return mesh;
+  }
+
+  function burst(center: GroundPoint, radius: number, age: number, open: boolean) {
+    const { x, z } = center;
+    const rise = Math.min(1, (age+.04)*5);
+    const size = Math.min(rise, (1-age)*2.4);
+    draw(open ? 'Frost awakening' : 'Dash spire', open ? crown : spire, crystal,
+      x,0,z, .7+.3*rise, size, .7+.3*rise);
+    if (age < .76) draw('Frost pulse', ring, mist, x,.08,z, radius * Math.min(1,.21+age*2)).rotation.x = -Math.PI/2;
+    for (let i = 0; i < 15; i++) {
+      const a = i * 2.4, reach = radius * (.36 + .75 * (1 - (1-age)**3));
+      const h = Math.sin(age * Math.PI);
+      const dx = Math.sin(a) * reach, dz = Math.cos(a) * reach;
+      const s = (.26 + .11 * (i%4)) * size;
+      draw('Ice debris', chip, crystal, x+dx, .08+h*(1.14+.48*(i%5)), z+dz, s,1.27*s,s)
+        .rotation.set(age*6+i,a,.67,'YXZ');
+      if (!(i%3)) draw('Frost gust', curl, vapour, x+dx*.81, .16+h*.6, z+dz*.81, 1.16*size)
+        .rotation.y = a-age*2;
+    }
+  }
 
   function update(player: PlayerEntity, state: GameState) {
-    const { hook, ridges } = player.caster!;
+    used = 0;
+    const { hook, ridges, zones } = player.caster!;
     const { x, z } = player.position;
-    const { tick, timeSeconds: time } = state;
+    const { tick, timeSeconds: time, frost } = state;
     slash.visible = !!hook;
     if (hook) {
       const age = tick - hook.start + 1;
@@ -98,48 +131,69 @@ export function iceEffects(ground: Group) {
       slash.position.set(x,0,z);
       slash.rotation.y = hook.facing;
       slash.scale.x = hook.type === 'right' ? 1 : -1;
-      const theta = hookAngle('right', t);
-      tip.position.set(hookReach * Math.sin(theta), 0.94 + t * 0.49, hookReach * Math.cos(theta));
-      tip.scale.setScalar(Math.sin(Math.PI * age / (hook.ticks + 7)));
-    }
-
-    let used = 0;
-    for (const cast of ridges) {
-      const dx = cast.to.x - cast.from.x, dz = cast.to.z - cast.from.z;
-      for (let i = 0; i < cast.ticks; i++) {
-        const age = tick - cast.start - i;
-        if (age < 0 || age >= ridgeLife) continue;
-        const group = waves[used] ?? (waves[used] = cluster(used));
-        used++;
-        group.visible = true;
-        const fraction = (i + 0.68) / cast.ticks;
-        group.position.set(cast.from.x + dx * fraction, 0, cast.from.z + dz * fraction);
-        group.rotation.y = Math.atan2(dx, dz);
-        group.scale.set(cast.scale, cast.scale * Math.min(1,(age + 1) / 4,(ridgeLife - age) / 14), 1);
-        const arc = Math.sin(Math.PI * age / ridgeLife);
-        for (let j = 1; j < group.children.length; j += 2) {
-          group.children[j].position.y = arc * arc * (0.47 + j * 0.15);
-          group.children[j].rotation.x = arc * 4;
+      for (let i = 0; i < 19; i++) {
+        const u = i / 19;
+        const life = (age - u * hook.ticks) / (hook.ticks + 7 - u * hook.ticks);
+        if (life <= 0 || life >= 1) continue;
+        const angle = hook.facing + hookAngle(hook.type, u);
+        const r = hookReach + .27 + .42*Math.cos(i*2.4) + life*(.7+.3*Math.sin(i));
+        const px = x+r*Math.sin(angle), pz = z+r*Math.cos(angle);
+        const h = .88 + u*.54 + Math.sin(life*Math.PI)*(.14+.22*(i%4));
+        const s = (.23 + .12*(i%3)) * Math.sin(Math.PI * life)**.6;
+        draw('Hook splinter',chip,crystal,px,h,pz,s,1.28*s,s)
+          .rotation.set(.52+life*.5,angle,slash.scale.x*(1.08+life*.94),'YXZ');
+        if (frost && i%4 === 0) {
+          draw('Frozen breath',curl,vapour,px,h*.85,pz,3.52*s)
+            .rotation.set(.12,angle+life*2,.14,'YXZ');
         }
       }
     }
 
-    for (let i = used; i < waves.length; i++) waves[i].visible = false;
-    fury.visible = !!state.frost;
-    if (state.frost) {
+    for (const zone of zones) {
+      if (zone.type === 'slam') burst(zone.center, zone.radius, (tick-zone.start)/(zone.end-zone.start), false);
+    }
+    fury.visible = !!frost;
+    if (frost) {
+      const elapsed = tick - frost.start;
+      if (elapsed < 33) burst(player.position, 2.55, elapsed/33, true);
       fury.position.set(x,0,z);
       fury.rotation.y = time * 3.7;
-      fragments.forEach((bit,i) => {
-        const phase = (i / fragments.length + time * 0.73) % 1;
-        const theta = 2.4 * i;
-        bit.position.set(1.04 * Math.sin(theta), phase * 2.35, 1.04 * Math.cos(theta));
-        bit.rotation.set(0.63, theta, -0.37);
-        bit.scale.set(0.05,0.18,0.07).multiplyScalar(Math.sin(Math.PI * phase));
-      });
+      for (let i = 0; i < 8; i++) {
+        const phase = (i/8 + time * .73) % 1;
+        const theta = 2.4*i + fury.rotation.y;
+        const s = .06 * Math.sin(Math.PI * phase);
+        draw('Frost mote', fleck, white, x+Math.sin(theta), phase*2.35, z+Math.cos(theta), s,3*s,s)
+          .rotation.set(.63,theta,-.37);
+      }
     }
+
+    for (const cast of ridges) {
+      const dx = cast.to.x - cast.from.x, dz = cast.to.z - cast.from.z;
+      const yaw = Math.atan2(dx,dz);
+      const scale = cast.scale;
+      for (let i = 0; i < cast.ticks; i++) {
+        const age = tick - cast.start - i;
+        if (age < 0 || age >= ridgeLife) continue;
+        const fraction = (i + .68) / cast.ticks;
+        const px = cast.from.x + dx*fraction, pz = cast.from.z + dz*fraction;
+        const rise = Math.min(1, (age+1)/4, (ridgeLife-age)/14);
+        draw('Ice ridge', clusters[i%4], crystal, px,.02,pz, scale,scale*rise,1).rotation.y = yaw;
+        const arc = Math.sin(Math.PI * age / ridgeLife);
+        const side = (i%2 ? -1 : 1) * (.42 + .6*arc) * scale;
+        const h = arc * (1.36 + .35*(i%4)) * scale;
+        const s = .36 * arc * scale;
+        draw('Ridge splinter', chip, crystal, px+side*Math.cos(yaw), h, pz-side*Math.sin(yaw), s,1.6*s,s)
+          .rotation.set(age*.21,yaw,i,'YXZ');
+        if (scale > 1 && i%2 === 0) {
+          draw('Ridge gust', curl, vapour, px,.25+arc,pz,1.9*arc).rotation.y = yaw + age*.13;
+        }
+      }
+    }
+    for (let i = used; i < pool.length; i++) pool[i].visible = false;
   }
 
   return { update, dispose() {
-    for (const resource of [shard, fleck, white, blue, cyan, mist, spiral, ...strips, helix]) resource.dispose();
+    for (const resource of [crystal, chip, spire, crown, ...clusters, curl, vapour, ring, fleck,
+      white, mist, spiral, ...strips, helix]) resource.dispose();
   } };
 }

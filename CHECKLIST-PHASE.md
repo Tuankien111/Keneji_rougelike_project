@@ -4,6 +4,7 @@
 
 Đánh dấu từng việc khi hoàn thành. Đánh dấu cả phase khi đã kiểm tra được kết quả bàn giao. Các mục từ Phase 3 trở đi là kế hoạch, thứ tự có thể điều chỉnh theo phản hồi chơi thử.
 
+- [x] [#71](https://github.com/Tuankien111/Keneji_rougelike_project/issues/71) · [Hiệu ứng Galacier](docs/3a-galacier/README.md). Kiểm tra trụ Dash-Strike, dãy Special, ấn 3 giây, vòng nổ không gây sát thương, hơi lạnh khi cuồng nộ và ba mức vỡ băng trên địch.
 - [x] [#69](https://github.com/Tuankien111/Keneji_rougelike_project/issues/69) · [Roi trói Nature và Omega Strike Pyro](docs/3a-vine-pyro/README.md). Kiểm tra hai đầu dây khi kéo, thời gian quấn và bán kính đốt khi vòng lửa còn nhỏ.
 - [x] [#67](https://github.com/Tuankien111/Keneji_rougelike_project/issues/67) · [Aero, Nature và Earth](docs/3f-combat/README.md). Kiểm tra lốc khi hết lông, roi hụt và miễn kéo của tinh anh, Varkha, combo ba đòn và hiệu ứng địa chấn.
 - [x] [#65](https://github.com/Tuankien111/Keneji_rougelike_project/issues/65) · Mở và tải lại trang khi JavaScript tải chậm. Kiểm tra nền tối, HUD ẩn trong lúc chờ và đủ sáu hệ khi vào game.

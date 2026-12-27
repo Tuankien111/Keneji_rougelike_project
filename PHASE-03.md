@@ -79,6 +79,8 @@ Khi Gió chỉ còn một lông, **nhấn giữ** để bắn quạt vẫn đư�
 
 ### Băng · Frostmaul
 
+[Hiệu ứng Galacier](docs/3a-galacier/README.md) · Mảnh băng bay theo găng, trụ lớn đánh dấu Dash-Strike. Ấn tuyết dưới chân báo tiến độ vận chiêu. Vòng tinh thể lúc đủ 3 giây chỉ báo Băng vực bắt đầu. Trong cuồng nộ, hơi lạnh cuộn theo Strike và dãy Special. Vệt nứt khi đánh trúng chia ba mức theo sát thương thực nhận, với hai mốc 20 và 50.
+
 - Móc trái, phải luân phiên bằng găng. Vệt lạnh quét ngang, tầm ngoài 2,82 m tính từ tâm Keneji. Mỗi cú chỉ gây sát thương một lần trên từng địch.
 - Chạm trái ngay sau Dash để đập hai tay xuống đất, gây ×1,25 sát thương và hất tung. Chuột phải dựng dãy tinh thể từ Keneji đến điểm ngắm, tối đa 13 m. Mỗi địch dọc đường nhận sát thương và bị hất tung một lần. Bình thường, dãy rộng 1,64 m và gây ×0,45 sát thương. Nếu bấm phải trong 10 giây cuồng nộ, dãy rộng 2,46 m, cao gấp 1,5 lần và gây 100% sát thương cơ bản sau thưởng Mana. Kích thước và sát thương được xác định lúc bấm, kể cả khi cuồng nộ kết thúc giữa đường. Hồi 3 giây, không tốn Mana.
 - Giữ trái 3 giây khi còn Mana. Khi game nhận diện vận chiêu, sát thương nhận vào giảm 50%. Thả sớm hoặc Dash sẽ hủy. Khi đủ thời gian, tiêu hết Mana và tạo Băng vực toàn sân trong 10 giây.

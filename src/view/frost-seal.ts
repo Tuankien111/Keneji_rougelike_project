@@ -1,0 +1,45 @@
+import { Mesh, PlaneGeometry, ShaderMaterial } from 'three';
+
+// Six folded diamonds share a perimeter that fills once over the channel.
+export function frostSeal() {
+  const material = new ShaderMaterial({
+    transparent: true, depthWrite: false,
+    uniforms: { charge: { value: 0 } },
+    vertexShader: `
+      varying vec2 point;
+      void main() {
+        point = position.xy;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
+      }`,
+    fragmentShader: `
+      varying vec2 point;
+      uniform float charge;
+      void main() {
+        float r = length(point);
+        float a = atan(point.y,point.x+.00001);
+        float sector = mod(a+.523599,1.047198)-.523599;
+        vec2 s = r * vec2(cos(sector),abs(sin(sector)));
+        float outer = abs(s.x-.49)*.51 + s.y - .201;
+        float inset = abs(s.x-.62)*.56 + s.y - .105;
+        float spine = max(s.y,abs(s.x-.33)-.18);
+        float gem = abs(s.x-.49)*.8 + abs(s.y-.2) - .053;
+        float border = min(min(abs(outer),abs(inset)),min(spine,abs(gem)));
+        float aa = clamp(fwidth(r),.008,.035);
+        float line = 1.-smoothstep(.006,.014+aa,border);
+        float fill = step(outer,0.)*step(0.,inset);
+        float progress = step(fract(.25-a/6.283185),charge);
+        float rim = 1.-smoothstep(.009,.019+aa,abs(r-.942));
+        float light = max(line,rim*progress);
+        float glow = .45*(1.-smoothstep(.01,.11,border));
+        float opacity = max(max(rim*.34,light),max(.39*fill,glow));
+        vec3 tint = mix(vec3(.045,.39,.95),vec3(.45,.96,1.),light);
+        tint += vec3(.42,.08,.04)*max(progress*rim,charge*line);
+        gl_FragColor = vec4(tint,opacity*min(1.,charge*13.));
+      }`,
+  });
+  const mesh = new Mesh(new PlaneGeometry(2,2),material);
+  mesh.name = 'Galacier seal';
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.position.y = .085;
+  return mesh;
+}
