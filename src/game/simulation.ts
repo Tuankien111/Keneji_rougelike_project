@@ -72,6 +72,7 @@ export function createSimulation(modules: readonly GameModule[], initiallyPaused
       events = [];
       state.entities.clear();
       delete context.state.frost;
+      delete context.state.earthWall;
       state.tick = 0;
       state.timeSeconds = 0;
       for (const module of modules) module.reset?.(context);

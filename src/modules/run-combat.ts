@@ -1,3 +1,4 @@
+import { createFighter, fighterSimulation } from './fighter';
 import { arenaConfig, districtConfig } from '../game/config';
 import { casting, createCaster } from './casting';
 import { createWing, windSimulation } from './wind';
@@ -100,6 +101,8 @@ export function createRunCombat(getLoadout: () => RunLoadout, hatchRandom = Math
         enterPlayerRoom(state, `run-room-${room}`);
         if (hero) {
           player.hero = hero;
+          if (hero.form === 'grass' || hero.form === 'earth') player.fighter = createFighter(hero.form);
+          if (hero.form === 'earth') player.armor = hero.armor;
           if (hero.form === 'wind') player.wing = createWing();
           if (hero.form === 'ice' || hero.form === 'fire') player.caster = createCaster();
           upgradePlayerDash(player, { capacity: hero.dash === 3 ? 3 : undefined, minIntervalSeconds: hero.chain ? 0 : 0.5 });
@@ -169,7 +172,7 @@ export function createRunCombat(getLoadout: () => RunLoadout, hatchRandom = Math
 
   const modules = [
     createPlayerModule(), roomEntry, createObstaclesModule(() => layout.obstacles), attacksModule, hammerModule,
-    { simulation: windSimulation }, { simulation: casting }, createSpecialModule(), createRiftModule(), createChargerModule(() => inFinalRoom ? broodSpawns : layout.chargers, { spawnOnReset: false }),
+    { simulation: fighterSimulation }, { simulation: windSimulation }, { simulation: casting }, createSpecialModule(), createRiftModule(), createChargerModule(() => inFinalRoom ? broodSpawns : layout.chargers, { spawnOnReset: false }),
     {
       simulation: createShooterSimulation(getPlayer),
       views: { shooter: createShooterView, projectile: createShooterProjectileView },

@@ -1,20 +1,20 @@
-# Phase 3 · Bốn dạng của Keneji
+# Phase 3 · Sáu dạng của Keneji
 
-**[Demo 3A](https://github.com/Tuankien111/Keneji_rougelike_project/issues/35) thay [2B](PHASE-02B.md) · Bốn hệ chơi được** · [Lộ trình](KE-HOACH-ROGUELITE-WEB.md) · [Checklist](CHECKLIST-PHASE.md) · [Trạng thái lượt](SAVE-DESIGN.md)
+**[Demo 3A](https://github.com/Tuankien111/Keneji_rougelike_project/issues/35) thay [2B](PHASE-02B.md) · Sáu hệ chơi được** · [Lộ trình](KE-HOACH-ROGUELITE-WEB.md) · [Checklist](CHECKLIST-PHASE.md) · [Trạng thái lượt](SAVE-DESIGN.md)
 
-[Thiết kế sau Demo 3A](HE-KY-NANG-VA-HANH-TRINH.md) gọi Lửa là Pyro, Điện là Thunder, Băng là Galacier, Gió là Aero, Đất là Earth và Cỏ là Nature. Tài liệu này giữ tên tiếng Việt để đối chiếu với giao diện hiện tại. Tuyến đến Varkha là tầng 0 trong hành trình dự kiến.
+[Thiết kế sau Demo 3A](HE-KY-NANG-VA-HANH-TRINH.md) gọi Lửa là Pyro, Điện là Thunder, Băng là Galacier, Gió là Aero, Đất là Earth và Cỏ là Nature. Từ Phase 3F, đồng hồ hiển thị tên tiếng Anh. Tuyến đến Varkha là tầng 0 trong hành trình dự kiến.
 
 ### Kế hoạch và phạm vi đã bàn giao trong Demo 3A
 
 1. Ưu tiên Gió và nền tảng chỉ số. Giữ Điện làm mốc đối chiếu.
-2. Thêm đồng hồ, xem trước bốn dạng, biến thân và bắt đầu lượt. [Đồng hồ mới](docs/3a-dong-ho/README.md) có thêm huy hiệu Cỏ và Đất đang khóa.
+2. Thêm đồng hồ, xem trước sáu dạng, biến thân và bắt đầu lượt. [Đồng hồ mới](docs/3a-dong-ho/README.md) có thêm huy hiệu Cỏ và Đất chơi được từ 3F.
 3. Đưa sớm phần cổng của 3B và bộ chiêu Gió của 3C vào cùng bản thử. Dùng một tầng sáu phòng. Kiểm tra nhiều tầng bằng mô phỏng quy tắc rút thưởng.
-4. Thêm bảng chỉnh chỉ số và dọn quái, thử cả bốn hệ đến Varkha. [Hướng dẫn thử từng phòng](HUONG-DAN-CHOI.md). Bản phản hồi [#37](https://github.com/Tuankien111/Keneji_rougelike_project/issues/37) đưa bộ chiêu Băng và Lửa vào demo để cân bằng qua chơi thực tế.
+4. Thêm bảng chỉnh chỉ số và dọn quái, thử cả sáu hệ đến Varkha. [Hướng dẫn thử từng phòng](HUONG-DAN-CHOI.md). Bản phản hồi [#37](https://github.com/Tuankien111/Keneji_rougelike_project/issues/37) đưa bộ chiêu Băng và Lửa vào demo để cân bằng qua chơi thực tế.
 5. [Bản cập nhật #41](docs/3a-lua/README.md) mở rộng sân phòng 1–5 lên 34 × 26 m. Số địch lần lượt là 3, 5, 6, 7, 8. Bẫy gai báo trước một giây, gây 12 sát thương một lần mỗi đợt và tắt khi hết địch. Khiên Thép xuất hiện từ phòng 1, Phóng Mìn từ phòng 2. Sân Varkha và các chế độ cũ giữ kích thước 26 × 20 m.
 
 ## 1. Trải nghiệm một lượt
 
-1. Trước khi dịch chuyển tới phòng đầu, Keneji mở đồng hồ. Sáu huy hiệu cách nhau 60° trên vành tròn. Theo chiều kim đồng hồ từ vị trí 12 giờ lần lượt là Lửa, Gió, Cỏ, Băng, Đất và Điện. Cỏ và Đất có biểu tượng mờ và dấu khóa, chưa thể vào trận. Trước khi chọn, trỏ vào một hệ đã mở để xem vai trò, thần binh và chỉ số khởi đầu. Sau khi chọn, tâm đồng hồ hiển thị huy hiệu và tên hệ.
+1. Trước khi dịch chuyển tới phòng đầu, Keneji mở đồng hồ. Sáu huy hiệu cách nhau 60° trên vành tròn. Theo chiều kim đồng hồ từ vị trí 12 giờ lần lượt là Pyro, Aero, Nature, Galacier, Earth và Thunder. Trước khi chọn, trỏ vào một hệ đã mở để xem vai trò, thần binh và chỉ số khởi đầu. Sau khi chọn, tâm đồng hồ hiển thị huy hiệu và tên hệ.
 2. Chọn hệ để xem Keneji với thần binh tương ứng. Có thể đổi hệ tự do đến khi bấm **Sẵn sàng**. Hệ đã chọn quyết định chỉ số, kỹ năng, tài nguyên và các nâng cấp hợp lệ trong lượt.
 3. Sau mỗi phòng chiến đấu đã vượt qua mà vẫn còn ải tiếp theo, mở **hai cổng mang hai nâng cấp ngẫu nhiên khác nhau**. Chọn đúng một. Phần thưởng có hiệu lực ngay và tiếp tục qua các phòng sau.
 4. Thắng hoặc thua đều kết thúc lượt. Khi chơi lại, mở đồng hồ và bắt đầu từ chỉ số gốc của hệ vừa chọn. Không có tiền nâng cấp, cửa hàng mua chỉ số hay yêu cầu tích lũy để mở hệ. Phối hợp hai nguyên tố là hướng phát triển sau này.
@@ -35,6 +35,8 @@ Trên tuyến này, một lượt thắng có **5 lần chọn, 10 lần hiển 
 
 | Hệ | HP | Mana | DMG | Sát thương cơ bản | CR | CD | SPD | Tốc độ đi | A.SPD |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Nature | 90 | 75 | 85% | 17 | 5% | ×1,5 | 125% | 6,25 m/s | 1,25 |
+| Earth | 175 | Dùng 50 Giáp | 125% | 25 | 2% | ×1,5 | 70% | 3,5 m/s | 0,8 |
 | Điện | 100 | 75 | 100% | 20 | 2% | ×1,5 | 100% | 5 m/s | 1 |
 | Băng | 150 | 75 | 150% | 30 | 2% | ×1,5 | 75% | 3,75 m/s | 0,75 |
 | Lửa | 75 | 75 | 75% | 15 | 2% | ×1,5 | 100% | 5 m/s | 1 |
@@ -47,12 +49,12 @@ Trên tuyến này, một lượt thắng có **5 lần chọn, 10 lần hiển 
 
 ### Phân loại đòn theo thao tác
 
-Chỉ đòn tấn công bằng **một lần chạm nhanh chuột trái** mới được xét chí mạng và tăng nhịp đánh theo A.SPD. Áp dụng cùng quy tắc cho cả bốn hệ.
+Chỉ đòn tấn công bằng **một lần chạm nhanh chuột trái** mới được xét chí mạng và tăng nhịp đánh theo A.SPD. Áp dụng cùng quy tắc cho cả sáu hệ.
 
 | Thao tác | Ví dụ | Có thể chí mạng | Hưởng A.SPD |
 | --- | --- | --- | --- |
 | **Strike** · Chạm chuột trái | Từng đòn quật búa trong combo Điện, bắn lẻ một lông của Gió, móc bằng găng băng hoặc bắn cầu lửa | Có | Có |
-| **Dash-Strike** · Chạm chuột trái ngay sau Dash | Cú đập của Điện hoặc Băng | Có | Có, chỉ với cú đập |
+| **Dash-Strike** · Chạm chuột trái ngay sau Dash | Cú đập của Điện hoặc Băng, đâm của Nature, húc của Earth | Có | Có |
 | **Omega Strike** · Nhấn giữ chuột trái | Vận chiêu lao theo búa, bắn quạt của Gió khi thả hoặc tự bắn | Không | Không |
 | **Special** · Chuột phải | Ném và thu búa, thu lông vũ | Không | Không |
 
@@ -69,22 +71,37 @@ Khi Gió chỉ còn một lông, **nhấn giữ** để bắn quạt vẫn đư�
 - Khi chưa nâng cấp và không chí mạng, đối chiếu combo 20/25/35, Dash-Strike 20, ném đi 28, thu về 14 và vùng mạnh của cú lao 40. Giữ tỉ lệ sát thương của từng chiêu khi DMG thay đổi.
 - Chờ 1 giây từ khi búa về tay mới ném lại. Lao tốn 35 Mana, dùng hai lần từ 75 còn 5. Giữ vòng ngắm xanh khi trỏ lên Varkha.
 
-### Băng · GalacGuanlet
+### Băng · Frostmaul
 
 - Móc trái, phải luân phiên bằng găng. Vệt lạnh quét ngang, tầm ngoài 2,82 m tính từ tâm Keneji. Mỗi cú chỉ gây sát thương một lần trên từng địch.
 - Chạm trái ngay sau Dash để đập hai tay xuống đất, gây ×1,25 sát thương và hất tung. Chuột phải dựng dãy tinh thể từ Keneji đến điểm ngắm, tối đa 13 m. Mỗi địch dọc đường nhận sát thương và bị hất tung một lần. Bình thường, dãy rộng 1,64 m và gây ×0,45 sát thương. Nếu bấm phải trong 10 giây cuồng nộ, dãy rộng 2,46 m, cao gấp 1,5 lần và gây 100% sát thương cơ bản sau thưởng Mana. Kích thước và sát thương được xác định lúc bấm, kể cả khi cuồng nộ kết thúc giữa đường. Hồi 3 giây, không tốn Mana.
 - Giữ trái 3 giây khi còn Mana. Khi game nhận diện vận chiêu, sát thương nhận vào giảm 50%. Thả sớm hoặc Dash sẽ hủy. Khi đủ thời gian, tiêu hết Mana và tạo Băng vực toàn sân trong 10 giây.
 - Khi Băng vực hoạt động, Keneji vào cuồng nộ, giáp đổi sang trắng xanh, găng lớn hơn và tinh thể xoay quanh người. Băng vực giảm dần tốc độ di chuyển và nhịp tấn công của địch, từ chậm 30% lên chậm 90%. Keneji đánh thường nhanh gấp đôi. Cộng nửa số Mana đã tiêu vào sát thương cơ bản trước khi nhân hệ số chiêu. Ví dụ tiêu 100 Mana đổi đòn 30 thành 80.
 
-### Lửa · FireStaff
+### Lửa · Ignivar
 
-Pyro mặc áo choàng đỏ viền vàng dài tới chân, có mũ trùm đầu. Giữ mặt nạ, áo giáp bên trong và gậy FireStaff.
+Pyro mặc áo choàng đỏ viền vàng dài tới chân, có mũ trùm đầu. Giữ mặt nạ, áo giáp bên trong và gậy Ignivar.
 
 - Chạm trái bắn cầu lửa gây ×0,65 sát thương trực tiếp. Chuột phải khóa một vùng bán kính 3,15 m tại điểm ngắm. Mưa tên rơi ở giây 0,4 và 1,2. Mỗi đợt gây ×0,65 sát thương. Cả chiêu tốn 15 Mana và hồi 4 giây.
 - Giữ trái tiêu 30 Mana một lần, tạo vòng lửa bán kính 2,95 m di chuyển cùng Keneji và đốt địch ở gần. Thả hoặc giữ đủ 4 giây để phát sóng từ vị trí hiện tại. Sóng quét toàn sân với tốc độ 24 m/s, gây ×1,4 sát thương một lần mỗi địch. Hồi 7 giây từ khi phát sóng. Dash hoặc đòn nặng ngắt vòng đang hoạt động và bắt đầu hồi chiêu.
 - Đòn trực tiếp hồi 3 Mana mỗi mục tiêu trúng. Đốt thường kéo dài 3 giây, gây 2 cộng 1,2% HP tối đa mỗi 0,5 giây, tối đa 14 mỗi nhịp trước giảm sát thương. Sóng lửa tăng mức đốt lên ×1,75 trong 5 giây. Đốt không cộng dồn, không hồi Mana, không chí mạng. Bắn thường chỉ làm mới thời lượng đốt thường.
 
-### Gió · X (tên tạm)
+### Nature · Sylvaris
+
+- **Strike** chém hai nhát, đâm rồi xoay 360° với hệ số lần lượt 100%, 100%, 120%, 150%. Tầm 2,7 m, nhát xoay 3,2 m. Mỗi nhát trúng hồi 2 Mana và thêm một tầng Nhựa Sống dù trúng nhiều địch.
+- **Nhựa Sống** tăng 5% tốc đánh mỗi tầng, tối đa năm tầng và giới hạn A.SPD 2,5. Từ nhát đạt năm tầng, mỗi Strike trúng hồi 2 HP. Sau 4 giây hụt nhịp, mất một tầng rồi giảm mỗi giây một tầng.
+- **Dash-Strike** đâm xuyên 4,5 m, gây 140% sát thương và gieo hạt. **Special** tốn 15 Mana, hồi 4 giây, tầm 12 m, bán kính 3 m. Gây 80%, gieo hạt và giữ chân 1,5 giây. Tinh anh và boss bị làm chậm. Trong 5 giây, Strike trúng mục tiêu có hạt kích nổ một lần, gây thêm 60% trong bán kính 2 m.
+- **Omega Strike** tốn 30 Mana, hồi 6 giây. Giữ rồi thả hoặc tự tung sau 2 giây. Sóng kiếm quét góc 120° xa 16 m, gây 150–350%. Khi đủ năm tầng, tiêu hết để tung thêm hai sóng 75%.
+
+### Earth · Titanheart
+
+- **Giáp Địa Tầng** nạp đầy đầu phòng. Khi còn Giáp, giảm 15% sát thương trước khi trừ Giáp rồi mới trừ HP. Giáp chống ngắt do quái thường. Strike trúng hồi 3 Giáp một lần mỗi đòn.
+- **Strike** đấm, quét rồi đập đất với hệ số 100%, 110%, 160%. Tầm 2,5 m, cú đập có bán kính 3 m. Cú đập và Dash-Strike gây Rạn Nứt trong 5 giây, mỗi tầng tăng 8% sát thương nhận từ Earth, tối đa ba tầng.
+- **Dash-Strike** húc gây 150% sát thương, đẩy quái thường tới 3 m. Va tường gây thêm 50% và choáng 0,75 giây.
+- **Special** dựng tường ngang 5 m tại điểm ngắm cách tối đa 10 m, đẩy quái thường ra, gây 80%. Tường chặn quái và đạn trong 4 giây, Keneji đi xuyên được. Nhấn phải lần nữa để kích nổ gây 120%. Hồi 7 giây từ lúc dựng.
+- **Omega Strike** vận tối đa 2,5 giây, hồi 8 giây. Tạo ba địa chấn cách nhau 0,4 giây với bán kính 3, 5, 7 m. Mỗi đợt gây 50–100% theo thời gian giữ, cộng 0,5 sát thương mỗi điểm Giáp đã tiêu. Chiêu dùng tối đa 30 Giáp, vẫn tung được khi hết Giáp.
+
+### Gió · Skyreaver
 
 Xạ thủ cơ động, vừa di chuyển vừa tấn công từ xa. Đôi cánh sau lưng giúp Keneji lơ lửng. Khung cơ khí sẫm màu ánh xanh ngọc có hai lõi phát sáng và **8 lông vũ** tạo từ gió, mỗi bên bốn lông. Chỉ lông vũ rời khung khi tụ lực hoặc bắn. HUD thể hiện số lông sẵn sàng thay cho thanh Mana.
 
@@ -116,7 +133,7 @@ Mỗi lông chỉ ở một trạng thái tại một thời điểm. Tổng s�
 
 ## 4. Chín nâng cấp dùng chung
 
-Cả bốn hệ dùng chung danh sách dưới đây. Lọc bỏ Mana cho Gió và mọi nâng cấp đã đạt trần trước khi rút. Các tên #1–4 là ký hiệu tạm. Nâng cấp riêng từng hệ sẽ được bổ sung sau.
+Aero và Earth bỏ cổng Mana. Earth có cổng Địa tầng thay thế, tăng 15 Giáp tối đa, thuộc Uncommon và xuất hiện tối đa ba lần mỗi tầng. Loại nâng cấp đã chạm trần trước khi rút.
 
 | Độ hiếm | Nâng cấp | Hiệu lực khi nhận |
 | --- | --- | --- |
@@ -124,6 +141,7 @@ Cả bốn hệ dùng chung danh sách dưới đây. Lọc bỏ Mana cho Gió v
 | Rare | #2 · Bỏ khoảng chờ Dash | Từ 0,5 giây xuống 0. Phải hoàn thành cú lướt trước, từng lượt vẫn hồi độc lập sau 1,5 giây. |
 | Uncommon | #3 · HP | +25 HP hiện có và +25 HP tối đa. |
 | Uncommon | #4 · Mana | +35 Mana tối đa. Hồi đầy theo mức mới khi vào phòng chiến đấu tiếp theo. |
+| Uncommon | Địa tầng · Earth | +15 Giáp tối đa. Hồi đầy khi sang phòng. |
 | Common | DMG | +10 điểm phần trăm sát thương cơ bản, tương đương +2 trước hệ số chiêu. |
 | Common | CR | +3 điểm phần trăm xác suất chí mạng, tối đa 75%. |
 | Common | CD | +0,25 vào hệ số sát thương chí mạng. |
@@ -132,7 +150,7 @@ Cả bốn hệ dùng chung danh sách dưới đây. Lọc bỏ Mana cho Gió v
 
 Cộng thẳng từng nâng cấp vào chỉ số. Ví dụ nếu Gió lần lượt nhận mỗi Common một lần qua năm phòng, DMG từ 75% lên 85% (sát thương cơ bản từ 15 lên 17, mỗi lông từ 11,25 lên 12,75), CR từ 4% lên 7%, CD từ ×1,5 lên ×1,75, SPD từ 150% lên 175% và A.SPD từ 1,2 lên 1,45.
 
-Khi A.SPD đạt 2,5, loại nâng cấp này khỏi các lần rút sau trong lượt. Từ chỉ số ban đầu, Gió, Điện và Lửa cần 6 lần nâng, Băng cần 7 lần. Gió đạt 2,45 sau 5 lần chọn và chạm trần 2,5 ở lần thứ 6. Muốn thử đủ số lần cần mô phỏng nhiều tầng hoặc dùng bảng test.
+Khi A.SPD đạt 2,5, loại nâng cấp này khỏi các lần rút sau trong lượt. Từ chỉ số ban đầu, Nature cần 5 lần nâng, Gió, Điện và Lửa cần 6 lần, Băng và Earth cần 7 lần. Gió đạt 2,45 sau 5 lần chọn và chạm trần 2,5 ở lần thứ 6. Muốn thử đủ số lần cần mô phỏng nhiều tầng hoặc dùng bảng test.
 
 **Cổng CR.** Khi CR dưới 75%, cổng CR vẫn có thể xuất hiện. Nếu được chọn, tính `CR mới = min(75%, CR hiện tại + 3 điểm phần trăm)`. Gió từ 73% lên 75% (+2 điểm), Điện, Băng và Lửa từ 74% lên 75% (+1 điểm). Khi đã đạt 75%, loại cổng CR từ lần rút tiếp theo đến hết lượt. Nếu người chơi bỏ qua cổng khi còn dưới trần, cổng vẫn có thể xuất hiện lại.
 
@@ -172,9 +190,10 @@ Húc xa tối đa 12 m. Hai pha lần lượt tạo 5 và 7 bãi nổ, 2 và 3 �
 | 3A · Nền tảng và Điện | Dữ liệu bốn hệ, đồng hồ, trang bị và vòng đời lượt. Ưu tiên Gió, dùng Điện để đối chiếu. | Kiểm tra cả bốn hàng chỉ số. Giữ nhịp combo, ném, thu và chi phí lao. Chơi lại về đồng hồ. |
 | 3B · Hai cổng | Thay thưởng cố định bằng chín nâng cấp. Tách đội hình khỏi cổng. Thêm bước chọn trước trạm. | Thử nhiều tầng giả lập, đủ và hết Rare, bỏ qua Uncommon, hai cổng HP và Mana cùng lúc, đạt trần Dash, CR và A.SPD, Gió không có Mana, nhấp đúp và chuyển phòng. Cùng hành trình cho ra cùng đội hình dù chọn cổng khác nhau. |
 | 3C · Gió | Cánh, HUD, tấn công và thu lông. | Chơi đến Varkha. Kiểm tra 0/1/8 lông, thả ngay trước và sau mốc 2 giây, thu khi di chuyển, không nhân đôi lông. |
-| 3D · Băng | GalacGuanlet và Băng vực. | Kiểm tra 150 HP, 30 sát thương cơ bản, tốc độ đi 3,75 m/s, A.SPD 0,75 và khả năng đánh chậm trước tinh anh. |
-| 3E · Lửa | FireStaff và đốt theo thời gian. | Kiểm tra đốt theo % HP, Mana hồi mỗi lần trúng, giới hạn Mana và tương tác với boss. Kiểm thử lại cả bốn hệ. |
+| 3D · Băng | Frostmaul và Băng vực. | Kiểm tra 150 HP, 30 sát thương cơ bản, tốc độ đi 3,75 m/s, A.SPD 0,75 và khả năng đánh chậm trước tinh anh. |
+| 3E · Lửa | Ignivar và đốt theo thời gian. | Kiểm tra đốt theo % HP, Mana hồi mỗi lần trúng, giới hạn Mana và tương tác với boss. Kiểm thử lại cả bốn hệ. |
+| 3F · Nature và Earth | Sylvaris, Titanheart, đồng hồ sáu hệ và cổng Giáp. | Kiểm tra combo, dấu hạt, Giáp, tường và năm lần chọn trước Varkha. |
 
 **Tích hợp.** [Chỉ số và nâng cấp](src/game/elements.ts) dùng chung cho bảng test và cổng. [Quản lý lượt](src/game/run.ts) xử lý thưởng trước trạm. [Bộ chiêu Gió](src/modules/wind.ts) dùng mô phỏng 60 Hz. [Kiểm thử Demo 3A](tests/demo-3a.test.ts) bao gồm bốn lượt dọn nhanh tới Varkha.
 
-**Bàn giao cuối Phase 3.** Chơi đủ bốn hệ từ đồng hồ tới Varkha, kiểm tra thắng, thua, đổi hệ và khởi động lại. Giữ vòng ngắm, phong cách hình ảnh và tín hiệu báo đòn đã có. [Checklist](CHECKLIST-PHASE.md) theo dõi từng việc. Chỉ cập nhật hướng dẫn thao tác mới khi có bản chơi được.
+**Bàn giao cuối Phase 3.** Chơi đủ sáu hệ từ đồng hồ tới Varkha, kiểm tra thắng, thua, đổi hệ và khởi động lại. Giữ vòng ngắm, phong cách hình ảnh và tín hiệu báo đòn đã có. [Checklist](CHECKLIST-PHASE.md) theo dõi từng việc. Chỉ cập nhật hướng dẫn thao tác mới khi có bản chơi được.

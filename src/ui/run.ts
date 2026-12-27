@@ -58,7 +58,7 @@ export function runOverlay(snapshot: RunSnapshot) {
     const healed = snapshot.recoveredHp ? `Hồi ${Math.round(snapshot.recoveredHp * 10) / 10} HP` : 'Máu đã đầy';
     return {
       title: 'Trạm tiếp tế',
-      detail: `${healed} · ${Math.ceil(hp)}/${maxHp} HP · ${snapshot.hero?.form === 'wind' ? `${wingCapacity}/${wingCapacity} lông vũ` : energy + '/' + energy + ' năng lượng'}\nThưởng · ${describeReward(snapshot)}`,
+      detail: `${healed} · ${Math.ceil(hp)}/${maxHp} HP · ${snapshot.hero?.form === 'earth' ? `${snapshot.hero.armor}/${snapshot.hero.armor} Giáp` : snapshot.hero?.form === 'wind' ? `${wingCapacity}/${wingCapacity} lông vũ` : energy + '/' + energy + ' năng lượng'}\nThưởng · ${describeReward(snapshot)}`,
       primary: 'Đến Giao lộ Khe Nứt',
     };
   }
@@ -70,12 +70,13 @@ export function runOverlay(snapshot: RunSnapshot) {
         primary: 'Bắt đầu trận Varkha',
       };
       const air = snapshot.hero?.form === 'wind';
+      const fighter = snapshot.hero?.form === 'grass' || snapshot.hero?.form === 'earth';
       const tip = [
         snapshot.hero ? 'Né bẫy gai đỏ. Vòng ra sau Khiên Thép hoặc chờ nó húc hụt.' : 'Dụ Húc Giáp đâm tường rồi áp sát Gai Nhãn.',
         snapshot.hero ? 'Rời tâm mìn trước khi nổ hoặc hạ Phóng Mìn để hủy đòn.' : 'Né ngang khi vệt ngắm chuyển đỏ.',
-        air ? 'Thu lông để hất nhẹ Liềm Tốc khi nó áp sát.' : snapshot.hero?.form === 'fire' ? 'Giữ khoảng cách và duy trì hiệu ứng đốt lên Liềm Tốc.' : 'Liềm Tốc chém trong vòng cam. Dash Strike ngắt được đòn.',
+        fighter ? 'Lướt ngang tránh vòng chém rồi phản công bằng Dash-Strike.' : air ? 'Thu lông để hất nhẹ Liềm Tốc khi nó áp sát.' : snapshot.hero?.form === 'fire' ? 'Giữ khoảng cách và duy trì hiệu ứng đốt lên Liềm Tốc.' : 'Liềm Tốc chém trong vòng cam. Dash Strike ngắt được đòn.',
         'Rời vòng tím của Bào Tử trước khi nó phát nổ.',
-        air || snapshot.hero?.form === 'fire' ? 'Né dấu cam và dậm đỏ. Khi hiện vành gai, vào tâm hoặc ra ngoài. Coi chừng dấu kép khi Hộ Vệ còn nửa máu.' : 'Ngắt dấu cam, né dậm đỏ. Khi hiện vành gai, vào tâm hoặc ra ngoài. Coi chừng dấu kép khi Hộ Vệ còn nửa máu.',
+        fighter || air || snapshot.hero?.form === 'fire' ? 'Né dấu cam và dậm đỏ. Khi hiện vành gai, vào tâm hoặc ra ngoài. Coi chừng dấu kép khi Hộ Vệ còn nửa máu.' : 'Ngắt dấu cam, né dậm đỏ. Khi hiện vành gai, vào tâm hoặc ra ngoài. Coi chừng dấu kép khi Hộ Vệ còn nửa máu.',
       ][room - 1];
       return {
         title: runRoomTitle(snapshot),

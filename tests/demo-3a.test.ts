@@ -59,7 +59,7 @@ function setup(form: Playable) {
   return { run, combat, sim };
 }
 
-for (const form of ['wind', 'storm', 'fire', 'ice'] as const) {
+for (const form of ['wind', 'storm', 'fire', 'ice', 'grass', 'earth'] as const) {
   test('3A · dọn đủ sáu phòng, năm lần chọn, giữ chỉnh sửa và đặt lại ' + form, () => {
     const { run, combat, sim } = setup(form);
     run.edit('dmg', 200, run.status().hp);
@@ -73,7 +73,7 @@ for (const form of ['wind', 'storm', 'fire', 'ice'] as const) {
       assert.equal(traps(), [2, 2, 3, 3, 4, 0][room - 1]);
       const player = getPlayer(sim.state)!;
       assert.equal(player.hero?.dmg, dmg);
-      assert.equal(player.energy, form === 'wind' ? 0 : 75);
+      assert.equal(player.energy, player.hero!.mana);
       if (form === 'wind') assert.equal(readyFeathers(player.wing!), 8);
       const before = getCombatHealth(player)!.hp;
       clearTestRoom(sim.state, sim.dispatch);

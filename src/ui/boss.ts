@@ -104,7 +104,7 @@ export function mountBossBar(viewport: HTMLElement) {
       write(phase, sleeping ? 'Ngủ đông · Miễn sát thương' : pose.phase === 1 ? 'Pha 1 · Giáp nguyên' : 'Pha 2 · Giáp vỡ');
       const eggs = sleeping ? [...state.entities.values()].filter(e => e.kind === 'egg').length : 0;
       write(action, sleeping ? 'Trứng ' + eggs + '/3 · ' + Math.max(0, pose.stageEndsAt - state.timeSeconds).toFixed(1) + ' s'
-        : pose.interruptible && (getPlayer(state)?.wing || getPlayer(state)?.hero?.form === 'fire') ? 'Lấy đà · Né ngang' : describe(pose));
+        : pose.interruptible && (getPlayer(state)?.fighter || getPlayer(state)?.wing || getPlayer(state)?.hero?.form === 'fire') ? 'Lấy đà · Né ngang' : describe(pose));
       write(bossHp, `Varkha ${Math.ceil(health.hp)}/${health.maxHp} HP`);
       if (bossBar.value !== health.hp) bossBar.value = health.hp;
     },

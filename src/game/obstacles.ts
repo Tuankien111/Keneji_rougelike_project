@@ -12,8 +12,10 @@ export function isObstacle(entity: GameEntity): entity is ObstacleEntity {
   return entity.kind === 'obstacle';
 }
 
-export function getObstacles(state: GameState): ObstacleEntity[] {
-  return [...state.entities.values()].filter(isObstacle);
+export function getObstacles(state: GameState, includeWall = true): ObstacleEntity[] {
+  const obstacles = [...state.entities.values()].filter(isObstacle);
+  if (includeWall && state.earthWall) obstacles.push(...state.earthWall);
+  return obstacles;
 }
 
 export function pointAlong(from: GroundPoint, to: GroundPoint, fraction: number): GroundPoint {

@@ -52,8 +52,8 @@
 .sector[data-form=wind],[data-form-icon=wind],.dial[data-active=wind] { --tone:#50fbd5; }
 .sector[data-form=ice],[data-form-icon=ice],.dial[data-active=ice] { --tone:#78caff; }
 .sector[data-form=storm],[data-form-icon=storm],.dial[data-active=storm] { --tone:#ffdc47; }
-.sector[data-form=grass],[data-form-icon=grass] { --tone:#9bad81; }
-.sector[data-form=earth],[data-form-icon=earth] { --tone:#c2a27f; }
+.sector[data-form=grass],[data-form-icon=grass],.dial[data-active=grass] { --tone:#a3ff64; }
+.sector[data-form=earth],[data-form-icon=earth],.dial[data-active=earth] { --tone:#ffb04b; }
 .crest {
   width:84%; height:84%; border-radius:50%; display:grid; place-items:center;
   border:clamp(1px,.38cqh,3px) solid currentColor;
@@ -62,16 +62,6 @@
   transition:transform .2s,filter .2s;
 }
 .crest svg { width:74%; filter:drop-shadow(0 0 3px color-mix(in srgb,currentColor 60%,transparent)); }
-.sector[aria-disabled] { cursor:help; background:#202836; border-color:#776f5c; }
-.sector[aria-disabled] .crest {
-  background:radial-gradient(circle,#273343,#1b1e29); opacity:.72;
-  box-shadow:inset 0 0 7px #040812; border-width:1px;
-}
-.sector[aria-disabled] .crest svg { filter:none; }
-.seal {
-  position:absolute; width:31%; bottom:-5%; right:0; border-radius:50%; padding:4%;
-  background:#17202c; color:#e1cba3; border:1px solid #998664; box-sizing:border-box;
-}
 .sector:hover .crest,.sector:focus-visible .crest { filter:brightness(1.23); transform:scale(1.06); }
 .sector[aria-pressed=true] { border-color:#ffefae; box-shadow:0 0 0 3px #1a1d25,0 0 0 5px #ffdc91,0 0 22px var(--tone); }
 .sector[aria-pressed=true] .crest { color:#12202b; background:var(--tone); border-color:#fff8dd; box-shadow:0 0 10px var(--tone),inset 0 0 9px #fff9; }
@@ -116,7 +106,6 @@
 .element-list dt { display:flex; align-items:center; gap:10px; color:var(--tone); font-weight:600; }
 .element-list svg { width:24px; height:24px; }
 .element-list dd { align-self:center; }
-.preview-stats .element-list :is([data-form-icon=grass],[data-form-icon=earth]) + dd { color:#93a4ac; }
 .preview-stats dd { margin:0; text-align:right; color:#fff1ce; font-variant-numeric:tabular-nums; }
 .preview-stats p { border-top:1px solid var(--line); padding-top:12px; font-size:.8rem; line-height:1.5; color:#bbd5d6; }
 .stage[data-selecting] + .panel .camera-panel { display:none; }

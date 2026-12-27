@@ -162,7 +162,7 @@ function stepCharger(charger: ChargerEntity, player: GameEntity, dt: number, con
   if ('until' in phase && phase.kind !== 'stunned') phase.until += slow * dt;
   dt *= 1 - slow;
   const now = context.state.timeSeconds;
-  const pace = (charger.slowUntil ?? 0) > now ? slowSpeedMultiplier : 1;
+  const pace = (charger.rootedUntil ?? 0) > now ? 0 : (charger.slowUntil ?? 0) > now ? slowSpeedMultiplier : 1;
   switch (phase.kind) {
     case 'idle':
       if (now + roundoff < phase.until) return;

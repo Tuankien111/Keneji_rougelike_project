@@ -1,6 +1,6 @@
 # Keneji — Checklist phát triển game
 
-**Demo 3A đã có đủ bốn hệ**, sáu phòng chiến đấu và trạm tiếp tế. Xem [cách thử](HUONG-DAN-CHOI.md) và [kết quả kiểm thử](docs/phan-hoi-3a/README.md).
+**Demo 3A đã có đủ sáu hệ**, sáu phòng chiến đấu và trạm tiếp tế. Xem [cách thử](HUONG-DAN-CHOI.md) và [kết quả kiểm thử](docs/phan-hoi-3a/README.md).
 
 Đánh dấu từng việc khi hoàn thành. Đánh dấu cả phase khi đã kiểm tra được kết quả bàn giao. Các mục từ Phase 3 trở đi là kế hoạch, thứ tự có thể điều chỉnh theo phản hồi chơi thử.
 
@@ -57,7 +57,7 @@
 
 - [ ] **[Phase 3 — Chọn hệ và xây dựng sức mạnh trong lượt](PHASE-03.md)**
   - [x] **3A.01** — Tạo dữ liệu bốn hệ và [trạng thái lượt](SAVE-DESIGN.md). Kiểm tra HP, Mana, DMG, CR, CD, SPD và A.SPD của từng hệ.
-  - [x] **3A.02** — Mở đồng hồ trước phòng đầu, hiển thị [sáu huy hiệu riêng](docs/3a-dong-ho/README.md) với bốn hệ chơi được, Cỏ và Đất chưa mở. Xem và đổi hệ tự do trước khi nhấn **Sẵn sàng** để vào phòng.
+  - [x] **3A.02** — Mở đồng hồ trước phòng đầu, hiển thị [sáu huy hiệu riêng](docs/3a-dong-ho/README.md) với sáu hệ chơi được từ 3F. Xem và đổi hệ tự do trước khi nhấn **Sẵn sàng** để vào phòng.
   - [x] **3A.03** — Dùng Điện làm mốc. Chỉ chạm nhanh chuột trái mới cho phép chí mạng và tăng nhịp theo A.SPD. Thử combo, Dash Strike, bắn lẻ và đối chiếu với đòn chuột phải hoặc nhấn giữ. SPD chỉ đổi tốc độ di chuyển. Kiểm tra 75 Mana, thời gian vận chiêu, Dash và chờ ném lại búa khi nâng tốc độ. Kiểm tra chơi lại đưa về đồng hồ.
   - [x] **3A.04** — Bảng test thu gọn, chỉnh chỉ số theo lượt và dọn quái bằng đòn 9.999 sát thương. Kiểm tra cả bốn hệ qua trạm tới Varkha.
   - [x] **3B.01** — Khai báo chín nâng cấp và ba độ hiếm. Cho phép nhận CR ở 73% và 74%, chỉ cộng đến 75%. Từ lần rút sau, loại các mục đã đạt trần, gồm CR 75% và A.SPD 2,5. Sau khi dành chỗ cho Rare, rút đều từng nâng cấp Common và Uncommon hợp lệ, không lặp trong cặp. Thử cặp HP và Mana, loại Mana cho Gió.
@@ -66,20 +66,21 @@
   - [x] **3B.04** — Kiểm tra bấm liên tiếp, tạm dừng, cập nhật HUD, chuyển phòng và xóa toàn bộ nâng cấp khi chơi lại.
   - [x] **3C.01** — Gió lơ lửng, khung cánh cơ khí, HUD tám lông vũ, A.SPD ×1,2. Bắn xuyên quái tới vật cản hoặc biên sân. Chỉ thu bằng chuột phải, lông bám theo vị trí Keneji. Kiểm tra lượt về hất nhẹ mỗi quái một lần mỗi đợt thu và không gây sát thương.
   - [x] **3C.02** — Vận chiêu hình quạt từ 1 lông, thêm 1 mỗi 0,25 giây. Kiểm tra đủ 8 ở giây 1,75, tự bắn đúng một lần ở giây thứ 2, giới hạn theo số còn sẵn. Thử giữ khi chỉ còn một lông, xác nhận đòn vẫn không chí mạng và không hưởng A.SPD. Thử hết lông, vào phòng mới đủ 8 và chơi tới Varkha không cần Mana.
-  - [x] **3D** — GalacGuanlet, móc trực tiếp, đập đất, dãy băng hất tung và cuồng nộ trong Băng vực.
-  - [x] **3E** — FireStaff, đốt theo HP, hồi Mana theo đòn trực tiếp và giới hạn dùng chiêu.
+  - [x] **3D** — Frostmaul, móc trực tiếp, đập đất, dãy băng hất tung và cuồng nộ trong Băng vực.
+  - [x] **3E** — Ignivar, đốt theo HP, hồi Mana theo đòn trực tiếp và giới hạn dùng chiêu.
   - [x] **[Phản hồi #45](docs/3a-set-vang/README.md)** — Sét vàng trên mục tiêu trúng đòn trực tiếp, bãi điện, hóa sét khi lao, tiếp đất và dòng điện quanh địch trong hai nhịp nhiễm điện.
   - [x] **[Phản hồi #43](docs/3a-gio-bang/README.md)** — Kiểm tra vệt gió khi bắn đơn, bắn quạt và thu lông. Kiểm tra độ rộng, sát thương và thời điểm dùng dãy Băng ở bước cuối cuồng nộ.
   - [x] **[Phản hồi #41](docs/3a-lua/README.md)** — Móc Băng xa hơn, sét trên búa, mưa tên hai đợt và vòng lửa phát sóng. Kiểm tra sân 34 × 26 m ở phòng 1–5, bẫy gai, Khiên Thép, Phóng Mìn và giới hạn sân Varkha.
   - [x] **Varkha** — Kiểm tra miễn sát thương 5 giây, phá trứng, nở quái và tăng số đợt đánh.
-  - [ ] **Bàn giao** — Chơi đủ bốn hệ từ đồng hồ đến kết quả, thử thua rồi đổi hệ. Kiểm tra vòng ngắm trên Varkha, tín hiệu báo đòn và các chế độ cũ. Cập nhật hướng dẫn theo bản thực tế.
+  - [x] **3F** — Nature, Earth, tên tiếng Anh trên đồng hồ và năm tên thần binh mới. Kiểm tra bộ chiêu, cổng Giáp, bảng test và hành trình tự động qua sáu phòng.
+  - [ ] **Bàn giao** — Chơi đủ sáu hệ từ đồng hồ đến kết quả, thử thua rồi đổi hệ. Kiểm tra vòng ngắm trên Varkha, tín hiệu báo đòn và các chế độ cũ. Cập nhật hướng dẫn theo bản thực tế.
 
 ### Nội dung đã định hướng, chưa ấn định Phase
 
 Theo [thiết kế sáu hệ và kỹ năng](HE-KY-NANG-VA-HANH-TRINH.md), các đầu việc sau chưa có trong bản chơi thử.
 
-- [ ] Đồng bộ tên Pyro, Thunder, Galacier, Aero, Earth, Nature và nhãn Strike, Dash-Strike, Omega Strike, Special trên đồng hồ, HUD và hướng dẫn khi đổi giao diện.
-- [ ] Chốt Dash-Strike của Pyro và Aero. Thiết kế thần binh và bộ chiêu cho Earth, Nature trước khi mở khóa từng hệ.
+- [ ] Đồng bộ nhãn Strike, Dash-Strike, Omega Strike, Special trên đồng hồ, HUD và hướng dẫn khi đổi giao diện.
+- [ ] Chốt Dash-Strike của Pyro và Aero.
 - [ ] Thiết kế Omega Special. Kiểm tra giữ chuột phải không đồng thời tung Special.
 - [ ] Đặt tên và thiết kế thực thể hỗ trợ triệu hồi bằng Q.
 - [ ] Hoàn thiện Elemental Zone (F). Chốt cách tích trữ, thời lượng và Strike thức tỉnh của từng hệ. Thử cả khi Aero hết lông và Thunder chưa thu búa.
@@ -96,7 +97,7 @@ Theo [thiết kế sáu hệ và kỹ năng](HE-KY-NANG-VA-HANH-TRINH.md), các 
 - [ ] **Phase 5 — Phát hành demo web**
   - [ ] Hoàn thiện đồng hồ, cổng thưởng, HUD, cài đặt, hình ảnh, âm thanh và hiệu ứng của boss.
   - [ ] Tối ưu tải tài nguyên, nén và lưu đệm tệp. Đo hiệu năng với mục tiêu 60 FPS trên PC mục tiêu.
-  - [ ] Đóng gói bản chơi đơn, ngắt Internet trước khi mở game và chơi thử đủ bốn hệ. Hướng tới lượt thắng dài 10–15 phút cho demo một tầng.
+  - [ ] Đóng gói bản chơi đơn, ngắt Internet trước khi mở game và chơi thử đủ sáu hệ. Hướng tới lượt thắng dài 10–15 phút cho demo một tầng.
 
 ## Sau demo
 

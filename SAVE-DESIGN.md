@@ -10,7 +10,7 @@
 | Bắt đầu tầng | Hệ, chỉ số và nâng cấp đã nhận trong lượt | Đặt bộ đếm từng Uncommon về 0. Chặn Rare đã hiện ở tầng ngay trước. Nếu còn Rare hợp lệ và có phòng thưởng, chọn ngẫu nhiên một phòng trong số đó để hiện Rare. |
 | Dọn phòng còn ải tiếp theo | HP còn lại, nâng cấp, đường đi và đội hình kế tiếp | Rút hai thưởng khác nhau, ghi nhận cả hai lần xuất hiện ngay khi mở cổng. Gắn một mã cho lần chọn. |
 | Chọn cổng | Thông tin về cả hai thưởng đã hiện | Chỉ áp dụng nâng cấp được chọn một lần. Cả hai cổng cùng dẫn tới nơi đã định. |
-| Vào phòng chiến đấu tiếp theo | HP sau thưởng hoặc hồi ở trạm, các chỉ số, nâng cấp và giới hạn theo tầng | Nạp đầy Dash theo sức chứa. Hồi đầy Mana cho Điện, Băng, Lửa. Trả búa về tay Điện. Gió bắt đầu phòng mới với đủ 8 lông, kể cả khi chưa thu hết ở phòng trước. Xóa đạn, hiệu ứng phòng cũ và thao tác đang giữ. |
+| Vào phòng chiến đấu tiếp theo | HP sau thưởng hoặc hồi ở trạm, các chỉ số, nâng cấp và giới hạn theo tầng | Nạp đầy Dash theo sức chứa. Hồi đầy Mana cho Điện, Băng, Lửa và Nature. Earth nạp đầy Giáp theo mức tối đa đã nâng. Nhựa Sống, hạt, Rạn Nứt và tường đá chỉ tồn tại trong phòng. Trả búa về tay Điện. Gió bắt đầu phòng mới với đủ 8 lông, kể cả khi chưa thu hết ở phòng trước. Xóa đạn, hiệu ứng phòng cũ và thao tác đang giữ. |
 | Hạ tinh anh trên tuyến 2B | Áp dụng nâng cấp thứ năm trước khi vào trạm | Hồi 30% HP tối đa như trạm 2B một lần, làm tròn và không vượt HP tối đa. Rời trạm để vào trận Varkha. |
 | Kết thúc lượt | Chỉ giữ thông tin để hiển thị kết quả lượt vừa chơi | Thắng trận cuối hoặc gục không mở cổng. Chơi lại, khởi động lại hoặc tải lại sẽ bắt đầu lượt mới từ đồng hồ. |
 

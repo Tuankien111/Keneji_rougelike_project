@@ -102,6 +102,7 @@ export function spawnShooter(state: GameState, id: EntityId, position: GroundPoi
 }
 
 function moveShooter(shooter: Shooter, facing: number, dt: number, state: GameState, awayFrom?: GroundPoint) {
+  if (state.timeSeconds < (shooter.rootedUntil ?? 0)) return false;
   const speed = state.timeSeconds < (shooter.slowUntil ?? 0) ? moveSpeed * 0.55 : moveSpeed;
   const limitX = (state.bounds ?? arenaConfig).halfWidth - shooter.radius;
   const limitZ = (state.bounds ?? arenaConfig).halfDepth - shooter.radius;

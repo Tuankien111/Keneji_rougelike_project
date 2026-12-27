@@ -1,3 +1,5 @@
+import { sylvaris, titanheart } from './relics';
+import type { Fighter } from '../modules/fighter';
 import { buildMijonia } from './mijonia';
 import { pyroCloak } from './pyro-cloak';
 import { createFireStaff } from './fire-staff';
@@ -107,6 +109,8 @@ export function createKeneji(previewGrip?: Vector3) {
   const inks = [suit, panel, boot, skin, hair, fringe, armor, trim, mantle, light];
   const base = inks.map(ink => ink.color.getHex());
   const palette = {
+    grass: [0x208454, 0xffdc70, 0x144d37, 0xe4ff9d],
+    earth: [0x86583a, 0xf0963e, 0x523421, 0xffed88],
     storm: [0xff9826, 0xffdc57, 0xb33c21, 0xfffcac],
     wind: [0x16bea0, 0x99ffdb, 0x09635e, 0xcafff2],
     fire: [0xf13428, 0xffa620, 0x870e28, 0xffe259],
@@ -118,7 +122,12 @@ export function createKeneji(previewGrip?: Vector3) {
     const key = rage ? 'rage' : form ?? 'base';
     if (key === outfit) return;
     outfit = key;
-    inks.forEach((ink, i) => ink.color.setHex(rage ? rageColors[i] : form && i >= 6 ? palette[form][i - 6] : base[i]));
+    const stone = [0x362631, 0x5f4840, 0x231d26, 0x8f684c, 0x4a3228, 0x775039];
+    const colors = form === 'earth' ? stone : base;
+    inks.forEach((ink, i) => {
+      const color = form && i >= 6 ? palette[form][i - 6] : colors[i];
+      ink.color.setHex(rage ? rageColors[i] : color);
+    });
   }
   // Each horizontal ring defines height, half-width, half-depth and forward offset.
   function sculpt(parent: Group, mat: Material, rings: [number, number, number, number?][]) {
@@ -252,6 +261,10 @@ export function createKeneji(previewGrip?: Vector3) {
     box(hammer.root, [0.141,0.036,0.043], [0,y,0.112], panel);
   }
 
+  const nature = sylvaris(part);
+  const earth = titanheart(part, legs, face);
+  torso.add(nature.leaves, earth.body);
+  root.add(nature.sword, ...earth.fists);
   const fireStaff = createFireStaff(part);
   const staff = fireStaff.root;
   root.add(staff);
@@ -275,17 +288,36 @@ export function createKeneji(previewGrip?: Vector3) {
       armor.emissiveIntensity = fade * 0.78;
     },
     pose(head: Vector3, yaw: number, lean: number, drop: number, stride: number, hasHammer: boolean, watch = 0,
-      form?: Form, cast?: Caster['pose'], tick = 0, charging = false, rage = false, hook?: IceHook | null) {
+      form?: Form, cast?: Caster['pose'], tick = 0, charging = false, rage = false, hook?: IceHook | null, fighter?: Fighter, broken = false) {
       recolor(form, rage);
       const pyro = form === 'fire';
       hood.visible = robe.visible = pyro;
-      spikes.visible = !pyro;
-      cape.visible = form !== 'wind' && !pyro;
+      const rock = form === 'earth';
+      const leaf = form === 'grass';
+      nature.leaves.visible = nature.sword.visible = leaf;
+      nature.cape.rotation.x = Math.abs(stride) * 0.32 + drop;
+      nature.jade.emissiveIntensity = fighter?.sap === 5 ? 2.6 + 0.55 * Math.sin(tick * 0.14) : 0.64;
+      earth.body.visible = earth.crown.visible = rock;
+      earth.core.color.setHex(broken ? 0xfffcdd : 0xffda6a);
+      for (const boot of earth.boots) boot.visible = rock;
+      spikes.visible = !pyro && !rock;
+      cape.visible = form !== 'wind' && !pyro && !rock && !leaf;
+      root.scale.setScalar(rock ? 1.25 : 1);
+      const pose = fighter?.pose;
+      const move = pose?.move;
+      const phase = pose ? Math.min(1, (tick - pose.start + 1) / pose.duration) : 0;
+      const power = Math.sin(phase * Math.PI);
+      const sweep = (move === 'reverse' ? -1 : 1) * (1.68 - 3.36 * phase);
+      const thrust = move === 'thrust' || move === 'thorn';
+      const pound = move === 'slam' || move === 'quake';
       robe.rotation.x = Math.abs(stride) * 0.29 + drop * 0.8;
       robe.scale.y = 1 - drop * 0.75;
       cape.rotation.x = 0.12 + Math.abs(stride) * 0.4 + drop * 0.6;
       torso.position.set(0, 0.68 - drop, drop * 1.2);
       torso.rotation.set(lean, yaw, 0, 'YXZ');
+      if (leaf && pose) torso.rotation.y += thrust ? -power * 0.55 : sweep * power * 0.62;
+      if (rock && pound) torso.rotation.x += power * 0.56;
+      if (move === 'ram') torso.rotation.x += power * 0.4;
       staff.visible = form === 'fire';
       if (staff.visible) fireStaff.update(tick * simulationConfig.stepSeconds, charging);
       const progress = cast ? Math.min(1, (tick - cast.start) / 21) : 1;
@@ -304,6 +336,7 @@ export function createKeneji(previewGrip?: Vector3) {
       }
 
       for (const [index, leg] of legs.entries()) {
+        leg.position.x = (index ? 1 : -1) * (rock ? 0.186 : 0.127);
         leg.position.y = 0.69 - drop * 0.65 + Math.max(0, stride * (index === 0 ? 1 : -1)) * 0.11;
         leg.rotation.x = (index === 0 ? stride : -stride) * 0.54 - drop * 1.15;
       }
@@ -313,6 +346,27 @@ export function createKeneji(previewGrip?: Vector3) {
           hand.copy(head).addScaledVector(hammerAxis, -0.78);
         } else {
           hand.set(side * 0.437, 0.042, 0.144 + side * stride * 0.16).applyQuaternion(torso.quaternion).add(torso.position);
+        }
+        const fist = earth.fists[side < 0 ? 0 : 1];
+        fist.visible = rock;
+        if (rock) {
+          const punch = (move === 'punch' && side > 0) || (move === 'sweep' && side < 0);
+          const hit = punch ? power : 0;
+          hand.set(side * (0.572 - 0.38 * hit), 0.805 + hit * 0.29 - (pound ? power * 0.52 : 0),
+            0.29 + hit * 0.75 + (pound ? power * 0.34 : 0) + stride * side * 0.12);
+          if (charging) hand.set(side * 0.53, 1.56, 0.43);
+          fist.position.copy(hand);
+          fist.rotation.set(-0.26 + hit * 0.3, -side * 0.17, -side * 0.24);
+          fist.scale.setScalar(charging ? 1.42 : 1 + 0.15 * power);
+        }
+        if (leaf && side > 0) {
+          const angle = move === 'spin' ? phase * 2 * Math.PI : sweep;
+          hand.set(0.51, 0.84 + 0.045 * stride, 0.26);
+          if (charging) hand.set(0.52, 1.19, 0.39);
+          if (pose) hand.lerp(limb.set(thrust ? 0.19 : Math.sin(angle) * 0.72, 1.04, thrust ? 1.05 : Math.cos(angle) * 0.72), power);
+          nature.sword.position.copy(hand);
+          nature.sword.rotation.set(0.24 + 1.32 * power, pose ? (thrust ? 0 : angle) : -0.27,
+            charging ? 0.52 : -0.5 * (1 - power), 'YXZ');
         }
         glove.visible = form === 'ice';
         if (glove.visible) {

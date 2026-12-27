@@ -16,16 +16,18 @@ Hướng dẫn này dành cho bản chơi trên máy tính. Xem [README](README.
 
 ## Demo 3A · Từ đồng hồ đến Varkha
 
-1. Rê chuột lên biểu tượng để xem chỉ số. Chọn **Gió**, **Điện**, **Băng** hoặc **Lửa**, xem Keneji biến thân và đổi hệ tùy ý. Nhấn **Sẵn sàng** để chốt hệ, sau đó bấm **Bắt đầu phòng 1**. Huy hiệu **Cỏ** và **Đất** hiện mờ kèm khóa. Chạm vào một trong hai chỉ hiện thông báo chưa mở, vẫn giữ hệ đã chọn. Dùng `Tab` để di chuyển giữa các huy hiệu và `Enter` để chọn.
+1. Rê chuột lên huy hiệu để xem chỉ số. Chọn **Pyro**, **Aero**, **Nature**, **Galacier**, **Earth** hoặc **Thunder**. Đổi hệ tùy ý trước khi nhấn **Sẵn sàng** rồi bấm **Bắt đầu phòng 1**. Dùng `Tab` để di chuyển giữa các huy hiệu và `Enter` để chọn.
 2. Di chuyển bằng `WASD`, ngắm bằng chuột, lướt bằng `Space`, tạm dừng bằng `Esc`. Nhấn `R` để bỏ lượt và về đồng hồ.
 3. Sau mỗi phòng thường và tinh anh, nhấn `1` / `2` hoặc bấm vào thẻ hay cổng để nhận một nâng cấp. Hai cổng cùng dẫn đến một nơi. Có năm lần chọn trước khi gặp Varkha. Nâng cấp cuối áp dụng trước khi trạm hồi HP.
 
 | Hệ | Chạm trái | Giữ trái | Chuột phải |
 | --- | --- | --- | --- |
-| Gió | Bắn một lông xuyên quái tới vật cản hoặc biên sân | Bắn quạt khi thả. Từ một lông, thêm một mỗi 0,25 giây. Sau 2 giây tự bắn toàn bộ lông sẵn sàng. | Thu tất cả lông về. Mỗi đợt thu chỉ hất nhẹ từng quái một lần, không gây sát thương. |
-| Băng | Móc luân phiên theo hướng ngắm, tầm 2,82 m. Chạm sau Dash để đập đất hất tung quái. | Giữ 3 giây để tiêu hết Mana, tạo Băng vực trong 10 giây. | Dựng dãy băng từ chân Keneji tới điểm ngắm, xa nhất 13 m. Mỗi địch trên đường chỉ bị hất một lần. Hồi 3 giây. |
-| Lửa | Bắn cầu lửa gây đốt | Vòng lửa đi theo Keneji và đốt địch tới gần. Thả hoặc giữ đủ 4 giây để quét toàn sân. Tốn 30 Mana một lần, hồi 7 giây từ lúc phát sóng. | Hai đợt mưa tên rơi cách nhau 0,8 giây tại cùng điểm ngắm ban đầu. Tốn 15 Mana, hồi 4 giây. |
-| Điện | Combo ba đòn hoặc đập ngay sau Dash | Thả để lao theo búa, tốn 35 trong 75 Mana ban đầu | Ném và thu búa. Chờ 1 giây sau khi thu mới ném tiếp. |
+| Nature · Sylvaris | Chém liên tiếp bốn nhịp. Lướt rồi chạm để đâm và gieo hạt. Chém vào dấu hạt để kích nổ. | Giữ tối đa 2 giây để tung sóng kiếm. Đủ 5 Nhựa Sống sẽ phóng thêm hai sóng. Tốn 30 Mana. | Trói quái thường và gieo hạt trong bán kính 3 m. Tốn 15 Mana. |
+| Earth · Titanheart | Đấm hồi Giáp. Đòn thứ ba và cú húc sau Dash gây Rạn Nứt. Húc địch vào tường để gây choáng. | Vận tối đa 2,5 giây, dùng đến 30 Giáp cho ba đợt địa chấn. | Dựng tường trong 4 giây để chặn quái và đạn. Bấm lại để phá tường gây sát thương. |
+| Aero · Skyreaver | Bắn một lông xuyên quái tới vật cản hoặc biên sân | Bắn quạt khi thả. Từ một lông, thêm một mỗi 0,25 giây. Sau 2 giây tự bắn toàn bộ lông sẵn sàng. | Thu tất cả lông về. Mỗi đợt thu chỉ hất nhẹ từng quái một lần, không gây sát thương. |
+| Galacier · Frostmaul | Móc luân phiên theo hướng ngắm, tầm 2,82 m. Chạm sau Dash để đập đất hất tung quái. | Giữ 3 giây để tiêu hết Mana, tạo Băng vực trong 10 giây. | Dựng dãy băng từ chân Keneji tới điểm ngắm, xa nhất 13 m. Mỗi địch trên đường chỉ bị hất một lần. Hồi 3 giây. |
+| Pyro · Ignivar | Bắn cầu lửa gây đốt | Vòng lửa đi theo Keneji và đốt địch tới gần. Thả hoặc giữ đủ 4 giây để quét toàn sân. Tốn 30 Mana một lần, hồi 7 giây từ lúc phát sóng. | Hai đợt mưa tên rơi cách nhau 0,8 giây tại cùng điểm ngắm ban đầu. Tốn 15 Mana, hồi 4 giây. |
+| Thunder · Mijonia | Combo ba đòn hoặc đập ngay sau Dash | Thả để lao theo búa, tốn 35 trong 75 Mana ban đầu | Ném và thu búa. Chờ 1 giây sau khi thu mới ném tiếp. |
 
 Gió khởi đầu với A.SPD ×1,2 và tốc chạy 150%. Gió không dùng Mana. Hết lông thì bấm phải để thu. Sang phòng mới có đủ tám lông. Khi giữ, từng lông di chuyển từ khung cánh cơ khí ra trước mặt. Đủ tám lông ở giây 1,75. Khi chưa nâng cấp, mỗi lông gây 11,25 sát thương trước chí mạng và giảm trừ, tổng 90 khi cả quạt trúng. Vệt gió dài theo lông bắn ra, tắt khi lông dừng và thu ngắn khi bay về. Chỉ chạm nhanh chuột trái mới được xét chí mạng và hưởng tốc độ đánh.
 

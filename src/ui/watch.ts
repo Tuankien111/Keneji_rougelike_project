@@ -1,5 +1,5 @@
 import { forms } from '../game/elements';
-import { elementIcon, upcoming } from './element-icons';
+import { elementIcon } from './element-icons';
 import type { DialElement } from './element-icons';
 
 export const order = ['fire', 'wind', 'grass', 'ice', 'earth', 'storm'] as const satisfies readonly DialElement[];
@@ -11,25 +11,18 @@ function around(n: number, render: (index: number) => string) {
 
 export function elementList() {
   return `<h2>Nguyên tố</h2><dl class="element-list">${order.map(key => {
-    const future = key === 'grass' || key === 'earth';
-    return `<dt data-form-icon="${key}">${elementIcon(key)}${future ? upcoming[key] : forms[key].name}</dt>
-      <dd>${future ? 'Chưa mở' : forms[key].weapon}</dd>`;
+    return `<dt data-form-icon="${key}">${elementIcon(key)}${forms[key].name}</dt>
+      <dd>${forms[key].weapon}</dd>`;
   }).join('')}</dl><p>Rê chuột lên huy hiệu để xem chỉ số. Bạn có thể đổi hệ trước khi nhấn Sẵn sàng.</p>`;
 }
 
-const lock = `<svg class="seal" viewBox="0 0 20 20" aria-hidden="true">
-  <path d="M6 9V6a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2" fill="none"/>
-  <rect x="3" y="8" width="14" height="10" rx="2" fill="currentColor"/>
-  <path d="M10 11v4" stroke="#161b24" stroke-width="2.2"/></svg>`;
-
 function badge(key: DialElement, i: number) {
-  const future = key === 'grass' || key === 'earth';
-  const name = future ? upcoming[key] : forms[key].name;
+  const name = forms[key].name;
   const angle = i * 2 * Math.PI / order.length;
   return `<button type="button" class="sector" data-form="${key}"
       style="left:${50 + 36 * Math.sin(angle)}%;top:${50 - 36 * Math.cos(angle)}%"
-      aria-label="${name}${future ? ' · Chưa mở' : ''}" ${future ? 'aria-disabled="true"' : 'aria-pressed="false"'}>
-      <span class="crest">${elementIcon(key)}</span>${future ? lock : ''}
+      aria-label="${name}" aria-pressed="false">
+      <span class="crest">${elementIcon(key)}</span>
     </button>`;
 }
 
