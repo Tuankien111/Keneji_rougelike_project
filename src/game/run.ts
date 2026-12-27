@@ -3,14 +3,32 @@ import type { Hero, Playable, Stat, Upgrade } from './elements';
 import { specialConfig } from './special';
 import { playerMaxHp } from './combat';
 
-export type RunRoom = 1 | 2 | 3 | 4 | 5 | 6;
+import { floorRooms, floorZero, hasSupply, rewardRooms, roomCount } from './floor-zero';
+import type { RunRoom } from './floor-zero';
+export type { RunRoom } from './floor-zero';
 export type RunReward = 'vitality' | 'thunder' | 'hammer' | 'mana';
 type RunPhase = 'intro' | 'fighting' | 'choice' | 'rest' | 'victory' | 'defeat';
 
 export type RoomStats = Readonly<{ ticks: number; kills: number }>;
 
+// Timers are relative to the next room's tick zero. Never carry entities or attack IDs.
+export type RoomResources = Readonly<{
+  armor?: number;
+  spentFeathers: number;
+  sap: number;
+  decay: number;
+  dash: readonly number[];
+  secondary: number;
+  ultimate: number;
+  hammer: number;
+}>;
+
 export type RunSnapshot = Readonly<{
   room: RunRoom;
+  floorZero?: true;
+  testStart?: RunRoom;
+  resources?: RoomResources;
+  usedSupply?: boolean;
   hero?: Hero;
   offers?: readonly Upgrade[];
   collected?: readonly Upgrade[];
@@ -42,9 +60,10 @@ export const thunderUpgrades = [
   { name: 'Búa sấm III', benefit: 'Ném 36 · Thu 18 sát thương', hammerBonus: 8, interval: 0.35 },
 ] as const;
 
-export function nextRoom(room: RunRoom): RunRoom {
-  if (room >= 5) throw new Error('Đã tới phòng cuối');
-  return (room + 1) as RunRoom;
+export function nextRoom(room: RunRoom, expanded = false): RunRoom {
+  const next = floorRooms[floorRooms.indexOf(room) + 1];
+  if (!next || (!expanded && room >= 6)) throw new Error('Đã tới phòng cuối');
+  return next;
 }
 
 function startRun(choiceId: number, route?: number): RunSnapshot {
@@ -60,12 +79,21 @@ function startRun(choiceId: number, route?: number): RunSnapshot {
   });
 }
 
-export function createRun(mode: '2a' | '2b' | '3a' = '2a', random = Math.random) {
-  const demo = mode === '3a';
-  const lastRoom = mode === '2a' ? 2 : 6;
-  let floor: ReturnType<typeof createFloor> | undefined;
+export function createRun(mode: '2a' | '2b' | '3a' | '4a' = '2a', random = Math.random) {
+  const expanded = mode === '4a';
+  const demo = mode === '3a' || expanded;
+  let floor: ReturnType<typeof createRewards> | undefined;
   const newRoute = () => mode !== '2a' ? Math.floor(random() * 8) : undefined;
-  let current = startRun(1, newRoute());
+  function fresh(choiceId: number): RunSnapshot {
+    const start = startRun(choiceId, newRoute());
+    return expanded ? Object.freeze({ ...start, floorZero: true as const }) : start;
+  }
+  let current = fresh(1);
+  function createRewards() {
+    const rooms = expanded ? rewardRooms : floorRooms.slice(0, 5);
+    const floor = createFloor(random, undefined, rooms.length);
+    return { ...floor, offer: (hero: Hero, room: RunRoom) => floor.offer(hero, rooms.indexOf(room) + 1) };
+  }
 
   return {
     status(): RunSnapshot {
@@ -74,8 +102,17 @@ export function createRun(mode: '2a' | '2b' | '3a' = '2a', random = Math.random)
     transform(form: Playable) {
       if (!demo || current.hero || current.phase !== 'intro' || !Object.hasOwn(forms, form)) return false;
       const hero = newHero(form);
-      floor = createFloor(random);
+      floor = createRewards();
       current = Object.freeze({ ...current, hero, hp: hero.hp, maxHp: hero.hp, maxEnergy: hero.mana, collected: [] });
+      return true;
+    },
+    jumpToRoom(room: RunRoom, hp = current.hp, resources = current.resources) {
+      if (!expanded || !current.hero || !floorRooms.includes(room) || current.phase === 'defeat' ||
+          !Number.isFinite(hp) || hp <= 0 || hp > current.maxHp) return false;
+      current = Object.freeze({
+        ...current, room, testStart: room, hp, resources, phase: 'intro', offers: undefined,
+        choiceId: current.choiceId + 1, combatTicks: 0, kills: 0, recoveredHp: undefined,
+      });
       return true;
     },
     edit(key: Stat, value: number, hp: number) {
@@ -91,12 +128,17 @@ export function createRun(mode: '2a' | '2b' | '3a' = '2a', random = Math.random)
       const key = offers[index];
       const next = applyUpgrade(hero, key);
       const hp = current.hp + (next.hp - hero.hp);
-      const rest = room === 5;
-      const recoveredHp = rest ? Math.min(next.hp - hp, Math.round(next.hp * 0.3)) : 0;
+      const rest = hasSupply(current);
+      const resources = current.resources;
+      const recoveredHp = rest && !current.usedSupply ? Math.min(next.hp - hp, Math.round(next.hp * 0.3)) : 0;
       current = Object.freeze({
-        ...current, hero: next, collected: [...current.collected!, key], offers: undefined,
+        ...current, hero: next, usedSupply: current.usedSupply || rest,
+        resources: resources?.armor === undefined ? resources : {
+          ...resources, armor: resources.armor + next.armor - hero.armor,
+        },
+        collected: [...current.collected!, key], offers: undefined,
         maxHp: next.hp, maxEnergy: next.mana, dashCapacity: next.dash, hp: hp + recoveredHp, recoveredHp,
-        phase: rest ? 'rest' : 'intro', room: rest ? room : nextRoom(room),
+        phase: rest ? 'rest' : 'intro', room: rest ? room : nextRoom(room, expanded),
       });
       return true;
     },
@@ -106,7 +148,7 @@ export function createRun(mode: '2a' | '2b' | '3a' = '2a', random = Math.random)
       current = Object.freeze({ ...current, phase: 'fighting' });
       return true;
     },
-    finish(result: 'cleared' | 'defeat', hp: number, stats: RoomStats = { ticks: 0, kills: 0 }): boolean {
+    finish(result: 'cleared' | 'defeat', hp: number, stats: RoomStats = { ticks: 0, kills: 0 }, resources?: RoomResources): boolean {
       if (current.phase !== 'fighting' || (result !== 'cleared' && result !== 'defeat')) return false;
       if (!Number.isFinite(hp) || hp < 0 || hp > current.maxHp) return false;
 
@@ -119,16 +161,17 @@ export function createRun(mode: '2a' | '2b' | '3a' = '2a', random = Math.random)
         });
       }
       const cleared = result === 'cleared' && hp > 0;
-      if (cleared && mode === '2b' && current.room === 5) {
+      if (cleared && mode === '2b' && hasSupply(current)) {
         const recoveredHp = Math.min(current.maxHp - hp, Math.round(current.maxHp * 0.3));
         current = Object.freeze({ ...current, phase: 'rest', hp: hp + recoveredHp, recoveredHp });
         return true;
       }
-      const clearedPhase = current.room === lastRoom ? 'victory' : 'choice';
+      const endsRun = expanded ? floorZero[current.room].exit === 'end' : current.room === roomCount(current);
+      const clearedPhase = endsRun ? 'victory' : 'choice';
       const phase = cleared ? clearedPhase : 'defeat';
       const choiceId = current.choiceId + (phase === 'choice' && current.room > 1 ? 1 : 0);
       const offers = phase === 'choice' && current.hero ? floor!.offer(current.hero, current.room) : undefined;
-      current = Object.freeze({ ...current, phase, hp, choiceId, ...(offers && { offers }) });
+      current = Object.freeze({ ...current, phase, hp, choiceId, ...(expanded && { resources }), ...(offers && { offers }) });
       return true;
     },
     choose(reward: RunReward, choiceId: number): boolean {
@@ -152,12 +195,12 @@ export function createRun(mode: '2a' | '2b' | '3a' = '2a', random = Math.random)
     },
     depart(): boolean {
       if (current.phase !== 'rest') return false;
-      current = Object.freeze({ ...current, room: 6, phase: 'intro' });
+      current = Object.freeze({ ...current, room: nextRoom(current.room, expanded), phase: 'intro' });
       return true;
     },
     reset(): void {
       floor = undefined;
-      current = startRun(current.choiceId + 1, newRoute());
+      current = fresh(current.choiceId + 1);
     },
   };
 }

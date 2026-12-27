@@ -1,14 +1,15 @@
 import { capacity as wingCapacity } from '../modules/wind';
 import { controls, forms, upgrades, usesStat, newHero } from '../game/elements';
 import type { Form, Playable, Stat } from '../game/elements';
-import type { RunSnapshot } from '../game/run';
+import { floorRooms, floorZero } from '../game/floor-zero';
+import type { RunRoom, RunSnapshot } from '../game/run';
 import { attunementScene } from '../view/attunement';
 import type { WebGLRenderer } from 'three';
 
 import { elementList, order, watchFace } from './watch';
 import { elementIcon } from './element-icons';
 
-export function mountWatch(viewport: HTMLElement, transform: (form: Playable) => void, training = false) {
+export function mountWatch(viewport: HTMLElement, transform: (form: Playable) => void, training = false, expanded = false) {
   const draw = attunementScene();
   const layer = document.createElement('section');
   layer.className = 'attune';
@@ -17,7 +18,7 @@ export function mountWatch(viewport: HTMLElement, transform: (form: Playable) =>
   previewStats.className = 'preview-stats';
   document.querySelector('.panel')!.prepend(previewStats);
   layer.innerHTML = `
-    <header><small>KENEJI &nbsp; / &nbsp; ${training ? 'PHÒNG TẬP' : '03 A'}</small><h2>Chọn nguyên tố</h2></header>
+    <header><small>KENEJI &nbsp; / &nbsp; ${training ? 'PHÒNG TẬP' : expanded ? '04 A' : '03 A'}</small><h2>Chọn nguyên tố</h2></header>
     ${watchFace()}
     <div class="form-copy"><strong></strong><span></span></div>
     <p role="status"></p>
@@ -107,7 +108,8 @@ export function mountWatch(viewport: HTMLElement, transform: (form: Playable) =>
   };
 }
 
-export function mountTesting(edit: (key: Stat, value: number) => void, clear?: () => void) {
+export function mountTesting(edit: (key: Stat, value: number) => void, clear?: () => void,
+  jump?: (room: RunRoom) => void) {
   const panel = document.querySelector<HTMLElement>('.panel')!;
   const testing = document.createElement('details');
   testing.className = 'test-stats';
@@ -132,6 +134,22 @@ export function mountTesting(edit: (key: Stat, value: number) => void, clear?: (
     list.append(row);
     return { key, max, row, input, unit, output: row.querySelector('output')! };
   });
+  if (jump) {
+    const picker = document.createElement('div');
+    picker.className = 'room-picker';
+    picker.innerHTML = `<label for="test-room">Vào thử · Giữ HP và chỉ số</label>
+      <select id="test-room"></select><button type="button" id="jump-room">Vào thử</button>`;
+    const select = picker.querySelector('select')!;
+    for (const room of floorRooms) {
+      const spec = floorZero[room];
+      const sample = ['lanes', 'warehouse', 'varkha'].includes(String(spec.layout));
+      const label = spec.layout === 'varkha' ? 'Varkha' : spec.name;
+      select.add(new Option((sample ? '★ ' : '') + String(room).padStart(2, '0') + ' · ' + label, String(room)));
+    }
+    select.value = '2';
+    picker.querySelector('button')!.onclick = () => jump(floorRooms[select.selectedIndex]);
+    list.before(picker);
+  }
   const actions = panel.querySelector('.actions')!;
   testing.after(actions);
   const hints = [...panel.querySelectorAll('.controls dd')];
@@ -159,6 +177,8 @@ export function mountTesting(edit: (key: Stat, value: number) => void, clear?: (
     if (!hero) return;
     for (let i = 2; i <= 5; i++) hints[i].textContent = hero.form === 'storm' ? original[i] : ({ wind, ice, fire, grass, earth })[hero.form][i - 2];
     testing.querySelector('summary span')!.textContent = forms[hero.form].name;
+    const jumpButton = testing.querySelector<HTMLButtonElement>('#jump-room');
+    if (jumpButton) jumpButton.disabled = snapshot.phase === 'defeat';
     clearButton.disabled = paused || snapshot.phase !== 'fighting';
     for (const { key, max, input, row, output, unit } of sliders) {
       row.hidden = !usesStat(hero.form, key);

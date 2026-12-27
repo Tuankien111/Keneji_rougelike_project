@@ -94,6 +94,7 @@ export function createWings() {
       }
       for (const [i, { blade, trail, flex }] of blades.entries()) {
         const f = wing?.feathers[i];
+        blade.visible = !wing || !!f || i >= wing.feathers.length + wing.spent;
         const side = i % 2 ? -1 : 1;
         const n = Math.floor(i / 2);
         const phase = time * 3.8 - n * 0.56;
@@ -127,8 +128,8 @@ export function createWings() {
         blade.rotation.set(0, 0, -side * socket.angle);
         blade.quaternion.premultiply(frame.quaternion);
         blade.scale.set(side * (1.09 - 0.08 * n), (socket.reach - offset) / 1.14, 1);
-        const index = i - (wing?.feathers.length ?? 0);
-        if (wing && index < armed) {
+        const index = i - (wing ? wing.feathers.length + wing.spent : 0);
+        if (wing && index >= 0 && index < armed) {
           const angle = (index - (armed - 1) / 2) * featherSpacing;
           const progress = Math.min(1, Math.max(0, (tick - wing.pressed! - 15 * index) / 9));
           const sweep = Math.sin(progress * Math.PI);

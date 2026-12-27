@@ -82,6 +82,14 @@
 .test-stats summary { color:#c2ffea; cursor:pointer; font-weight:700; font-size:.91rem; }
 .test-stats summary span { float:right; font-weight:500; color:#eebd7d; }
 .test-stats p { color:var(--muted); font-size:.74rem; margin:8px 0 0; line-height:1.45; }
+.room-picker { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px; margin-top:10px; }
+.room-picker label { grid-column:1/-1; color:#aabfbe; font-size:.74rem; }
+.room-picker select, .room-picker button {
+  font:inherit; font-size:.78rem; padding:7px; min-width:0; border-radius:5px;
+  border:1px solid #475e61; background:#101d22; color:#e3f0ed;
+}
+.room-picker button { color:#a8f9e2; background:#19362f; border-color:#497f70; font-weight:700; }
+.room-picker button:hover { background:#245345; cursor:pointer; }
 .stat-list { display:grid; gap:5px; margin:10px 0; }
 .stat-list label { display:grid; grid-template-columns:1fr auto; font-size:.76rem; color:#cddad8; }
 .stat-list output { color:#9bf5d7; font-variant-numeric:tabular-nums; }

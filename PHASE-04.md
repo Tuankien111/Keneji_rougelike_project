@@ -2,7 +2,7 @@
 
 [Phản hồi sau Phase 3 · #73](https://github.com/Tuankien111/Keneji_rougelike_project/issues/73) · [Lộ trình](KE-HOACH-ROGUELITE-WEB.md) · [Checklist](CHECKLIST-PHASE.md) · [Bộ chiêu hiện hành](PHASE-03.md) · [Vòng đời lượt chơi](SAVE-DESIGN.md)
 
-**Trạng thái** · Đây là kế hoạch sau Phase 3. Demo 3A đang chơi được vẫn có năm phòng trước Varkha, một trạm tiếp tế và trận Varkha cuối lượt.
+**Trạng thái** · [Demo 4A và ảnh kiểm thử](docs/4a/README.md) đã có tuyến 14 trận, 13 lần chọn nâng cấp và trạm sau phòng 6. Ba phòng mẫu là 2, 7 và 11. Mục tiêu dưới đây mô tả cả Phase 4. Các cơ chế mới của Varkha và Kharvex thuộc 4B và 4C.
 
 ## Đích đến của Phase 4
 
@@ -101,18 +101,17 @@ Thời gian dưới đây tính từ lúc khóa hướng đến lúc chạm đò
 
 | Mốc | Phạm vi | Điều kiện đi tiếp |
 | --- | --- | --- |
-| **4A · Tuyến và ba phòng mẫu** | Tách phòng, trạm, thưởng và kết thúc lượt. Dựng thử phòng 2, 7 và 11 với hình khối đơn giản. Dự kiến thêm công cụ test vào thẳng từng phòng. | Mô phỏng đủ tuyến 14 phòng với dữ liệu tạm. Hạ Varkha đi tiếp, chọn thưởng không lặp. Người chơi nhận ra cách xử lý khác nhau ở hai phòng thường khi dùng cùng một đội hình. |
+| **4A · Tuyến và ba phòng mẫu** | Tách phòng, trạm, thưởng và kết thúc lượt. Dựng thử phòng 2, 7 và 11 với hình khối đơn giản. Dùng Bảng test vào thẳng từng phòng, giữ HP và chỉ số. | Mô phỏng đủ tuyến 14 phòng với dữ liệu tạm. Hạ Varkha đi tiếp, chọn thưởng không lặp. Người chơi nhận ra cách xử lý khác nhau ở hai phòng thường khi dùng cùng một đội hình. |
 | **4B · Từ phố đến Varkha** | Hoàn thiện phòng 1–7 và trạm. Làm lại dáng quái cũ, thử tơ Varkha và đường tránh. | Chơi từ đồng hồ đến hết Varkha với sáu hệ. Kiểm tra tơ, ngủ đông, trứng và cổng sang 8. Ghi lại số lần trúng đòn vì khó nhìn. |
 | **4C · Thử boss sớm** | Thử riêng từng chuỗi cận chiến của Kharvex ở phòng 14. Dùng bộ chỉ số sau 13 lượt chọn thưởng hợp lệ. | Cả sáu hệ đều có cách thắng, có thể né bằng bước ngang kết hợp Dash gốc. Kiểm tra cả kiểu đánh gần, đánh xa, đứng góc và chạy vòng. Chốt các dấu báo trước khi làm phòng dạy cơ chế. |
 | **4D · Đường lên chiến hạm** | Hoàn thiện phòng 8–13, Liềm Gác và Bọ Kèn, ghép phòng 14 vào tuyến. | Cặp chém, bước bật ngang và bổ trễ có cùng dấu báo ở quái lẫn boss. Kiểm tra đường thoát ở góc và hai đầu cầu. |
 | **4E · Cân bằng cả tầng** | Chạy toàn tuyến, cân lại chiêu, vị trí trạm, số địch và nhịp nghỉ theo dữ liệu, cập nhật hướng dẫn. | Đủ sáu lượt thắng thực chiến, ít nhất một lượt mỗi hệ, không dùng Dọn quái hay chỉnh chỉ số. Chơi lại, thua ở cả hai boss và đổi hệ đều làm sạch trạng thái. |
 
-### Các điểm cần sửa trong source khi bắt đầu 4A
+### Kết quả 4A và điểm nối sang 4B–4C
 
-- [Quản lý lượt](src/game/run.ts) đang giới hạn phòng 1–6, nghỉ sau 5, thắng tại 6. Dùng danh sách phòng có vai trò, mã cảnh, điều kiện hoàn thành và điểm chuyển tiếp. Tách **kết quả trận boss**, **hết tầng** và **hết lượt**. Giữ cấu hình tuyến cũ cho kiểm thử.
-- [Bố cục](src/modules/run-rooms.ts), [chiến đấu](src/modules/run-combat.ts) và [điểm vào game](src/main.ts) có nhánh riêng cho phòng 6. Chọn sân, camera, HUD, bàn giao HP và bộ điều khiển boss theo dữ liệu phòng. [Varkha](src/game/boss.ts) hiện dùng tên, mã và thứ tự đòn cố định. Kharvex cần hành vi riêng, dùng lại phần báo đòn, nhận sát thương và kết thúc trận phù hợp.
-- [Cổng](src/game/elements.ts) mặc định xếp Rare trong 5 lần thưởng. Lập danh sách các phòng có cổng trước khi rút Rare. Tuyến một tầng có **13 lần chọn**, gồm cả phòng 6, 7 và 13. Tuyến còn tầng 1 có **14 lần chọn** tại tầng 0. Mỗi lần hiện hai nâng cấp khác nhau. Cổng sau boss tính vào tầng vừa xong. Trạm không tạo cổng.
-- Varkha không đặt lại Rare, giới hạn ba lần hiện của từng Uncommon, chỉ số hoặc quyền dùng F trong tương lai. Giữ cổng độc lập với đường đi. Thử Rare ở đầu tuyến, ngay sau Varkha, ở phòng thưởng cuối và khi hết Rare hợp lệ. Giữ điều kiện Giáp của Earth, không hiện Mana cho Earth và Aero.
+- [Dữ liệu tầng 0](src/game/floor-zero.ts) quy định cảnh, vai trò, bố cục, chỉ dẫn và lối ra. [Quản lý lượt](src/game/run.ts) giữ chỉ số và lịch thưởng qua Varkha. Bảng test có thể nhảy đến bất kỳ phòng nào khi còn sống. Giữ HP, chỉ số và các thưởng đã chọn, chỉ tự hồi đầy Mana.
+- [Bố cục](src/modules/run-rooms.ts), [chiến đấu](src/modules/run-combat.ts) và [điểm vào game](src/main.ts) dùng cùng dữ liệu để đổi sân, camera, HUD và cổng. Sân Varkha có tơ trang trí tại bốn góc. 4B sẽ thêm chiêu tơ. Phòng 14 tạm dùng Hộ Vệ và Liềm Gác để kiểm tra kết thúc lượt trước khi thử Kharvex.
+- [Cổng](src/game/elements.ts) xếp Rare vào một trong 13 phòng thưởng. Mỗi Uncommon hiện tối đa ba lần. Phòng 6 mở cổng trước trạm, phòng 7 mở cổng ngay tại sân Varkha. Khi có tầng 1, cần tính thêm lượt chọn sau boss cuối tầng 0.
 - Khi thử đòn, đối chiếu [Thunder](src/modules/attacks.ts), [búa](src/modules/hammer.ts), [cú lao](src/modules/special.ts), [Pyro và Galacier](src/modules/casting.ts), [Aero](src/modules/wind.ts), [Nature và Earth](src/modules/fighter.ts), [tường đá](src/modules/earth-wall.ts) và [di chuyển](src/modules/player.ts). Kiểm tra cả sát thương theo thời gian, đổi giai đoạn, xử lý đạn gặp tường và các kỹ năng còn hoạt động lúc kết thúc phòng.
 
 ### Kiểm tra sơ bộ sức mạnh từ cổng

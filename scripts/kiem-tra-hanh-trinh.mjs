@@ -249,8 +249,8 @@ async function checkFirstPaint(page, url) {
 async function playTraining(page, url) {
   await page.goto(url + '?encounter=boss');
   await textIs(page, '#status', 'Chọn hệ');
-  assert.deepEqual(await page.locator('.modes a').evaluateAll(links => links.map(a => a.dataset.mode)), ['run3a', 'training']);
-  assert.equal(await page.locator('.modes [aria-current=page]').getAttribute('data-mode'), 'run3a');
+  assert.deepEqual(await page.locator('.modes a').evaluateAll(links => links.map(a => a.dataset.mode)), ['run4a', 'training']);
+  assert.equal(await page.locator('.modes [aria-current=page]').getAttribute('data-mode'), 'run4a');
   await page.locator('.modes a[data-mode=training]').click();
   await textIs(page, '#arena-mode', 'Phòng tập');
   for (const form of ['wind', 'grass', 'earth', 'ice', 'storm', 'fire']) {
@@ -268,6 +268,66 @@ async function playTraining(page, url) {
     await page.keyboard.press('r');
     await textIs(page, '#status', 'Chọn hệ');
   }
+}
+
+async function playFloor(page, url, fullRoute) {
+  const click = selector => page.locator(selector).click();
+  const overlay = phase => page.locator('#pause-overlay[data-phase=' + phase + ']').waitFor();
+  await page.goto(url + '?encounter=training');
+  await click('[data-mode=run4a]');
+  await click('.sector[data-form=ice]');
+  await click('#ready-form');
+  await overlay('intro');
+  await page.locator('#stat-hp').fill('450');
+  const jump = async room => {
+    await page.selectOption('#test-room', String(room));
+    await click('#jump-room');
+    await overlay('intro');
+    assert.equal(await page.inputValue('#stat-hp'), '450');
+    assert.match(await page.textContent('#run-room'), new RegExp('Test · Phòng ' + room + '/14'));
+  };
+  if (!fullRoute) {
+    await jump(11);
+    await click('#resume');
+    await jump(2);
+    await jump(7);
+  }
+  const start = fullRoute ? 1 : 7;
+  let rare = 0;
+  for (let room = start; room <= (fullRoute ? 14 : 8); room++) {
+    await overlay('intro');
+    assert.match(await page.textContent('#run-room'), new RegExp('Phòng ' + room + '/14'));
+    await click('#resume');
+    if (room === 7) await checkBossAim(page);
+    assert.equal(await page.locator('.boss-hud').isVisible(), room === 7);
+    await click('#clear-room');
+    if (room === 14) break;
+    const cards = page.locator('.run-gates-card');
+    await cards.first().waitFor();
+    assert.equal(await cards.count(), 2);
+    assert.notEqual(await cards.first().getAttribute('data-upgrade'), await cards.last().getAttribute('data-upgrade'));
+    rare += await page.locator('.run-gates-card[data-rarity=Rare]').count();
+    if (room === 7) {
+      assert.equal(await page.locator('.boss-hud').isVisible(), false);
+      assert.match(await page.textContent('.run-gates-panel'), /Bờ tổ/);
+    }
+    if (room % 2) await cards.first().click();
+    else await page.keyboard.press('2');
+    if (room === 6) {
+      await overlay('rest');
+      assert.equal(await page.textContent('#summary-rooms'), '6/14');
+      await click('#resume');
+    }
+  }
+  if (fullRoute) {
+    await overlay('victory');
+    assert.equal(rare, 1);
+    assert.equal(await page.textContent('#summary-rooms'), '14/14');
+    assert.match(await page.textContent('#run-reward'), /13\/13/);
+    await click('#resume');
+  } else await page.keyboard.press('r');
+  await page.locator('.attune').waitFor();
+  assert.equal(await page.locator('#test-room').isVisible(), false);
 }
 
 async function playDemo(page, url, form) {
@@ -655,7 +715,7 @@ async function groundedHammerHud(page, url, victory) {
   assert.equal(await page.locator('#strike-readout').textContent(), 'Lượt đã kết thúc');
 }
 
-test('Chromium kiểm tra Demo 3A, Phòng tập và các liên kết cũ', async (t) => {
+test('Chromium kiểm tra Demo 4A, Demo 3A, Phòng tập và các liên kết cũ', async (t) => {
   const assets = await bundle();
   const contentTypes = { '.js': 'text/javascript', '.css': 'text/css' };
   const server = createServer((request, response) => {
@@ -676,6 +736,8 @@ test('Chromium kiểm tra Demo 3A, Phòng tập và các liên kết cũ', async
       await scenario(t, browser, viewport, 'Nền tối khi mở và tải lại trước khi game sẵn sàng',
         page => checkFirstPaint(page, url));
       await scenario(t, browser, viewport, 'Phòng tập · sáu hệ và đổi hệ', page => playTraining(page, url));
+      await scenario(t, browser, viewport, '4A · tầng 0 và vào thẳng phòng mẫu',
+        page => playFloor(page, url, viewport.width === 1366));
       await scenario(t, browser, viewport, '3A · biến thân, chỉnh chỉ số, dọn quái, năm cổng và Varkha',
         page => playDemo(page, url, viewport.width === 1366 ? 'wind' : 'storm'));
       const fighter = viewport.width === 1366 ? 'grass' : 'earth';

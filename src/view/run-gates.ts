@@ -1,3 +1,4 @@
+import { floorZero, hasSupply, rewardCount } from '../game/floor-zero';
 import { upgrades } from '../game/elements';
 import { manaBonus, nextRoom, secondGate, thunderUpgrades } from '../game/run';
 import type { RunReward, RunRoom, RunSnapshot } from '../game/run';
@@ -114,12 +115,16 @@ export function createRunGates({ viewport, onChoose, journey = false, randomized
 
   function showPreview(snapshot: RunSnapshot) {
     if (snapshot.offers && snapshot.hero) {
-      const title = 'Chọn một nâng cấp · ' + snapshot.room + '/5';
+      const ordinal = snapshot.testStart
+        ? snapshot.room - snapshot.testStart + 1
+        : (snapshot.collected?.length ?? 0) + 1;
+      const title = 'Chọn một nâng cấp · ' + ordinal + '/' + rewardCount(snapshot);
       const panel = heading.parentElement!;
       heading.textContent = title;
       panel.setAttribute('aria-label', title);
-      panel.querySelector('p')!.textContent = 'Tiếp theo · ' + (snapshot.room === 5
-        ? 'Trạm tiếp tế' : roomName(nextRoom(snapshot.room), snapshot.route));
+      panel.querySelector('p')!.textContent = 'Tiếp theo · ' + (hasSupply(snapshot)
+        ? 'Trạm tiếp tế' : snapshot.floorZero ? floorZero[nextRoom(snapshot.room, true)].name
+        : roomName(nextRoom(snapshot.room), snapshot.route));
       for (const [index, key] of snapshot.offers.entries()) {
         const card = cards[index];
         const [rarity, name, benefit] = upgrades[key];
@@ -359,8 +364,8 @@ export function createRunGates({ viewport, onChoose, journey = false, randomized
     update(next: RunGateFrame) {
       if (disposed) return;
       frame = next;
-      floors[0].visible = next.room % 2 === 1;
-      floors[1].visible = !floors[0].visible;
+      floors[0].visible = !next.snapshot?.floorZero && next.room % 2 === 1;
+      floors[1].visible = !next.snapshot?.floorZero && next.room % 2 === 0;
       if (choiceId !== next.choiceId) {
         choiceId = next.choiceId;
         committed = false;

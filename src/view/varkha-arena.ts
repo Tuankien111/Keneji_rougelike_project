@@ -1,6 +1,6 @@
 import {
   Box3, BoxGeometry, BufferGeometry, Color, CylinderGeometry, DirectionalLight, DoubleSide, Float32BufferAttribute, Fog,
-  Group, HemisphereLight, IcosahedronGeometry, InstancedMesh, MathUtils, Mesh, MeshBasicMaterial,
+  Group, HemisphereLight, IcosahedronGeometry, InstancedMesh, LineBasicMaterial, LineSegments, MathUtils, Mesh, MeshBasicMaterial,
   MeshStandardMaterial, Object3D, OctahedronGeometry, PlaneGeometry, ShaderMaterial, Vector3,
 } from 'three';
 import type { Camera, Matrix4, Scene } from 'three';
@@ -165,7 +165,35 @@ function buildStreet(halfWidth: number, halfDepth: number, random: () => number)
   return street;
 }
 
-export function buildVarkhaArena(scene: Scene, shadowSize: 1024 | 2048 = 2048) {
+function silkCanopy() {
+  const vertices: number[] = [];
+  for (const x of [-1, 1]) for (const z of [-1, 1]) {
+    const point = (spoke: number, layer: number) => {
+      const angle = spoke * Math.PI / 12;
+      const r = layer * (.95 + .1 * Math.cos(spoke * 5));
+      return [x * (arenaConfig.halfWidth + .4 - r * Math.cos(angle)), .1 + 1.35 * (1 - layer / 4),
+        z * (arenaConfig.halfDepth + .4 - r * Math.sin(angle))];
+    };
+    for (let i = 0; i <= 6; i++) {
+      vertices.push(...point(i, 0), ...point(i, 4));
+      if (!i) continue;
+      for (let layer = 1; layer <= 4; layer++) {
+        const a = point(i - 1, layer), b = point(i, layer);
+        const mid = a.map((value, k) => (value + b[k]) * .5 - (k === 1 ? .09 : 0));
+        vertices.push(...a, ...mid, ...mid, ...b);
+      }
+    }
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new Float32BufferAttribute(vertices, 3));
+  return new LineSegments(geometry, new LineBasicMaterial({
+    color: 0xb6e4de, transparent: true, opacity: .46, depthWrite: false,
+  }));
+}
+
+export function buildVarkhaArena(scene: Scene, shadowSize: 1024 | 2048 = 2048, webbed = false) {
+  const canopy = webbed ? silkCanopy() : undefined;
+  if (canopy) scene.add(canopy);
   const { halfWidth, halfDepth } = arenaConfig;
   const root = new Group();
   root.name = 'Giao lộ Khe Nứt';
@@ -459,6 +487,7 @@ export function buildVarkhaArena(scene: Scene, shadowSize: 1024 | 2048 = 2048) {
 
   return {
     update(now: number, camera: Camera) {
+      if (canopy) canopy.scale.y = 1 + Math.sin(now * 2) * .09;
       updateClearance(camera);
       voidMaterial.uniforms.time.value = now;
       for (let index = 0; index < fleckOffsets.length; index++) {

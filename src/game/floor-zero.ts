@@ -1,0 +1,70 @@
+// Combat rooms only. A supply stop belongs to the exit, never to the reward draw.
+export type RunRoom = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14;
+export type DistrictTemplate = 1 | 2 | 3 | 4 | 5;
+
+interface RoomSpec {
+  name: string;
+  scene: 'Phố vỡ' | 'Ga phủ tơ' | 'Vườn ươm' | 'Bãi tiếp vận';
+  role: 'normal' | 'elite' | 'mini' | 'boss';
+  layout: DistrictTemplate | 'lanes' | 'warehouse' | 'varkha' | 'summit';
+  exit: 'next' | 'supply' | 'end';
+  tip: string;
+}
+
+export const floorZero: Readonly<Record<RunRoom, Readonly<RoomSpec>>> = {
+  1: { name: 'Trạm tiền tiêu', scene: 'Phố vỡ', role: 'normal', layout: 1, exit: 'next',
+    tip: 'Né ngang cú húc rồi vòng ra sau Khiên Thép.' },
+  2: { name: 'Khu phong tỏa', scene: 'Phố vỡ', role: 'normal', layout: 'lanes', exit: 'next',
+    tip: 'Giữ rào cam để chắn đạn hoặc đánh vỡ một đoạn rào để tạt sườn Khiên Thép.' },
+  3: { name: 'Đường vành đai', scene: 'Phố vỡ', role: 'normal', layout: 4, exit: 'next',
+    tip: 'Rời vòng mìn, đi vòng quanh các khối chắn.' },
+  4: { name: 'Sân ga', scene: 'Ga phủ tơ', role: 'normal', layout: 3, exit: 'next',
+    tip: 'Dùng trụ chắn đạn, tránh bẫy gai và Liềm Tốc.' },
+  5: { name: 'Phòng điều độ', scene: 'Ga phủ tơ', role: 'normal', layout: 2, exit: 'next',
+    tip: 'Ưu tiên hạ Phóng Mìn trước khi bị ép vào góc.' },
+  6: { name: 'Chốt Khe Nứt', scene: 'Ga phủ tơ', role: 'elite', layout: 5, exit: 'supply',
+    tip: 'Hạ Hộ Vệ và quân hộ tống, chọn thưởng rồi vào trạm tiếp tế.' },
+  7: { name: 'Giao lộ Khe Nứt', scene: 'Ga phủ tơ', role: 'mini', layout: 'varkha', exit: 'next',
+    tip: 'Né húc và sóng chấn. Khi Varkha còn 50% HP, phá ba trứng trong 5 giây. Chọn thưởng để vào vườn ươm.' },
+  8: { name: 'Bờ tổ', scene: 'Vườn ươm', role: 'normal', layout: 1, exit: 'next',
+    tip: 'Dụ Húc Giáp lao qua rào, áp sát Gai Nhãn.' },
+  9: { name: 'Ruộng nhựa', scene: 'Vườn ươm', role: 'normal', layout: 4, exit: 'next',
+    tip: 'Di chuyển ra khỏi bãi nổ của Bào Tử.' },
+  10: { name: 'Cầu rễ', scene: 'Vườn ươm', role: 'normal', layout: 3, exit: 'next',
+    tip: 'Tránh cú lao bằng bước ngang, giữ Dash để thoát góc.' },
+  11: { name: 'Kho nhựa cứng', scene: 'Bãi tiếp vận', role: 'normal', layout: 'warehouse', exit: 'next',
+    tip: 'Lượn quanh kiện hàng. Liềm Gác chém hai lần cùng hướng, lách qua hông để tránh cả hai.' },
+  12: { name: 'Trạm kéo', scene: 'Bãi tiếp vận', role: 'normal', layout: 4, exit: 'next',
+    tip: 'Né qua hông Liềm Tốc rồi tập trung hạ quái tầm xa.' },
+  13: { name: 'Cổng thang nâng', scene: 'Bãi tiếp vận', role: 'elite', layout: 5, exit: 'next',
+    tip: 'Hộ Vệ giữ cổng. Né vành gai rồi phản công vào lúc nó hồi sức.' },
+  14: { name: 'Đỉnh tháp neo', scene: 'Bãi tiếp vận', role: 'boss', layout: 'summit', exit: 'end',
+    tip: 'Trận thử kết tuyến với Hộ Vệ và Liềm Gác. Kharvex sẽ xuất hiện trong 4C.' },
+};
+
+export const floorRooms = Object.keys(floorZero).map(Number) as RunRoom[];
+export const rewardRooms = floorRooms.filter(room => floorZero[room].exit !== 'end');
+
+export function rewardCount(at: { floorZero?: boolean; testStart?: RunRoom }) {
+  if (!at.floorZero) return 5;
+  const start = at.testStart ?? 1;
+  return rewardRooms.filter(room => room >= start).length;
+}
+
+type Location = { room: RunRoom; floorZero?: boolean; route?: number };
+
+export function roomSpec(at: Location) {
+  return at.floorZero ? floorZero[at.room] : undefined;
+}
+
+export function hasVarkha(at: Location) {
+  return at.floorZero ? floorZero[at.room].layout === 'varkha' : at.room === 6;
+}
+
+export function hasSupply(at: Location) {
+  return at.floorZero ? floorZero[at.room].exit === 'supply' : at.room === 5;
+}
+
+export function roomCount(at: Location) {
+  return at.floorZero ? floorRooms.length : at.route === undefined ? 2 : 6;
+}

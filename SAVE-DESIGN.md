@@ -1,6 +1,6 @@
 # Keneji · Trạng thái trong một lượt chơi
 
-[Phase 3](PHASE-03.md) bỏ kế hoạch tích lũy nguyên liệu và mua sức mạnh vĩnh viễn. Đổi hệ trên đồng hồ chỉ cập nhật phần xem trước. Nút **Sẵn sàng** chốt hệ và khởi tạo lượt. Mọi nâng cấp chỉ tồn tại trong bộ nhớ của lượt đó. Demo 3A giữ cả chỉ số chỉnh bằng bảng test. Nâng cấp từ cổng cộng tiếp trên các giá trị này. Chơi lại xóa cả phần đã chỉnh và phần thưởng.
+[Phase 3](PHASE-03.md) bỏ kế hoạch tích lũy nguyên liệu và mua sức mạnh vĩnh viễn. Đổi hệ trên đồng hồ chỉ cập nhật phần xem trước. Nút **Sẵn sàng** chốt hệ và khởi tạo lượt. Mọi nâng cấp chỉ tồn tại trong bộ nhớ của lượt đó. Demo 4A giữ cả chỉ số chỉnh bằng bảng test. Nâng cấp từ cổng cộng tiếp trên các giá trị này. Chơi lại xóa cả phần đã chỉnh và phần thưởng.
 
 ## Vòng đời dữ liệu
 
@@ -10,25 +10,26 @@
 | Bắt đầu tầng | Hệ, chỉ số và nâng cấp đã nhận trong lượt | Đặt bộ đếm từng Uncommon về 0. Chặn Rare đã hiện ở tầng ngay trước. Nếu còn Rare hợp lệ và có phòng thưởng, chọn ngẫu nhiên một phòng trong số đó để hiện Rare. |
 | Dọn phòng còn ải tiếp theo | HP còn lại, nâng cấp, đường đi và đội hình kế tiếp | Rút hai thưởng khác nhau, ghi nhận cả hai lần xuất hiện ngay khi mở cổng. Gắn một mã cho lần chọn. |
 | Chọn cổng | Thông tin về cả hai thưởng đã hiện | Chỉ áp dụng nâng cấp được chọn một lần. Cả hai cổng cùng dẫn tới nơi đã định. |
-| Vào phòng chiến đấu tiếp theo | HP sau thưởng hoặc hồi ở trạm, các chỉ số, nâng cấp và giới hạn theo tầng | Nạp đầy Dash theo sức chứa. Hồi đầy Mana cho Điện, Băng, Lửa và Nature. Earth nạp đầy Giáp theo mức tối đa đã nâng. Nhựa Sống, hạt, Rạn Nứt và tường đá chỉ tồn tại trong phòng. Trả búa về tay Điện. Gió bắt đầu phòng mới với đủ 8 lông, kể cả khi chưa thu hết ở phòng trước. Xóa đạn, hiệu ứng phòng cũ và thao tác đang giữ. |
+| Qua phòng hoặc Vào thử trong 4A | HP, chỉ số đã chỉnh, thưởng đã chọn, Giáp, Nhựa Sống, số lông đã dùng, thời gian hồi Dash và kỹ năng | Chỉ Mana tự đầy. Trả búa về tay và dọn thực thể, hiệu ứng, thao tác cũ. Aero nhấn phải để thu lại lông ở phòng trước. Vào thử không cấp thưởng cho phòng bỏ qua. |
+| Trạm 4A sau phòng 6 | Thưởng phòng 6 áp dụng trước khi hồi HP | Hồi tối đa 30% HP tối đa một lần mỗi lượt. Vào thử lại phòng 6 không hồi lần hai. |
 | Hạ tinh anh trên tuyến 2B | Áp dụng nâng cấp thứ năm trước khi vào trạm | Hồi 30% HP tối đa như trạm 2B một lần, làm tròn và không vượt HP tối đa. Rời trạm để vào trận Varkha. |
 | Kết thúc lượt | Chỉ giữ thông tin để hiển thị kết quả lượt vừa chơi | Thắng trận cuối hoặc gục không mở cổng. Chơi lại, khởi động lại hoặc tải lại sẽ bắt đầu lượt mới từ đồng hồ. |
 
 Không cần tài khoản, máy chủ hay bản lưu sức mạnh trên máy. Nếu sau này lưu cài đặt hình ảnh hoặc âm thanh, tách chúng khỏi dữ liệu chiến đấu.
 
-## Khi mở rộng tầng 0 trong [Phase 4](PHASE-04.md)
+## Các tuyến tầng 0 trong [Phase 4](PHASE-04.md)
 
 | Tuyến | Chọn trước Varkha | Sau Varkha | Sau boss cuối tầng 0 |
 | --- | --- | --- | --- |
-| Demo 3A hiện tại | 5 lần, vào trạm sau phòng 5 | Kết thúc lượt tại Varkha | Varkha là trận cuối của demo hiện tại |
-| Tầng 0 · 14 trận, một tầng | 6 lần, dự kiến vào trạm sau phòng 6 | Chọn lần 7 rồi vào phòng 8 cùng tầng | Kết thúc lượt, tổng 13 lần chọn |
+| Demo 3A cũ | 5 lần, vào trạm sau phòng 5 | Kết thúc lượt tại Varkha | Varkha là trận cuối của Demo 3A |
+| Demo 4A · 14 trận, một tầng | 6 lần, vào trạm sau phòng 6 | Chọn lần 7 rồi vào phòng 8 cùng tầng | Kết thúc lượt, tổng 13 lần chọn |
 | Tầng 0 · 14 trận, còn tầng 1 | Như trên | Như trên, giữ nguyên giới hạn theo tầng | Chọn lần 14, áp dụng thưởng rồi khởi tạo tầng 1 |
 
 Lập danh sách phòng thưởng theo tuyến thực chơi trước khi xếp Rare. Trạm, hạ mini boss và đổi cảnh không đặt lại hạn mức. Varkha chỉ kết thúc nửa đầu của tuyến mới. Đòn tơ, trứng và quái nở không theo sang phòng 8.
 
 ## Khi mở rộng tới bốn tầng
 
-[Thiết kế hành trình](HE-KY-NANG-VA-HANH-TRINH.md) áp dụng cho bản nhiều tầng trong tương lai. Demo 3A hiện kết thúc ở Varkha và chưa có F.
+[Thiết kế hành trình](HE-KY-NANG-VA-HANH-TRINH.md) áp dụng cho bản nhiều tầng trong tương lai. Demo 4A hiện kết thúc ở phòng 14 và chưa có F.
 
 | Mốc | Cổng và nâng cấp | Elemental Zone (F) |
 | --- | --- | --- |
@@ -46,7 +47,7 @@ Giới hạn số lần kích hoạt và lượng tích trữ là hai dữ liệ
 - **Phân biệt xuất hiện và nhận.** Mở cổng là lúc ghi nhận cả hai nâng cấp đã xuất hiện. Chỉ cộng chỉ số khi chọn. Tạm dừng, vẽ lại giao diện hay đổi kích thước cửa sổ phải hiện đúng cặp cũ và không tăng bộ đếm.
 - **Chống nhận hai lần.** Chỉ chấp nhận một trong hai lựa chọn của đúng lần đang mở. Sau khi xác nhận, bỏ qua sự kiện nhấp đúp, phím bấm lặp và yêu cầu từ phòng trước.
 - **Qua tầng.** Dùng hai giá trị riêng cho Rare đã hiện tầng trước và Rare đã hiện tầng này. Nếu tầng này không có Rare, tầng kế tiếp không bị chặn bởi Rare từ hai tầng trước. Nâng cấp đã đạt trần vẫn bị loại suốt lượt.
-- **Qua phòng.** Tính chỉ số từ dữ liệu gốc và số lần đã nhận. Tránh cộng thưởng lại khi dựng phòng hoặc mở HUD. Ví dụ Điện còn 40/100 HP, nhận +25 HP thành 65/125. Nếu chọn ngay sau tinh anh, trạm hồi 38 để vào trận cuối ở 103/125.
+- **Qua phòng.** Tính chỉ số từ dữ liệu gốc và số lần đã nhận. Tránh cộng thưởng lại khi dựng phòng hoặc mở HUD. Ví dụ Điện còn 40/100 HP, nhận +25 HP thành 65/125. Nếu chọn ngay sau tinh anh, trạm hồi 38 để vào trận Varkha ở 103/125.
 - **Tách thưởng và đường đi.** Xác định phòng và đội hình độc lập với lựa chọn thưởng. Khi dùng cùng dữ liệu kiểm thử cho hành trình, đổi lựa chọn hoặc đổi hệ không được làm thay đổi kết quả rút đội hình do số lần rút thưởng khác nhau.
 
 ## Kiểm tra chuyển trạng thái

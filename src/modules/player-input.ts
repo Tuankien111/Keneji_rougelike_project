@@ -21,6 +21,7 @@ export function mountPlayerInput(input: ArenaInput) {
 
   window.addEventListener('keydown', (event) => {
     if (isPaused() || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.target instanceof HTMLSelectElement) return;
     if (movementCodes.has(event.code)) {
       if (event.repeat) return;
       keys.add(event.code);

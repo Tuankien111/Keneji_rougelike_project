@@ -5,7 +5,8 @@ import { simulationConfig } from '../game/config';
 import { playerMaxHp } from '../game/combat';
 import { thunderUpgrades } from '../game/run';
 import type { RunSnapshot } from '../game/run';
-import { describeEnemies, districtLayout, roomLayout, roomName } from '../modules/run-rooms';
+import { hasSupply, hasVarkha, rewardCount, roomCount, roomSpec } from '../game/floor-zero';
+import { describeEnemies, encounterLayout, roomName } from '../modules/run-rooms';
 
 const rewards = {
   vitality: { name: 'Sinh lực', effect: '+25 HP hiện tại và tối đa', enemies: '2 Húc Giáp · 1 Gai Nhãn' },
@@ -18,13 +19,16 @@ export function runTime(snapshot: RunSnapshot, tick: number) {
   return [Math.floor(seconds / 60), seconds % 60].map(n => String(n).padStart(2, '0')).join(':');
 }
 
-function runRoomTitle({ room, route }: RunSnapshot) {
-  return `Phòng ${room}/${route === undefined ? 2 : 6} · ${roomName(room, route)}`;
+function runRoomTitle(snapshot: RunSnapshot) {
+  const { room, route } = snapshot;
+  const label = roomSpec(snapshot)?.name ?? roomName(room, route);
+  return `Phòng ${room}/${roomCount(snapshot)} · ${label}`;
 }
 
-function describeReward({ hero, collected, reward, route, thunderRank = 0, maxHp, maxEnergy = specialConfig.maxEnergy }: RunSnapshot) {
+function describeReward(snapshot: RunSnapshot) {
+  const { hero, collected, reward, route, thunderRank = 0, maxHp, maxEnergy = specialConfig.maxEnergy } = snapshot;
   if (hero) return forms[hero.form].name + ' · ' + (collected?.length
-    ? upgrades[collected[collected.length - 1]][1] + ' (' + collected.length + '/5)' : forms[hero.form].weapon);
+    ? upgrades[collected[collected.length - 1]][1] + ' (' + collected.length + (snapshot.testStart ? ' đã nhận' : '/' + rewardCount(snapshot)) + ')' : forms[hero.form].weapon);
   if (!reward) return 'Chưa chọn';
   if (route === undefined && (reward === 'vitality' || reward === 'thunder')) return `${rewards[reward].name} · ${rewards[reward].effect}`;
   const effects = [];
@@ -55,16 +59,27 @@ export function runOverlay(snapshot: RunSnapshot) {
   const { route } = snapshot;
   if (phase === 'rest') {
     const energy = snapshot.maxEnergy ?? specialConfig.maxEnergy;
-    const healed = snapshot.recoveredHp ? `Hồi ${Math.round(snapshot.recoveredHp * 10) / 10} HP` : 'Máu đã đầy';
+    const healed = snapshot.recoveredHp ? `Hồi ${Math.round(snapshot.recoveredHp * 10) / 10} HP` : hp === maxHp ? 'Máu đã đầy' : 'Đã dùng tiếp tế';
     return {
       title: 'Trạm tiếp tế',
-      detail: `${healed} · ${Math.ceil(hp)}/${maxHp} HP · ${snapshot.hero?.form === 'earth' ? `${snapshot.hero.armor}/${snapshot.hero.armor} Giáp` : snapshot.hero?.form === 'wind' ? `${wingCapacity}/${wingCapacity} lông vũ` : energy + '/' + energy + ' năng lượng'}\nThưởng · ${describeReward(snapshot)}`,
+      detail: `${healed} · ${Math.ceil(hp)}/${maxHp} HP · ${snapshot.hero?.form === 'earth' ? `${snapshot.resources?.armor ?? snapshot.hero.armor}/${snapshot.hero.armor} Giáp` : snapshot.hero?.form === 'wind' ? `${wingCapacity - (snapshot.resources?.spentFeathers ?? 0)}/${wingCapacity} lông vũ` : energy + '/' + energy + ' năng lượng'}\nThưởng · ${describeReward(snapshot)}`,
       primary: 'Đến Giao lộ Khe Nứt',
     };
   }
   if (phase === 'intro') {
     if (route !== undefined) {
-      if (room === 6) return {
+      const spec = roomSpec(snapshot);
+      if (spec) {
+        const label = spec.role === 'mini' ? 'Mini boss · Varkha' : spec.role === 'boss' ? 'Trận cuối · Mẫu tạm'
+          : spec.role === 'elite' ? 'Tinh anh' : typeof spec.layout === 'number' ? 'Bố cục tạm' : 'Phòng mẫu';
+        const enemies = hasVarkha(snapshot) ? '' : describeEnemies(encounterLayout(snapshot)) + '. ';
+        return {
+          title: runRoomTitle(snapshot),
+          detail: `${spec.scene} · ${label}\n${enemies}${spec.tip}`,
+          primary: hasVarkha(snapshot) ? 'Bắt đầu trận Varkha' : `Bắt đầu phòng ${room}`,
+        };
+      }
+      if (hasVarkha(snapshot)) return {
         title: runRoomTitle(snapshot),
         detail: 'Varkha · Né húc, rời bãi nổ và tránh các đợt sóng. Khi Varkha còn 50% HP, phá ba trứng trong 5 giây trước khi chúng nở.',
         primary: 'Bắt đầu trận Varkha',
@@ -80,7 +95,7 @@ export function runOverlay(snapshot: RunSnapshot) {
       ][room - 1];
       return {
         title: runRoomTitle(snapshot),
-        detail: `${describeEnemies((snapshot.hero ? districtLayout : roomLayout)(room, reward, route))}. ${tip}`,
+        detail: `${describeEnemies(encounterLayout(snapshot))}. ${tip}`,
         primary: `Bắt đầu phòng ${room}`,
       };
     }
@@ -91,9 +106,11 @@ export function runOverlay(snapshot: RunSnapshot) {
     };
   }
   if (route !== undefined) {
-    const result = phase === 'victory' ? 'Đã hạ Varkha' : 'Dừng ở ' + roomName(room, route);
+    const spec = roomSpec(snapshot);
+    const result = phase === 'victory' ? (spec ? 'Đã vượt Đỉnh tháp neo' : 'Đã hạ Varkha')
+      : 'Dừng ở ' + (spec?.name ?? roomName(room, route));
     return {
-      title: phase === 'victory' ? (snapshot.hero ? 'Hoàn thành Demo 3A' : 'Hoàn thành Hành trình 2B') : 'Keneji đã gục',
+      title: phase === 'victory' ? (snapshot.testStart ? 'Hoàn thành lượt test' : spec ? 'Hoàn thành Demo 4A' : snapshot.hero ? 'Hoàn thành Demo 3A' : 'Hoàn thành Hành trình 2B') : 'Keneji đã gục',
       detail: `${result} · ${Math.ceil(hp)}/${maxHp} HP\nThưởng · ${describeReward(snapshot)}`,
       primary: 'Chơi lại từ đầu',
     };
@@ -105,8 +122,8 @@ export function runOverlay(snapshot: RunSnapshot) {
   };
 }
 
-export function mountRunHud(stage: HTMLElement, journey = false) {
-  const name = journey ? 'Demo 3A' : 'Hành trình 2A';
+export function mountRunHud(stage: HTMLElement, journey = false, expanded = false) {
+  const name = expanded ? 'Demo 4A · Tầng 0' : journey ? 'Demo 3A' : 'Hành trình 2A';
   document.title = 'Keneji · ' + name;
   document.querySelector<HTMLElement>('#arena-mode')!.textContent = name;
   const tipTitle = document.querySelector<HTMLElement>('#run-tip h3')!;
@@ -132,22 +149,26 @@ export function mountRunHud(stage: HTMLElement, journey = false) {
 
   return {
     update(snapshot: RunSnapshot, remaining: number, tick: number) {
-      const roomText = snapshot.phase === 'rest' ? 'Trạm tiếp tế' : runRoomTitle(snapshot);
+      const roomText = (snapshot.testStart ? 'Test · ' : '') + (snapshot.phase === 'rest' ? 'Trạm tiếp tế' : runRoomTitle(snapshot));
       const rewardText = `Thưởng · ${describeReward(snapshot)}`;
-      const cleared = snapshot.phase === 'victory' || snapshot.phase === 'choice' || snapshot.phase === 'rest' ? snapshot.room : snapshot.room - 1;
+      const passed = snapshot.phase === 'victory' || snapshot.phase === 'choice' || snapshot.phase === 'rest' ? snapshot.room : snapshot.room - 1;
+      const cleared = passed - ((snapshot.testStart ?? 1) - 1);
+      const total = roomCount(snapshot) - ((snapshot.testStart ?? 1) - 1);
       if (journey) {
         if (snapshot.room !== lastRoom) {
           lastRoom = snapshot.room;
-          tipTitle.textContent = lastRoom === 6 ? 'Hạ Varkha' : lastRoom === 5 ? 'Mở trạm tiếp tế' : 'Nâng cấp sau mỗi phòng';
-          if (lastRoom === 6) tip.textContent = 'Né liên tiếp 2–3 sóng vàng. Khi Varkha ngủ đông, phá 3 trứng trong 5 giây.';
-          else if (lastRoom === 5) tip.textContent = 'Hạ cả Hộ Vệ và quái đi cùng. Trạm hồi tối đa 30% máu trước trận Varkha.';
+          const spec = roomSpec(snapshot);
+          tipTitle.textContent = spec?.scene ?? (hasVarkha(snapshot) ? 'Hạ Varkha' : hasSupply(snapshot) ? 'Mở trạm tiếp tế' : 'Nâng cấp sau mỗi phòng');
+          if (spec) tip.textContent = spec.tip;
+          else if (hasVarkha(snapshot)) tip.textContent = 'Né liên tiếp 2–3 sóng vàng. Khi Varkha ngủ đông, phá 3 trứng trong 5 giây.';
+          else if (hasSupply(snapshot)) tip.textContent = 'Hạ cả Hộ Vệ và quái đi cùng. Trạm hồi tối đa 30% máu trước trận Varkha.';
           else tip.innerHTML = gateHelp;
         }
         const clock = runTime(snapshot, tick);
         if (timer.textContent !== clock) timer.textContent = clock;
         const show = snapshot.phase === 'rest' || snapshot.phase === 'victory' || snapshot.phase === 'defeat';
-        if (show && summary.hidden) {
-          rooms.textContent = cleared + '/6';
+        if (show) {
+          rooms.textContent = cleared + '/' + total;
           kills.textContent = String(snapshot.kills);
           time.textContent = clock;
         }
@@ -155,7 +176,7 @@ export function mountRunHud(stage: HTMLElement, journey = false) {
       }
       const progressText = snapshot.phase === 'fighting'
         ? remaining ? `Còn ${remaining} quái` : 'Chờ đạn tan'
-        : `Đã dọn ${cleared}/${journey ? 6 : 2} phòng`;
+        : `Đã dọn ${cleared}/${total} phòng`;
       if (room.textContent !== roomText) room.textContent = roomText;
       if (reward.textContent !== rewardText) reward.textContent = rewardText;
       if (progress.textContent !== progressText) progress.textContent = progressText;

@@ -22,7 +22,7 @@ import type { ChargerEntity } from './modules/charger';
 import { hammerModule } from './modules/hammer';
 import { canUsePrimary, dashRechargeTicks, getPlayer, isSpecialFlying, playerModule } from './modules/player';
 import type { PlayerEntity } from './modules/player';
-import { clearTestRoom, createRunCombat, createTraining } from './modules/run-combat';
+import { clearTestRoom, createRunCombat, createTraining, roomResources } from './modules/run-combat';
 import { getShooter, hasShooterProjectiles, shooterEncounter, shooterEncounterObstacles } from './modules/shooter-encounter';
 import { createSpecialModule } from './modules/special';
 import { mountBossBar } from './ui/boss';
@@ -35,6 +35,7 @@ import { buildDistrict } from './view/district';
 import { createEntityViews } from './view/entities';
 import { combatMotion, createCombatImpacts } from './view/impact';
 import { createRunGates } from './view/run-gates';
+import { hasVarkha } from './game/floor-zero';
 import { buildVarkhaArena } from './view/varkha-arena';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#arena')!;
@@ -68,7 +69,8 @@ const encounterName = requestedMode === 'run2b' || requestedMode === 'boss' ? 'r
 const isChargerEncounter = encounterName === 'charger';
 const isShooterEncounter = encounterName === 'shooter';
 const isArena = encounterName === 'arena';
-const isJourney = encounterName === 'run3a';
+const expanded = encounterName === 'run4a';
+const isJourney = expanded || encounterName === 'run3a';
 const isTraining = !isJourney && !isArena && !isChargerEncounter && !isShooterEncounter && encounterName !== 'run';
 const useWatch = isJourney || isTraining;
 const isRun = encounterName === 'run' || useWatch;
@@ -108,7 +110,7 @@ groundSize.textContent = `Mặt sân ${arenaConfig.halfWidth * 2} × ${arenaConf
 energyBar.max = specialConfig.maxEnergy;
 
 const modeLinks = [...document.querySelectorAll<HTMLAnchorElement>('[data-mode]')];
-const currentMode = modeLinks.find((link) => link.dataset.mode === (isTraining ? 'training' : encounterName));
+const currentMode = modeLinks.find((link) => link.dataset.mode === (isTraining ? 'training' : isJourney ? 'run4a' : encounterName));
 currentMode?.setAttribute('aria-current', 'page');
 
 const strikeNames = { 1: '1 · Quét ngang', 2: '2 · Quét ngược', 3: '3 · Bổ thẳng', 'dash-strike': 'Dash Strike · Đập choáng' };
@@ -181,8 +183,8 @@ function updateDashHud(player: PlayerEntity, tick: number) {
 }
 
 function initializeArena() {
-  const run = isRun ? createRun(useWatch ? '3a' : '2a') : undefined;
-  const runHud = run && !isTraining ? mountRunHud(viewport.closest<HTMLElement>('.stage')!, isJourney) : undefined;
+  const run = isRun ? createRun(expanded ? '4a' : useWatch ? '3a' : '2a') : undefined;
+  const runHud = run && !isTraining ? mountRunHud(viewport.closest<HTMLElement>('.stage')!, isJourney, expanded) : undefined;
   let renderer: WebGLRenderer;
   try {
     renderer = new WebGLRenderer({ canvas, antialias: true });
@@ -245,7 +247,7 @@ function initializeArena() {
     if (isTraining) run.begin();
     loadRunRoom();
     if (isTraining) startPlay();
-  }, isTraining) : undefined;
+  }, isTraining, expanded) : undefined;
   const testing = useWatch && run ? mountTesting((key, value) => {
     const player = getPlayer(state);
     const health = getCombatHealth(player);
@@ -269,7 +271,10 @@ function initializeArena() {
       clearTestRoom(state, simulation.dispatch);
       canvas.focus({ preventScroll: true });
     }
-  }) : undefined;
+  }, expanded ? room => {
+    const player = getPlayer(state);
+    if (player && run.jumpToRoom(room, getCombatHealth(player)?.hp, roomResources(state))) loadRunRoom();
+  } : undefined) : undefined;
   const settings = { ...defaultCamera };
   let pointer: { x: number; y: number } | null = null;
   let aimAtSpawn = true;
@@ -310,7 +315,7 @@ function initializeArena() {
       if (result !== 'fighting' && run.status().phase === 'fighting') {
         parkRunCombat();
         simulation.discardPending();
-        run.finish(result, getCombatHealth(player)!.hp, runCombat.stats());
+        run.finish(result, getCombatHealth(player)!.hp, runCombat.stats(), expanded ? roomResources(state) : undefined);
         if (run.status().phase === 'rest') {
           loadRunRoom();
           return;
@@ -320,11 +325,12 @@ function initializeArena() {
       const snapshot = run.status();
       testing?.(snapshot, state.paused);
       runHud?.update(snapshot, runCombat.remaining(), state.tick);
-      if (bossHud) bossHud.element.hidden = snapshot.room !== 6;
-      if (snapshot.room === 6) {
+      const varkha = hasVarkha(snapshot);
+      if (bossHud) bossHud.element.hidden = !varkha || snapshot.phase === 'choice';
+      if (varkha) {
         if (!finalArena) {
           const stage = new Scene();
-          finalArena = { scene: stage, arena: buildVarkhaArena(stage, query.get('bong') === 'nhe' ? 1024 : 2048) };
+          finalArena = { scene: stage, arena: buildVarkhaArena(stage, query.get('bong') === 'nhe' ? 1024 : 2048, expanded) };
           stage.add(runCombat.boss.telegraphs);
         }
         activeScene = finalArena.scene;
@@ -423,7 +429,8 @@ function initializeArena() {
     impact.update(state);
     if (run && runGates) {
       const { room, reward, phase, choiceId } = run.status();
-      if (room !== 6) district?.update(run.status(), arenaCamera.camera);
+      if (!hasVarkha(run.status())) district?.update(run.status(), arenaCamera.camera);
+      if (runGates.root.parent !== activeScene) activeScene.add(runGates.root);
       runGates.update({ room, reward, snapshot: run.status(), choiceId: phase === 'choice' ? choiceId : null, camera: arenaCamera.camera,
         reducedMotion: combatMotion?.matches ?? false, timeSeconds: performance.now() / 1000 });
     }
@@ -744,6 +751,7 @@ function initializeArena() {
     if (document.hidden) pauseOnBlur();
   });
   window.addEventListener('keydown', (event) => {
+    if (event.target instanceof HTMLSelectElement) return;
     if (event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.code === 'Escape') togglePause();
     if (event.code === 'KeyR') resetArena();

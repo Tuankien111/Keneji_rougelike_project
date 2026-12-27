@@ -1,8 +1,8 @@
 # Keneji · Sáu hệ, kỹ năng và hành trình bốn tầng
 
-[Thiết kế #49](https://github.com/Tuankien111/Keneji_rougelike_project/issues/49) · [Lộ trình](KE-HOACH-ROGUELITE-WEB.md) · [Bản chơi được](PHASE-03.md) · [Trạng thái lượt](SAVE-DESIGN.md)
+[Thiết kế #49](https://github.com/Tuankien111/Keneji_rougelike_project/issues/49) · [Lộ trình](KE-HOACH-ROGUELITE-WEB.md) · [Bản chơi được](docs/4a/README.md) · [Trạng thái lượt](SAVE-DESIGN.md)
 
-**Demo 3A** có sáu hệ chơi được và kết thúc khi hạ Varkha.
+**Demo 4A** có sáu hệ, 14 trận và 13 lần chọn nâng cấp. Qua Varkha ở phòng 7, người chơi chọn cổng để vào phòng 8. Trận 14 dùng đội hình tạm trong lúc chờ Kharvex ở 4C.
 
 ## Sáu hệ của Keneji
 
