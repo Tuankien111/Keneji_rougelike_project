@@ -1,6 +1,6 @@
 # Keneji • Kế hoạch phát triển game roguelite 3D trên web
 
-Bản 2.1 • [Sáu hệ, kỹ năng và bốn tầng](HE-KY-NANG-VA-HANH-TRINH.md) · [Thiết kế Phase 3](PHASE-03.md) · [Checklist](CHECKLIST-PHASE.md) · [10 phần của Phase 1](PHASE-01-PARTS.md) · [Hướng dẫn chơi](HUONG-DAN-CHOI.md)
+Bản 2.2 • [Phase 4 · Tầng 0](PHASE-04.md) · [Sáu hệ, kỹ năng và bốn tầng](HE-KY-NANG-VA-HANH-TRINH.md) · [Thiết kế Phase 3](PHASE-03.md) · [Checklist](CHECKLIST-PHASE.md) · [10 phần của Phase 1](PHASE-01-PARTS.md) · [Hướng dẫn chơi](HUONG-DAN-CHOI.md)
 
 [Kế hoạch chia việc và báo cáo tiến độ](PHASE-01-KENEJI.md) · [Kho mã nguồn](https://github.com/Tuankien111/Keneji_rougelike_project)
 
@@ -41,11 +41,13 @@ Bộ búa ở 2B là nền cho Điện. [Thông số Phase 3](PHASE-03.md) ghi l
 
 Không gian co lại, mở ra những cánh cổng đưa sinh vật ngoài hành tinh tới Trái Đất. Keneji, một thiếu niên, thiệt mạng trong một đợt càn quét. Gần đó, thần sét Thor đang hấp hối. Thor hòa máu mình vào máu Keneji, khiến cậu hồi sinh với sức mạnh thần linh, khả năng điều khiển búa Mijonia và các thần binh khác.
 
-Keneji phải đánh vào hang ổ DomoGon, hạ hắn, đoạt viên đá thời gian và dùng nó để khôi phục thế giới. Mijonia là tên dùng trong thiết kế mới cho cây búa mà bản 2B gọi là Mjölnir. Đồng hồ giới thiệu sáu hệ của cùng một Keneji. Demo 3A mở Pyro, Thunder, Galacier và Aero.
+Keneji phải đánh vào hang ổ DomoGon, hạ hắn, đoạt viên đá thời gian và dùng nó để khôi phục thế giới. Mijonia là tên dùng trong thiết kế mới cho cây búa mà bản 2B gọi là Mjölnir. Đồng hồ giới thiệu sáu hệ của cùng một Keneji. Demo 3A hiện mở đủ cả sáu hệ.
 
 ### Hành trình dự kiến
 
-- **Tầng 0 · Mặt đất.** Keneji vượt qua bầy côn trùng và Varkha. Bổ sung đòn bắn tơ khi người chơi ở xa.
+**Quy mô đã chốt** · Mỗi tầng từ 0 đến 2 có 12–15 phòng chiến đấu, gồm một mini boss và một boss cuối. Trạm tiếp tế tính riêng. Tầng 3 chỉ có DomoGon.
+
+- **Tầng 0 · Mặt đất.** 14 phòng chiến đấu. Vượt phố đổ nát và ga phủ tơ, hạ mini boss Varkha ở phòng 7 rồi tiến sâu vào tổ côn trùng. Boss phòng 14 (tên tạm Kharvex) thiên về cận chiến tốc độ cao, liên tục áp sát và đổi sườn giữa chuỗi chém.
 - **Tầng 1 · Chiến hạm không gian.** Keneji đánh robot và đối đầu Đại tướng robot với những nhát kiếm nhanh, mạnh và chuỗi quét rộng.
 - **Tầng 2 · Tổng căn cứ.** Côn trùng và robot cùng xuất hiện với sinh vật bậc cao hình người. Một thanh niên đã thức tỉnh như Keneji sử dụng cả sáu hệ trong trận boss.
 - **Tầng 3 · DomoGon.** Duy nhất một trận boss, gồm hai giai đoạn. Tạo hình và bộ chiêu còn mở.
@@ -58,7 +60,7 @@ Keneji phải đánh vào hang ổ DomoGon, hạ hắn, đoạt viên đá thờ
 
 ## 3. Các mốc bàn giao đề xuất
 
-Phase là mốc phát triển. Các tầng 0–3 là địa điểm trong một lượt. Đề xuất thử chuyển tầng và cân bằng cổng trước khi sản xuất toàn bộ bản đồ. [Checklist](CHECKLIST-PHASE.md) theo dõi riêng các kỹ năng chưa ấn định Phase.
+Phase là mốc phát triển. Các tầng 0–3 là địa điểm trong một lượt. Ưu tiên hoàn thiện một tầng có nhiều cảnh và một trận cuối đủ khó. Thử chuyển tầng sau khi cân bằng tuyến này. [Checklist](CHECKLIST-PHASE.md) theo dõi riêng các kỹ năng chưa ấn định Phase.
 
 | Phase | Bàn giao | Khi nào có thể chuyển bước |
 | --- | --- | --- |
@@ -72,18 +74,17 @@ Phase là mốc phát triển. Các tầng 0–3 là địa điểm trong một 
 | 3D • Băng | Frostmaul, đấu sĩ đỡ đòn. | Đã có trong Demo 3A. Kiểm thử lối đánh chậm, mạnh trước quái thường, tinh anh và boss. |
 | 3E • Lửa | Ignivar, đánh xa, đốt theo % HP và hồi Mana khi trúng. | Đã có trong Demo 3A. Kiểm tra sát thương đốt và lượng hồi trước nhóm quái và boss. |
 | 3F • Nature và Earth | Roi dây leo gai Sylvaris và lõi đá Titanheart. | Đã mở sáu hệ trên đồng hồ. Thử Nhựa Sống, Rạn Nứt, tường đá và cổng Giáp đến Varkha. |
-| 4 • Nâng cấp theo hệ | Mở rộng danh sách riêng từng hệ. Thử tuyến từ tầng 0 sang tầng 1 và đòn bắn tơ của Varkha. | Trong bản thử nhiều tầng, hạ Varkha cho chọn thưởng rồi mới chuyển tầng. Giữ nâng cấp và tính đúng giới hạn xuất hiện. |
-| 5 • Demo web | Hoàn thiện giao diện, hình ảnh, âm thanh, cân bằng và hiệu năng. | Thử đủ sáu hệ ngoại tuyến trên PC. Hướng tới 60 FPS và lượt thắng dài 10–15 phút cho demo một tầng. |
-| 6 • Kết hợp hai hệ | Thử hiệu ứng đặc biệt của một cặp hệ. | Xác định cách nhận hệ thứ hai trong lượt, điều kiện kích hoạt, giới hạn cộng dồn và tín hiệu nhận biết. |
-| 7 • Mở rộng | Hoàn thiện chiến hạm, tổng căn cứ và trận cuối. | Chơi liên tục từ tầng 0 đến hết hai giai đoạn của DomoGon. Kiểm tra khả năng đọc đòn, tương tác hệ và hiệu năng theo từng khu. |
+| [4A–4E • Tầng 0](PHASE-04.md) | Dựng tuyến và phòng mẫu, hoàn thiện đường đến Varkha, thử boss cuối Kharvex, xây nửa sau rồi cân bằng cả tầng. | 14 phòng chiến đấu, Varkha ở phòng 7, boss cận chiến ở phòng 14. Thắng được bằng cả sáu hệ với nâng cấp trong lượt. |
+| 5A • Nâng cấp theo hệ và chuyển tầng | Bổ sung lựa chọn riêng từng thần binh sau khi có số liệu từ tầng 0. Thử chuyển từ boss cuối tầng 0 sang phòng đầu chiến hạm. | Tách ảnh hưởng của nâng cấp mới khỏi độ khó của boss. Cổng cuối tính vào tầng cũ. Chỉ đặt lại bộ đếm theo tầng khi đã chuyển tầng. |
+| 5B • Demo web một tầng | Hoàn thiện đồng hồ, giao diện, âm thanh, hình ảnh, đóng gói và hiệu năng. | Chơi ngoại tuyến trên PC với đủ sáu hệ. Thắng boss cuối là kết thúc lượt demo. Hướng tới 60 FPS. |
+| 6 • Kết hợp hai hệ | Thử một cặp nguyên tố, cách nhận hệ thứ hai, điều kiện kích hoạt và giới hạn cộng dồn. | So sánh với từng hệ riêng ở Varkha và boss cuối. Điều chỉnh nếu có thể bỏ qua toàn bộ cơ chế chính của trận. |
+| 7A–7C • Mở rộng | Lần lượt làm chiến hạm, tổng căn cứ và DomoGon. | Tầng 1 và 2 có các cảnh, mini boss và boss riêng. Tầng 3 giữ một trận hai giai đoạn. Thử toàn lượt với giới hạn thưởng và tài nguyên qua tầng. |
 
 ## 4. Nhịp chơi và tiêu chí cho demo
 
-**Bản mốc.** [2B](PHASE-02B.md) đã có bốn phòng thường, một tinh anh, một trạm tiếp tế và Varkha hai giai đoạn. Giữ tuyến này để so sánh từng hệ. [Demo 3A](PHASE-03.md) thay cách khởi đầu và cách nhận sức mạnh. [Đợt #41](docs/3a-lua/README.md) tăng dần số địch trong năm phòng đầu từ 3 lên 8, bổ sung bẫy gai và hai loại quái trên sân rộng hơn. [Trạng thái lượt](SAVE-DESIGN.md) mô tả những gì được giữ qua phòng, qua tầng và xóa khi chơi lại.
+**Mốc so sánh.** [Demo 3A](PHASE-03.md) có sáu trận, năm lần nhận thưởng và trạm trước Varkha. Phản hồi cuối Phase 3 đánh giá tốt nhịp né nhanh, kỹ năng, sát thương và hiệu ứng. Giữ các yếu tố này để tập trung vào bố cục, tạo hình quái và chất lượng trận boss. [Thiết kế tầng 0](PHASE-04.md) thay dự toán 10–15 phút của tuyến ngắn bằng khoảng thử 16–22 phút cho 14 trận, trạm và chuyển cảnh.
 
-**Ngân sách thời gian đề xuất cho demo một tầng.** Bốn phòng thường × 75 giây, tinh anh 105 giây, trạm nghỉ 45 giây, boss 150 giây. Dành thêm khoảng 90 giây cho chọn hệ, năm lần chọn cổng và chuyển phòng. Tổng khoảng 11 phút 30 giây. Đo lại khi chơi thử, không đặt giới hạn đếm ngược. Thời lượng cho cả bốn tầng còn mở.
-
-**Cân bằng.** Dùng cùng một đội hình quái để so sánh các hệ. Đo thời gian dọn phòng, HP còn lại, số lần chọn từng nâng cấp và khả năng đối phó Varkha. Kiểm tra Gió có khoảng trống để bắn rồi thu lông, Băng có thời gian tung đòn và Lửa có thể duy trì Mana.
+**Kiểm tra khi chơi thử.** So sánh sáu hệ trên cùng lộ trình, đo thời gian dọn phòng, HP, nâng cấp đã chọn và nguyên nhân trúng đòn. Người chơi phải đọc được hướng nguy hiểm qua dáng quái và biết cách phối hợp bước ngang với Dash để né chuỗi và phản công. [Trạng thái lượt](SAVE-DESIGN.md) phân biệt hạ mini boss, kết thúc tầng và kết thúc lượt.
 
 ## 5. Phương án kỹ thuật đề xuất
 

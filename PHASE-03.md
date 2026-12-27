@@ -2,7 +2,7 @@
 
 **[Demo 3A](https://github.com/Tuankien111/Keneji_rougelike_project/issues/35) thay [2B](PHASE-02B.md) · Sáu hệ chơi được** · [Lộ trình](KE-HOACH-ROGUELITE-WEB.md) · [Checklist](CHECKLIST-PHASE.md) · [Trạng thái lượt](SAVE-DESIGN.md)
 
-[Thiết kế sau Demo 3A](HE-KY-NANG-VA-HANH-TRINH.md) gọi Lửa là Pyro, Điện là Thunder, Băng là Galacier, Gió là Aero, Đất là Earth và Cỏ là Nature. Từ Phase 3F, đồng hồ hiển thị tên tiếng Anh. Tuyến đến Varkha là tầng 0 trong hành trình dự kiến.
+[Thiết kế sau Demo 3A](HE-KY-NANG-VA-HANH-TRINH.md) gọi Lửa là Pyro, Điện là Thunder, Băng là Galacier, Gió là Aero, Đất là Earth và Cỏ là Nature. Từ Phase 3F, đồng hồ hiển thị tên tiếng Anh. Tuyến đến Varkha là mốc tham chiếu cho nửa đầu tầng 0. [Phase 4](PHASE-04.md) đã chốt Varkha làm mini boss phòng 7 và boss cận chiến tốc độ cao ở phòng 14.
 
 ### [Hai chế độ chơi #59](https://github.com/Tuankien111/Keneji_rougelike_project/issues/59)
 
@@ -32,7 +32,7 @@
 | Trạm tiếp tế | Hồi HP một lần | Giữ trạm hồi HP, không mở thêm cổng thưởng |
 | Hạ Varkha ở cuối lượt hoặc gục | Tổng kết | Tổng kết, chơi lại từ đồng hồ |
 
-Mỗi phòng chiến đấu là một round. Mỗi tầng có một hoặc nhiều phòng. Một lượt có thể đi qua nhiều tầng. Dùng tuyến 2B làm tầng 0 để kiểm tra. Hai cổng chỉ quyết định nâng cấp. Phòng và đội hình quái tiếp theo được xác định độc lập.
+Mỗi phòng chiến đấu là một round. Mỗi tầng có một hoặc nhiều phòng. Một lượt có thể đi qua nhiều tầng. Trong Demo 3A, dùng tuyến 2B để kiểm tra các quy tắc của một tầng. Hai cổng chỉ quyết định nâng cấp. Phòng và đội hình quái tiếp theo được xác định độc lập.
 
 Trên tuyến này, một lượt thắng có **5 lần chọn, 10 lần hiển thị nâng cấp và 5 nâng cấp được nhận**. Nếu sau này boss kết thúc một tầng nhưng vẫn còn ải trong cùng lượt, phòng đó vẫn có thưởng. Khi ấy tính lần xuất hiện vào tầng vừa đánh xong.
 

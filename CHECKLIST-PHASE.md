@@ -2,7 +2,7 @@
 
 **Demo 3A đã có đủ sáu hệ**, sáu phòng chiến đấu và trạm tiếp tế. Xem [cách thử](HUONG-DAN-CHOI.md) và [kết quả kiểm thử](docs/phan-hoi-3a/README.md).
 
-Đánh dấu từng việc khi hoàn thành. Đánh dấu cả phase khi đã kiểm tra được kết quả bàn giao. Các mục từ Phase 3 trở đi là kế hoạch, thứ tự có thể điều chỉnh theo phản hồi chơi thử.
+Đánh dấu từng việc khi hoàn thành. Đánh dấu cả phase khi đã kiểm tra được kết quả bàn giao. Sau Phase 3, ưu tiên [hoàn thiện tầng 0](PHASE-04.md) trước khi mở rộng nâng cấp riêng theo hệ.
 
 - [x] [#71](https://github.com/Tuankien111/Keneji_rougelike_project/issues/71) · [Hiệu ứng Galacier](docs/3a-galacier/README.md). Kiểm tra trụ Dash-Strike, dãy Special, ấn 3 giây, vòng nổ không gây sát thương, hơi lạnh khi cuồng nộ và ba mức vỡ băng trên địch.
 - [x] [#69](https://github.com/Tuankien111/Keneji_rougelike_project/issues/69) · [Roi trói Nature và Omega Strike Pyro](docs/3a-vine-pyro/README.md). Kiểm tra hai đầu dây khi kéo, thời gian quấn và bán kính đốt khi vòng lửa còn nhỏ.
@@ -88,24 +88,28 @@
 Theo [thiết kế sáu hệ và kỹ năng](HE-KY-NANG-VA-HANH-TRINH.md), các đầu việc sau chưa có trong bản chơi thử.
 
 - [ ] Đồng bộ nhãn Strike, Dash-Strike, Omega Strike, Special trên đồng hồ, HUD và hướng dẫn khi đổi giao diện.
-- [ ] Chốt Dash-Strike của Pyro và Aero.
+- [ ] Chốt Dash-Strike của Pyro. Aero đã có lốc sau Dash.
 - [ ] Thiết kế Omega Special. Kiểm tra giữ chuột phải không đồng thời tung Special.
 - [ ] Đặt tên và thiết kế thực thể hỗ trợ triệu hồi bằng Q.
 - [ ] Hoàn thiện Elemental Zone (F). Chốt cách tích trữ, thời lượng và Strike thức tỉnh của từng hệ. Thử cả khi Aero hết lông và Thunder chưa thu búa.
 - [ ] Kiểm tra F chỉ dùng một lần mỗi tầng. Khi thức tỉnh chỉ cho di chuyển, Dash né và Strike, kể cả ngay sau Dash. Khóa Dash-Strike và các chiêu còn lại.
 
-### Lộ trình đề xuất
+### Lộ trình sau phản hồi Phase 3
 
-- [ ] **Phase 4 — Nâng cấp riêng theo hệ và nhiều tầng**
-  - [ ] Chốt danh sách nâng cấp bổ sung cho từng thần binh và điều kiện xuất hiện. Kiểm tra cổng luôn có tác dụng cho hệ đang chơi.
-  - [ ] Rà lại chủ đề côn trùng ở tầng 0. Chốt khoảng cách, tín hiệu báo và hiệu ứng của đòn bắn tơ khi Varkha phát hiện người chơi ở xa.
-  - [ ] Thử chuyển tầng 0 → 1. Tính cổng sau Varkha vào tầng 0, giữ các nâng cấp của lượt, đặt lại giới hạn theo tầng và chặn Rare đã xuất hiện ở tầng liền trước.
-  - [ ] Đo tốc độ dọn phòng và khả năng sống sót từng hệ trên cùng đội hình quái.
+- [ ] **[Phase 4 — Hoàn thiện tầng 0](PHASE-04.md)** · Kế hoạch [#73](https://github.com/Tuankien111/Keneji_rougelike_project/issues/73)
+  - [ ] **4A** · Tách vai trò phòng, trạm, cổng và điều kiện thắng khỏi số thứ tự. Mô phỏng 14 trận, tính riêng trạm tiếp tế. Chơi thử ba phòng 2, 7 và 11.
+  - [ ] **4B** · Hoàn thiện phố và ga, tạo hình quái, thử đặt trạm sau phòng 6, Varkha ở phòng 7. Kiểm tra tơ, phá trứng và nhận thưởng để vào phòng 8.
+  - [ ] **4C** · Thử chuỗi cận chiến tốc độ cao của boss phòng 14 với cả sáu hệ. Kiểm tra né qua hông, đổi sườn, nhát bổ trễ và lối thoát sát biên khi còn một Dash, không phụ thuộc Rare.
+  - [ ] **4D** · Dựng vườn ươm và bãi tiếp vận, Liềm Gác, Bọ Kèn, ghép phòng 8–14. Đối chiếu dấu báo của Liềm Gác và Bọ Kèn với từng nhịp chém của boss cuối.
+  - [ ] **4E** · Chơi trọn tầng với từng hệ. Kiểm tra 13 lần chọn, trần chỉ số, giới hạn Rare và Uncommon, số lần thử lại, HP qua trạm và thời gian mỗi cảnh.
 
-- [ ] **Phase 5 — Phát hành demo web**
-  - [ ] Hoàn thiện đồng hồ, cổng thưởng, HUD, cài đặt, hình ảnh, âm thanh và hiệu ứng của boss.
-  - [ ] Tối ưu tải tài nguyên, nén và lưu đệm tệp. Đo hiệu năng với mục tiêu 60 FPS trên PC mục tiêu.
-  - [ ] Đóng gói bản chơi đơn, ngắt Internet trước khi mở game và chơi thử đủ sáu hệ. Hướng tới lượt thắng dài 10–15 phút cho demo một tầng.
+- [ ] **Phase 5A — Nâng cấp riêng theo hệ và chuyển tầng**
+  - [ ] Thử nâng cấp từng thần binh sau khi đo sức mạnh từ 13 lần chọn thưởng trên tuyến mới.
+  - [ ] Thử tầng 0 → 1. Mở lần chọn thứ 14 sau boss cuối, tính vào tầng 0. Giữ nâng cấp, đặt lại giới hạn theo tầng và chặn Rare đã xuất hiện ở tầng liền trước.
+
+- [ ] **Phase 5B — Phát hành demo web một tầng**
+  - [ ] Hoàn thiện đồng hồ, cổng thưởng, HUD, cài đặt, hình ảnh và âm thanh. Kiểm tra mục tiêu 60 FPS trên PC.
+  - [ ] Đóng gói bản ngoại tuyến, thử đủ sáu hệ. Đo thời lượng 14 trận so với dự toán 16–22 phút. Không mở cổng sau trận cuối lượt.
 
 ## Sau demo
 
@@ -113,9 +117,9 @@ Theo [thiết kế sáu hệ và kỹ năng](HE-KY-NANG-VA-HANH-TRINH.md), các 
   - [ ] Thử một cặp nguyên tố. Xác định cách nhận hệ thứ hai, điều kiện tạo hiệu ứng đặc biệt và giới hạn kích hoạt.
 
 - [ ] **Phase 7 — Mở rộng thế giới và hoàn thiện cốt truyện**
-  - [ ] Tầng 1 trên chiến hạm không gian có quái robot và Đại tướng robot dùng kiếm chém nhanh, sát thương cao và quét rộng liên tiếp.
-  - [ ] Tầng 2 tại tổng căn cứ có cả côn trùng, robot và sinh vật bậc cao hình người. Boss là thanh niên đã thức tỉnh và kết hợp sáu hệ.
-  - [ ] Tầng 3 chỉ có DomoGon. Chốt tạo hình và bộ chiêu hai giai đoạn. Kiểm tra giữa hai giai đoạn không mở cổng, nạp lại tài nguyên theo quy tắc đổi phòng hay cấp thêm lần dùng F.
+  - [ ] **7A** · Tầng 1 trên chiến hạm không gian, 12–15 phòng chiến đấu, có mini boss, quái robot và Đại tướng robot dùng kiếm chém nhanh, sát thương cao và quét rộng liên tiếp.
+  - [ ] **7B** · Tầng 2 tại tổng căn cứ, 12–15 phòng chiến đấu, có mini boss, côn trùng, robot và sinh vật bậc cao hình người. Boss là thanh niên đã thức tỉnh và kết hợp sáu hệ.
+  - [ ] **7C** · Tầng 3 chỉ có DomoGon. Chốt tạo hình và bộ chiêu hai giai đoạn. Kiểm tra giữa hai giai đoạn không mở cổng, nạp lại tài nguyên theo quy tắc đổi phòng hay cấp thêm lần dùng F.
   - [ ] Chơi trọn bốn tầng. Kiểm tra cổng sau boss tầng 0–2, không xếp Rare ở tầng 3 và kết thúc lượt sau khi hạ DomoGon.
   - [ ] Phát triển NPC, hội thoại và hành trình của Keneji từ khi được Thor hồi sinh đến trận chiến với DomoGon để giành lại viên đá thời gian.
 

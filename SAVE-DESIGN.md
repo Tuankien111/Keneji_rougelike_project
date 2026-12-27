@@ -16,6 +16,16 @@
 
 Không cần tài khoản, máy chủ hay bản lưu sức mạnh trên máy. Nếu sau này lưu cài đặt hình ảnh hoặc âm thanh, tách chúng khỏi dữ liệu chiến đấu.
 
+## Khi mở rộng tầng 0 trong [Phase 4](PHASE-04.md)
+
+| Tuyến | Chọn trước Varkha | Sau Varkha | Sau boss cuối tầng 0 |
+| --- | --- | --- | --- |
+| Demo 3A hiện tại | 5 lần, vào trạm sau phòng 5 | Kết thúc lượt tại Varkha | Varkha là trận cuối của demo hiện tại |
+| Tầng 0 · 14 trận, một tầng | 6 lần, dự kiến vào trạm sau phòng 6 | Chọn lần 7 rồi vào phòng 8 cùng tầng | Kết thúc lượt, tổng 13 lần chọn |
+| Tầng 0 · 14 trận, còn tầng 1 | Như trên | Như trên, giữ nguyên giới hạn theo tầng | Chọn lần 14, áp dụng thưởng rồi khởi tạo tầng 1 |
+
+Lập danh sách phòng thưởng theo tuyến thực chơi trước khi xếp Rare. Trạm, hạ mini boss và đổi cảnh không đặt lại hạn mức. Varkha chỉ kết thúc nửa đầu của tuyến mới. Đòn tơ, trứng và quái nở không theo sang phòng 8.
+
 ## Khi mở rộng tới bốn tầng
 
 [Thiết kế hành trình](HE-KY-NANG-VA-HANH-TRINH.md) áp dụng cho bản nhiều tầng trong tương lai. Demo 3A hiện kết thúc ở Varkha và chưa có F.
@@ -44,8 +54,8 @@ Giới hạn số lần kích hoạt và lượng tích trữ là hai dữ liệ
 1. Tầng 0 hiện Rare thêm Dash và HP. Chọn HP. Vẫn tính một lần HP, hết suất Rare tầng 0 và loại Rare thêm Dash ở tầng 1. Tầng 2 xét lại nếu chưa đạt trần.
 2. Bỏ qua cùng một Uncommon ba lần trong tầng. Từ lần thứ tư không được đưa nó vào hai cổng. Sang tầng mới xét lại từ 0.
 3. Chọn +35 Mana cho Điện khi đã tiêu gần hết Mana. Phòng kế tiếp bắt đầu với 110/110. Bắt đầu lượt khác bằng Gió phải mất cả chỉ số lẫn cổng Mana.
-4. Dùng Gió nâng A.SPD từ 1,2 lên 2,45 qua năm lần chọn. Lần thứ sáu ở tầng sau hoặc trong mô phỏng sẽ chạm trần 2,5. Qua phòng hoặc tầng vẫn giữ 2,5 và không hiện lại cổng A.SPD. Thử cổng CR ở 73% và 74%. Nếu bỏ qua, giữ nguyên CR và cho phép rút lại. Nếu chọn, cả hai trường hợp đều đạt 75% và cổng CR biến mất từ lần rút kế tiếp, kể cả khi sang tầng.
+4. Dùng Gió nâng A.SPD từ 1,2 lên 2,45 qua năm lần chọn. Lần thứ sáu trên tuyến dài hoặc trong mô phỏng sẽ chạm trần 2,5. Qua phòng hoặc tầng vẫn giữ 2,5 và không hiện lại cổng A.SPD. Thử cổng CR ở 73% và 74%. Nếu bỏ qua, giữ nguyên CR và cho phép rút lại. Nếu chọn, cả hai trường hợp đều đạt 75% và cổng CR biến mất từ lần rút kế tiếp, kể cả khi sang tầng.
 5. Bắn hết 8 lông trong một phòng. Chờ không tự thu. Kiểm tra chuột phải thu được lông và khi chuyển phòng không còn lông cũ bay về làm tăng số lông quá 8. Kiểm tra Băng vực, trứng và sát thương đốt cũng được xóa khi chơi lại.
 6. Thử thua, thắng, chơi lại giữa trận, tải lại khi đang chọn thưởng và đổi hệ. Kiểm tra không mang HP, nâng cấp, lịch xuất hiện Rare hay mã chọn cũ sang lượt mới.
-7. Khi có bản nhiều tầng, hạ Varkha, kiểm tra cặp cổng tính vào tầng 0. Chọn một thưởng, vào tầng 1 và xác nhận chỉ cộng đúng một lần. Thử tương tự khi vào tầng 3, nơi không còn cổng nào.
+7. Ở tuyến mới, hạ Varkha rồi chọn cổng, xác nhận phòng 8 vẫn thuộc tầng 0 và giữ lịch Rare. Hạ boss cuối tầng 0 trong bản nhiều tầng, kiểm tra cặp cổng tính vào tầng 0. Chọn một thưởng, vào tầng 1 và xác nhận chỉ cộng đúng một lần. Thử tương tự khi vào tầng 3, nơi không còn cổng nào.
 8. Khi có F, dùng trước trạm, thử dùng lại sau trạm và ở phòng boss cùng tầng. Kiểm tra sang tầng mới có thể dùng lại khi đủ tích trữ. Dùng ở giai đoạn đầu của DomoGon rồi thử lại ở giai đoạn hai, lần sau phải bị chặn.
