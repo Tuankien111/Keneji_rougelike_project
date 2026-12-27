@@ -1,18 +1,20 @@
 import { attackOverlaps, getCombatHealth } from '../game/combat';
 import type { GameContext, GameEntity, GameModule, GroundPoint, HitArea } from '../game/contracts';
+import { firstObstacleContact, getObstacles, moveAgainstObstacles, pointAlong } from '../game/obstacles';
 import { directDamage } from '../game/elements';
 import { bounded, isHeavy, knockBack, offset, raiseWall } from './earth-wall';
 import { canUsePrimary, cooldownUntil, getPlayer, spendMana } from './player';
 import type { PlayerEntity } from './player';
 
 type Move = 'cut' | 'reverse' | 'lash' | 'spin' | 'thorn' | 'roots' | 'seed' | 'storm' |
-  'punch' | 'sweep' | 'slam' | 'ram' | 'crash' | 'wall' | 'explode' | 'quake' | 'shatter';
+  'punch' | 'clap' | 'slam' | 'ram' | 'crash' | 'wall' | 'explode' | 'quake' | 'shatter';
 export type Flourish = {
   move: Move; center: GroundPoint; facing: number; radius: number; start: number; duration: number;
 };
 type Wave = Flourish & { id: string; damage: number; hit: Set<GameEntity> };
 type Storm = Flourish & { damage: number; empowered: boolean };
 export const natureSkill = {
+  vineRange: 10, vineStun: 1.5,
   range: 8, thrust: 7, waveTicks: 20, arcRadius: 2.2, halfAngle: Math.PI / 3,
   chargeTicks: 120, stormRadius: 5, stormTicks: 180, pulseTicks: 15, mana: 30,
 } as const;
@@ -29,6 +31,8 @@ export function createFighter(form: 'grass' | 'earth') {
     nature: form === 'grass', pressed: null as number | null, bufferedDash: null as GroundPoint | null,
     dashSpent: false, combo: 0, comboEnd: 0, next: 0, secondary: 0, ultimate: 0,
     sap: 0, hadArmor: form === 'earth', decay: 0, serial: 0, rewarded: new Set<string>(), storm: null as Storm | null, ramAngle: 0,
+    pulls: new Map<GameEntity, { start: number; duration: number; destination: GroundPoint }>(),
+    vine: null as { start: number; tip: GroundPoint; target?: GameEntity } | null,
     marks: new Map<GameEntity, Mark>(), effects: [] as Flourish[], waves: [] as Wave[],
     wall: null as ReturnType<typeof raiseWall> | null, pose: null as Flourish | null,
     quakes: [] as { center: GroundPoint; next: number; index: number; damage: number }[],
@@ -54,20 +58,24 @@ function attack(ctx: GameContext, move: Move, area: HitArea, damage: number, tar
   // Share an attack id across all receivers so cleaving a group grants one resource proc.
   for (const enemy of target ? [target] : ctx.state.entities.values()) {
     if (enemy === p || !getCombatHealth(enemy)?.hp || !attackOverlaps(area, enemy)) continue;
+    if (move === 'punch' && area.shape === 'capsule' &&
+        (enemy.position.x - area.from.x) * (area.to.x - area.from.x) +
+        (enemy.position.z - area.from.z) * (area.to.z - area.from.z) < 0) continue;
     const mark = f.marks.get(enemy);
     const fracture = !f.nature && mark && mark.end > ctx.state.tick ? mark.count : 0;
     ctx.dispatch({ type: 'attack', attack: {
       id, sourceId: p.id, targetId: enemy.id, area, damage: damage * (1 + 0.08 * fracture),
       origin: area.shape === 'circle' ? area.center : area.from,
       impact: move === 'slam' || move === 'quake' || move === 'ram' ? 'heavy' : 'light',
-      stunSeconds: move === 'crash' ? 0.75 : 0,
+      stunSeconds: move === 'roots' && movable(enemy) ? natureSkill.vineStun : move === 'crash' ? 0.75 : 0,
+      ...(move === 'roots' && { delivery: 'vine' }),
     } });
   }
   ctx.dispatch({ type: 'attack-ended', attackId: id });
 }
 
 const leafCombo = ['cut', 'reverse', 'lash', 'spin'] as const;
-const stoneCombo = ['punch', 'sweep', 'slam'] as const;
+const stoneCombo = ['punch', 'clap', 'slam'] as const;
 
 export function fighterDashReady(p: PlayerEntity, tick: number) {
   return !!p.fighter && !p.fighter.storm && !p.fighter.dashSpent && tick >= p.dash.lastStartTick && tick <= p.dash.lastStartTick + 27;
@@ -102,8 +110,32 @@ function strike(ctx: GameContext, p: PlayerEntity, aim: GroundPoint | null, dash
   const radius = move === 'thorn' ? 0.62 : 1.05;
   f.pose = effect(f, move, center, facing, reach, tick, Math.min(24, interval));
   const area: HitArea = radial ? { shape: 'circle', center, radius: reach }
+    : move === 'clap' ? { shape: 'circle', center: offset(center, facing, 1.35), radius: 1.15 }
     : { shape: 'capsule', from: center, to: offset(center, facing, reach - radius), radius };
   attack(ctx, move, area, damage);
+}
+
+function movable(enemy: GameEntity) {
+  return (enemy.kind === 'target' || enemy.kind === 'charger' || enemy.kind === 'shooter' || enemy.kind === 'rift')
+    && !isHeavy(enemy) && !!getCombatHealth(enemy)?.hp;
+}
+
+function vineTarget(ctx: GameContext, p: PlayerEntity, aim: GroundPoint | null) {
+  if (!aim) return;
+  let best: GameEntity | undefined;
+  let nearest = Infinity;
+  const obstacles = getObstacles(ctx.state);
+  for (const enemy of ctx.state.entities.values()) {
+    if (enemy === p || !getCombatHealth(enemy)?.hp || enemy.kind === 'obstacle') continue;
+    const { x, z } = enemy.position;
+    const distance = Math.hypot(x - aim.x, z - aim.z);
+    if (distance >= nearest || distance > enemy.radius + 0.85 ||
+        Math.hypot(x - p.position.x, z - p.position.z) > natureSkill.vineRange ||
+        firstObstacleContact(p.position, enemy.position, 0.05, obstacles)) continue;
+    best = enemy;
+    nearest = distance;
+  }
+  return best;
 }
 
 function special(ctx: GameContext, p: PlayerEntity, aim: GroundPoint | null) {
@@ -122,14 +154,20 @@ function special(ctx: GameContext, p: PlayerEntity, aim: GroundPoint | null) {
   }
   if (tick < f.secondary || (f.nature && p.energy < 15)) return;
   const facing = direction(p, aim);
-  const distance = aim ? Math.hypot(aim.x - p.position.x, aim.z - p.position.z) : 3;
-  const center = bounded(offset(p.position, facing, Math.min(distance, f.nature ? 12 : 10)), state);
   if (f.nature) {
+    const target = vineTarget(ctx, p, aim);
+    const range = aim ? Math.min(natureSkill.vineRange, Math.hypot(aim.x - p.position.x, aim.z - p.position.z))
+      : natureSkill.vineRange;
+    const tip = target?.position ?? moveAgainstObstacles(p.position, bounded(offset(p.position, facing, range), state),
+      0.05, getObstacles(state));
+    f.vine = { start: tick, tip, target };
     spendMana(p, 15);
     f.secondary = cooldownUntil(p, tick, 240);
-    effect(f, 'roots', center, facing, 3, tick, 90);
-    attack(ctx, 'roots', { shape: 'circle', center, radius: 3 }, damage * 0.8);
+    f.pose = { move: 'roots', center: p.position, facing, radius: 1, start: tick, duration: 23 };
+    if (target) attack(ctx, 'roots', { shape: 'circle', center: target.position, radius: 0.6 }, damage * 0.8, target);
   } else {
+    const distance = aim ? Math.hypot(aim.x - p.position.x, aim.z - p.position.z) : 3;
+    const center = bounded(offset(p.position, facing, Math.min(distance, 10)), state);
     f.secondary = cooldownUntil(p, tick, 420);
     f.wall = raiseWall(state, center, facing);
     const { from, to } = f.wall;
@@ -198,6 +236,13 @@ function onContact(ctx: GameContext, p: PlayerEntity, enemy: GameEntity, id: str
   const f = p.fighter!;
   const { tick, timeSeconds } = ctx.state;
   const move = id.split(':')[0] as Move;
+  if ((move === 'roots' || move === 'punch' || move === 'clap') && movable(enemy)) {
+    const distance = Math.hypot(enemy.position.x - p.position.x, enemy.position.z - p.position.z);
+    const stop = p.radius + enemy.radius + 0.14;
+    const destination = move === 'clap' ? offset(p.position, f.pose?.facing ?? p.facing, Math.max(stop, 1.35))
+      : pointAlong(p.position, enemy.position, Math.min(1, stop / Math.max(distance, 0.01)));
+    f.pulls.set(enemy, { start: tick, duration: move === 'roots' ? 24 : 10, destination });
+  }
   const normal = leafCombo.some(name => name === move) || stoneCombo.some(name => name === move);
   if (normal && !f.rewarded.has(id)) {
     f.rewarded.add(id);
@@ -212,10 +257,7 @@ function onContact(ctx: GameContext, p: PlayerEntity, enemy: GameEntity, id: str
   const mark = f.marks.get(enemy);
   if (f.nature) {
     if (move === 'roots' || move === 'thorn') f.marks.set(enemy, { count: 1, end: tick + 300 });
-    if (move === 'roots') {
-      if (isHeavy(enemy)) enemy.slowUntil = timeSeconds + 1.5;
-      else enemy.rootedUntil = timeSeconds + 1.5;
-    }
+    if (move === 'roots' && movable(enemy)) enemy.rootedUntil = timeSeconds + natureSkill.vineStun;
     if (normal && mark && tick < mark.end) {
       f.marks.delete(enemy);
       effect(f, 'seed', enemy.position, 0, 2, tick);
@@ -224,6 +266,7 @@ function onContact(ctx: GameContext, p: PlayerEntity, enemy: GameEntity, id: str
   } else if (move === 'slam' || move === 'ram') {
     const count = mark && tick < mark.end ? mark.count : 0;
     f.marks.set(enemy, { count: Math.min(3, count + 1), end: tick + 300 });
+    if (move === 'ram') f.pulls.delete(enemy);
     if (move === 'ram' && knockBack(ctx.state, enemy, f.ramAngle)) {
       effect(f, 'crash', enemy.position, 0, 1.4, tick);
       attack(ctx, 'crash', { shape: 'circle', center: enemy.position, radius: 0.3 }, directDamage(p.hero, 10), enemy);
@@ -300,6 +343,18 @@ export const fighterSimulation: GameModule = {
           attack(ctx, 'storm', { shape: 'circle', center: p.position, radius: storm.radius }, storm.damage);
         }
       }
+    }
+    if (f.vine && tick - f.vine.start >= 25) f.vine = null;
+    for (const [enemy, pull] of f.pulls) {
+      const remaining = pull.duration + 1 - (tick - pull.start);
+      if (remaining <= 0 || state.entities.get(enemy.id) !== enemy || !getCombatHealth(enemy)?.hp) {
+        f.pulls.delete(enemy);
+        continue;
+      }
+      // Keep the vine taut briefly before reeling in. Resolve every step against cover.
+      if (f.nature && tick < pull.start + 4) continue;
+      const dest = pointAlong(enemy.position, bounded(pull.destination, state, enemy.radius), 1 / remaining);
+      enemy.position = moveAgainstObstacles(enemy.position, dest, enemy.radius, getObstacles(state));
     }
     if (f.sap && tick >= f.decay) {
       f.sap--;

@@ -41,7 +41,7 @@ export interface Attack {
   readonly area: HitArea;
   readonly damage: number;
   readonly impact: 'light' | 'heavy';
-  readonly delivery?: 'thrown-hammer' | 'feather';
+  readonly delivery?: 'thrown-hammer' | 'feather' | 'tornado' | 'vine';
   readonly origin?: GroundPoint; // Fixed source of a traveling spell, even if the player moves.
   readonly lift?: number;
   readonly stunSeconds?: number;

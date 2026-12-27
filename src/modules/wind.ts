@@ -1,7 +1,9 @@
 import { arenaConfig, simulationConfig } from '../game/config';
-import type { GameContext, GameModule, GroundPoint } from '../game/contracts';
+import { getCombatHealth } from '../game/combat';
+import { bounded, offset } from './earth-wall';
+import type { GameContext, GameEntity, GameModule, GroundPoint } from '../game/contracts';
 import { directDamage } from '../game/elements';
-import { firstObstacleContact, getObstacles, pointAlong } from '../game/obstacles';
+import { firstObstacleContact, getObstacles, moveAgainstObstacles, pointAlong } from '../game/obstacles';
 import { canUsePrimary, getPlayer } from './player';
 import type { PlayerEntity } from './player';
 
@@ -10,8 +12,19 @@ type Feather = {
   damage: number;
   legStart: number;
 };
+const tornadoRange = 10;
+const travelTicks = 40;
+const fadeTicks = 10;
+type Tornado = {
+  id: string; start: number; end: number; position: GroundPoint; angle: number;
+  carried: Map<GameEntity, { start: number; phase: number }>;
+};
+
 export function createWing() {
-  return { feathers: [] as Feather[], pressed: null as number | null, nextShot: 0, serial: 0 };
+  return {
+    tornadoes: [] as Tornado[], flap: -Infinity, bufferedDash: null as GroundPoint | null,
+    feathers: [] as Feather[], pressed: null as number | null, nextShot: 0, serial: 0,
+  };
 }
 export type Wing = ReturnType<typeof createWing>;
 export const capacity = 8;
@@ -47,12 +60,64 @@ function endLeg(f: Feather, context: GameContext) {
   context.dispatch({ type: 'attack-ended', attackId: f.id + '-' + f.phase });
 }
 
+export function windDashReady(p: PlayerEntity, tick: number) {
+  const start = p.dash.lastStartTick;
+  return !!p.wing && !p.wing.bufferedDash && p.wing.flap < start && tick >= start && tick <= start + 27;
+}
+
+function launch(p: PlayerEntity, tick: number, aim: GroundPoint) {
+  const wing = p.wing!;
+  const dx = aim.x - p.position.x, dz = aim.z - p.position.z;
+  const angle = dx || dz ? Math.atan2(dx, dz) : p.facing;
+  wing.bufferedDash = null;
+  wing.flap = tick;
+  wing.tornadoes.push({
+    id: 'tornado:' + ++wing.serial, start: tick, end: tick + travelTicks + fadeTicks, position: p.position,
+    angle, carried: new Map(),
+  });
+}
+
+function advanceTornadoes(ctx: GameContext, player: PlayerEntity) {
+  const wing = player.wing!;
+  const { state } = ctx;
+  const obstacles = getObstacles(state);
+  for (const storm of wing.tornadoes) {
+    const from = storm.position;
+    if (state.tick < storm.end - fadeTicks) {
+      const next = offset(from, storm.angle, tornadoRange / travelTicks);
+      const to = moveAgainstObstacles(from, bounded(next, state), 0.15, obstacles);
+      storm.position = to;
+      if (to.x !== next.x || to.z !== next.z) storm.end = state.tick + 1 + fadeTicks;
+      ctx.dispatch({ type: 'attack', attack: {
+        id: storm.id, sourceId: player.id, delivery: 'tornado', damage: 0, impact: 'heavy',
+        area: { shape: 'capsule', from, to, radius: 1.25 }, lift: 0.6, stunSeconds: 0.6,
+      } });
+      if (state.tick + 1 === storm.end - fadeTicks) ctx.dispatch({ type: 'attack-ended', attackId: storm.id });
+    }
+    for (const [enemy, { start, phase }] of storm.carried) {
+      const age = state.tick - start;
+      if (age > 30 || !getCombatHealth(enemy)?.hp || state.entities.get(enemy.id) !== enemy) {
+        storm.carried.delete(enemy);
+        continue;
+      }
+      const orbit = offset(storm.position, storm.angle + phase + age * 0.27, 0.53);
+      const dest = pointAlong(enemy.position, bounded(orbit, state, enemy.radius), 0.36);
+      enemy.position = moveAgainstObstacles(enemy.position, dest, enemy.radius, obstacles);
+    }
+  }
+  wing.tornadoes = wing.tornadoes.filter(s => s.end > state.tick);
+}
+
 export const windSimulation: GameModule = {
   command(cmd, context) {
     const { state } = context;
     const player = getPlayer(state);
     const wing = player?.wing;
     if (!player || !wing) return;
+    if (cmd.type === 'dash' && player.dash.lastStartTick === state.tick) {
+      wing.pressed = null;
+      wing.bufferedDash = null;
+    }
     if (cmd.type === 'secondary') {
       for (const f of wing.feathers) {
         if (f.phase === 'back') continue;
@@ -65,20 +130,43 @@ export const windSimulation: GameModule = {
     }
     if (cmd.type !== 'primary') return;
     if (cmd.phase === 'pressed') {
-      if (readyFeathers(wing) && canUsePrimary(player, state.tick)) wing.pressed ??= state.tick;
+      if (windDashReady(player, state.tick) || (readyFeathers(wing) && canUsePrimary(player, state.tick))) {
+        wing.pressed ??= state.tick;
+      }
     } else if (cmd.phase === 'cancelled') wing.pressed = null;
-    else if (cmd.phase === 'released') release(player, context, cmd.aim, cmd.gesture === 'tap');
+    else if (cmd.phase === 'released') {
+      if (cmd.gesture === 'tap' && wing.pressed !== null && windDashReady(player, wing.pressed)) {
+        wing.pressed = null;
+        const aim = cmd.aim ?? offset(player.position, player.facing, 10);
+        if (canUsePrimary(player, state.tick)) launch(player, state.tick, aim);
+        else wing.bufferedDash = aim;
+      } else release(player, context, cmd.aim, cmd.gesture === 'tap');
+    }
   },
   event(event, { state }) {
     const player = getPlayer(state);
-    if (player?.wing && (event.type === 'input-cancelled' || event.type === 'dash-started' ||
-        (event.type === 'hit' && event.targetId === player.id && event.impact === 'heavy'))) player.wing.pressed = null;
+    const wing = player?.wing;
+    if (!player || !wing) return;
+    if (event.type === 'input-cancelled' ||
+        (event.type === 'hit' && event.targetId === player.id && event.impact === 'heavy')) {
+      wing.pressed = null;
+      wing.bufferedDash = null;
+    }
+    if (event.type === 'hit' && event.sourceId === player.id && event.stunSeconds > 0) {
+      const target = state.entities.get(event.targetId);
+      if (target && target.kind !== 'egg' && target.kind !== 'boss') {
+        const storm = wing.tornadoes.find(s => s.id === event.attackId);
+        if (storm) storm.carried.set(target, { start: state.tick, phase: storm.carried.size * 2.4 });
+      }
+    }
   },
   step(dt, context) {
     const { state } = context;
     const player = getPlayer(state);
     const wing = player?.wing;
     if (!player || !wing) return;
+    if (wing.bufferedDash && canUsePrimary(player, state.tick)) launch(player, state.tick, wing.bufferedDash);
+    if (wing.tornadoes.length) advanceTornadoes(context, player);
     if (wing.pressed !== null && (state.tick - wing.pressed) * simulationConfig.stepSeconds >= 2) {
       release(player, context, state.aim, false);
     }

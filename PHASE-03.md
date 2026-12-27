@@ -60,6 +60,7 @@ Chỉ đòn tấn công bằng **một lần chạm nhanh chuột trái** mới 
 | --- | --- | --- | --- |
 | **Strike** · Chạm chuột trái | Từng đòn quật búa trong combo Điện, bắn lẻ một lông của Gió, móc bằng găng băng hoặc bắn cầu lửa | Có | Có |
 | **Dash-Strike** · Chạm chuột trái ngay sau Dash | Cú đập của Điện hoặc Băng, đâm của Nature, húc của Earth | Có | Có |
+| **Dash-Strike** · Aero | Lốc xoáy chỉ khống chế | Không | Không |
 | **Omega Strike** · Nhấn giữ chuột trái | Vận chiêu lao theo búa, bắn quạt của Gió khi thả hoặc tự bắn | Không | Không |
 | **Special** · Chuột phải | Ném và thu búa, thu lông vũ | Không | Không |
 
@@ -103,14 +104,14 @@ Pyro mặc áo choàng đỏ viền vàng dài tới chân, có mũ trùm đầu
 
 - **Sylvaris** là roi dây leo gai. **Strike** quất roi phóng kiếm khí hình lưỡi liềm 8 m theo hướng ngắm. Bốn nhịp gây lần lượt 100%, 100%, 120%, 150% sát thương cơ bản. Mỗi nhát xuyên nhiều mục tiêu, mỗi mục tiêu chỉ trúng một lần. Mỗi nhát trúng hồi 2 Mana và thêm một tầng Nhựa Sống.
 - **Nhựa Sống** tăng 5% tốc đánh mỗi tầng, tối đa năm tầng và giới hạn A.SPD 2,5. Từ nhát đạt năm tầng, mỗi Strike trúng hồi 2 HP. Sau 4 giây hụt nhịp, mất một tầng rồi giảm mỗi giây một tầng.
-- **Dash-Strike** đâm xuyên 7 m theo vệt lá, gây 140% sát thương và gieo hạt. **Special** tốn 15 Mana, hồi 4 giây, tầm 12 m, bán kính 3 m. Gây 80%, gieo hạt và giữ chân 1,5 giây. Tinh anh và boss bị làm chậm. Trong 5 giây, Strike trúng mục tiêu có hạt kích nổ một lần, gây thêm 60% trong bán kính 2 m.
+- **Dash-Strike** đâm xuyên 7 m theo vệt lá, gây 140% sát thương và gieo hạt. **Special** quăng roi tới một mục tiêu gần điểm ngắm trong 10 m. Tốn 15 Mana và hồi 4 giây kể cả khi hụt. Đòn trúng gây 80% sát thương và gieo hạt. Quái thường bị kéo về gần Keneji, bị trói và choáng 1,5 giây tính từ lúc trúng. Tinh anh và boss chỉ nhận sát thương và hạt. Trong 5 giây, Strike trúng mục tiêu có hạt kích nổ một lần, gây thêm 60% trong bán kính 2 m.
 - **Omega Strike** tốn 30 Mana, hồi 6 giây tính từ lúc tung chiêu. Giữ rồi thả hoặc tự tung sau 2 giây. Keneji tự quất roi tạo bão kiếm bán kính 5 m trong 3 giây. Được di chuyển và Dash, các đòn khác tạm khóa. Bão đi theo Keneji và kiểm tra lại mục tiêu mỗi 0,25 giây, tổng cộng 12 nhịp. Mỗi nhịp gây 40–75% sát thương cơ bản tùy thời gian vận. Đủ 5 tầng Nhựa Sống sẽ tiêu hết, cộng 25 điểm phần trăm mỗi nhịp. Phòng tập cho dùng lại ngay khi bão kết thúc.
 
 ### Earth · Titanheart
 
 - **Giáp Địa Tầng** nạp đầy đầu phòng. Khi còn Giáp, giảm 15% sát thương trước khi trừ Giáp rồi mới trừ HP. Giáp chống ngắt do quái thường. Strike trúng hồi 3 Giáp một lần mỗi đòn.
-- **Strike** đấm, quét rồi đập đất với hệ số 100%, 110%, 160%. Tầm 2,5 m, cú đập có bán kính 3 m. Cú đập và Dash-Strike gây Rạn Nứt trong 5 giây, mỗi tầng tăng 8% sát thương nhận từ Earth, tối đa ba tầng.
-- **Dash-Strike** húc gây 150% sát thương, đẩy quái thường tới 3 m. Va tường gây thêm 50% và choáng 0,75 giây.
+- **Strike** đấm kéo quái phía trước, vỗ hai tay ép mục tiêu vào giữa rồi chụm hai nắm tay thành búa đập đất. Hệ số lần lượt là 100%, 110%, 160%. Hai đòn đầu có tầm 2,5 m. Tinh anh và boss miễn kéo. Cú đập tạo sóng bán kính 3 m quanh Keneji. Cú đập và Dash-Strike gây Rạn Nứt trong 5 giây, mỗi tầng tăng 8% sát thương nhận từ Earth, tối đa ba tầng.
+- **Dash-Strike** húc kèm một dãy cột đá trồi lên theo hướng ngắm, gây 150% sát thương, đẩy quái thường tới 3 m. Va tường gây thêm 50% và choáng 0,75 giây.
 - **Special** dựng tường ngang 5 m tại điểm ngắm cách tối đa 10 m, đẩy quái thường ra, gây 80%. Tường chặn quái và đạn trong 4 giây, Keneji đi xuyên được. Nhấn phải lần nữa để kích nổ gây 120%. Hồi 7 giây từ lúc dựng.
 - **Omega Strike** vận tối đa 2,5 giây, hồi 8 giây. Tạo ba địa chấn cách nhau 0,4 giây với bán kính 3, 5, 7 m. Mỗi đợt gây 50–100% theo thời gian giữ, cộng 0,5 sát thương mỗi điểm Giáp đã tiêu. Chiêu dùng tối đa 30 Giáp, vẫn tung được khi hết Giáp.
 
@@ -121,6 +122,7 @@ Xạ thủ cơ động, vừa di chuyển vừa tấn công từ xa. Đôi cánh
 | Thao tác | Hành vi |
 | --- | --- |
 | Chạm chuột trái | Tốn một lông, bắn theo hướng vòng ngắm, tầm bắn toàn bản đồ. |
+| Dash rồi chạm trái | Vỗ cánh tạo lốc bay tối đa 10 m theo hướng ngắm, dừng ở vật cản hoặc biên sân. Cuốn và hất tung mỗi địch có thể khống chế một lần trong 0,6 giây. Không gây sát thương, không tiêu lông và dùng được khi hết lông. |
 | Chuột phải | Thu tất cả lông đã bắn. Mỗi lông liên tục đổi hướng theo vị trí hiện tại của Keneji như lúc thu Mijonia. |
 | Giữ rồi thả chuột trái | Bắt đầu với một lông, thêm một lông mỗi 0,25 giây. Thả để bắn số lông đã vận cùng lúc theo hình quạt, tối đa bằng số lông sẵn sàng. |
 | Giữ đủ 2 giây | Tự bắn toàn bộ lông còn sẵn sàng một lần. Thả nút sau đó không phát sinh đợt bắn thứ hai. |
