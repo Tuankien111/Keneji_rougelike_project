@@ -3,7 +3,6 @@ import { bossBreakRatio, bossMaxHp, bossName, getBoss } from '../game/boss';
 import type { BossAttack, BossPose, BossResult } from '../game/boss';
 import { getCombatHealth } from '../game/combat';
 import type { GameState } from '../game/contracts';
-import './boss.css';
 
 const attackNames: Record<BossAttack, string> = {
   charge: 'Húc lưỡi hái',

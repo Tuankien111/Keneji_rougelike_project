@@ -218,6 +218,34 @@ async function checkBossAim(page) {
   assert.equal(await page.evaluate(() => window.aimTest.sample().visible), false);
 }
 
+async function checkFirstPaint(page, url) {
+  for (const reload of [false, true]) {
+    // Giữ gói game lại để kiểm tra trang ngay cả khi máy chạy thử tải rất nhanh.
+    let resume;
+    const gate = new Promise(resolve => { resume = resolve; });
+    await page.route('**/*.js', async route => {
+      await gate;
+      await route.continue();
+    });
+    try {
+      if (reload) await page.reload({ waitUntil: 'commit' });
+      else await page.goto(url + '?encounter=training', { waitUntil: 'commit' });
+      await page.locator('#status').waitFor({ state: 'attached' });
+      assert.equal(await page.locator('html').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(17, 23, 25)');
+      assert.equal(await page.locator('.shell').isVisible(), false);
+      assert.equal(await page.locator('#startup').isVisible(), true);
+      await textIs(page, '#startup-message', 'Đang tải Keneji…');
+    } finally {
+      resume();
+    }
+    await textIs(page, '#status', 'Chọn hệ');
+    assert.equal(await page.locator('#startup').count(), 0);
+    assert.equal(await page.locator('.shell').isVisible(), true);
+    assert.equal(await page.locator('.sector').count(), 6);
+    await page.unroute('**/*.js');
+  }
+}
+
 async function playTraining(page, url) {
   await page.goto(url + '?encounter=boss');
   await textIs(page, '#status', 'Chọn hệ');
@@ -645,6 +673,8 @@ test('Chromium kiểm tra Demo 3A, Phòng tập và các liên kết cũ', async
     const url = `http://127.0.0.1:${server.address().port}/`;
     browser = await chromium.launch({ channel: 'chromium', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
     for (const viewport of viewports) {
+      await scenario(t, browser, viewport, 'Nền tối khi mở và tải lại trước khi game sẵn sàng',
+        page => checkFirstPaint(page, url));
       await scenario(t, browser, viewport, 'Phòng tập · sáu hệ và đổi hệ', page => playTraining(page, url));
       await scenario(t, browser, viewport, '3A · biến thân, chỉnh chỉ số, dọn quái, năm cổng và Varkha',
         page => playDemo(page, url, viewport.width === 1366 ? 'wind' : 'storm'));
