@@ -219,18 +219,45 @@ for (const form of ['wind', 'storm', 'fire', 'ice', 'grass', 'earth'] as const) 
   });
 }
 
-for (const form of ['wind', 'earth', 'ice', 'grass'] as const) {
-  test('4A · ' + form + ' giữ tài nguyên qua cổng và khi vào thử, chỉ Mana tự đầy', () => {
+test('4A · Aero gets eight feathers after a gate, a test jump and the supply station', () => {
+  const { run, sim, step } = setup('wind');
+  const aim = { x: 0, z: -7 };
+  const ready = () => readyFeathers(getPlayer(sim.state)!.wing!);
+  const fire = (volley: boolean) => {
+    sim.reset();
+    assert.ok(run.begin());
+    assert.equal(ready(), 8);
+    sim.dispatch({ type: 'primary', phase: 'pressed', aim });
+    if (volley) step(120);
+    sim.dispatch({ type: 'primary', phase: 'released', gesture: volley ? 'hold' : 'tap', aim });
+    step(2);
+    assert.equal(ready(), volley ? 0 : 7);
+  };
+  const clear = () => {
+    assert.ok(run.finish('cleared', 30, undefined, roomResources(sim.state)));
+    assert.ok(run.chooseGate(0, run.status().choiceId));
+  };
+  fire(false);
+  clear();
+  fire(true);
+  assert.ok(run.jumpToRoom(6, 30, roomResources(sim.state)));
+  fire(false);
+  clear();
+  assert.match(runOverlay(run.status()).detail, /8\/8 lông vũ/);
+  assert.ok(run.depart());
+  sim.reset();
+  assert.equal(ready(), 8);
+  sim.dispatch({ type: 'secondary', aim: null });
+  step(2);
+  assert.equal(ready(), 8);
+});
+
+for (const form of ['earth', 'ice', 'grass'] as const) {
+  test('4A · ' + form + ' giữ chỉ số qua cổng và khi vào thử, nạp đầy Mana', () => {
     const { run, sim } = setup(form, () => .2);
     sim.reset();
     run.begin();
     const player = getPlayer(sim.state)!;
-    if (player.wing) {
-      const aim = { x: 0, z: -7 };
-      sim.dispatch({ type: 'primary', phase: 'pressed', aim });
-      sim.dispatch({ type: 'primary', phase: 'released', gesture: 'tap', aim });
-      sim.step();
-    }
     if (form === 'earth') player.armor = 11;
     if (form === 'grass') {
       player.fighter!.sap = 3;
@@ -253,12 +280,6 @@ for (const form of ['wind', 'earth', 'ice', 'grass'] as const) {
       if (p.caster) assert.equal(p.caster.secondary, 45);
       if (form === 'earth') assert.equal(p.armor, 11);
       if (form === 'grass') assert.equal(p.fighter!.sap, 3);
-      if (p.wing) assert.equal(readyFeathers(p.wing), 7);
-    }
-    if (form === 'wind') {
-      sim.dispatch({ type: 'secondary', aim: null });
-      sim.step();
-      assert.equal(readyFeathers(getPlayer(sim.state)!.wing!), 8);
     }
   });
 }

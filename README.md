@@ -6,9 +6,11 @@ Game hành động roguelite 3D trên trình duyệt PC. Keneji chọn nguyên t
 
 ## [Hai chế độ chơi](HUONG-DAN-CHOI.md)
 
+[Cập nhật #81](https://github.com/Tuankien111/Keneji_rougelike_project/issues/81) tăng tầm đánh và kỹ năng Earth khoảng 30% trong cả Demo và Phòng tập. Hai đòn đầu và Dash-Strike đạt 3,25 m, tường đặt xa 13 m và địa chấn ngoài cùng đạt 9,1 m.
+
 Gai Nhãn có thanh máu đỏ trên đầu ngay khi xuất hiện. Thanh máu luôn nằm ngang khi xoay camera và giảm theo HP của từng con.
 
-- **Demo 4A · Tầng 0** (`?encounter=run4a`) cho chọn một trong sáu hệ và nhận 13 nâng cấp trên tuyến đầy đủ. Bảng test cho vào từng phòng, giữ HP và các chỉ số hiện có. Chỉ Mana tự đầy khi chuyển phòng.
+- **Demo 4A · Tầng 0** (`?encounter=run4a`) cho chọn một trong sáu hệ và nhận 13 nâng cấp trên tuyến đầy đủ. Bảng test cho vào từng phòng, giữ HP và các chỉ số hiện có. Khi vào phòng mới, các hệ dùng Mana được nạp đầy và Aero nhận đủ 8 lông vũ.
 - **Phòng tập** (trang gốc hoặc `?encounter=training`) thay sân tập 1A. Chọn hệ, nhấn **Sẵn sàng** và thử chiêu trên ba bia tự hồi sinh. Kỹ năng và Dash hồi ngay, Mana luôn đầy sau khi dùng. Aero phải thu lông, Earth cần đánh trúng để hồi Giáp. Nhấn `R` để đổi hệ.
 
 Khi [mở hoặc tải lại game #65](https://github.com/Tuankien111/Keneji_rougelike_project/issues/65), trang dùng nền tối ngay từ đầu. Nếu game mất hơn 250 ms để khởi động, biểu tượng và dòng “Đang tải Keneji…” sẽ hiện đến khi khung hình đầu tiên sẵn sàng.

@@ -5,7 +5,7 @@ import {
 import type { Material } from 'three';
 import type { GameState, GroundPoint } from '../game/contracts';
 import type { PlayerEntity } from '../modules/player';
-import { arcCenter, natureSkill } from '../modules/fighter';
+import { arcCenter, earthSkill, natureSkill } from '../modules/fighter';
 import type { Flourish } from '../modules/fighter';
 import { offset } from '../modules/earth-wall';
 import { leafGeometry } from './relics';
@@ -140,7 +140,7 @@ export function fighterEffects(nature: boolean, grip: Group) {
     const r = radius * Math.min(1, 0.14 + t * 2.8);
     const pulse = Math.min(1, (1 - t) * 2.6);
     const lift = Math.sin(Math.PI * t);
-    const count = quake ? 10 + radius * 2 : 12;
+    const count = quake ? 10 + Math.round(radius * 2) : 12;
     draw(cracks, energy, center, 0.067, r, pulse, r).rotation.y = radius * 1.78;
     // The outer line is the actual damage radius. The inner front travels out to meet it.
     if (t < 0.82) circle(center, radius, 0.065, glow);
@@ -200,18 +200,19 @@ export function fighterEffects(nature: boolean, grip: Group) {
       return;
     }
     if (move === 'clap') {
-      const mid = offset(center, facing, 1.35);
+      const mid = offset(center, facing, earthSkill.clapCenter);
+      const span = radius - earthSkill.clapCenter;
       for (const side of [-1, 1]) {
         const a = facing + side * Math.PI / 2;
-        const at = offset(mid, a, 1.65 - 1.32 * Math.min(1, t * 2));
+        const at = offset(mid, a, 0.33 + span * 1.15 * (1 - Math.min(1, t * 2)));
         pillar(at, a, 1.45 * rise, 0.42 * rise, -0.23);
-        draw(halfRing, glow, at, 0.85, rise * 0.78).rotation.set(Math.PI / 2, a, 0, 'YXZ');
+        draw(halfRing, glow, at, 0.85, rise * span * 0.68).rotation.set(Math.PI / 2, a, 0, 'YXZ');
       }
       if (t > 0.36) {
         draw(diamond, rim, mid, 0.91, 0.25 * rise, 1.35 * rise, 0.22 * rise).rotation.y = facing;
         for (let i = 0; i < 8; i++) {
           const a = i * Math.PI / 4;
-          draw(diamond, i % 2 ? glow : rim, offset(mid, a, 1.9 * (t - 0.27)), 0.94 + 0.38 * Math.cos(i),
+          draw(diamond, i % 2 ? glow : rim, offset(mid, a, span * 1.65 * (t - 0.27)), 0.94 + 0.38 * Math.cos(i),
             0.072 * rise, 0.08 * rise, 0.7 * rise).rotation.y = a;
         }
       }
@@ -222,11 +223,11 @@ export function fighterEffects(nature: boolean, grip: Group) {
       for (let i = 0; i < 5; i++) {
         const local = Math.max(0, Math.min(1, (t - i * 0.075) / 0.7));
         const size = Math.sin(local * Math.PI);
-        const at = offset(center, facing, ram ? 0.64 + i * 0.67 : radius - i * 0.43);
+        const at = offset(center, facing, radius * (ram ? (i + 1) / 5 : 1 - i * 0.17));
         if (ram) pillar(at, facing, size * (1.12 + i * 0.26), 0.5 * size, 0.42);
         for (const side of [-1, 1]) {
           const a = facing + side * (ram ? 0.8 : -0.78);
-          const p = offset(at, facing + side * Math.PI / 2, (ram ? 0.62 : 0.44) * size);
+          const p = offset(at, facing + side * Math.PI / 2, earthSkill.halfWidth * (ram ? 0.6 : 0.42) * size);
           draw(diamond, i % 2 ? glow : rim, p, 0.12 + size * 0.52, 0.1 * size, 0.16 * size, 0.72 * size).rotation.y = a;
           draw(stone, shard, p, size * (0.95 + i * 0.13), 0.14 * size).rotation.set(t * 6, i, a);
         }

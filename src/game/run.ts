@@ -14,7 +14,6 @@ export type RoomStats = Readonly<{ ticks: number; kills: number }>;
 // Timers are relative to the next room's tick zero. Never carry entities or attack IDs.
 export type RoomResources = Readonly<{
   armor?: number;
-  spentFeathers: number;
   sap: number;
   decay: number;
   dash: readonly number[];
