@@ -1,5 +1,5 @@
 export const forms = {
-  grass: { name: 'Nature', weapon: 'Sylvaris', role: 'Kiếm sĩ cơ động', hp: 90, mana: 75, dmg: 85, cr: 5, cd: 1.5, spd: 125, haste: 1.25 },
+  grass: { name: 'Nature', weapon: 'Sylvaris', role: 'Đấu sĩ roi gai', hp: 90, mana: 75, dmg: 85, cr: 5, cd: 1.5, spd: 125, haste: 1.25 },
   earth: { name: 'Earth', weapon: 'Titanheart', role: 'Người đá tiên phong', hp: 175, mana: 0, dmg: 125, cr: 2, cd: 1.5, spd: 70, haste: 0.8 },
   wind: { name: 'Aero', weapon: 'Skyreaver', role: 'Xạ thủ cơ động', hp: 75, mana: 0, dmg: 75, cr: 4, cd: 1.5, spd: 150, haste: 1.2 },
   storm: { name: 'Thunder', weapon: 'Mijonia', role: 'Đấu sĩ toàn diện', hp: 100, mana: 75, dmg: 100, cr: 2, cd: 1.5, spd: 100, haste: 1 },

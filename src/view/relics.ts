@@ -39,40 +39,70 @@ export function leafGeometry() {
 }
 
 export function sylvaris(part: Part) {
-  const sword = new Group(), leaves = new Group();
+  const whip = new Group(), leaves = new Group();
+  whip.name = 'Sylvaris';
   const bark = stone(0x582e1c), gilding = stone(0xffc65b);
   const ivy = stone(0x137446), lime = stone(0x83d92a);
   const edge = new MeshBasicMaterial({ color: 0xe8ff8c, side: DoubleSide });
   const jade = stone(0x24be60);
   jade.emissive.setHex(0x0c5222);
-  const blade = new Group();
-  blade.position.y = 0.24;
-  sword.add(blade);
   const shape = leafGeometry();
-  part(blade, shape, [0, 0, 0], edge).scale.set(0.143, 1.24, 0.134);
+  const handle = new Group();
+  whip.add(handle);
+  rod(part, handle, [0, -0.21, 0], [0, 0.25, 0], 0.06, bark);
   for (const side of [-1, 1]) {
-    part(blade, shape, [0, 0.01, side * 0.009], jade).scale.set(0.127, 1.18, side * 0.16);
-    rod(part, blade, [0, 0, side * 0.04], [-0.01, 0.58, side * 0.056], 0.016, edge);
-    rod(part, blade, [-0.01, 0.58, side * 0.056], [0.045, 1.08, side * 0.023], 0.011, edge);
-    for (let i = 0; i < 3; i++) {
-      for (const sign of [-1, 1]) {
-        const h = 0.23 + 0.17 * i;
-        const tip = sign * (i === 2 ? 0.086 : 0.105);
-        rod(part, blade, [-0.01, h, side * 0.063], [tip, h + 0.15, side * 0.022], 0.009, edge);
+    const bud = part(handle, shape, [0, 0.11, 0], gilding);
+    bud.scale.set(0.061, 0.34, 0.15);
+    bud.rotation.z = side * 0.61;
+    part(handle, new OctahedronGeometry(0.084), [0, side * 0.2, 0], edge).scale.y = 1.4;
+  }
+
+  const stem = new CylinderGeometry(0.93, 1, 1, 6);
+  const thorn = new CylinderGeometry(0, 1, 1, 5);
+  const links = Array.from({ length: 28 }, (_, i) => ({
+    segment: part(whip, stem, [0, 0, 0], i % 4 === 0 ? ivy : jade),
+    barb: i % 2 ? part(whip, thorn, [0, 0, 0], i % 4 === 1 ? edge : lime) : null,
+    leaf: i % 4 === 3 ? part(whip, shape, [0, 0, 0], i % 8 === 3 ? jade : lime) : null,
+  }));
+  const previous = new Vector3(), next = new Vector3(), axis = new Vector3(), normal = new Vector3(), radial = new Vector3();
+  // The tip trails the wrist. A thrust straightens the stem, a sweep curls it around the player.
+  function lash(time: number, angle: number, extension: number, reach: number, lag: number) {
+    handle.rotation.set(extension * Math.PI / 2, angle, -0.26 * (1 - extension), 'YXZ');
+    previous.set(0, 0.23, 0).applyQuaternion(handle.quaternion);
+    for (const [i, link] of links.entries()) {
+      const u = (i + 1) / links.length;
+      const curl = u * 4.85;
+      const sway = Math.sin(time * 3 - 5 * u);
+      const a = angle + lag * u * u;
+      const distance = 0.23 + (reach - 0.23) * u;
+      next.set(0.06 + 0.47 * (1 - Math.cos(curl)) + u * sway * 0.08,
+        0.22 + 0.61 * Math.sin(curl) + u * 0.08,
+        0.28 * Math.sin(u * 5.5) - u * 0.37 + sway * u * 0.17);
+      next.lerp(axis.set(Math.sin(a) * distance, 0.21 * Math.sin(7 * u - time * 13) * u, Math.cos(a) * distance), extension);
+      const width = 0.052 - u * 0.026;
+      axis.subVectors(next, previous);
+      link.segment.position.lerpVectors(previous, next, 0.5);
+      link.segment.scale.set(width, axis.length() + width * 0.5, width);
+      axis.normalize();
+      link.segment.quaternion.setFromUnitVectors(up, axis);
+      if (link.barb) {
+        const side = i % 4 === 1 ? -1 : 1;
+        normal.set(axis.y, -axis.x, 0).lerp(radial.set(Math.cos(a), 0.38, -Math.sin(a)), extension)
+          .normalize().multiplyScalar(side).addScaledVector(axis, -0.52).normalize();
+        link.barb.position.copy(next).addScaledVector(normal, 0.065);
+        link.barb.scale.set(0.049, 0.19, 0.049);
+        link.barb.quaternion.setFromUnitVectors(up, normal);
+        if (link.leaf) {
+          link.leaf.position.copy(next);
+          link.leaf.scale.set(0.085, i === links.length - 1 ? 0.4 : 0.26, 0.16);
+          link.leaf.quaternion.setFromUnitVectors(up, axis.addScaledVector(normal, -0.85).normalize());
+          link.leaf.rotateY(0.45 * Math.sin(i + time));
+        }
       }
+      previous.copy(next);
     }
-    const guard = part(sword, shape, [0, 0.12, 0], gilding);
-    guard.scale.set(0.076, 0.36, 0.15);
-    guard.rotation.z = -side * 0.82;
-    const bud = part(sword, shape, [0, 0.16, side * 0.034], ivy);
-    bud.scale.set(0.054, 0.26, 0.08);
-    bud.rotation.z = -side * 0.44;
   }
-  rod(part, sword, [0, -0.24, 0], [0, 0.23, 0], 0.048, bark);
-  for (const y of [-0.22, 0.21]) {
-    part(sword, new OctahedronGeometry(0.104), [0, y, 0], gilding).scale.y = 1.45;
-    part(sword, new OctahedronGeometry(0.06), [0, y, 0.076], edge).scale.y = 1.5;
-  }
+
   const cape = new Group();
   leaves.add(cape);
   cape.position.set(0, 0.68, -0.13);
@@ -88,7 +118,7 @@ export function sylvaris(part: Part) {
     leaf.scale.set(0.093, 0.38 + i * 0.025, 0.15);
     leaf.rotation.set(-0.18 * i, 0, 1.84 - 0.3 * i);
   }
-  return { sword, leaves, cape, jade };
+  return { whip, lash, leaves, cape, jade };
 }
 
 export function titanheart(part: Part, legs: Group[], head: Group) {

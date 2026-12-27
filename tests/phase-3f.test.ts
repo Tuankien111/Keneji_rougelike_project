@@ -73,13 +73,14 @@ test('Nature · combo trúng hai mục tiêu chỉ hồi một lần, hao Nhựa
   assert.equal(p.energy, 60);
   assert.ok(target.rootedUntil);
   tap();
-  step();
+  step(4);
   assert.equal(f.sap, 1);
   assert.equal(p.energy, 62);
   assert.equal(f.marks.size, 0);
   assert.equal(hits.filter(h => h === 'seed').length, 4);
   for (let i = 0; i < 4; i++) { step(20); tap(); }
-  assert.deepEqual(hits.slice(-8), ['reverse', 'reverse', 'thrust', 'thrust', 'spin', 'spin', 'cut', 'cut']);
+  step(3);
+  assert.deepEqual(hits.slice(-8), ['reverse', 'reverse', 'lash', 'lash', 'spin', 'spin', 'cut', 'cut']);
   assert.equal(f.sap, 5);
   assert.equal(health.hp, 82);
   step(240);
@@ -88,24 +89,98 @@ test('Nature · combo trúng hai mục tiêu chỉ hồi một lần, hao Nhựa
   assert.equal(f.sap, 3);
 });
 
-test('Nature · đâm sau lướt, ba sóng xuyên mục tiêu, hết Nhựa, khóa 6 giây', () => {
-  const { sim, p, f, enemy, step, tap, hold, hits } = practice('grass');
-  const target = enemy(7);
-  enemy(14, 'far');
-  enemy(-1, 'behind');
+test('Nature · mỗi kiếm khí xuyên tới 8 m, trúng một lần, chỉ hồi tài nguyên một lần', () => {
+  const { p, f, step, enemy, tap, hits } = practice('grass');
+  const near = enemy(1);
+  const far = enemy(8, 'far');
+  const beyond = enemy(10, 'beyond');
+  const behind = enemy(-1.5, 'behind');
+  p.energy = 40;
+  tap();
+  assert.equal(getCombatHealth(near)!.hp, 983);
+  assert.equal(getCombatHealth(far)!.hp, 1000);
+  step(23);
+  assert.equal(getCombatHealth(far)!.hp, 983);
+  assert.equal(getCombatHealth(beyond)!.hp, 1000);
+  assert.equal(getCombatHealth(behind)!.hp, 1000);
+  assert.deepEqual(hits, ['cut', 'cut']);
+  assert.equal(f.sap, 1);
+  assert.equal(p.energy, 42);
+  assert.equal(f.rewarded.size, 0);
+});
+
+test('Nature · hai lưỡi liềm cùng bay không cộng lặp Nhựa Sống khi trúng xen kẽ', () => {
+  const { p, f, step, enemy, tap, hits } = practice('grass');
+  p.hero = { ...p.hero!, haste: 2.5 };
+  p.energy = 40;
+  enemy(1);
+  enemy(8, 'far');
+  tap();
+  step(7);
+  tap();
+  step(24);
+  assert.deepEqual(hits, ['cut', 'reverse', 'cut', 'reverse']);
+  assert.equal(f.sap, 2);
+  assert.equal(p.energy, 44);
+  assert.equal(f.rewarded.size, 0);
+});
+
+test('Nature · Dash-Strike đâm xuyên tới 7 m tính từ cuối cú lướt và gieo hạt', () => {
+  const { sim, f, enemy, step, tap } = practice('grass');
+  const target = enemy(10.4);
+  const far = enemy(12, 'far');
   sim.dispatch({ type: 'dash' });
   tap();
   step(15);
   assert.equal(f.marks.get(target)?.count, 1);
+  assert.equal(getCombatHealth(target)!.hp, 1000 - 17 * 1.4);
+  assert.equal(getCombatHealth(far)!.hp, 1000);
+});
+
+test('Nature · bão kiếm 5 m, 12 nhịp trong 3 giây, tiêu Nhựa và hồi 6 giây', () => {
+  const { p, f, enemy, step, hold, hits, tap, special } = practice('grass');
+  const front = enemy(4.95);
+  const behind = enemy(-4, 'behind');
+  const far = enemy(6, 'far');
   f.sap = 5;
   f.decay = 999;
-  hold(125);
-  hold(20);
-  step(50);
+  hold(120);
   assert.equal(f.sap, 0);
+  assert.equal(f.storm?.empowered, true);
   assert.equal(p.energy, 45);
-  assert.equal(hits.filter(h => h === 'blossom').length, 6);
-  assert.equal(getCombatHealth(target)!.hp, 1000 - 17 * 1.4 - 17 * 5);
+  tap();
+  special(4);
+  step(170);
+  assert.ok(f.storm);
+  step(5);
+  assert.equal(f.storm, null);
+  assert.equal(hits.length, 24);
+  assert.ok(hits.every(h => h === 'storm'));
+  assert.equal(getCombatHealth(front)!.hp, 1000 - 12 * 17);
+  assert.equal(getCombatHealth(behind)!.hp, 1000 - 12 * 17);
+  assert.equal(getCombatHealth(far)!.hp, 1000);
+  hold(20);
+  assert.equal(p.energy, 45);
+  assert.equal(f.storm, null);
+  step(160);
+  hold(20);
+  assert.equal(p.energy, 15);
+});
+
+test('Nature · bão di chuyển theo Keneji cả khi Dash, thả sớm yếu hơn', () => {
+  const { sim, f, enemy, step, hold, p } = practice('grass');
+  const near = enemy(-4);
+  const far = enemy(7, 'far');
+  hold(20);
+  assert.ok(f.storm!.damage < 17 * 0.75);
+  sim.dispatch({ type: 'dash' });
+  step(13);
+  const hp = getCombatHealth(near)!.hp;
+  assert.ok(p.position.z > 3);
+  assert.ok(hp < 1000);
+  step(50);
+  assert.equal(getCombatHealth(near)!.hp, hp);
+  assert.ok(getCombatHealth(far)!.hp < 1000);
 });
 
 test('Earth · giáp chặn 15%, chống ngắt, tràn vào HP, liên quyền hồi Giáp và gây Rạn Nứt', () => {

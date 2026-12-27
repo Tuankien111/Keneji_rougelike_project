@@ -264,7 +264,7 @@ export function createKeneji(previewGrip?: Vector3) {
   const nature = sylvaris(part);
   const earth = titanheart(part, legs, face);
   torso.add(nature.leaves, earth.body);
-  root.add(nature.sword, ...earth.fists);
+  root.add(nature.whip, ...earth.fists);
   const fireStaff = createFireStaff(part);
   const staff = fireStaff.root;
   root.add(staff);
@@ -294,7 +294,7 @@ export function createKeneji(previewGrip?: Vector3) {
       hood.visible = robe.visible = pyro;
       const rock = form === 'earth';
       const leaf = form === 'grass';
-      nature.leaves.visible = nature.sword.visible = leaf;
+      nature.leaves.visible = nature.whip.visible = leaf;
       nature.cape.rotation.x = Math.abs(stride) * 0.32 + drop;
       nature.jade.emissiveIntensity = fighter?.sap === 5 ? 2.6 + 0.55 * Math.sin(tick * 0.14) : 0.64;
       earth.body.visible = earth.crown.visible = rock;
@@ -307,15 +307,17 @@ export function createKeneji(previewGrip?: Vector3) {
       const move = pose?.move;
       const phase = pose ? Math.min(1, (tick - pose.start + 1) / pose.duration) : 0;
       const power = Math.sin(phase * Math.PI);
-      const sweep = (move === 'reverse' ? -1 : 1) * (1.68 - 3.36 * phase);
-      const thrust = move === 'thrust' || move === 'thorn';
+      const storm = move === 'storm';
+      const sideSign = move === 'reverse' || move === 'spin' ? -1 : 1;
+      const sweep = storm ? 0.6 + 0.42 * Math.cos(phase * 24 * Math.PI) : sideSign * (1.68 - 3.36 * phase);
+      const thrust = move === 'thorn';
       const pound = move === 'slam' || move === 'quake';
       robe.rotation.x = Math.abs(stride) * 0.29 + drop * 0.8;
       robe.scale.y = 1 - drop * 0.75;
       cape.rotation.x = 0.12 + Math.abs(stride) * 0.4 + drop * 0.6;
       torso.position.set(0, 0.68 - drop, drop * 1.2);
       torso.rotation.set(lean, yaw, 0, 'YXZ');
-      if (leaf && pose) torso.rotation.y += thrust ? -power * 0.55 : sweep * power * 0.62;
+      if (leaf && pose) torso.rotation.y += storm ? sweep * 0.38 : thrust ? -power * 0.55 : sweep * power * 0.62;
       if (rock && pound) torso.rotation.x += power * 0.56;
       if (move === 'ram') torso.rotation.x += power * 0.4;
       staff.visible = form === 'fire';
@@ -360,13 +362,14 @@ export function createKeneji(previewGrip?: Vector3) {
           fist.scale.setScalar(charging ? 1.42 : 1 + 0.15 * power);
         }
         if (leaf && side > 0) {
-          const angle = move === 'spin' ? phase * 2 * Math.PI : sweep;
+          const extension = storm ? Math.min(1, phase * 36, (1 - phase) * 36) : power;
           hand.set(0.51, 0.84 + 0.045 * stride, 0.26);
           if (charging) hand.set(0.52, 1.19, 0.39);
-          if (pose) hand.lerp(limb.set(thrust ? 0.19 : Math.sin(angle) * 0.72, 1.04, thrust ? 1.05 : Math.cos(angle) * 0.72), power);
-          nature.sword.position.copy(hand);
-          nature.sword.rotation.set(0.24 + 1.32 * power, pose ? (thrust ? 0 : angle) : -0.27,
-            charging ? 0.52 : -0.5 * (1 - power), 'YXZ');
+          if (pose) hand.lerp(limb.set(thrust ? 0.15 : Math.sin(sweep) * 0.72,
+            storm ? 1.05 + Math.sin(phase * Math.PI * 12) * 0.22 : 1.04, thrust ? 1.05 : Math.cos(sweep) * 0.72), extension);
+          nature.whip.position.copy(hand);
+          const reach = storm ? 4.12 : thrust ? pose!.radius - 1.26 : 2.7;
+          nature.lash(tick / 60, thrust ? 0 : sweep, extension, reach, storm ? -1.15 : thrust ? 0 : sideSign * 0.88);
         }
         glove.visible = form === 'ice';
         if (glove.visible) {

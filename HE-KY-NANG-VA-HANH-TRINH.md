@@ -15,7 +15,7 @@
 | **Galacier** | Băng | `ice` | Đấu sĩ đỡ đòn dùng cặp găng Frostmaul |
 | **Aero** | Gió | `wind` | Xạ thủ cơ động dùng cánh Skyreaver và tám lông vũ, không dùng Mana |
 | **Earth** | Đất | `earth` | Người đá dùng lõi Titanheart, dựng tường và gây Rạn Nứt |
-| **Nature** | Cỏ | `grass` | Kiếm sĩ dùng kiếm lá Sylvaris, gieo hạt và tích Nhựa Sống |
+| **Nature** | Cỏ | `grass` | Đấu sĩ dùng roi dây leo gai Sylvaris, gieo hạt và tích Nhựa Sống |
 
 Bảng trên dùng để đối chiếu tên. [Thứ tự trên đồng hồ](src/ui/watch.ts) vẫn là Pyro, Aero, Nature, Galacier, Earth, Thunder theo chiều kim đồng hồ từ vị trí 12 giờ.
 
@@ -36,7 +36,7 @@ Bảng trên dùng để đối chiếu tên. [Thứ tự trên đồng hồ](sr
 | Thunder | Combo ba đòn búa | Đập búa gây choáng | Xoay búa, thả để hóa sét lao theo búa | Ném búa tạo bãi điện, bấm lại để thu |
 | Galacier | Móc trái và phải luân phiên | Đập hai tay xuống đất, hất tung | Vận 3 giây, tiêu toàn bộ Mana để mở Băng vực 10 giây | Dựng dãy băng đến điểm ngắm, tối đa 13 m |
 | Aero | Bắn một lông vũ | Chưa có đòn riêng | Xếp lông thành quạt, thả để bắn hoặc tự bắn sau 2 giây | Thu lông, hất mỗi địch một lần và không gây sát thương |
-| Nature | Chém, chém ngược, đâm, xoay 360° | Đâm xuyên và gieo hạt | Phóng sóng kiếm, thêm hai sóng nếu đủ Nhựa Sống | Trói và gieo hạt trong vùng ngắm |
+| Nature | Quất roi phóng kiếm khí 8 m theo chuỗi bốn nhát | Đâm xuyên 7 m và gieo hạt | Bão kiếm bán kính 5 m theo Keneji trong 3 giây, cường hóa khi đủ Nhựa Sống | Trói và gieo hạt trong vùng ngắm |
 | Earth | Hai đấm rồi đập đất | Húc địch vào tường | Đổi Giáp lấy ba đợt địa chấn | Dựng tường, bấm lại để kích nổ |
 
 Áp dụng [quy tắc chí mạng và tốc độ đánh của Demo 3A](PHASE-03.md) cho các đòn hiện có. Tên nhóm kỹ năng không làm thay đổi chỉ số hay chi phí. Trong mã hiện tại, [special.ts](src/modules/special.ts) xử lý cú lao của Thunder, thuộc **Omega Strike**. Lệnh `secondary` từ [chuột phải](src/modules/player-input.ts) tương ứng với **Special**.

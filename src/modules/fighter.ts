@@ -5,19 +5,30 @@ import { bounded, isHeavy, knockBack, offset, raiseWall } from './earth-wall';
 import { canUsePrimary, cooldownUntil, getPlayer, spendMana } from './player';
 import type { PlayerEntity } from './player';
 
-type Move = 'cut' | 'reverse' | 'thrust' | 'spin' | 'thorn' | 'roots' | 'seed' | 'blossom' |
+type Move = 'cut' | 'reverse' | 'lash' | 'spin' | 'thorn' | 'roots' | 'seed' | 'storm' |
   'punch' | 'sweep' | 'slam' | 'ram' | 'crash' | 'wall' | 'explode' | 'quake' | 'shatter';
 export type Flourish = {
   move: Move; center: GroundPoint; facing: number; radius: number; start: number; duration: number;
 };
-type Wave = Flourish & { damage: number; hit: Set<GameEntity> };
+type Wave = Flourish & { id: string; damage: number; hit: Set<GameEntity> };
+type Storm = Flourish & { damage: number; empowered: boolean };
+export const natureSkill = {
+  range: 8, thrust: 7, waveTicks: 20, arcRadius: 2.2, halfAngle: Math.PI / 3,
+  chargeTicks: 120, stormRadius: 5, stormTicks: 180, pulseTicks: 15, mana: 30,
+} as const;
+
+// The center of the curved cutting edge moves along the original aim, independently of Keneji.
+export function arcCenter(wave: Flourish, tick: number) {
+  const front = 1.3 + (wave.radius - 1.3) * (tick - wave.start) / wave.duration;
+  return offset(wave.center, wave.facing, front - natureSkill.arcRadius);
+}
 type Mark = { end: number; count: number };
 
 export function createFighter(form: 'grass' | 'earth') {
   return {
     nature: form === 'grass', pressed: null as number | null, bufferedDash: null as GroundPoint | null,
     dashSpent: false, combo: 0, comboEnd: 0, next: 0, secondary: 0, ultimate: 0,
-    sap: 0, hadArmor: form === 'earth', decay: 0, serial: 0, lastReward: '', ramAngle: 0,
+    sap: 0, hadArmor: form === 'earth', decay: 0, serial: 0, rewarded: new Set<string>(), storm: null as Storm | null, ramAngle: 0,
     marks: new Map<GameEntity, Mark>(), effects: [] as Flourish[], waves: [] as Wave[],
     wall: null as ReturnType<typeof raiseWall> | null, pose: null as Flourish | null,
     quakes: [] as { center: GroundPoint; next: number; index: number; damage: number }[],
@@ -55,11 +66,11 @@ function attack(ctx: GameContext, move: Move, area: HitArea, damage: number, tar
   ctx.dispatch({ type: 'attack-ended', attackId: id });
 }
 
-const leafCombo = ['cut', 'reverse', 'thrust', 'spin'] as const;
+const leafCombo = ['cut', 'reverse', 'lash', 'spin'] as const;
 const stoneCombo = ['punch', 'sweep', 'slam'] as const;
 
 export function fighterDashReady(p: PlayerEntity, tick: number) {
-  return !!p.fighter && !p.fighter.dashSpent && tick >= p.dash.lastStartTick && tick <= p.dash.lastStartTick + 27;
+  return !!p.fighter && !p.fighter.storm && !p.fighter.dashSpent && tick >= p.dash.lastStartTick && tick <= p.dash.lastStartTick + 27;
 }
 
 function strike(ctx: GameContext, p: PlayerEntity, aim: GroundPoint | null, dash: boolean) {
@@ -79,13 +90,20 @@ function strike(ctx: GameContext, p: PlayerEntity, aim: GroundPoint | null, dash
   const facing = direction(p, aim);
   const center = p.position;
   if (move === 'ram') f.ramAngle = facing;
-  const radial = move === 'spin' || move === 'slam';
-  const reach = f.nature ? (dash ? 4.5 : radial ? 3.2 : 2.7) : radial ? 3 : 2.5;
-  const radius = move === 'thorn' || move === 'thrust' ? 0.52 : 1.05;
+  const damage = directDamage(p.hero, 20, true) * ratio;
+  if (f.nature && !dash) {
+    const wave: Flourish = { move, center, facing, radius: natureSkill.range, start: tick, duration: natureSkill.waveTicks };
+    f.pose = { ...wave, duration: Math.min(24, interval) };
+    f.waves.push({ ...wave, id: move + ':' + ++f.serial, damage, hit: new Set() });
+    return;
+  }
+  const radial = move === 'slam';
+  const reach = f.nature ? natureSkill.thrust : radial ? 3 : 2.5;
+  const radius = move === 'thorn' ? 0.62 : 1.05;
   f.pose = effect(f, move, center, facing, reach, tick, Math.min(24, interval));
   const area: HitArea = radial ? { shape: 'circle', center, radius: reach }
     : { shape: 'capsule', from: center, to: offset(center, facing, reach - radius), radius };
-  attack(ctx, move, area, directDamage(p.hero, 20, true) * ratio);
+  attack(ctx, move, area, damage);
 }
 
 function special(ctx: GameContext, p: PlayerEntity, aim: GroundPoint | null) {
@@ -127,19 +145,19 @@ function omega(ctx: GameContext, p: PlayerEntity, aim: GroundPoint | null, held:
   const facing = direction(p, aim);
   const damage = directDamage(p.hero, 20);
   if (f.nature) {
-    if (p.energy < 30) return;
-    spendMana(p, 30);
+    if (p.energy < natureSkill.mana) return;
+    spendMana(p, natureSkill.mana);
     f.ultimate = cooldownUntil(p, tick, 360);
-    const ratios = [1.5 + 2 * Math.min(1, held / 120)];
-    if (f.sap === 5) {
-      f.sap = 0;
-      ratios.push(0.75, 0.75);
-    }
-    const release: Flourish = { move: 'blossom', center: p.position, facing, radius: 0, start: tick, duration: 24 };
-    f.pose = release;
-    ratios.forEach((ratio, i) => {
-      f.waves.push({ ...release, radius: 16, duration: 40, start: tick + i * 10, damage: damage * ratio, hit: new Set() });
-    });
+    const empowered = f.sap === 5;
+    if (empowered) f.sap = 0;
+    const charge = Math.min(1, held / natureSkill.chargeTicks);
+    f.bufferedDash = null;
+    f.storm = {
+      move: 'storm', center: p.position, facing, radius: natureSkill.stormRadius,
+      start: tick, duration: natureSkill.stormTicks, empowered,
+      damage: damage * (0.4 + 0.35 * charge + (empowered ? 0.25 : 0)),
+    };
+    f.pose = f.storm;
   } else {
     f.ultimate = cooldownUntil(p, tick, 480);
     const charge = Math.min(1, held / 150);
@@ -152,22 +170,26 @@ function omega(ctx: GameContext, p: PlayerEntity, aim: GroundPoint | null, held:
   }
 }
 
-function advanceWaves(ctx: GameContext, f: Fighter) {
+function advanceWaves(ctx: GameContext, f: Fighter, sourceId: string) {
   const { tick, entities } = ctx.state;
   for (const wave of f.waves) {
-    const age = tick - wave.start;
-    if (age < 0 || age > wave.duration) continue;
-    const radius = wave.radius * age / wave.duration;
+    const center = arcCenter(wave, tick);
+    const sin = Math.sin(wave.facing), cos = Math.cos(wave.facing);
     for (const enemy of entities.values()) {
       if (enemy.kind === 'player' || wave.hit.has(enemy) || !getCombatHealth(enemy)?.hp) continue;
-      const dx = enemy.position.x - wave.center.x;
-      const dz = enemy.position.z - wave.center.z;
-      const distance = Math.hypot(dx, dz);
-      if (Math.abs(distance - radius) > enemy.radius + 0.24 ||
-          dx * Math.sin(wave.facing) + dz * Math.cos(wave.facing) < distance * 0.5 - enemy.radius) continue;
+      const dx = enemy.position.x - center.x, dz = enemy.position.z - center.z;
+      const angle = Math.atan2(dx * cos - dz * sin, dx * sin + dz * cos);
+      const limit = natureSkill.halfAngle;
+      const point = offset(center, wave.facing + Math.max(-limit, Math.min(limit, angle)), natureSkill.arcRadius);
+      const area: HitArea = { shape: 'circle', center: point, radius: 0.2 };
+      if (!attackOverlaps(area, enemy)) continue;
       wave.hit.add(enemy);
-      attack(ctx, 'blossom', { shape: 'circle', center: wave.center, radius: radius + 0.24 }, wave.damage, enemy);
+      ctx.dispatch({ type: 'attack', attack: {
+        id: wave.id, sourceId, targetId: enemy.id, area,
+        origin: wave.center, damage: wave.damage, impact: 'light',
+      } });
     }
+    if (tick === wave.start + wave.duration) ctx.dispatch({ type: 'attack-ended', attackId: wave.id });
   }
   f.waves = f.waves.filter(wave => tick < wave.start + wave.duration);
 }
@@ -177,8 +199,8 @@ function onContact(ctx: GameContext, p: PlayerEntity, enemy: GameEntity, id: str
   const { tick, timeSeconds } = ctx.state;
   const move = id.split(':')[0] as Move;
   const normal = leafCombo.some(name => name === move) || stoneCombo.some(name => name === move);
-  if (normal && f.lastReward !== id) {
-    f.lastReward = id;
+  if (normal && !f.rewarded.has(id)) {
+    f.rewarded.add(id);
     if (f.nature) {
       f.sap = Math.min(5, f.sap + 1);
       f.decay = tick + 240;
@@ -215,6 +237,8 @@ export const fighterSimulation: GameModule = {
     const f = p?.fighter;
     if (!p || !f) return;
     const tick = ctx.state.tick;
+    if (cmd.type === 'attack-ended') f.rewarded.delete(cmd.attackId);
+    if (f.storm && tick < f.storm.start + f.storm.duration) return;
     if (cmd.type === 'secondary') special(ctx, p, cmd.aim);
     if (cmd.type === 'dash' && p.dash.lastStartTick === tick) {
       f.dashSpent = false;
@@ -262,9 +286,20 @@ export const fighterSimulation: GameModule = {
       strike(ctx, p, f.bufferedDash, true);
       f.bufferedDash = null;
     }
-    if (f.pressed !== null && tick - f.pressed >= (f.nature ? 120 : 150)) {
+    if (f.pressed !== null && tick - f.pressed >= (f.nature ? natureSkill.chargeTicks : 150)) {
       omega(ctx, p, state.aim, tick - f.pressed);
       f.pressed = null;
+    }
+    if (f.storm) {
+      const storm = f.storm;
+      const age = tick - storm.start;
+      if (age >= storm.duration) f.storm = null;
+      else {
+        storm.center = p.position;
+        if (age % natureSkill.pulseTicks === 0) {
+          attack(ctx, 'storm', { shape: 'circle', center: p.position, radius: storm.radius }, storm.damage);
+        }
+      }
     }
     if (f.sap && tick >= f.decay) {
       f.sap--;
@@ -286,7 +321,7 @@ export const fighterSimulation: GameModule = {
       quake.index++;
     }
     if (f.quakes.length) f.quakes = f.quakes.filter(quake => quake.index < 3);
-    if (f.waves.length) advanceWaves(ctx, f);
+    if (f.waves.length) advanceWaves(ctx, f, p.id);
     if (f.pose && tick >= f.pose.start + f.pose.duration) f.pose = null;
     f.effects = f.effects.filter(fx => tick < fx.start + fx.duration);
   },
@@ -296,13 +331,14 @@ export function fighterHint(p: PlayerEntity, tick: number) {
   const f = p.fighter!;
   const time = (end: number) => end > tick ? ((end - tick) / 60).toFixed(1) + 's' : '✓';
   const status = f.nature ? 'Nhựa ' + f.sap + '/5' : 'Giáp ' + Math.ceil(p.armor!);
+  if (f.storm) return 'Bão kiếm' + (f.storm.empowered ? ' cường hóa' : '') + ' · ' + time(f.storm.start + f.storm.duration);
   if (fighterDashReady(p, tick)) {
     return f.nature ? 'Trái · Đâm gieo hạt' : 'Trái · Húc vào tường';
   }
   if (f.pressed !== null && tick >= f.pressed + 10) {
     if (tick < f.ultimate) return 'Hồi chiêu ' + time(f.ultimate);
-    if (f.nature && p.energy < 30) return 'Cần 30 Mana';
-    return (f.nature ? 'Sóng kiếm ' : 'Địa chấn ') + Math.floor(100 * (tick - f.pressed) / (f.nature ? 120 : 150)) + '%';
+    if (f.nature && p.energy < natureSkill.mana) return 'Cần 30 Mana';
+    return (f.nature ? 'Bão kiếm ' : 'Địa chấn ') + Math.floor(100 * (tick - f.pressed) / (f.nature ? natureSkill.chargeTicks : 150)) + '%';
   }
   const special = f.wall ? 'Phải nổ' : 'Phải ' + time(f.secondary);
   return status + ' · ' + special + ' · Giữ ' + time(f.ultimate);

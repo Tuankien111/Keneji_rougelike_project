@@ -104,7 +104,7 @@ test('Phòng tập · Galacier vẫn vận đủ 3 giây, tính thưởng Mana t
 });
 
 test('Phòng tập · Nature trói liên tiếp, hồi đầy Mana, giữ nhịp liên trảm', () => {
-  const { p, target, hits, primary, special } = practice('grass');
+  const { p, target, hits, primary, special, step } = practice('grass');
   special(target.position);
   special(target.position);
   assert.equal(hits.filter(hit => hit === 'roots').length, 2);
@@ -113,6 +113,10 @@ test('Phòng tập · Nature trói liên tiếp, hồi đầy Mana, giữ nhịp
   primary();
   assert.equal(p.fighter!.sap, 1);
   primary(30);
+  assert.ok(p.fighter!.storm);
+  step(180);
+  primary(30);
+  assert.ok(p.fighter!.storm);
   assert.equal(p.fighter!.ultimate, 0);
   assert.equal(p.energy, 75);
 });
