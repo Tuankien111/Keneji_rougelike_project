@@ -1,0 +1,170 @@
+// The ground pass uses metres. The second pass projects the tail in camera space so that a
+// short firebolt and a steep falling arrow both point along their actual flight paths.
+export const fireVertex = `
+  attribute vec3 anchor, tail;
+  attribute vec4 params;
+  varying vec2 p, ground;
+  varying vec4 effect;
+  void main() {
+    effect = params;
+    float size = params.x;
+    vec2 q = position.xy;
+    #ifdef ON_FLOOR
+      p = q * (size + 1.65);
+      vec3 at = anchor + vec3(p.x, 0., p.y);
+      ground = at.xz;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(at, 1.);
+    #else
+      vec4 at = modelViewMatrix * vec4(anchor, 1.);
+      vec2 trail = (modelViewMatrix * vec4(tail, 0.)).xy;
+      float span = length(trail);
+      vec2 along = span > 0.0001 ? trail / span : vec2(0., 1.);
+      p = q;
+      // Projectiles have their head at zero, with extra space above it for the trail.
+      if (params.y < 1.5) p.y += .5 * min(3.,span/size) * (q.y + 1.);
+      at.xy += size * along.yx * vec2(1.,-1.) * q.x;
+      if (params.y < 1.5) at.xy += along * p.y * size;
+      else at.xy += along * q.y * size + trail * (.5 + .5 * q.y);
+      gl_Position = projectionMatrix * at;
+    #endif
+  }`;
+
+const fireMath = `
+  varying vec2 p;
+  varying vec4 effect;
+  uniform float time;
+  float hash(vec2 v) {
+    vec3 q = fract(v.xyx * vec3(.1031,.1030,.0973));
+    q += dot(q,q.yzx+33.33);
+    return fract((q.x+q.y)*q.z);
+  }
+  float noise(vec2 v) {
+    vec2 i = floor(v), f = fract(v);
+    f = f*f*(3.-2.*f);
+    return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),
+               mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);
+  }
+  float billow(vec2 v) {
+    return noise(v)*.57 + noise(v*2.13+4.)*.29 + noise(v*4.7-8.)*.14;
+  }
+  float band(float x, float w) { return 1.-smoothstep(0.,w,abs(x)); }
+  vec3 heat(float h) {
+    vec3 c = mix(vec3(.73,.065,.012),vec3(1.,.345,.018),smoothstep(0.,.43,h));
+    c = mix(c,vec3(1.,.82,.12),smoothstep(.38,.77,h));
+    return mix(c,vec3(1.,1.,.85),smoothstep(.72,1.,h));
+  }
+`;
+
+export const fireFloor = fireMath + `
+  varying vec2 ground;
+  uniform vec2 bounds;
+  void main() {
+    if (any(greaterThan(abs(ground),bounds))) discard;
+    float radius=effect.x, kind=effect.y, age=effect.z;
+    float r=length(p), d=r-radius;
+    if (d > 1.6) discard;
+    float a=atan(p.y,p.x+.00001);
+    if (kind > 1.5) {
+      // A rotating eight-point seal primes both volleys. The spokes flare on contact.
+      float theta=a+time*.58;
+      float petal=abs(sin(theta*4.));
+      float lines=band(d,.095)+.68*band(d+.27,.068)
+        +band(d+.4+.36*petal,.078)*(.55+.42*cos(theta*8.));
+      float stars=band(petal*.76+abs(d+.16)-.31,.08);
+      float rune=band(d+1.12+.58*abs(sin(4.*(a-time*.4))),.097);
+      float sigil=max(lines,max(stars,.75*rune));
+      float before=smoothstep(-1.,0.,age);
+      float impact=age<0.?0.:1.-age;
+      float n=billow(p*2.6+vec2(.2,time*1.2));
+      float crack=band(sin(a*6.+noise(p*2.)*3.2+r*1.8),.16);
+      float lava=impact*(crack*.85+band(r-3.6*sqrt(1.-impact)+.5*n,.56)) * (1.-smoothstep(2.6,3.3,r));
+      float h=max(sigil*(.64+.33*before),lava);
+      float light=band(d,.73)*.48 + band(r,3.5)*(.24+.5*impact);
+      float fade=effect.w;
+      gl_FragColor=vec4(heat(h+.22*impact),fade*min(1.,light+h*1.3));
+      return;
+    }
+    // Swirling strands drift tangentially in the held ring and stream behind the moving front.
+    bool held = kind < .5;
+    if (d < (held ? -2.8 : -2.2)) discard;
+    float spin=a-time*(held ? 1.65 : .38);
+    float blade=sin(spin*3.+d*1.9);
+    vec2 flow=vec2(cos(spin),sin(spin))*(radius*1.85+d*1.1);
+    float n=billow(flow+vec2(time*.78, -time*.82));
+    float edge=d+.09*blade+.28*(n-.5);
+    float core=band(edge,.17);
+    float plume=band(edge+.13,.3+1.08*n*n);
+    float spiral=band(edge+.47-.23*blade,.105)*smoothstep(-.4,.9,cos(3.*spin));
+    float glint=band(edge-.34+.16*blade,.067)*smoothstep(-.5,.9,sin(6.*spin));
+    float wake=band(d+.76,1.28)*smoothstep(.35,.81,n)*.83;
+    float h=.74*core+.54*plume+.88*spiral+.89*glint+wake;
+    float halo=band(d,1.43)*.54;
+    if (held) {
+      float petals=band(d+1.05+.43*abs(sin(a*3.+time*1.34)),.085);
+      h+=.56*petals;
+      halo+=.15*band(d+.95,1.65);
+    } else {
+      h+=.83*band(d-.48-.042*sin(17.*a+time*4.),.085);
+      h+=.46*band(d+1.21+.25*n,.17)*smoothstep(.1,.7,n);
+    }
+    gl_FragColor=vec4(heat(h),min(1.,halo+h*1.4));
+  }`;
+
+export const fireParticle = fireMath + `
+  void main() {
+    float kind=effect.y, life=effect.z, seed=effect.w;
+    float t=time+seed;
+    if (kind > 3.5) {
+      // Flecks use the same projected geometry as bolts, without sampling noise.
+      float w=band(length(p),1.);
+      gl_FragColor=vec4(heat(.52+w*.6),w*life);
+      return;
+    }
+    if (kind > 2.5) {
+      // Broad, uneven impact, with a short flash, a ragged expanding rim and a smoky finish.
+      float r=length(p);
+      float n=billow(p*4.3+seed+vec2(0.,-life*2.));
+      float dist=r+.48*(.5-n);
+      float front=.12+.56*sqrt(life);
+      float ring=band(dist-front,.26);
+      float h=(1.-smoothstep(front-.26,front+.14,dist))*(1.25-life*1.42+n*.55);
+      h+=ring*(.36+.58*n)*(1.-life);
+      float opacity=(1.-smoothstep(front,front+.2,dist))*(1.-life*life);
+      vec3 color=mix(heat(h),vec3(.21,.13,.16),smoothstep(.47,.94,life+.3*(.5-n)));
+      gl_FragColor=vec4(color,opacity*band(max(r-.72,0.),.28));
+      return;
+    }
+    if (kind > 1.5) {
+      // Wisps curl upwards. The shader keeps a soft ember glow just outside the flame.
+      float y=p.y*.5+.5;
+      vec2 q=vec2(p.x*2.3, y*3.6-t*4.);
+      float curl=noise(q*.74+seed)-.5;
+      float x=p.x+.47*y*sin(y*5.-t*6.)+curl*y*.93;
+      float n=billow(q+vec2(curl*1.8,0.));
+      float v=1.-abs(x)*1.36-y*1.04+(n-.5)*1.4;
+      float base=smoothstep(.0,.19,y);
+      float alpha=(smoothstep(-.1,.29,v)+.42*band(x,.9)*(1.-y))*base;
+      gl_FragColor=vec4(heat(v+.11),life*min(1.,alpha)*band(max(abs(p.x)-.65,0.),.35)*(1.-smoothstep(.74,1.,y)));
+      return;
+    }
+    bool arrow=kind>.5;
+    float y=max(p.y,0.);
+    float n=billow(vec2(p.x*3.2+seed,p.y*2.-t*9.));
+    float x=abs(p.x+.12*y*(n-.5)+.044*y*sin(5.*y-11.*t));
+    float taper=1.-smoothstep(.0,4.,y);
+    float head=length(p*vec2(1.,1.04))+.26*(.5-n);
+    float core=1.-smoothstep(.16,.62,head);
+    float streak=taper-x*(arrow?4.8:2.13)+(n-.5)*.69;
+    streak*=smoothstep(-.16,.1,p.y);
+    float h=max(core*1.29,streak);
+    if (arrow) {
+      float tip=clamp((p.y+.67)*1.16,0.,1.);
+      float point=(1.-smoothstep(.39*tip,.39*tip+.095,abs(p.x)))*step(-.67,p.y)
+          *(1.-smoothstep(-.17,.04,p.y-abs(p.x)*.92));
+      h=max(streak*.68,max(point,band(x,.12)*taper*step(-.33,p.y)));
+    }
+    float aura=band(length(vec2(p.x,min(p.y,0.))),1.) * taper;
+    float alpha=min(1.,smoothstep(.03,.3,h)+.54*aura);
+    if (arrow) alpha*=smoothstep(-.87,-.56,p.y);
+    gl_FragColor=vec4(heat(h),alpha*(1.-smoothstep(3.25,4.,y))*life);
+  }`;

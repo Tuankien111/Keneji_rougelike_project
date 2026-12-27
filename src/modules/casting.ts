@@ -27,7 +27,7 @@ function hookPoint(center: GroundPoint, hook: IceHook, progress: number) {
   return { x: center.x + hookReach * Math.sin(angle), z: center.z + hookReach * Math.cos(angle) };
 }
 
-type Spark = { position: GroundPoint; angle: number; damage: number; end: number };
+type Spark = { origin: GroundPoint; position: GroundPoint; angle: number; damage: number; end: number };
 type Burn = { next: number; end: number; strongUntil: number };
 
 export function createCaster() {
@@ -138,7 +138,7 @@ function cast(ctx: GameContext, action: 'tap' | 'secondary' | 'hold', aim: Groun
   } else {
     const dx = target.x - player.position.x, dz = target.z - player.position.z;
     c.pose = { type: 'bolt', start: tick };
-    c.sparks.push({ position: player.position, angle: dx || dz ? Math.atan2(dx, dz) : player.facing,
+    c.sparks.push({ origin: player.position, position: player.position, angle: dx || dz ? Math.atan2(dx, dz) : player.facing,
       damage: damage * 0.65, end: tick + 130 });
   }
 }
@@ -233,12 +233,16 @@ function fireStep(ctx: GameContext, c: Caster, dt: number) {
     const end = { x: from.x + Math.sin(spark.angle) * dt * 21, z: from.z + Math.cos(spark.angle) * dt * 21 };
     const block = firstObstacleContact(from, end, 0.12, getObstacles(state));
     const to = spark.position = pointAlong(from, end, block?.fraction ?? 1);
+    // Keep a short visual at the contact point even if the projectile and target disappear this tick.
+    const burst = () => c.zones.push({ type: 'bolt', center: to, radius: 1.42, start: tick, end: tick + 26 });
     for (const enemy of state.entities.values()) {
       if (enemy.kind === 'player' || !getCombatHealth(enemy)?.hp ||
           !attackOverlaps({ shape: 'capsule', from, to, radius: 0.18 }, enemy)) continue;
+      burst();
       strike(ctx, 'bolt', enemy.position, 0.2, spark.damage, 0, enemy, from);
       return false;
     }
+    if (block) burst();
     return !block && tick < spark.end && Math.abs(to.x) < bounds.halfWidth && Math.abs(to.z) < bounds.halfDepth;
   });
   for (const [target, burn] of c.burns) {

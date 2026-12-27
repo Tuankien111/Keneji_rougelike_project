@@ -85,6 +85,12 @@ Khi Gió chỉ còn một lông, **nhấn giữ** để bắn quạt vẫn đư�
 
 ### Lửa · Ignivar
 
+[Đoạn chơi thử Pyro trong Phòng tập](docs/3a-lua/pyro.webp)
+
+- Cầu lửa có lõi trắng vàng, đuôi đỏ cam và tàn lửa. Khi chạm địch hoặc vật cản, vụ nổ tắt dần thành khói. Vụ nổ chỉ là hiệu ứng hình ảnh.
+- Ấn lửa đánh dấu vùng mưa tên xuyên suốt hai đợt. Mũi tên rực sáng theo hướng rơi, mặt đất lóe lên khi tên chạm sân.
+- Vòng lửa xoay quanh Keneji khi giữ chiêu. Khi thả, một vành sáng dẫn đầu sóng lửa. Địch trúng sóng có ngọn lửa lớn hơn khi bị đốt thường.
+
 Pyro mặc áo choàng đỏ viền vàng dài tới chân, có mũ trùm đầu. Giữ mặt nạ, áo giáp bên trong và gậy Ignivar.
 
 - Chạm trái bắn cầu lửa gây ×0,65 sát thương trực tiếp. Chuột phải khóa một vùng bán kính 3,15 m tại điểm ngắm. Mưa tên rơi ở giây 0,4 và 1,2. Mỗi đợt gây ×0,65 sát thương. Cả chiêu tốn 15 Mana và hồi 4 giây.

@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { Group, InstancedBufferGeometry, Mesh } from 'three';
+import { fireEffects } from '../src/view/fire';
 import { districtConfig } from '../src/game/config';
 import { bossMaxHp, getBoss } from '../src/game/boss';
 import { ensureCombatHealth, getCombatHealth } from '../src/game/combat';
 import type { Attack, GameEntity } from '../src/game/contracts';
 import { newHero } from '../src/game/elements';
+import type { ObstacleEntity } from '../src/game/obstacles';
 import { createSimulation } from '../src/game/simulation';
 import { createBossEncounter, bossPracticeEnemies } from '../src/modules/boss';
 import { casting, createCaster } from '../src/modules/casting';
@@ -180,6 +183,65 @@ test('Lửa · đạn nhẹ, hồi Mana khi trúng, làm mới đốt không ch�
   assert.equal(burns.length, 1);
   assert.equal(burns[0].damage, 2 + hp.maxHp * 0.012);
   assert.equal(p.energy, 31);
+});
+
+test('Pyro · điểm nổ của cầu lửa đứng yên sau va chạm và tự tắt, không gây thêm đòn', () => {
+  const { c, target, step, tap, attacks } = practice('fire');
+  tap();
+  step(7);
+  assert.equal(c.sparks.length, 0);
+  assert.equal(c.zones.length, 1);
+  const impact = c.zones[0];
+  const center = { ...impact.center };
+  assert.equal(impact.type, 'bolt');
+  assert.ok(center.z < 0 && center.z > target.position.z);
+  target.position = { x: 6, z: 0 };
+  step(12);
+  assert.deepEqual(c.zones[0].center, center);
+  step(9);
+  assert.equal(c.zones.length, 0);
+  assert.equal(attacks.length, 1);
+});
+
+test('Pyro · va tường chỉ tạo đốm lửa, không đốt hoặc hồi Mana', () => {
+  const { p, sim, c, target, step, tap, attacks } = practice('fire');
+  target.position = { x: 0, z: -6 };
+  const wall: ObstacleEntity = { kind: 'obstacle', id: 'wall', position: { x: 0, z: -2 }, facing: 0, radius: .5, breakable: false };
+  sim.state.entities.set(wall.id, wall);
+  p.energy = 15;
+  tap();
+  step(15);
+  assert.equal(c.zones.length, 1);
+  assert.ok(Math.abs(c.zones[0].center.z + 1.38) < 0.001);
+  assert.equal(c.sparks.length, 0);
+  assert.equal(attacks.length, 0);
+  assert.equal(p.energy, 15);
+  assert.equal(c.burns.size, 0);
+});
+
+test('Pyro · nhiều đợt mưa dùng lại hai lớp hiệu ứng và tự ẩn khi tắt', () => {
+  const { sim, p, step, secondary } = practice('fire');
+  p.training = true;
+  const ground = new Group();
+  const view = fireEffects(ground);
+  secondary({ x: 6, z: 0 });
+  secondary({ x: -6, z: 0 });
+  view.update(p, sim.state);
+  assert.equal(ground.children.length, 2);
+  const meshes = [...ground.children];
+  for (const mesh of meshes) {
+    assert.ok(mesh instanceof Mesh && mesh.geometry instanceof InstancedBufferGeometry);
+    assert.ok(mesh.geometry.instanceCount >= 2);
+    assert.ok(mesh.geometry.getAttribute('anchor').array.every(Number.isFinite));
+  }
+  step(24);
+  view.update(p, sim.state);
+  assert.deepEqual(ground.children, meshes);
+  step(80);
+  view.update(p, sim.state);
+  assert.ok(meshes.every(m => !m.visible));
+  view.dispose();
+  assert.equal(ground.children.length, 0);
 });
 
 test('Băng · cú móc quét trúng mục tiêu ở 2,9 m', () => {
