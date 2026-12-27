@@ -1,3 +1,4 @@
+import type { Fighter } from './fighter';
 import type { Caster } from './casting';
 import type { Hero } from '../game/elements';
 import type { Wing } from './wind';
@@ -30,6 +31,7 @@ export interface PlayerEntity extends GameEntity {
   readonly damageTakenMultiplier: 0 | 0.3 | 0.5 | 1;
   readonly hammerState: 'held' | HammerPhase;
   hero?: Hero;
+  fighter?: Fighter;
   wing?: Wing;
   caster?: Caster;
   energy: number;
@@ -247,10 +249,12 @@ export function createPlayerModule(): ArenaModule {
             player.movement = normalize(command.direction);
             break;
           case 'dash':
-            if (startDash(player, context)) controls?.cancelPrimary();
+            if (startDash(player, context) && (!player.fighter || player.fighter.pressed !== null)) {
+              controls?.cancelPrimary();
+            }
             break;
           case 'primary':
-            if (player.wing || player.caster) break;
+            if (player.wing || player.caster || player.fighter) break;
             if (command.phase !== 'pressed') {
               if (command.phase === 'released' && command.gesture === 'hold' && player.primaryPressedTick !== null) {
                 startSpecial(player, command.aim, context.state);

@@ -10,6 +10,8 @@ export interface GameEntity {
   radius: number;
   facing: number;
   launch?: { start: number; duration: number };
+  armor?: number;
+  rootedUntil?: number;
   burningUntil?: number;
   slowUntil?: number; // Simulation seconds. Movement receivers choose their slow speed.
   electrifiedUntil?: number; // Simulation seconds. Used by views.
@@ -20,6 +22,7 @@ export interface GameEntity {
 export interface GameState {
   bounds?: typeof import('./config').arenaConfig;
   readonly entities: Map<EntityId, GameEntity>;
+  earthWall?: import('./obstacles').ObstacleEntity[];
   frost?: { start: number; end: number; bonus: number; slow: number };
   readonly paused: boolean;
   readonly aim: GroundPoint | null;

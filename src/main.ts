@@ -1,3 +1,4 @@
+import { fighterHint, fighterDashReady } from './modules/fighter';
 import { castHint } from './modules/casting';
 import { forms } from './game/elements';
 import { mountTesting, mountWatch } from './ui/demo';
@@ -256,6 +257,9 @@ function initializeArena() {
     if (!player || !health) return;
     const snapshot = run.edit(key, value, health.hp);
     if (!snapshot?.hero) return;
+    if (player.armor !== undefined && player.hero) {
+      player.armor = Math.max(0, player.armor + snapshot.hero.armor - player.hero.armor);
+    }
     player.hero = snapshot.hero;
     health.hp = snapshot.hp;
     health.maxHp = snapshot.maxHp;
@@ -385,14 +389,17 @@ function initializeArena() {
     if (player) {
       combatHud.update(player, state);
       updateDashHud(player, state.tick);
-      const energy = player.wing ? readyFeathers(player.wing) : player.energy;
-      const capacity = player.wing ? wingCapacity : player.maxEnergy;
+      const energy = player.wing ? readyFeathers(player.wing) : player.armor ?? player.energy;
+      const capacity = player.wing ? wingCapacity : player.armor !== undefined ? player.hero!.armor : player.maxEnergy;
       if (energyBar.max !== (capacity || 1)) energyBar.max = capacity || 1;
-      setOutput(energyReadout, `${energy}/${capacity}`);
+      setOutput(energyReadout, `${Math.ceil(energy)}/${capacity}`);
       if (energyBar.value !== energy) energyBar.value = energy;
       const inputTick = state.tick + 1;
       const hasPress = player.primaryPressedTick !== null;
-      const strikeReady = !player.wing && !state.paused && !hasPress && canStartDashStrike(state, player, inputTick);
+      const dashWindow = player.fighter
+        ? fighterDashReady(player, inputTick)
+        : canStartDashStrike(state, player, inputTick);
+      const strikeReady = !player.wing && !state.paused && !hasPress && dashWindow;
       const hammerState = player.hammerState;
       const melee = player.melee;
       let strikeLabel = 'Chạm trái để đánh';
@@ -413,10 +420,11 @@ function initializeArena() {
       }
       if (player.wing) {
         const wing = player.wing;
-        strikeLabel = state.paused ? (run?.status().phase === 'choice' ? 'Chọn cổng' : 'Cánh Gió')
+        strikeLabel = state.paused ? (run?.status().phase === 'choice' ? 'Chọn cổng' : forms.wind.weapon)
           : !energy ? 'Bấm phải để thu lông' : wing.pressed !== null ? 'Bắn quạt · ' + chargeSize(wing, state.tick) + ' lông'
           : 'Trái bắn · Phải thu';
       }
+      if (player.fighter) strikeLabel = fighterHint(player, state.tick);
       if (player.caster) {
         strikeLabel = state.paused ? forms[player.hero!.form].weapon : castHint(player, state);
       }
@@ -492,7 +500,7 @@ function initializeArena() {
         stagePanel.toggleAttribute('data-selecting', watch.active);
         testing?.(snapshot, state.paused);
         document.getElementById('strike-heading')!.textContent = snapshot.hero ? forms[snapshot.hero.form].weapon : 'Thần binh';
-        document.getElementById('energy-label')!.firstChild!.textContent = snapshot.hero?.form === 'wind' ? 'Lông vũ ' : 'Mana ';
+        document.getElementById('energy-label')!.firstChild!.textContent = snapshot.hero?.form === 'wind' ? 'Lông vũ ' : snapshot.hero?.form === 'earth' ? 'Giáp ' : 'Mana ';
         if (watch.active) {
           if (bossHud) bossHud.element.hidden = true;
           status.textContent = 'Chọn hệ';
@@ -800,7 +808,7 @@ function initializeArena() {
     isPaused: () => state.paused,
     canPressPrimary: () => {
       const player = getPlayer(state);
-      return !!player && canUsePrimary(player, state.tick + 1);
+      return !!player && (canUsePrimary(player, state.tick + 1) || (!!player.fighter && player.dash.endTick !== null));
     },
     screenToWorldDirection: arenaCamera.screenToWorldDirection,
   }));

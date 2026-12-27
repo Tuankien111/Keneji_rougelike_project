@@ -1,7 +1,6 @@
 import type { Playable } from '../game/elements';
 
-export const upcoming = { grass: 'Cỏ', earth: 'Đất' } as const;
-export type DialElement = Playable | keyof typeof upcoming;
+export type DialElement = Playable;
 
 function repeat(count: number, shape: string) {
   return Array.from({ length: count }, (_, i) =>

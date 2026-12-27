@@ -1,3 +1,4 @@
+import { fighterEffects } from './fighter-effects';
 import { createSpellView } from './spells';
 import { createWings } from './wings';
 import {
@@ -86,6 +87,8 @@ export function createPlayerView(player: PlayerEntity): EntityView {
   const keneji = createKeneji();
   const wings = player.wing ? createWings() : undefined;
   if (wings) root.add(wings.root);
+  const effects = player.fighter ? fighterEffects(player.fighter.nature) : undefined;
+  if (effects) root.add(effects.root);
   const spells = player.caster ? createSpellView(player.hero?.form === 'ice') : undefined;
   if (spells) root.add(spells.root);
   const trail = new Group();
@@ -157,13 +160,14 @@ export function createPlayerView(player: PlayerEntity): EntityView {
       const staggered = state.tick < player.staggerUntilTick;
       const still = combatMotion?.matches ?? false;
       keneji.setHurt(playerHurt(player, state.timeSeconds)?.fade ?? 0);
+      effects?.update(player, state);
       spells?.update(player, state);
       special.update(player, state);
       dashRing.visible = dashing;
       trail.visible = dashing && !still;
       const dashYaw = Math.atan2(player.dash.direction.x, player.dash.direction.z) - player.facing;
       trail.rotation.y = dashYaw;
-      const hasHammer = !player.caster && !wings && player.hammerState === 'held';
+      const hasHammer = !player.fighter && !player.caster && !wings && player.hammerState === 'held';
       if (wings) {
         const t = still ? 0 : state.timeSeconds;
         stance.position.y = 0.29 + 0.08 * Math.sin(t * 3.8);
@@ -213,11 +217,15 @@ export function createPlayerView(player: PlayerEntity): EntityView {
       }
       head.set(pose[0], pose[1] + (still || melee || dashing || flying ? 0 : stride * 0.036), pose[2]);
       const hook = player.caster?.hook;
+      const fighter = player.fighter;
+      if (fighter?.pose && !dashing) stance.rotation.y = fighter.pose.facing - player.facing;
       if (hook && !dashing) stance.rotation.y = hook.facing - player.facing;
       keneji.pose(head, pose[3], pose[4], pose[5], still || wings ? 0 : stride, hasHammer && !flying, 0,
-        player.hero?.form, player.caster?.pose, state.tick, player.caster?.pressed != null, !!state.frost, hook);
+        player.hero?.form, player.caster?.pose, state.tick, player.caster?.pressed != null ||
+          (fighter?.pressed != null && state.tick - fighter.pressed >= 10), !!state.frost, hook, fighter, player.armor === 0);
     },
     dispose() {
+      effects?.dispose();
       spells?.dispose();
       wings?.dispose();
       keneji.dispose();

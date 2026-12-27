@@ -34,7 +34,7 @@ export function createObstaclesModule(layout: ObstacleLayout | (() => ObstacleLa
         if (!player.specialFlight && previousPlayerPosition && previousPlayerPosition !== player.position) {
           const from = previousPlayerPosition;
           const to = player.position;
-          const obstacles = getObstacles(state);
+          const obstacles = getObstacles(state, false);
           const contact = moveAgainstObstacles(from, to, player.radius, obstacles);
           if (contact !== to) {
             const slideX = moveAgainstObstacles(contact, { x: to.x, z: contact.z }, player.radius, obstacles);

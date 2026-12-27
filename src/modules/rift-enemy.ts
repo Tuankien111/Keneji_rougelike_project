@@ -182,6 +182,7 @@ function stepEnemy(enemy: RiftEnemy, player: PlayerEntity, dt: number, context: 
   const pursue = enemy.lastAttack === 'mark' && now - enemy.until < 1.1;
   const reach = pursue ? wardenRing.outer : riftTypes[enemy.species].reach;
   if (distance > reach || (melee && firstObstacleContact(enemy.position, player.position, 0, obstacles))) {
+    if ((enemy.rootedUntil ?? 0) > now) return;
     const speed = riftTypes[enemy.species].speed * ((enemy.slowUntil ?? 0) > now ? 0.5 : 1);
     advanceToward(enemy, player.position, obstacles, speed * dt, state.bounds);
     return;

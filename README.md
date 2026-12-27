@@ -6,16 +6,17 @@ Game hành động roguelite 3D trên trình duyệt PC. Keneji chọn nguyên t
 
 [Bản thiết kế #49](https://github.com/Tuankien111/Keneji_rougelike_project/issues/49) quy định tên **Pyro, Thunder, Galacier, Aero, Earth, Nature** và cách gọi **Strike, Dash-Strike, Omega Strike, Special**. Hành trình dự kiến đi từ mặt đất qua chiến hạm và tổng căn cứ tới trận DomoGon hai giai đoạn. Omega Special, triệu hồi Q và Elemental Zone F là các kỹ năng tương lai. F chỉ dùng một lần mỗi tầng.
 
-**Demo 3A vẫn dùng tên hệ tiếng Việt và kết thúc ở Varkha.** Xem [lộ trình](KE-HOACH-ROGUELITE-WEB.md) để theo dõi các phần chưa triển khai.
+**Demo 3A đã mở sáu hệ và kết thúc ở Varkha.** Xem [lộ trình](KE-HOACH-ROGUELITE-WEB.md) để theo dõi các phần chưa triển khai.
 
-## [Demo 3A · Bốn hệ](PHASE-03.md)
+## [Demo 3A · Sáu hệ](PHASE-03.md)
 
 Chọn **Demo 3A** trong bảng Chế độ hoặc mở `?encounter=run3a`. Đường dẫn cũ `?encounter=run2b` cũng mở demo. Trong [đợt 3A](https://github.com/Tuankien111/Keneji_rougelike_project/issues/35), phần cổng và Gió dự kiến ban đầu cho 3B và 3C đã được đưa vào bản chơi thử.
 
+- [Phase 3F #57](https://github.com/Tuankien111/Keneji_rougelike_project/issues/57) mở Nature với kiếm lá **Sylvaris** và Earth với lõi đá **Titanheart**. Thử trói địch rồi chém để kích nổ hạt, hoặc dựng tường rồi húc địch vào tường. [Bộ chiêu và chỉ số](PHASE-03.md) · [Ảnh Nature](docs/3f/nature.png) · [Ảnh Earth](docs/3f/earth.png)
 - [Aero xanh ngọc và Mijonia của Thunder #55](docs/3a-aero-thunder/README.md) khôi phục màu lông và vệt gió đầu 3A, phối khung cơ khí cùng tông. Búa có đầu thép vát, hoa văn sét vàng hai mặt, cán quấn da và quai đeo.
 - [Áo choàng Pyro và cánh Aero #53](docs/3a-pyro-aero/README.md) thêm áo choàng dài trùm đầu cho Lửa. Gió mang khung cơ khí với tám lông vũ. Giữ trái 1,75 giây để xếp đủ tám lông trước mặt. Quạt rộng hơn và tổng sát thương khi cả tám cùng trúng vẫn bằng bộ sáu lông cũ.
-- [FireStaff của Pyro #51](docs/3a-firestaff/README.md) có thân gỗ cháy, hai nhánh ôm tinh thể đỏ cam và ngọn lửa bùng cao khi vận chiêu. Chọn **Lửa** trên đồng hồ để xem gậy.
-- [Đồng hồ nguyên tố #47](docs/3a-dong-ho/README.md) có sáu huy hiệu riêng trên vành tròn. Chọn **Điện**, **Gió**, **Băng** hoặc **Lửa** để biến thân. **Cỏ** và **Đất** là hai hệ tiếp theo, hiện mờ kèm khóa.
+- [Ignivar của Pyro #51](docs/3a-firestaff/README.md) có thân gỗ cháy, hai nhánh ôm tinh thể đỏ cam và ngọn lửa bùng cao khi vận chiêu. Chọn **Pyro** trên đồng hồ để xem gậy.
+- [Đồng hồ nguyên tố #47](docs/3a-dong-ho/README.md) có sáu huy hiệu riêng trên vành tròn. Chọn Pyro, Aero, Nature, Galacier, Earth hoặc Thunder để xem trang bị.
 - [Bản cập nhật #39](https://github.com/Tuankien111/Keneji_rougelike_project/issues/39) thêm tạo hình giáp góc cạnh. Bấm từng hệ để xem trang bị và chỉ số. Đổi hệ tùy ý rồi nhấn **Sẵn sàng** để vào phòng 1.
 - Gió khởi đầu với A.SPD ×1,2. Thu nhiều lông chỉ hất mỗi địch một lần. Băng móc bằng găng, dựng dãy tinh thể bằng chuột phải và vào cuồng nộ trong Băng vực. Lửa dùng gậy gây đốt, Điện giữ Mijonia.
 - [Cập nhật #45 và ảnh trong trận](docs/3a-set-vang/README.md) chuyển sét vàng từ búa sang từng địch trúng đòn. Keneji hóa sét lao theo Mijonia, đáp xuống giữa các nhánh điện. Địch nhiễm điện giữ vòng báo dưới chân và có thêm dòng điện quanh thân.

@@ -228,15 +228,9 @@ async function playDemo(page, url, form) {
   assert.equal(await page.locator('.element-list dt').count(), 6);
   const icons = await page.locator('.sector .crest svg').evaluateAll(nodes => nodes.map(n => n.innerHTML));
   assert.equal(new Set(icons).size, 6);
-  assert.equal(await page.locator('.sector[aria-disabled=true]').count(), 2);
-  const locked = async (key, name) => {
-    const button = page.locator('[data-form=' + key + ']');
-    assert.ok(await button.isDisabled());
-    const box = await button.boundingBox();
-    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-    assert.equal(await page.locator('.attune p').textContent(), 'Hệ ' + name + ' · Chưa mở');
-  };
-  await locked('grass', 'Cỏ');
+  assert.equal(await page.locator('.sector[aria-disabled=true]').count(), 0);
+  assert.deepEqual(await page.locator('.sector').evaluateAll(nodes => nodes.map(n => n.ariaLabel)),
+    ['Pyro', 'Aero', 'Nature', 'Galacier', 'Earth', 'Thunder']);
   const ready = page.locator('#ready-form');
   assert.ok(await ready.isDisabled());
   await click(air ? '[data-form=ice]' : '[data-form=wind]');
@@ -245,14 +239,21 @@ async function playDemo(page, url, form) {
   await page.locator('[data-form=' + form + ']').focus();
   await page.keyboard.press('Enter');
   assert.equal(await page.locator('.sector[aria-pressed=true]').getAttribute('data-form'), form);
-  await locked('earth', 'Đất');
+  await click('[data-form=earth]');
+  await click('[data-form=grass]');
+  await click('[data-form=' + form + ']');
   assert.equal(await page.locator('.sector[aria-pressed=true]').getAttribute('data-form'), form);
   assert.equal(await page.locator('.dial').getAttribute('data-active'), form);
   assert.ok(await ready.isEnabled());
   await ready.click();
   await page.locator('#resume').waitFor();
-  assert.equal(await stat('mana').isVisible(), !air);
-  assert.equal(await stat('hp').inputValue(), ({ ice: '150', storm: '100', wind: '75', fire: '75' })[form]);
+  assert.equal(await stat('mana').isVisible(), !air && form !== 'earth');
+  assert.equal(await stat('armor').isVisible(), form === 'earth');
+  assert.equal(await stat('hp').inputValue(), ({ grass: '90', earth: '175', ice: '150', storm: '100', wind: '75', fire: '75' })[form]);
+  if (form === 'earth') {
+    await stat('armor').fill('65');
+    await textIs(page, '#energy-readout', '65/65');
+  }
   await stat('hp').fill('450');
   await stat('dmg').fill('201');
   await stat('cr').fill('75');
@@ -267,6 +268,17 @@ async function playDemo(page, url, form) {
     assert.equal(await stat('dmg').inputValue(), String(dmg));
     await click('#resume');
     if (room === 1) {
+      if (form === 'grass' || form === 'earth') {
+        const b = await page.locator('#arena').boundingBox();
+        const x = b.x + 0.62 * b.width, y = b.y + 0.43 * b.height;
+        await page.mouse.click(x, y, { button: 'right' });
+        if (form === 'grass') await textIs(page, '#energy-readout', '60/75');
+        else {
+          await page.waitForFunction(() => document.querySelector('#strike-readout').textContent.includes('Phải nổ'));
+          await page.mouse.click(x, y, { button: 'right' });
+          await page.waitForFunction(() => !document.querySelector('#strike-readout').textContent.includes('Phải nổ'));
+        }
+      }
       await stat('spd').fill('200');
       assert.equal(await stat('spd').inputValue(), '200');
       if (air) {
@@ -289,7 +301,8 @@ async function playDemo(page, url, form) {
     assert.notEqual(pair[0][0], pair[1][0]);
     for (const [key, rarity] of pair) {
       assert(!['cr', 'haste'].includes(key));
-      if (air) assert.notEqual(key, 'mana');
+      if (air || form === 'earth') assert.notEqual(key, 'mana');
+      if (form !== 'earth') assert.notEqual(key, 'armor');
       if (rarity === 'Rare') rare++;
     }
     const index = room % 2;
@@ -610,6 +623,8 @@ test('Chromium kiểm tra Hành trình và năm chế độ cũ', async (t) => {
     for (const viewport of viewports) {
       await scenario(t, browser, viewport, '3A · biến thân, chỉnh chỉ số, dọn quái, năm cổng và Varkha',
         page => playDemo(page, url, viewport.width === 1366 ? 'wind' : 'storm'));
+      const fighter = viewport.width === 1366 ? 'grass' : 'earth';
+      await scenario(t, browser, viewport, '3F · ' + fighter + ' qua sáu phòng', page => playDemo(page, url, fighter));
       const caster = viewport.width === 1366 ? 'ice' : 'fire';
       await scenario(t, browser, viewport, '3A · ' + caster + ' qua sáu phòng', page => playDemo(page, url, caster));
       await scenario(t, browser, viewport, 'Lời nhắc khi búa nằm đất ở cổng và màn kết quả',

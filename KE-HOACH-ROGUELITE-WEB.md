@@ -7,7 +7,7 @@ Bản 2.1 • [Sáu hệ, kỹ năng và bốn tầng](HE-KY-NANG-VA-HANH-TRINH.
 ## 1. Những quyết định đã có
 
 - Ưu tiên chơi đơn ngoại tuyến trên trình duyệt PC/laptop, điều khiển bằng chuột và bàn phím. Hình ảnh 3D, camera từ trên cao có góc cố định. Bản phát hành cần mở được khi mất Internet sau khi tải về, không yêu cầu tài khoản hay dịch vụ trực tuyến.
-- Mỗi lượt bắt đầu khi Keneji mở đồng hồ. Đồng hồ có sáu huy hiệu đặt cách đều trên vành. Bốn hệ đã chơi được là Pyro (Lửa), Thunder (Điện), Galacier (Băng) và Aero (Gió). Earth (Đất) và Nature (Cỏ) có biểu tượng riêng ở trạng thái khóa. Người chơi có thể đổi hệ để xem trang bị. Chọn **Sẵn sàng** để chốt hệ và vào phòng đầu.
+- Mỗi lượt bắt đầu khi Keneji mở đồng hồ. Đồng hồ có sáu huy hiệu đặt cách đều trên vành. Cả sáu hệ Pyro, Aero, Nature, Galacier, Earth và Thunder đều chơi được. Người chơi có thể đổi hệ để xem trang bị. Chọn **Sẵn sàng** để chốt hệ và vào phòng đầu.
 - Sức mạnh đến từ chỉ số xuất phát của hệ và các nâng cấp nhặt trong lượt. Thắng hay thua đều kết thúc lượt. Lần sau chọn lại hệ từ đầu, không có tài nguyên để mua chỉ số hay mở thần binh.
 - Sau mỗi phòng chiến đấu còn ải tiếp theo, chọn một trong hai cổng thưởng ngẫu nhiên khác nhau. Tính cả tinh anh, bỏ qua trạm nghỉ và trận cuối. Hai cổng cùng dẫn tới một nơi, lựa chọn thưởng không ảnh hưởng đội hình quái. Lọc thưởng theo hệ, giới hạn chỉ số và độ hiếm. Hướng mở rộng sau này là phối hợp hai hệ để tạo hiệu ứng đặc biệt.
 - Giữ phong cách đồ họa, cách di chuyển và vòng ngắm xanh của 2B. Tiếp tục cải thiện cảm giác va chạm và độ rõ của đòn boss.
@@ -68,10 +68,11 @@ Phase là mốc phát triển. Các tầng 0–3 là địa điểm trong một 
 | 3A • Chọn hệ | Ưu tiên Gió, giữ Điện. Tích hợp sớm 3B và 3C, thêm bảng test và dọn quái 9.999 sát thương. | Điện giữ cách đánh hiện tại, bắt đầu với 75 Mana. Chơi lại đưa về đồng hồ. |
 | 3B • Cổng nâng cấp | Hai cổng ngẫu nhiên mỗi lần, ba độ hiếm và bộ lọc theo hệ. | Tuyến 2B có năm lần chọn. Thưởng sau tinh anh áp dụng trước khi vào trạm. |
 | 3C • Gió | Cánh, tám lông vũ xếp quạt, bắn thường, vận chiêu và thu hồi. | Chơi trọn tuyến bằng Gió, HUD và cổng phù hợp với hệ không dùng Mana. |
-| 3D • Băng | GalacGuanlet, đấu sĩ đỡ đòn. | Đã có trong Demo 3A. Kiểm thử lối đánh chậm, mạnh trước quái thường, tinh anh và boss. |
-| 3E • Lửa | FireStaff, đánh xa, đốt theo % HP và hồi Mana khi trúng. | Đã có trong Demo 3A. Kiểm tra sát thương đốt và lượng hồi trước nhóm quái và boss. Hoàn tất bốn lựa chọn đầu lượt. |
+| 3D • Băng | Frostmaul, đấu sĩ đỡ đòn. | Đã có trong Demo 3A. Kiểm thử lối đánh chậm, mạnh trước quái thường, tinh anh và boss. |
+| 3E • Lửa | Ignivar, đánh xa, đốt theo % HP và hồi Mana khi trúng. | Đã có trong Demo 3A. Kiểm tra sát thương đốt và lượng hồi trước nhóm quái và boss. |
+| 3F • Nature và Earth | Kiếm lá Sylvaris và lõi đá Titanheart. | Đã mở sáu hệ trên đồng hồ. Thử Nhựa Sống, Rạn Nứt, tường đá và cổng Giáp đến Varkha. |
 | 4 • Nâng cấp theo hệ | Mở rộng danh sách riêng từng hệ. Thử tuyến từ tầng 0 sang tầng 1 và đòn bắn tơ của Varkha. | Trong bản thử nhiều tầng, hạ Varkha cho chọn thưởng rồi mới chuyển tầng. Giữ nâng cấp và tính đúng giới hạn xuất hiện. |
-| 5 • Demo web | Hoàn thiện giao diện, hình ảnh, âm thanh, cân bằng và hiệu năng. | Thử đủ bốn hệ ngoại tuyến trên PC. Hướng tới 60 FPS và lượt thắng dài 10–15 phút cho demo một tầng. |
+| 5 • Demo web | Hoàn thiện giao diện, hình ảnh, âm thanh, cân bằng và hiệu năng. | Thử đủ sáu hệ ngoại tuyến trên PC. Hướng tới 60 FPS và lượt thắng dài 10–15 phút cho demo một tầng. |
 | 6 • Kết hợp hai hệ | Thử hiệu ứng đặc biệt của một cặp hệ. | Xác định cách nhận hệ thứ hai trong lượt, điều kiện kích hoạt, giới hạn cộng dồn và tín hiệu nhận biết. |
 | 7 • Mở rộng | Hoàn thiện chiến hạm, tổng căn cứ và trận cuối. | Chơi liên tục từ tầng 0 đến hết hai giai đoạn của DomoGon. Kiểm tra khả năng đọc đòn, tương tác hệ và hiệu năng theo từng khu. |
 

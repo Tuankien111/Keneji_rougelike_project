@@ -71,14 +71,22 @@ export function resolveAttackHit(attack: Attack, target: GameEntity, hits: Attac
   // Immunity or a zero damage scale consumes the contact without emitting an impact.
   if (multiplier === 0) return;
 
-  const damage = Math.min(health.hp, attack.damage * multiplier);
+  let incoming = attack.damage * multiplier;
+  const armor = target.armor ?? 0;
+  if (armor > 0) {
+    incoming *= 0.85;
+    const absorbed = Math.min(armor, incoming);
+    target.armor = armor - absorbed;
+    incoming -= absorbed;
+  }
+  const damage = Math.min(health.hp, incoming);
   health.hp -= damage;
   if (attack.lift && stunSeconds > 0 && health.hp > 0 && target.kind !== 'egg' && target.kind !== 'boss') {
     target.launch = { start: context.state.timeSeconds, duration: attack.lift };
   }
   const hit: HitEvent = {
     type: 'hit', attackId: attack.id, sourceId: attack.sourceId, targetId: target.id,
-    damage, impact: attack.impact, stunSeconds,
+    damage, impact: armor > 0 && (source?.kind === 'rift' || source?.kind === 'charger' || source?.kind === 'shooter') ? 'light' : attack.impact, stunSeconds,
   };
   context.emit(hit);
   if (health.hp === 0) context.emit({ type: 'entity-defeated', entityId: target.id });
