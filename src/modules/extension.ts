@@ -8,6 +8,11 @@ export interface ArenaInput {
   isPaused(): boolean;
   canPressPrimary(): boolean;
   screenToWorldDirection(right: number, down: number): GroundPoint;
+  touch: {
+    pad: HTMLElement;
+    media: MediaQueryList;
+    aim(consume?: boolean): GroundPoint | null;
+  };
 }
 
 export interface ArenaModule {

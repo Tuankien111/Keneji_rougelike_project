@@ -11,6 +11,23 @@ Hướng dẫn này dành cho bản chơi trên máy tính. Xem [README](README.
 
 Các liên kết cũ `?encounter=run3a`, `?encounter=boss` và `?encounter=run2b` mở Demo 3A từ đồng hồ. Các trận thử 1B và hành trình 2A vẫn truy cập được bằng địa chỉ cũ.
 
+## Điều khiển trên điện thoại
+
+Khi vào trận trong Phòng tập hoặc Demo 4C, bốn nút mờ nằm ở hai góc dưới của sân. Bạn có thể giữ L bằng ngón trái và dùng các nút bên phải cùng lúc.
+
+| Nút | Thao tác | Tương ứng trên PC |
+| --- | --- | --- |
+| L | Kéo theo hướng muốn đi. Kéo càng xa tâm, Keneji càng chạy nhanh. Thả để dừng. | WASD |
+| R1 | Chạm để đánh thường. Giữ và thả để dùng Omega Strike. | Chuột trái |
+| R2 | Dùng Special của hệ đang chọn. | Chuột phải |
+| R3 | Lướt theo hướng đang di chuyển. Khi đứng yên, lướt theo hướng Keneji đang nhìn. | Space |
+
+**Ngắm** · Keneji tự ngắm địch còn sống gần nhất hoặc bia gần nhất trong Phòng tập. Chạm một điểm trong sân để chọn vị trí cho lần dùng R1 hoặc R2 tiếp theo. Sau đó game tự ngắm lại. Bạn cũng có thể đổi điểm ngắm trong khi giữ R1.
+
+**Dash-Strike** · Kéo L, chạm R3 rồi chạm R1 ngay khi lướt xong.
+
+[Xem bố cục dọc](docs/4c/touch/portrait.png) · [Xem bố cục ngang](docs/4c/touch/landscape.png)
+
 ## Phòng tập · Sáu hệ
 
 Chọn hệ trên đồng hồ rồi nhấn **Sẵn sàng** để vào sân có ba bia. Mỗi bia có 100 HP và tự hồi sinh sau 2 giây. Mở **Bảng test** để chỉnh chỉ số. Nhấn `R` để chọn lại hệ và đặt lại chỉ số.

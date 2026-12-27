@@ -1,4 +1,5 @@
 import type { ArenaInput } from './extension';
+import { mountTouchInput, type stickPosition } from './touch-input';
 
 export const primaryHoldSeconds = 0.18;
 
@@ -8,8 +9,14 @@ export function mountPlayerInput(input: ArenaInput) {
   const { canvas, dispatch, getAim, isPaused, canPressPrimary, screenToWorldDirection } = input;
   const keys = new Set<string>();
   let primaryPressedAt: number | null = null;
+  let touchPrimary = false;
+  let stick: ReturnType<typeof stickPosition> | null = null;
 
   function refreshMovement() {
+    if (stick) {
+      dispatch({ type: 'move', direction: screenToWorldDirection(stick.right, stick.down), strength: stick.strength });
+      return;
+    }
     const right = Number(keys.has('KeyD')) - Number(keys.has('KeyA'));
     const down = Number(keys.has('KeyS')) - Number(keys.has('KeyW'));
     dispatch({ type: 'move', direction: screenToWorldDirection(right, down) });
@@ -17,7 +24,29 @@ export function mountPlayerInput(input: ArenaInput) {
 
   function cancelPrimary() {
     primaryPressedAt = null;
+    touchPrimary = false;
   }
+
+  const resetTouch = mountTouchInput(input, {
+    move(value) {
+      stick = value;
+      refreshMovement();
+    },
+    press(time) {
+      if (primaryPressedAt !== null || !canPressPrimary()) return;
+      primaryPressedAt = time;
+      touchPrimary = true;
+      dispatch({ type: 'primary', phase: 'pressed', aim: input.touch.aim() });
+    },
+    release(time, cancelled) {
+      if (!touchPrimary || primaryPressedAt === null) return;
+      const gesture = (time - primaryPressedAt) / 1000 >= primaryHoldSeconds ? 'hold' : 'tap';
+      cancelPrimary();
+      if (isPaused()) return;
+      if (cancelled) dispatch({ type: 'primary', phase: 'cancelled', aim: null });
+      else dispatch({ type: 'primary', phase: 'released', gesture, aim: input.touch.aim(true) });
+    },
+  });
 
   window.addEventListener('keydown', (event) => {
     if (isPaused() || event.altKey || event.ctrlKey || event.metaKey) return;
@@ -51,7 +80,7 @@ export function mountPlayerInput(input: ArenaInput) {
 
   // A press from the canvas can end outside it, including over another control.
   window.addEventListener('mouseup', (event) => {
-    if (event.button !== 0 || primaryPressedAt === null) return;
+    if (event.button !== 0 || primaryPressedAt === null || touchPrimary) return;
     const gesture = (event.timeStamp - primaryPressedAt) / 1000 >= primaryHoldSeconds ? 'hold' : 'tap';
     cancelPrimary();
     if (!isPaused()) {
@@ -67,7 +96,7 @@ export function mountPlayerInput(input: ArenaInput) {
   });
 
   window.addEventListener('pointercancel', (event) => {
-    if (event.pointerType !== 'mouse' || primaryPressedAt === null) return;
+    if (event.pointerType !== 'mouse' || primaryPressedAt === null || touchPrimary) return;
     cancelPrimary();
     dispatch({ type: 'primary', phase: 'cancelled', aim: null });
   });
@@ -78,6 +107,7 @@ export function mountPlayerInput(input: ArenaInput) {
     cancel() {
       keys.clear();
       cancelPrimary();
+      resetTouch();
     },
   };
 }

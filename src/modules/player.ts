@@ -43,6 +43,7 @@ export interface PlayerEntity extends GameEntity {
   specialFlight: SpecialFlight | null;
   staggerUntilTick: number;
   movement: GroundPoint;
+  walkStrength: number;
   primaryPressedTick: number | null;
   primaryHeld: boolean;
   // The melee pose published for this simulation tick, including the final recovery frame.
@@ -113,6 +114,7 @@ function createPlayer(state: GameState): PlayerEntity {
     radius: 0.45,
     facing: 0,
     movement: stop,
+    walkStrength: 1,
     primaryPressedTick: null,
     primaryHeld: false,
     energy: specialConfig.maxEnergy,
@@ -232,7 +234,7 @@ function movePlayer(player: PlayerEntity, dt: number, tick: number, bounds = are
   const webbed = !dashing && tick <= (player.webbedUntilTick ?? -1);
   const quake = player.fighter?.quake;
   const mobility = !quake ? 1 : quake.index === 2 ? .5 : 0;
-  const distance = speed * dt * mobility * (webbed ? silkSlow.speedMultiplier : 1);
+  const distance = speed * dt * mobility * (dashing ? 1 : player.walkStrength) * (webbed ? silkSlow.speedMultiplier : 1);
   const limitX = bounds.halfWidth - player.radius;
   const limitZ = bounds.halfDepth - player.radius;
   player.position = {
@@ -261,6 +263,7 @@ export function createPlayerModule(): ArenaModule {
         switch (command.type) {
           case 'move':
             player.movement = normalize(command.direction);
+            player.walkStrength = Math.max(0, Math.min(1, command.strength ?? 1));
             break;
           case 'dash':
             if (startDash(player, context) && (!player.fighter || player.fighter.pressed !== null)) {

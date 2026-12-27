@@ -50,8 +50,14 @@ const probe = `
   if (run) {
     const dispatch = simulation.dispatch;
     simulation.dispatch = (command) => {
-      if (command.type === 'primary') combatTrace.primary.push(command.phase);
-      if (command.type === 'secondary') combatTrace.secondary++;
+      if (command.type === 'primary') {
+        combatTrace.primary.push(command.phase);
+        combatTrace.gesture = command.gesture;
+      }
+      if (command.type === 'secondary') {
+        combatTrace.secondary++;
+        combatTrace.specialAim = command.aim;
+      }
       dispatch(command);
     };
   }
@@ -63,6 +69,7 @@ const probe = `
       const player = getPlayer(state);
       return {
         tick: state.tick, paused: state.paused, aim: state.aim, movement: player.movement,
+        position: player.position, strength: player.walkStrength, dashing: player.dash.endTick !== null,
         primary: player.primaryPressedTick, dash: player.dash.readyTicks, melee: player.melee,
         hammer: player.hammerState,
         ids: [...state.entities.keys()], kinds: [...state.entities.values()].map(({ kind }) => kind),
@@ -162,9 +169,9 @@ async function focused(locator) {
   assert.equal(await locator.evaluate((element) => document.activeElement === element), true);
 }
 
-async function scenario(t, browser, viewport, title, play) {
+async function scenario(t, browser, viewport, title, play, options = {}) {
   await t.test(`${viewport.width}×${viewport.height} · ${title}`, async () => {
-    const context = await browser.newContext({ viewport, reducedMotion: 'reduce' });
+    const context = await browser.newContext({ viewport, reducedMotion: 'reduce', ...options });
     const page = await context.newPage();
     page.setDefaultTimeout(12_000);
     const errors = [];
@@ -255,6 +262,92 @@ async function checkFirstPaint(page, url) {
     assert.equal(await page.locator('.sector').count(), 6);
     await page.unroute('**/*.js');
   }
+}
+
+async function playTouch(page, url) {
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type, ...touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+  const pad = page.locator('#touch-pad');
+  const button = key => pad.locator('[data-pad=' + key + ']');
+  const center = async (key, id) => {
+    const rect = await button(key).boundingBox();
+    return { id, x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
+  };
+  const sample = (ticks = 1) => page.evaluate(n => {
+    window.runTest.advance(n, true);
+    return window.runTest.snapshot();
+  }, ticks);
+  const log = () => page.evaluate(() => window.runTest.combat());
+  await page.goto(url + '?encounter=training&thu-nhap');
+  await page.locator('.sector[data-form=fire]').tap();
+  assert.equal(await pad.isVisible(), false);
+  await page.locator('#ready-form').tap();
+  await pad.waitFor();
+  assert.equal(await pad.locator('button:visible').count(), 4);
+  const initial = await sample();
+  assert.deepEqual(initial.aim, { x: -.95, z: -3.4 });
+  const arena = await page.locator('#arena').boundingBox();
+  await page.touchscreen.tap(arena.x + arena.width * .65, arena.y + arena.height * .5);
+  const point = (await sample()).aim;
+  assert.ok(point.x > 0);
+  assert.deepEqual((await log()).primary, []);
+  await button('secondary').tap();
+  assert.deepEqual((await sample()).aim, initial.aim);
+  assert.deepEqual((await log()).specialAim, point);
+  assert.equal((await log()).secondary, 1);
+
+  const left = await center('move', 1);
+  const right = await center('primary', 2);
+  const partial = { ...left, x: left.x + 15 };
+  await touch('touchStart', left);
+  await touch('touchMove', partial);
+  const moving = await sample(2);
+  assert.ok(moving.strength > 0 && moving.strength < 1 && moving.position.x > initial.position.x);
+  await touch('touchStart', partial, right);
+  await sample(20);
+  await page.waitForTimeout(205);
+  await touch('touchMove', partial, { ...right, y: right.y - 160 });
+  await touch('touchEnd');
+  assert.deepEqual((await sample()).movement, { x: 0, z: 0 });
+  assert.deepEqual((await log()).primary, ['pressed', 'released']);
+  assert.equal((await log()).gesture, 'hold');
+  await button('primary').tap();
+  assert.equal((await log()).gesture, 'tap');
+  await touch('touchStart', partial);
+  await touch('touchStart', partial, await center('dash', 3));
+  const dash = await sample();
+  assert.ok(dash.dashing);
+  await touch('touchEnd');
+  const after = await sample(15);
+  assert.ok(Math.abs(Math.hypot(after.position.x - dash.position.x, after.position.z - dash.position.z) - 3.3) < .001);
+  await touch('touchStart', left, right);
+  await touch('touchCancel');
+  assert.equal((await log()).primary.at(-1), 'cancelled');
+  assert.equal(await pad.locator('[data-down]').count(), 0);
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.waitForFunction(() => [...document.querySelectorAll('[data-pad]')].every(button => {
+    const r = button.getBoundingClientRect();
+    return r.width >= 44 && r.top >= 0 && r.bottom <= innerHeight;
+  }));
+  await page.setViewportSize({ width: 1280, height: 820 });
+  await pad.waitFor({ state: 'hidden' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(url + '?encounter=run4c&thu-nhap');
+  await page.locator('.sector[data-form=storm]').tap();
+  await page.locator('#ready-form').tap();
+  await page.locator('#resume').waitFor();
+  assert.equal(await pad.isVisible(), false);
+  await page.locator('#resume').tap();
+  await pad.waitFor();
+  await touch('touchStart', await center('primary', 1));
+  await sample(2);
+  await page.keyboard.press('Escape');
+  await pad.waitFor({ state: 'hidden' });
+  await touch('touchEnd');
+  await page.keyboard.press('Escape');
+  await pad.waitFor();
+  assert.equal((await sample()).primary, null);
+  assert.equal(await pad.locator('[data-down]').count(), 0);
 }
 
 async function playTraining(page, url) {
@@ -763,6 +856,8 @@ test('Chromium kiểm tra Demo 4C, Demo 3A, Phòng tập và các liên kết c�
     await once(server, 'listening');
     const url = `http://127.0.0.1:${server.address().port}/`;
     browser = await chromium.launch({ channel: 'chromium', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+    await scenario(t, browser, { width: 390, height: 844 }, 'Cảm ứng đa điểm, ngắm và xoay màn hình',
+      page => playTouch(page, url), { hasTouch: true, isMobile: true });
     for (const viewport of viewports) {
       await scenario(t, browser, viewport, 'Nền tối khi mở và tải lại trước khi game sẵn sàng',
         page => checkFirstPaint(page, url));

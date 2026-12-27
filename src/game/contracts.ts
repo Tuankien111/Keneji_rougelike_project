@@ -48,7 +48,7 @@ export interface Attack {
 }
 
 export type GameCommand =
-  | { type: 'move'; direction: GroundPoint }
+  | { type: 'move'; direction: GroundPoint; strength?: number }
   | { type: 'dash' }
   | { type: 'primary'; phase: 'pressed' | 'cancelled'; aim: GroundPoint | null }
   | { type: 'primary'; phase: 'released'; aim: GroundPoint | null; gesture: 'tap' | 'hold' }

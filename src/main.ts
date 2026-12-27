@@ -7,7 +7,8 @@ import { Color, PCFShadowMap, Scene, WebGLRenderer } from 'three';
 import { getCombatHealth } from './game/combat';
 import { arenaConfig, cameraControls, defaultCamera, simulationConfig } from './game/config';
 import type { CameraSettings } from './game/config';
-import type { GameEntity } from './game/contracts';
+import type { GameEntity, GroundPoint } from './game/contracts';
+import { nearestTarget } from './modules/touch-input';
 import { getObstacles } from './game/obstacles';
 import { createRun } from './game/run';
 import { shooterMaxHp } from './game/shooter';
@@ -277,17 +278,22 @@ function initializeArena() {
   } : undefined) : undefined;
   const settings = { ...defaultCamera };
   let pointer: { x: number; y: number } | null = null;
+  const pad = document.querySelector<HTMLElement>('#touch-pad')!;
+  const phone = matchMedia('(max-width: 760px), (max-width: 960px) and (max-height: 500px) and (any-pointer: coarse)');
+  let touchPoint: GroundPoint | null = null;
   let aimAtSpawn = true;
   let needsRender = true;
   let encounterResult: string | null = null;
 
   function refreshAim() {
-    const nextAim = pointer ? arenaCamera.projectPointer(pointer.x, pointer.y) : null;
-    simulation.setAim(aimAtSpawn ? arenaConfig.spawn : nextAim);
+    const auto = !pad.hidden && !pointer;
+    const nextAim = auto ? touchPoint ?? nearestTarget(state, getPlayer(state))
+      : pointer ? arenaCamera.projectPointer(pointer.x, pointer.y) : null;
+    simulation.setAim(!auto && aimAtSpawn ? arenaConfig.spawn : nextAim);
     const aim = state.aim;
-    const aiming = pointer !== null && aim !== null;
+    const aiming = (auto || pointer !== null) && aim !== null;
     viewport.toggleAttribute('data-aiming', aiming);
-    aimReadout.value = aim ? `X ${aim.x.toFixed(1)} · Z ${aim.z.toFixed(1)}` : '—';
+    setOutput(aimReadout, aim ? `X ${aim.x.toFixed(1)} · Z ${aim.z.toFixed(1)}` : '—');
     aimMarker.visible = aiming;
     if (aiming) aimMarker.position.set(aim.x, 0, aim.z);
     needsRender = true;
@@ -308,6 +314,7 @@ function initializeArena() {
     }
     // Gate highlights and animation still need frames while combat is frozen.
     if (state.paused && !needsRender && run?.status().phase !== 'choice') return;
+    if (!pad.hidden && !pointer) refreshAim();
     const player = getPlayer(state);
     let activeScene = scene;
     if (run && runCombat) {
@@ -491,7 +498,13 @@ function initializeArena() {
     pauseLabel.textContent = phase === 'fighting' ? 'Tiếp tục' : 'Tạm dừng';
   }
 
+  function syncPad() {
+    pad.hidden = state.paused || !phone.matches;
+    if (pad.hidden) touchPoint = null;
+  }
+
   function refreshPause(focus = false) {
+    syncPad();
     if (run) {
       const snapshot = run.status();
       const { phase } = snapshot;
@@ -699,7 +712,18 @@ function initializeArena() {
 
   function trackPointer(event: PointerEvent) {
     if (state.paused) return;
+    if (!pad.hidden && event.pointerType === 'touch') {
+      if (event.type === 'pointerdown') {
+        // A tap selects the next spell's aim. Suppress the browser's emulated mouse attack.
+        event.preventDefault();
+        pointer = null;
+        touchPoint = arenaCamera.projectPointer(event.clientX, event.clientY);
+        refreshAim();
+      }
+      return;
+    }
     pointer = { x: event.clientX, y: event.clientY };
+    touchPoint = null;
     aimAtSpawn = false;
     refreshAim();
   }
@@ -782,6 +806,15 @@ function initializeArena() {
 
   const mountedInputs = modules.map((module) => module.mountInput?.({
     canvas,
+    touch: {
+      pad, media: phone,
+      aim(consume = false) {
+        pointer = null;
+        refreshAim();
+        if (consume) touchPoint = null;
+        return state.aim;
+      },
+    },
     dispatch: simulation.dispatch,
     getAim: (event) => event ? arenaCamera.projectPointer(event.clientX, event.clientY) : state.aim,
     isPaused: () => state.paused,
@@ -791,6 +824,12 @@ function initializeArena() {
     },
     screenToWorldDirection: arenaCamera.screenToWorldDirection,
   }));
+  phone.addEventListener('change', () => {
+    syncPad();
+    pointer = null;
+    aimAtSpawn = false;
+    refreshAim();
+  });
   refreshPause(isRun);
   resize();
   render();

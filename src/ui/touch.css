@@ -1,0 +1,98 @@
+#touch-pad {
+  --edge: clamp(10px, 3.6vw, 24px);
+  --small: clamp(46px, 13vw, 60px);
+  --large: calc(var(--small) * 1.26);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+#touch-pad button {
+  --tone: 164 246 221;
+  pointer-events: auto;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  position: absolute;
+  bottom: var(--edge);
+  right: var(--edge);
+  width: var(--small);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  padding: 0;
+  border: 1px solid rgb(var(--tone) / .58);
+  background: radial-gradient(circle at 50% 35%, rgb(var(--tone) / .12), #08171ca6);
+  box-shadow: inset 0 0 0 3px #10212055, 0 2px 6px #030b1040;
+  color: rgb(var(--tone));
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 1px;
+  font: 700 11px/1 system-ui, sans-serif;
+  text-shadow: 0 1px 3px #081215;
+  opacity: .8;
+}
+#touch-pad button[data-down] {
+  opacity: 1;
+  background-color: rgb(var(--tone) / .27);
+  border-color: rgb(var(--tone));
+  box-shadow: inset 0 0 12px rgb(var(--tone) / .32);
+}
+#touch-pad svg {
+  width: 40%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+#touch-pad [data-pad="primary"] {
+  width: var(--large);
+  font-size: 13px;
+}
+#touch-pad [data-pad="secondary"] {
+  --tone: 255 206 139;
+  bottom: calc(var(--edge) + var(--large) + 7px);
+  right: calc(var(--edge) + var(--small) * .32);
+}
+#touch-pad [data-pad="dash"] {
+  --tone: 200 228 255;
+  right: calc(var(--edge) + var(--large) + 8px);
+  bottom: calc(var(--edge) + var(--small) * .28);
+}
+#touch-pad [data-pad="move"] {
+  left: var(--edge);
+  right: auto;
+  width: clamp(90px, 26vw, 118px);
+  background: #091b214d;
+}
+#touch-pad [data-pad="move"] svg { width: 100%; position: absolute; inset: 0; }
+#touch-pad [data-pad="move"] span {
+  position: absolute;
+  inset: 27%;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  border: 1px solid #b7ffede0;
+  border-radius: 50%;
+  background: #62bba75c;
+  box-shadow: 0 2px 6px #06191b6b;
+}
+
+/* Keep both thumbs on the field when the phone is rotated. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .shell:has(#touch-pad:not([hidden])) .topbar { display: none; }
+  .layout:has(#touch-pad:not([hidden])) { grid-template-columns: minmax(0, 1fr); }
+  .run-hud:not([hidden]) ~ .viewport { --run-height: 42px; }
+  .boss-hud:not([hidden]) ~ .viewport { --boss-height: 78px; }
+  #viewport:has(#touch-pad:not([hidden])) {
+    height: calc(100dvh - 3px - var(--run-height, 0px) - var(--boss-height, 0px));
+    min-height: 180px;
+  }
+  #touch-pad { --edge: 12px; --small: clamp(46px, 13dvh, 56px); }
+  #touch-pad [data-pad="move"] { width: calc(2 * var(--small)); }
+}
+
+.shell:has(#touch-pad:not([hidden])) .controls .desktop-key,
+.shell:not(:has(#touch-pad:not([hidden]))) .controls .touch-key { display: none; }
