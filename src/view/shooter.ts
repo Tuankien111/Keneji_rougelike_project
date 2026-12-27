@@ -1,8 +1,9 @@
 import {
   BoxGeometry, ConeGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, RingGeometry, SphereGeometry,
-  Vector3,
+  Sprite, SpriteMaterial, Vector3,
 } from 'three';
 import type { Material } from 'three';
+import { getCombatHealth } from '../game/combat';
 import { shooterMuzzleHeight } from '../game/shooter';
 import type { Shooter, ShooterProjectile } from '../game/shooter';
 import type { EntityView } from './entities';
@@ -41,6 +42,21 @@ export function createShooterView(): EntityView {
     stars.add(star);
   }
   root.add(electric, stars);
+
+  // Offset in the camera plane so the bar stays above the spines even at a steep camera angle.
+  function healthLayer(name: string, color: number, width: number, height: number, order: number) {
+    const layer = new Sprite(new SpriteMaterial({ color, depthTest: false, depthWrite: false }));
+    layer.name = name;
+    layer.renderOrder = order;
+    layer.position.y = 0.85;
+    layer.center.y = 0.5 - 1.22 / height;
+    layer.scale.set(width, height, 1);
+    root.add(layer);
+    return layer;
+  }
+  const track = healthLayer('Shooter health track', 0x1a1822, 1.68, 0.24, 10);
+  const fill = healthLayer('Shooter health fill', 0xff6658, 1.56, 0.14, 11);
+  const fullWidth = fill.scale.x;
 
   function oval(parent: Group, material: Material, x: number, y: number, z: number, sx: number, sy: number, sz: number) {
     const mesh = new Mesh(sphere, material);
@@ -125,6 +141,14 @@ export function createShooterView(): EntityView {
     root,
     update(entity, { timeSeconds: now }) {
       const shooter = entity as Readonly<Shooter>;
+      const health = getCombatHealth(shooter);
+      const fraction = health && health.maxHp > 0 ? Math.min(1, health.hp / health.maxHp) : 0;
+      track.visible = fill.visible = fraction > 0;
+      if (fill.visible) {
+        fill.scale.x = fullWidth * fraction;
+        // Sprite centers are relative to the scaled width. Keep the left edge fixed.
+        fill.center.x = 0.5 / fraction;
+      }
       const aiming = shooter.phase === 'aiming';
       const locked = shooter.phase === 'locked' || shooter.phase === 'volley';
       const charge = aiming ? (now - shooter.aimStartedAt) / (shooter.phaseEndsAt - shooter.aimStartedAt) : Number(locked);
@@ -182,6 +206,8 @@ export function createShooterView(): EntityView {
       box.dispose();
       cone.dispose();
       ring.dispose();
+      track.material.dispose();
+      fill.material.dispose();
       for (const material of materials) material.dispose();
     },
   };
