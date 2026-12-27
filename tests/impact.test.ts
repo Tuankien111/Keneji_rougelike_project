@@ -3,6 +3,8 @@ import test from 'node:test';
 import { Vector3 } from 'three';
 import { ensureCombatHealth, getCombatHealth, resolveAttackHit } from '../src/game/combat';
 import type { Attack, GameEntity, GameModule } from '../src/game/contracts';
+import { newHero } from '../src/game/elements';
+import { isPracticeTarget } from '../src/game/practice-target';
 import { createSimulation } from '../src/game/simulation';
 import { attacksModule } from '../src/modules/attacks';
 import { getPlayer, playerModule } from '../src/modules/player';
@@ -11,6 +13,37 @@ import { targetsModule } from '../src/modules/targets';
 import { createArenaCamera } from '../src/view/camera';
 import { createCombatImpacts, playerHurt, showsDirectHit } from '../src/view/impact';
 import { impactContact } from '../src/view/impact-contact';
+
+test('Galacier · hiệu ứng theo sát thương nhận, không thêm sát thương hay lan sang hệ khác', () => {
+  const impacts = createCombatImpacts(() => false);
+  const game = createSimulation([impacts.observer, playerModule.simulation!, targetsModule.simulation!], false);
+  function sample(form: 'ice' | 'fire', id: string, damage: number, multiplier = 1) {
+    game.reset();
+    const player = getPlayer(game.state)!;
+    player.hero = newHero(form);
+    const target = game.state.entities.get('practice-target-1')!;
+    assert.ok(isPracticeTarget(target));
+    game.state.entities.set(target.id, { ...target, damageTakenMultiplier: multiplier });
+    game.dispatch({ type: 'attack', attack: {
+      id, sourceId: player.id, targetId: target.id, damage, impact: 'light',
+      area: { shape: 'circle', center: target.position, radius: 1 },
+    } });
+    game.step();
+    impacts.update(game.state);
+    assert.equal(target.practice.hp, Math.max(0, 100 - damage * multiplier));
+    const burst = impacts.root.children.find(group => group.visible && group.name === 'ice');
+    if (!burst) return 0;
+    assert.ok(burst.getObjectByName('Ice fracture')?.visible);
+    return burst.children.filter(child => child.visible && child.name === 'Impact shard').length;
+  }
+  assert.equal(sample('ice', 'ridge:1', 60, .25), 3);
+  assert.equal(sample('ice', 'left:2', 20), 5);
+  assert.equal(sample('ice', 'right:3', 49), 5);
+  assert.equal(sample('ice', 'slam:4', 50), 8);
+  assert.equal(sample('ice', 'left:5', 30, 0), 0);
+  assert.equal(sample('ice', 'test-clear-6', 9999), 0);
+  assert.equal(sample('fire', 'left:7', 30), 0);
+});
 
 test('Dấu va chạm nằm trên phía mục tiêu tiếp xúc với vùng quét', () => {
   const target: GameEntity = { id: 'dich', kind: 'target', position: { x: 0.8, z: 1 }, facing: 0, radius: 0.5 };
