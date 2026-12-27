@@ -25,7 +25,7 @@ Chọn hệ trên đồng hồ rồi nhấn **Sẵn sàng** để vào sân có 
 1. Rê chuột lên huy hiệu để xem chỉ số. Chọn **Pyro**, **Aero**, **Nature**, **Galacier**, **Earth** hoặc **Thunder**. Đổi hệ tùy ý trước khi nhấn **Sẵn sàng** rồi bấm **Bắt đầu phòng 1**. Dùng `Tab` để di chuyển giữa các huy hiệu và `Enter` để chọn.
 2. Di chuyển bằng `WASD`, ngắm bằng chuột, lướt bằng `Space`, tạm dừng bằng `Esc`. Nhấn `R` để bỏ lượt và về đồng hồ.
 3. Sau mỗi trận từ 1 đến 13, nhấn `1` hoặc `2`, bấm thẻ hoặc cổng để nhận một trong hai nâng cấp. Hai cổng cùng dẫn tới một nơi. Sau thưởng phòng 6 là trạm tiếp tế. Hạ Varkha ở phòng 7 rồi chọn cổng sang phòng 8. Hạ Kharvex ở phòng 14 để kết thúc lượt.
-4. Khi sang phòng, Mana tự đầy và Aero nhận đủ 8 lông vũ. HP, Giáp, Nhựa Sống, thời gian hồi Dash và nâng cấp theo bạn qua phòng. Cổng HP cộng cả máu hiện có và tối đa. Nhấn `R` để chọn hệ và bắt đầu lại.
+4. Khi sang phòng hoặc dùng **Vào thử**, Earth hồi đầy Giáp theo mức tối đa hiện tại. Mana tự đầy và Aero nhận đủ 8 lông vũ. HP, Nhựa Sống, thời gian hồi Dash và nâng cấp theo bạn qua phòng. Cổng HP cộng cả máu hiện có và tối đa. Nhấn `R` để chọn hệ và bắt đầu lại.
 
 | Hệ | Chạm trái | Giữ trái | Chuột phải |
 | --- | --- | --- | --- |

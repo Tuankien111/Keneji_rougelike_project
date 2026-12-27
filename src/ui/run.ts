@@ -63,7 +63,7 @@ export function runOverlay(snapshot: RunSnapshot, wave?: WaveInfo) {
     const healed = snapshot.recoveredHp ? `Hồi ${Math.round(snapshot.recoveredHp * 10) / 10} HP` : hp === maxHp ? 'Máu đã đầy' : 'Đã dùng tiếp tế';
     return {
       title: 'Trạm tiếp tế',
-      detail: `${healed} · ${Math.ceil(hp)}/${maxHp} HP · ${snapshot.hero?.form === 'earth' ? `${snapshot.resources?.armor ?? snapshot.hero.armor}/${snapshot.hero.armor} Giáp` : snapshot.hero?.form === 'wind' ? `${wingCapacity}/${wingCapacity} lông vũ` : energy + '/' + energy + ' năng lượng'}\nThưởng · ${describeReward(snapshot)}`,
+      detail: `${healed} · ${Math.ceil(hp)}/${maxHp} HP · ${snapshot.hero?.form === 'earth' ? `${snapshot.hero.armor}/${snapshot.hero.armor} Giáp` : snapshot.hero?.form === 'wind' ? `${wingCapacity}/${wingCapacity} lông vũ` : energy + '/' + energy + ' năng lượng'}\nThưởng · ${describeReward(snapshot)}`,
       primary: 'Đến Giao lộ Khe Nứt',
     };
   }

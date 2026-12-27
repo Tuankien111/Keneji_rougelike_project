@@ -252,6 +252,34 @@ test('4A · Aero gets eight feathers after a gate, a test jump and the supply st
   assert.equal(ready(), 8);
 });
 
+test('Earth · hết Giáp trước trạm, chọn Địa tầng và vào phòng boss với Giáp đầy', () => {
+  const { run, sim } = setup('earth');
+  assert.ok(run.jumpToRoom(6, 90));
+  run.edit('armor', 80, 90);
+  sim.reset();
+  assert.ok(run.begin());
+  const player = getPlayer(sim.state)!;
+  assert.equal(player.armor, 80);
+  player.armor = 0;
+  player.fighter!.secondary = 47;
+  assert.ok(run.finish('cleared', 90, undefined, roomResources(sim.state)));
+  const { offers, choiceId } = run.status();
+  assert.ok(offers!.includes('armor'));
+  assert.ok(run.chooseGate(offers![0] === 'armor' ? 0 : 1, choiceId));
+  assert.match(runOverlay(run.status()).detail, /95\/95 Giáp/);
+  assert.ok(run.depart());
+  sim.reset();
+  const next = getPlayer(sim.state)!;
+  assert.equal(next.armor, 95);
+  assert.equal(next.fighter!.hadArmor, true);
+  assert.equal(next.fighter!.secondary, 47);
+  next.armor = 3;
+  assert.ok(run.jumpToRoom(14, 61, roomResources(sim.state)));
+  sim.reset();
+  assert.equal(getPlayer(sim.state)!.armor, 95);
+  assert.equal(getCombatHealth(getPlayer(sim.state))!.hp, 61);
+});
+
 for (const form of ['earth', 'ice', 'grass'] as const) {
   test('4A · ' + form + ' giữ chỉ số qua cổng và khi vào thử, nạp đầy Mana', () => {
     const { run, sim } = setup(form, () => .2);
@@ -278,7 +306,10 @@ for (const form of ['earth', 'ice', 'grass'] as const) {
       assert.equal(p.energy, hero.mana);
       assert.equal(p.dash.readyTicks[0], 37);
       if (p.caster) assert.equal(p.caster.secondary, 45);
-      if (form === 'earth') assert.equal(p.armor, 11);
+      if (form === 'earth') {
+        assert.equal(p.armor, hero.armor);
+        p.armor = 0;
+      }
       if (form === 'grass') assert.equal(p.fighter!.sap, 3);
     }
   });

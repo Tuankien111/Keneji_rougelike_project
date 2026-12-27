@@ -35,6 +35,6 @@ Cùng vị trí xuất phát của Gai Nhãn, Khiên Thép, Liềm Tốc và Li�
 ## Quy tắc và kiểm tra
 
 - Cả lượt có 13 lần chọn, mỗi lần hai cổng khác nhau. Bỏ qua phòng bằng **Vào thử** cũng bỏ qua phần thưởng tại đó. Lịch Rare và giới hạn Uncommon vẫn tính theo tầng. Bộ đếm trận và thời gian của đoạn thử bắt đầu lại tại phòng vừa chọn.
-- Qua cổng và vào thử đều giữ HP hiện có, chỉ số, các thưởng đã chọn, Giáp, Nhựa Sống và thời gian hồi Dash cùng kỹ năng. Mana tự đầy. Aero bắt đầu mỗi phòng với đủ 8 lông và vẫn cần nhấn phải để thu lông trong trận. Nhấn **R** để khởi tạo lượt mới.
+- Qua cổng và vào thử đều giữ HP hiện có, chỉ số, các thưởng đã chọn, Nhựa Sống và thời gian hồi Dash cùng kỹ năng. Mana tự đầy. Earth hồi đầy Giáp theo mức tối đa đã nâng cấp. Aero bắt đầu mỗi phòng với đủ 8 lông và vẫn cần nhấn phải để thu lông trong trận. Nhấn **R** để khởi tạo lượt mới.
 - [Kiểm tra mô phỏng](../../tests/phase-4a.test.ts) đi hết tuyến bằng Dọn quái với sáu hệ, thử Strike của từng hệ với rào, đánh Varkha bằng kỹ năng Thunder với chỉ số tăng và kiểm tra chuyển phòng. [Kiểm tra Chromium](../../scripts/kiem-tra-hanh-trinh.mjs) chạy ở 1366 × 768 và 1280 × 820.
 - Các phòng ngoài ba mẫu dùng bố cục tạm. Phòng 14 có Hộ Vệ và hai Liềm Gác để thử kết thúc lượt. Sẽ thử Kharvex ở 4C. Cân bằng độ khó toàn tuyến qua sáu lượt thắng thực chiến thuộc 4E.

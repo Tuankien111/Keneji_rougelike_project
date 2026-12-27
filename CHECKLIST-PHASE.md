@@ -2,6 +2,7 @@
 
 **Demo 4C** có 14 trận, trạm sau phòng 6, Varkha ở phòng 7 và Kharvex ở phòng 14. Xem [cách thử](HUONG-DAN-CHOI.md) và [kết quả sáu hệ](docs/4c/README.md).
 
+- [x] [#91](https://github.com/Tuankien111/Keneji_rougelike_project/issues/91) · Earth hồi đầy Giáp theo mức tối đa khi qua cổng, qua trạm và vào thử phòng.
 - [x] [#89](https://github.com/Tuankien111/Keneji_rougelike_project/issues/89) · [Húc và giậm ba nhịp của Earth, thời lượng đốt Pyro, hồi Mana của Thunder](docs/4c/skills.md).
 
 Đánh dấu từng việc khi hoàn thành. Đánh dấu cả phase khi đã kiểm tra được kết quả bàn giao. Sau Phase 3, ưu tiên [hoàn thiện tầng 0](PHASE-04.md) trước khi mở rộng nâng cấp riêng theo hệ.

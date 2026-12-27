@@ -10,7 +10,7 @@
 | Bắt đầu tầng | Hệ, chỉ số và nâng cấp đã nhận trong lượt | Đặt bộ đếm từng Uncommon về 0. Chặn Rare đã hiện ở tầng ngay trước. Nếu còn Rare hợp lệ và có phòng thưởng, chọn ngẫu nhiên một phòng trong số đó để hiện Rare. |
 | Dọn phòng còn ải tiếp theo | HP còn lại, nâng cấp, đường đi và đội hình kế tiếp | Rút hai thưởng khác nhau, ghi nhận cả hai lần xuất hiện ngay khi mở cổng. Gắn một mã cho lần chọn. |
 | Chọn cổng | Thông tin về cả hai thưởng đã hiện | Chỉ áp dụng nâng cấp được chọn một lần. Cả hai cổng cùng dẫn tới nơi đã định. |
-| Qua phòng hoặc Vào thử trong 4A | HP, chỉ số đã chỉnh, thưởng đã chọn, Giáp, Nhựa Sống, thời gian hồi Dash và kỹ năng | Nạp đầy Mana và cấp đủ 8 lông cho Aero. Trả búa về tay và dọn thực thể, hiệu ứng, thao tác cũ. Vào thử không cấp thưởng cho phòng bỏ qua. |
+| Qua phòng hoặc Vào thử trong 4A | HP, chỉ số đã chỉnh, thưởng đã chọn, Nhựa Sống, thời gian hồi Dash và kỹ năng | Nạp đầy Mana, hồi đầy Giáp của Earth theo mức tối đa hiện tại và cấp đủ 8 lông cho Aero. Trả búa về tay và dọn thực thể, hiệu ứng, thao tác cũ. Vào thử không cấp thưởng cho phòng bỏ qua. |
 | Trạm 4A sau phòng 6 | Thưởng phòng 6 áp dụng trước khi hồi HP | Hồi tối đa 30% HP tối đa một lần mỗi lượt. Vào thử lại phòng 6 không hồi lần hai. |
 | Hạ tinh anh trên tuyến 2B | Áp dụng nâng cấp thứ năm trước khi vào trạm | Hồi 30% HP tối đa như trạm 2B một lần, làm tròn và không vượt HP tối đa. Rời trạm để vào trận Varkha. |
 | Kết thúc lượt | Chỉ giữ thông tin để hiển thị kết quả lượt vừa chơi | Thắng trận cuối hoặc gục không mở cổng. Chơi lại, khởi động lại hoặc tải lại sẽ bắt đầu lượt mới từ đồng hồ. |

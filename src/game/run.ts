@@ -13,7 +13,6 @@ export type RoomStats = Readonly<{ ticks: number; kills: number }>;
 
 // Timers are relative to the next room's tick zero. Never carry entities or attack IDs.
 export type RoomResources = Readonly<{
-  armor?: number;
   sap: number;
   decay: number;
   dash: readonly number[];
@@ -128,13 +127,9 @@ export function createRun(mode: '2a' | '2b' | '3a' | '4a' | '4b' | '4c' = '2a', 
       const next = applyUpgrade(hero, key);
       const hp = current.hp + (next.hp - hero.hp);
       const rest = hasSupply(current);
-      const resources = current.resources;
       const recoveredHp = rest && !current.usedSupply ? Math.min(next.hp - hp, Math.round(next.hp * 0.3)) : 0;
       current = Object.freeze({
         ...current, hero: next, usedSupply: current.usedSupply || rest,
-        resources: resources?.armor === undefined ? resources : {
-          ...resources, armor: resources.armor + next.armor - hero.armor,
-        },
         collected: [...current.collected!, key], offers: undefined,
         maxHp: next.hp, maxEnergy: next.mana, dashCapacity: next.dash, hp: hp + recoveredHp, recoveredHp,
         phase: rest ? 'rest' : 'intro', room: rest ? room : nextRoom(room, expanded),

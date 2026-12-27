@@ -10,7 +10,7 @@
 
 ## Vào trận
 
-Chọn **Demo 4C**, chọn hệ và nhấn **Sẵn sàng**. Chơi cả tuyến hoặc mở **Bảng test → ★ 14 · Kharvex → Vào thử**. Nhảy phòng giữ HP, chỉ số, nâng cấp và Giáp hiện có. Mana hồi đầy, Aero nhận 8 lông. Các phòng bỏ qua không cấp thưởng. Boss bắt đầu đủ **5.600 HP** trong cả hai trường hợp.
+Chọn **Demo 4C**, chọn hệ và nhấn **Sẵn sàng**. Chơi cả tuyến hoặc mở **Bảng test → ★ 14 · Kharvex → Vào thử**. Nhảy phòng giữ HP, chỉ số và các nâng cấp. Mana hồi đầy, Earth hồi đầy Giáp và Aero nhận 8 lông. Các phòng bỏ qua không cấp thưởng. Boss bắt đầu đủ **5.600 HP** trong cả hai trường hợp.
 
 ### Đọc tín hiệu
 

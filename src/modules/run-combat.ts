@@ -35,7 +35,6 @@ export function roomResources(state: GameState): RoomResources {
   const skill = player.fighter ?? player.caster;
   const remaining = (tick = 0) => Math.max(0, tick - state.tick);
   return {
-    armor: player.armor,
     sap: player.fighter?.sap ?? 0,
     decay: remaining(player.fighter?.decay),
     dash: player.dash.readyTicks.map(remaining),
@@ -62,7 +61,6 @@ function equipHero(state: GameState, loadout: RunLoadout, training: boolean) {
     upgradePlayerDash(player, { capacity: hero.dash === 3 ? 3 : undefined, minIntervalSeconds: training || hero.chain ? 0 : 0.5 });
     const saved = loadout.resources;
     if (saved) {
-      if (saved.armor !== undefined) player.armor = saved.armor;
       if (player.fighter) {
         player.fighter.hadArmor = !!player.armor;
         player.fighter.sap = saved.sap;
