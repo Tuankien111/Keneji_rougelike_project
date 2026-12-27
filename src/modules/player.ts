@@ -2,7 +2,7 @@ import type { Fighter } from './fighter';
 import type { Caster } from './casting';
 import type { Hero } from '../game/elements';
 import type { Wing } from './wind';
-import { arenaConfig, simulationConfig } from '../game/config';
+import { arenaConfig, silkSlow, simulationConfig } from '../game/config';
 import type { GameContext, GameEntity, GameState, GroundPoint } from '../game/contracts';
 import { getHammer } from '../game/hammer';
 import type { HammerPhase } from '../game/hammer';
@@ -228,7 +228,8 @@ function movePlayer(player: PlayerEntity, dt: number, tick: number, bounds = are
   if (direction === stop) return;
 
   const speed = dashing ? dashSpeed : player.primaryHeld ? specialConfig.windupSpeed : walkSpeed * (player.hero?.spd ?? 100) / 100;
-  const distance = speed * dt;
+  const webbed = !dashing && tick <= (player.webbedUntilTick ?? -1);
+  const distance = speed * dt * (webbed ? silkSlow.speedMultiplier : 1);
   const limitX = bounds.halfWidth - player.radius;
   const limitZ = bounds.halfDepth - player.radius;
   player.position = {

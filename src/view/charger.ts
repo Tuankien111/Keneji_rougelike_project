@@ -3,6 +3,7 @@ import {
   MeshStandardMaterial, RingGeometry, Shape, ShapeGeometry, SphereGeometry, Vector3,
 } from 'three';
 import type { BufferGeometry, Material } from 'three';
+import { enemyHealth } from './enemy-health';
 import { getCombatHealth } from '../game/combat';
 import type { ChargerEntity } from '../modules/charger';
 import type { EntityView } from './entities';
@@ -27,10 +28,8 @@ export function createChargerView(initial: Readonly<ChargerEntity>, range: numbe
     depthWrite: false, side: DoubleSide });
   const warningEdge = new MeshBasicMaterial({ color: 0xffcf64, opacity: 0.8, transparent: true,
     depthWrite: false, side: DoubleSide });
-  const hpBack = new MeshBasicMaterial({ color: 0x1a1822 });
-  const hpFill = new MeshBasicMaterial({ color: 0xeb8f45 });
   const electricInk = new MeshBasicMaterial({ color: electricStatusColor, transparent: true, opacity: 0.74, depthWrite: false });
-  const materials = [armor, edge, hide, eye, gold, warning, warningEdge, hpBack, hpFill, electricInk];
+  const materials = [armor, edge, hide, eye, gold, warning, warningEdge, electricInk];
 
   function mesh(parent: Group, geometry: BufferGeometry, material: Material, x: number, y: number, z: number) {
     const part = new Mesh(geometry, material);
@@ -44,13 +43,17 @@ export function createChargerView(initial: Readonly<ChargerEntity>, range: numbe
   abdomen.scale.set(0.84, 0.58, 1.03);
   const thorax = mesh(body, new DodecahedronGeometry(1, 0), hide, 0, 0.69, 0.38);
   thorax.scale.set(0.67, 0.41, 0.7);
+  const horn = mesh(head, new CylinderGeometry(.015, .26, 1.33, 6), gold, 0, 1.07, 1.35);
+  horn.rotation.x = .94;
+  const grit = Array.from({ length: 8 }, () => mesh(root, new DodecahedronGeometry(.12), edge, 0, 0, 0));
   const plates: Group[] = [];
   for (const side of [-1, 1]) {
     for (let row = 0; row < 3; row += 1) {
       const shell = mesh(body, new DodecahedronGeometry(1, 0), row === 0 ? edge : armor,
-        side * (0.39 - row * 0.06), 1.02 - row * 0.08, 0.31 - row * 0.49);
+        side * (0.47 - row * 0.06), 1.19 - row * 0.08, 0.31 - row * 0.49);
       shell.scale.set(0.55 - row * 0.065, 0.28, 0.55);
       shell.rotation.z = side * -0.28;
+      mesh(body, new BoxGeometry(.3, .04, .09), edge, shell.position.x, shell.position.y + .25, shell.position.z).rotation.z = -.28 * side;
     }
     const plate = new Group();
     plate.position.set(side * 0.4, 0.53, 0.73);
@@ -103,11 +106,7 @@ export function createChargerView(initial: Readonly<ChargerEntity>, range: numbe
   }
   const electric = mesh(root, new RingGeometry(initial.radius + 0.09, initial.radius + 0.18, 8), electricInk, 0, 0.049, 0);
   electric.rotation.x = -Math.PI / 2;
-  const bar = new Group();
-  bar.position.set(0, 1.88, 0);
-  root.add(bar);
-  mesh(bar, new BoxGeometry(1.68, 0.16, 0.08), hpBack, 0, 0, 0);
-  const fill = mesh(bar, new BoxGeometry(1.6, 0.095, 0.035), hpFill, 0, 0, 0.053);
+  const bar = enemyHealth(root, 'Charger', 1.07, 1.83, 1.83, 0xeb8f45);
 
   return {
     root,
@@ -132,14 +131,10 @@ export function createChargerView(initial: Readonly<ChargerEntity>, range: numbe
       warningEdge.color.setHex(locked || charging ? 0xff6b42 : 0xffca64);
       stars.visible = kind === 'stunned';
       stars.rotation.y = still ? 0 : elapsed * 5.2;
-      bar.visible = !down;
-      // Cancel the body turn so the bar keeps one screen orientation.
-      bar.rotation.set(-Math.PI / 4, -charger.facing, 0, 'YXZ');
       electric.visible = !down && (charger.electrifiedUntil ?? 0) > now;
       const health = getCombatHealth(charger);
       const ratio = health ? health.hp / health.maxHp : 1;
-      fill.scale.x = ratio;
-      fill.position.x = -0.8 + 0.8 * ratio;
+      bar.update(down ? 0 : ratio);
 
       body.position.y = down ? -0.42 : braced ? -0.13 : walking && !still ? Math.sin(now * 13) * 0.055 : 0;
       body.rotation.x = down ? 0.21 : braced ? 0.17 : charging ? 0.12 : kind === 'recovering' ? -0.14 : 0;
@@ -150,6 +145,14 @@ export function createChargerView(initial: Readonly<ChargerEntity>, range: numbe
         plate.rotation.y = side * (braced || charging ? -0.23 : 0.19);
       }
       armor.emissive.setHex(charger.flashUntil > now ? 0xc56f47 : 0x000000);
+      grit.forEach((chip, i) => {
+        chip.visible = !still && (charging || tracking);
+        if (!chip.visible) return;
+        const t = (elapsed * 4 + i * .127) % 1;
+        chip.position.set((i % 2 ? 1 : -1) * (.97 + .67 * t), .1 + .38 * Math.sin(t * Math.PI),
+          charging ? -1 - 1.8 * t : .9 - t);
+        chip.scale.setScalar(1 - t);
+      });
       eye.emissiveIntensity = down ? 0.04 : locked || charging ? 2.8 : 0.85;
 
       for (const { row, side, upper, lower } of legs) {
@@ -168,6 +171,7 @@ export function createChargerView(initial: Readonly<ChargerEntity>, range: numbe
       }
     },
     dispose() {
+      bar.dispose();
       root.traverse((object) => { if (object instanceof Mesh) object.geometry.dispose(); });
       for (const material of materials) material.dispose();
     },

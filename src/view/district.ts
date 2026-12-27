@@ -97,6 +97,35 @@ export function buildDistrict(scene: Scene) {
     }
   }
   const breach = batch('Mảnh cổng vỡ', 2.3, -12.4, -0.16, true);
+  const streetProps = landmarks.map(({ mesh }) => mesh).filter(mesh => mesh !== breach);
+  const stationProps: InstancedMesh[] = [];
+  for (const side of [-1, 1]) {
+    // Platform roofs and hanging signal boards frame the hall beyond the rails.
+    for (const z of [-6, 6]) {
+      for (const i of [-1, 1]) {
+        box(0, 1.57, 3.6 * i, .36, 3.14, .43, steel);
+        box(0, 2.94, 3.6 * i, 3.27, .24, .35, glass);
+        box(.86 * side, 2.56, 3.6 * i, .2, 1.3, .22, steel, 0, -.82 * side);
+      }
+      box(0, 3.28, 0, 3.7, .32, 10, 0x254555);
+      box(-side * 1.78, 3.42, 0, .18, .25, 10, verdigris);
+      box(-side * 1.63, 2.82, 0, .24, .64, 4, glass);
+      for (let i = -2; i <= 2; i++) box(-side * 1.77, 2.8, i * .68, .08, .18, .44, amber);
+      for (let i = -5; i <= 5; i++) box(0, 3.5, i * .92, 3.38, .08, .2, steel);
+      stationProps.push(batch('Mái ga', 15.6 * side, z, 0, true));
+    }
+    for (const x of [-4, 4]) {
+      for (const i of [-1, 1]) {
+        box(i * 1.52, 1.9, 0, .35, 3.8, .56, steel);
+        box(i * 1.52, .68, 0, .69, 1.36, .81, glass);
+      }
+      box(0, 3.72, 0, 3.8, .46, .7, 0x285059);
+      box(0, 3.73, -side * .38, 2.8, .14, .1, amber);
+      box(0, .36, 0, 2.36, .24, 2.57, glass);
+      for (const i of [-1, 1]) box(i * .63, .52, 0, .12, .13, 2.57, steel);
+      stationProps.push(batch('Cổng đường ray', x * arenaConfig.halfWidth / districtConfig.halfWidth, 11.42 * side, 0, true));
+    }
+  }
 
   // All ground markings sit below the lowest attack indicator.
   function paint(x: number, z: number, width: number, depth: number, color: number, yaw = 0) {
@@ -174,18 +203,116 @@ export function buildDistrict(scene: Scene) {
   }
   const freight = batch('Kho nhựa cứng');
   freight.scale.setScalar(1);
+  function finish(name: string) {
+    const mesh = batch(name);
+    mesh.scale.setScalar(1);
+    return mesh;
+  }
+  function rim(radius: number, width: number, color: number, cuts = 48) {
+    for (let i = 0; i < cuts; i++) {
+      const a = i * Math.PI * 2 / cuts;
+      box(Math.sin(a) * radius, .021, Math.cos(a) * radius,
+        radius * 6.22 / cuts, .004, width, color, a);
+    }
+  }
+  function tiles() {
+    for (let i = -5; i <= 5; i++) for (let j = -4; j <= 4; j++) {
+      box(i * 3, .006, j * 2.8, 2.97, .004, 2.77, (i + j) % 2 ? 0x374a53 : 0x364750);
+    }
+    // Strands from the canopy gather at the corners, clear of the combat lane.
+    for (const x of [-1, 1]) for (const z of [-1, 1]) {
+      for (let i = 0; i <= 4; i++) {
+        const a = .2 + i * .29;
+        box(x * (16.6 - 2.4 * Math.cos(a)), .02, z * (12.6 - 2.4 * Math.sin(a)),
+          4.8, .01, .048, 0x829099, -a * x * z);
+      }
+      for (let i = 1; i < 4; i++) box(x * (16.6 - i * .51), .018, z * (12.6 - i * .51),
+        i * 1.36, .01, .055, 0x738792, x * z * .785);
+    }
+  }
+  for (const side of [-1, 1]) {
+    paint(side * 6.3, 0, .16, 25, stone);
+    paint(side * 6.65, 0, .09, 25, amber);
+    for (let j = -5; j <= 5; j++) paint(side * 12, j * 2.24, 6.5, .09, 0x838473);
+  }
+  for (let i = -6; i <= 6; i++) paint(i * .84, 6, .49, 2.27, 0xa5a695);
+  for (let i = -4; i <= 1; i++) paint(0, i * 2.34, .14, 1.3, amber);
+  box(-10, .14, -2, 4.2, .17, .17, steel, .4);
+  box(-11.8, .31, -1.25, 1.5, .21, 1.1, 0x207c70, .4, .14);
+  for (const s of [-1, 1]) box(-11.8, .48, -1.25 + s * .13, .58, .06, .09, stone, .4 + s * .57);
+  const street = finish('Trạm tiền tiêu');
+  rim(11.6, .15, stone);
+  rim(11.3, .07, amber);
+  rim(9.9, .14, 0x888871, 24);
+  for (const z of [-4.3, 2.2]) for (const side of [-1, 1]) {
+    for (let i = 0; i < 5; i++) paint(side * (5.5 + i * .47), z, .18, 2.4, amber, side * .32);
+    paint(side * 3, z, 2.3, .11, stone);
+  }
+  const ringRoad = finish('Hố sụt');
+  tiles();
+  for (const sign of [-1, 1]) {
+    const x = sign * 4;
+    paint(x, 0, 2.2, 21.6, 0x162731);
+    for (let i = -13; i <= 13; i++) box(x, .015, i * .79, 1.91, .005, .28, 0x49565b);
+    for (const s of [-1, 1]) {
+      box(x + s * .63, .023, 0, .125, .005, 21.5, 0x9daeb8);
+      paint(x + s * 1.42, 0, .13, 21.5, amber);
+      for (let i = -10; i <= 10; i++) paint(x + s * 1.74, i, .19, .55, 0xcca55a);
+    }
+    for (const z of [-7, 0, 7]) for (let i = -2; i <= 2; i++)
+      paint(sign * 7, z + i * .35, 1.25, .18, stone);
+  }
+  const platform = finish('Sân ga');
+  tiles();
+  for (const s of [-1, 1]) {
+    for (const z of [-4.5, 4.5]) {
+      paint(11 * s, z, 10.5, .18, 0x418689);
+      paint(11 * s, z + .36, 10.5, .08, 0x6c8d89);
+      for (let i = 0; i < 4; i++) paint(s * (7 + i * .47), z, .18, 1.34, amber, .45 * s);
+    }
+    paint(5.5 * s, 0, .13, 22, 0x59817d);
+  }
+  rim(3.3, .12, verdigris, 12);
+  const signals = finish('Phòng điều độ');
+  tiles();
+  for (const s of [-1, 1]) {
+    for (const side of [-1, 1]) paint(9.6 * s, s * 3.8 + side * .75, 13.1, .16, steel);
+    for (let i = 0; i < 11; i++) paint((4 + i) * s, 3.8 * s, .16, 2.18, 0x6e7772);
+  }
+  rim(10.9, .32, 0x876845);
+  rim(10.5, .08, amber);
+  rim(8.8, .16, 0x617074, 20);
+  rim(4, .17, 0x907956, 12);
+  const hall = finish('Chốt Khe Nứt');
+  tiles();
+  rim(5.6, .17, verdigris);
+  rim(6, .08, 0x7ec4a9);
+  for (const sign of [-1, 1]) {
+    const x = 8.4 * sign;
+    paint(x, 0, 3.1, .84, 0x65dcad);
+    box(x, .016, 0, .84, .004, 3.1, 0x65dcad);
+    for (let i = -3; i <= 3; i++) paint(12 * sign, i * .64, 2.2, .18, verdigris, .4 * sign);
+  }
+  const infirmary = finish('Trạm y tế sân ga');
+  const firstHalf = { outpost: street, lanes, sinkhole: ringRoad, platform, signals, junction: hall };
   const markings = [post, blockade, station, road, rift, supplies, lanes, freight];
+  const floors = new Set([...markings, ...Object.values(firstHalf), infirmary]);
   const direction = new Vector3();
 
   return {
     update(snapshot: RunSnapshot, camera: Camera) {
       const { room, route, phase } = snapshot;
       const template = roomSpec(snapshot)?.layout;
-      const index = template === 'lanes' ? 6 : template === 'warehouse' ? 7 : template === 'summit' ? 4
+      const index = template === 'warehouse' ? 7 : template === 'summit' ? 4
         : typeof template === 'number' ? template - 1
         : room === 3 || room === 4 ? 2 + crossingIndex(room, route) : room - 1;
-      for (const [i, mesh] of markings.entries()) mesh.visible = (phase === 'rest' ? 5 : index) === i;
-      breach.visible = room >= 3 || phase === 'rest';
+      const selected = phase === 'rest' ? (snapshot.floorZero ? infirmary : supplies)
+        : template && template in firstHalf ? firstHalf[template as keyof typeof firstHalf] : markings[index];
+      for (const mesh of floors) mesh.visible = mesh === selected;
+      const atStation = snapshot.floorZero && (phase === 'rest' || roomSpec(snapshot)?.scene === 'Ga phủ tơ');
+      for (const mesh of streetProps) mesh.visible = !atStation;
+      for (const mesh of stationProps) mesh.visible = !!atStation;
+      breach.visible = !atStation && (room >= 3 || phase === 'rest');
       camera.getWorldDirection(direction);
       const { halfWidth, halfDepth } = districtConfig;
       for (const { mesh, bounds: { min, max } } of landmarks) {

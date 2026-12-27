@@ -3,7 +3,7 @@ import type { PlayerEntity } from './player';
 import { ensureCombatHealth, getCombatHealth, resolveAttackHit } from '../game/combat';
 import type { AttackHits } from '../game/combat';
 import type { Attack, GameContext, GameEntity, GameState, GroundPoint } from '../game/contracts';
-import { firstObstacleContact, getObstacles } from '../game/obstacles';
+import { firstObstacleContact, getEnemyObstacles } from '../game/obstacles';
 import { createRiftView } from '../view/rift-enemy';
 import { advanceToward } from './charger';
 import type { ArenaModule } from './extension';
@@ -156,7 +156,7 @@ function stepEnemy(enemy: RiftEnemy, player: PlayerEntity, dt: number, context: 
   if (enemy.phase === 'windup' || enemy.phase === 'recovery') enemy.until += slow * dt;
   dt *= 1 - slow;
   if (now + 1e-8 < enemy.until) return;
-  const obstacles = getObstacles(state);
+  const obstacles = getEnemyObstacles(state);
   const { strike } = enemy;
   if (strike) {
     const blocked = melee && firstObstacleContact(enemy.position, player.position, 0, obstacles);

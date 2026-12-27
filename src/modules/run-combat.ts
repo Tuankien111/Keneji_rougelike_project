@@ -9,7 +9,7 @@ import type { RoomResources, RoomStats, RunSnapshot } from '../game/run';
 import { ensureCombatHealth, getCombatHealth } from '../game/combat';
 import type { GameCommand, GameEntity, GameState, GroundPoint } from '../game/contracts';
 import { createRiftModule, spawnRift } from './rift-enemy';
-import { spawnTraps, trapModule } from './traps';
+import { spawnCrossings, spawnTraps, trapModule } from './traps';
 import { hasVarkha, roomSpec } from '../game/floor-zero';
 import { encounterLayout, roomLayout } from './run-rooms';
 import { createShooterSimulation, spawnShooter } from '../game/shooter';
@@ -139,7 +139,9 @@ export function createRunCombat(getLoadout: () => RunLoadout, hatchRandom = Math
       reset(context) {
         if (!inVarkhaArena) return;
         bossSimulation.reset?.(context);
-        enemies.push(getBoss(context.state)!);
+        const varkha = getBoss(context.state)!;
+        varkha.webEnabled = expanded;
+        enemies.push(varkha);
       },
       command(command, context) {
         if (inVarkhaArena) bossSimulation.command?.(command, context);
@@ -166,6 +168,7 @@ export function createRunCombat(getLoadout: () => RunLoadout, hatchRandom = Math
         state.bounds = hero && !inVarkhaArena ? districtConfig : arenaConfig;
         layout = phase === 'rest' ? { obstacles: [], chargers: [], shooters: [] } : encounterLayout(loadout);
         if (hero && !inVarkhaArena && phase !== 'rest' && typeof template === 'number') spawnTraps(state, template);
+        if (phase !== 'rest' && (template === 'sinkhole' || template === 'platform')) spawnCrossings(state, template);
         outcome = 'fighting';
         ticks = 0;
         enemies = [];

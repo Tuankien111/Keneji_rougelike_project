@@ -3,7 +3,7 @@ import { arenaConfig } from '../game/config';
 import { attackOverlaps, getCombatHealth } from '../game/combat';
 import type { GameContext, GameEntity, GameModule, GameState, GroundPoint } from '../game/contracts';
 import { directDamage } from '../game/elements';
-import { firstObstacleContact, getObstacles, pointAlong } from '../game/obstacles';
+import { canShatter, shatterPanel, firstObstacleContact, getObstacles, pointAlong } from '../game/obstacles';
 import { canUsePrimary, cooldownUntil, getPlayer, spendMana } from './player';
 import type { PlayerEntity } from './player';
 
@@ -243,7 +243,7 @@ function fireStep(ctx: GameContext, c: Caster, dt: number) {
       return false;
     }
     if (block) {
-      if (block.obstacle.surface === 'shutter') state.entities.delete(block.obstacle.id);
+      if (canShatter(block.obstacle)) shatterPanel(state, block.obstacle);
       burst();
     }
     return !block && tick < spark.end && Math.abs(to.x) < bounds.halfWidth && Math.abs(to.z) < bounds.halfDepth;

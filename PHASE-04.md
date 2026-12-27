@@ -2,7 +2,7 @@
 
 [Phản hồi sau Phase 3 · #73](https://github.com/Tuankien111/Keneji_rougelike_project/issues/73) · [Lộ trình](KE-HOACH-ROGUELITE-WEB.md) · [Checklist](CHECKLIST-PHASE.md) · [Bộ chiêu hiện hành](PHASE-03.md) · [Vòng đời lượt chơi](SAVE-DESIGN.md)
 
-**Trạng thái** · [Demo 4A và ảnh kiểm thử](docs/4a/README.md) đã có tuyến 14 trận, 13 lần chọn nâng cấp và trạm sau phòng 6. Ba phòng mẫu là 2, 7 và 11. Mục tiêu dưới đây mô tả cả Phase 4. Các cơ chế mới của Varkha và Kharvex thuộc 4B và 4C.
+**Trạng thái** · [Demo 4B và ảnh kiểm thử](docs/4b/README.md) đã có Phố vỡ, Ga phủ tơ, trạm sau phòng 6 và Varkha bắn tơ trong phòng 7. Tuyến 14 trận giữ 13 lần chọn nâng cấp như [4A](docs/4a/README.md). Kharvex thuộc 4C, các phòng 8–13 sẽ được hoàn thiện ở 4D.
 
 ## Đích đến của Phase 4
 
@@ -21,7 +21,7 @@ Từ giao lộ, người chơi thấy một chiến hạm hút nhựa sống qua
 | **2** | Khu phong tỏa. Hai làn đường song song ngăn bởi rào vỡ được. | Phá rào để tạt sườn Khiên Thép hoặc giữ rào chắn đạn và đi vòng. |
 | **3** | Đường vành đai. Một vòng đường ôm hố sụt, hai lối cắt ngang. | Bãi mìn lần lượt khóa một lối tắt. Chọn chạy vòng hay băng qua trước lúc nổ. |
 | **4** | **Ga phủ tơ · Sân ga.** Hai sân chờ nối bằng các đoạn ray. | Đèn ray sáng tuần tự trước đợt phóng điện. Chọn sân an toàn hoặc vượt ray để diệt quái bắn xa. |
-| **5** | Phòng điều độ. Tơ căng giữa các trụ tín hiệu, ổ tơ lộ rõ ở hai đầu. | Đánh vỡ một ổ để mở đường né hoặc giữ tơ làm chướng ngại cho quái lao. Dạy cách nhận ra tơ căng. |
+| **5** | Phòng điều độ. Tơ căng giữa các trụ tín hiệu, ổ tơ lộ rõ ở hai đầu. | Tơ chắn quái lao và làm chậm Keneji 25%. Đánh vỡ một ổ ở đầu dây để mở lối hoặc Dash xuyên tơ. |
 | **6** | Chốt Khe Nứt · **Tinh anh**. Sàn tròn bị chia bởi hai toa tàu vỡ. | Dụ Hộ Vệ Khe Nứt rời toa tàu, chọn đứng trong hay ngoài vành đánh, phản công đúng lúc nó hồi sức. |
 | **7** | Giao lộ Khe Nứt · **Mini boss Varkha**. Mái tơ rung trên sân quen thuộc. | Đối phó cú húc, bãi nổ và sóng chấn. Chọn đường phá ba trứng khi ngủ đông, né tơ khi đứng xa. |
 | **8** | **Vườn ươm · Bờ tổ.** Tơ rách mở ra lòng chảo sáng xanh, cụm kén nằm rải rác. | Chủ động phá kén trước khi nở hoặc gom quái để đánh diện rộng. Đây là nhịp hạ nhiệt sau Varkha. |
@@ -107,10 +107,16 @@ Thời gian dưới đây tính từ lúc khóa hướng đến lúc chạm đò
 | **4D · Đường lên chiến hạm** | Hoàn thiện phòng 8–13, Liềm Gác và Bọ Kèn, ghép phòng 14 vào tuyến. | Cặp chém, bước bật ngang và bổ trễ có cùng dấu báo ở quái lẫn boss. Kiểm tra đường thoát ở góc và hai đầu cầu. |
 | **4E · Cân bằng cả tầng** | Chạy toàn tuyến, cân lại chiêu, vị trí trạm, số địch và nhịp nghỉ theo dữ liệu, cập nhật hướng dẫn. | Đủ sáu lượt thắng thực chiến, ít nhất một lượt mỗi hệ, không dùng Dọn quái hay chỉnh chỉ số. Chơi lại, thua ở cả hai boss và đổi hệ đều làm sạch trạng thái. |
 
-### Kết quả 4A và điểm nối sang 4B–4C
+### Kết quả 4B và điểm nối sang 4C
+
+- [Kế hoạch, ảnh và cách thử](docs/4b/README.md) đi theo ba chặng. Phòng 1–3 dạy đổi làn và chọn lối tắt. Phòng 4–6 dạy đọc tín hiệu môi trường và dùng tơ cản quái. Phòng 7 kiểm tra né ngang khi Varkha khóa hướng.
+- [Kịch bản mô phỏng](tests/phase-4b.test.ts) kiểm tra hai loại bẫy, hai đầu dây, Strike của sáu hệ, tốc chạy khi dính tơ, giáp, trứng và cổng sau Varkha. Trước khi chốt cân bằng cần ghi số đòn khó nhìn theo hệ và HP còn lại khi thắng bằng thao tác thật.
+- 4C sẽ thử Kharvex trong phòng 14 trước khi hoàn thiện các phòng nối giữa hai boss ở 4D.
+
+### Nền tảng từ 4A
 
 - [Dữ liệu tầng 0](src/game/floor-zero.ts) quy định cảnh, vai trò, bố cục, chỉ dẫn và lối ra. [Quản lý lượt](src/game/run.ts) giữ chỉ số và lịch thưởng qua Varkha. Bảng test có thể nhảy đến bất kỳ phòng nào khi còn sống. Giữ HP, chỉ số và các thưởng đã chọn. Vào phòng mới nạp đầy Mana và cấp đủ 8 lông cho Aero.
-- [Bố cục](src/modules/run-rooms.ts), [chiến đấu](src/modules/run-combat.ts) và [điểm vào game](src/main.ts) dùng cùng dữ liệu để đổi sân, camera, HUD và cổng. Sân Varkha có tơ trang trí tại bốn góc. 4B sẽ thêm chiêu tơ. Phòng 14 tạm dùng Hộ Vệ và Liềm Gác để kiểm tra kết thúc lượt trước khi thử Kharvex.
+- [Bố cục](src/modules/run-rooms.ts), [chiến đấu](src/modules/run-combat.ts) và [điểm vào game](src/main.ts) dùng cùng dữ liệu để đổi sân, camera, HUD và cổng. Sân Varkha có tơ trang trí tại bốn góc. Từ 4B Varkha có thể khóa hướng và bắn tơ. Phòng 14 tạm dùng Hộ Vệ và Liềm Gác để kiểm tra kết thúc lượt trước khi thử Kharvex.
 - [Cổng](src/game/elements.ts) xếp Rare vào một trong 13 phòng thưởng. Mỗi Uncommon hiện tối đa ba lần. Phòng 6 mở cổng trước trạm, phòng 7 mở cổng ngay tại sân Varkha. Khi có tầng 1, cần tính thêm lượt chọn sau boss cuối tầng 0.
 - Khi thử đòn, đối chiếu [Thunder](src/modules/attacks.ts), [búa](src/modules/hammer.ts), [cú lao](src/modules/special.ts), [Pyro và Galacier](src/modules/casting.ts), [Aero](src/modules/wind.ts), [Nature và Earth](src/modules/fighter.ts), [tường đá](src/modules/earth-wall.ts) và [di chuyển](src/modules/player.ts). Kiểm tra cả sát thương theo thời gian, đổi giai đoạn, xử lý đạn gặp tường và các kỹ năng còn hoạt động lúc kết thúc phòng.
 

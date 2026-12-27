@@ -249,8 +249,8 @@ async function checkFirstPaint(page, url) {
 async function playTraining(page, url) {
   await page.goto(url + '?encounter=boss');
   await textIs(page, '#status', 'Chọn hệ');
-  assert.deepEqual(await page.locator('.modes a').evaluateAll(links => links.map(a => a.dataset.mode)), ['run4a', 'training']);
-  assert.equal(await page.locator('.modes [aria-current=page]').getAttribute('data-mode'), 'run4a');
+  assert.deepEqual(await page.locator('.modes a').evaluateAll(links => links.map(a => a.dataset.mode)), ['run4b', 'training']);
+  assert.equal(await page.locator('.modes [aria-current=page]').getAttribute('data-mode'), 'run4b');
   await page.locator('.modes a[data-mode=training]').click();
   await textIs(page, '#arena-mode', 'Phòng tập');
   for (const form of ['wind', 'grass', 'earth', 'ice', 'storm', 'fire']) {
@@ -273,8 +273,14 @@ async function playTraining(page, url) {
 async function playFloor(page, url, fullRoute) {
   const click = selector => page.locator(selector).click();
   const overlay = phase => page.locator('#pause-overlay[data-phase=' + phase + ']').waitFor();
-  await page.goto(url + '?encounter=training');
-  await click('[data-mode=run4a]');
+  if (fullRoute) {
+    await page.goto(url + '?encounter=run4a');
+    await textIs(page, '#arena-mode', 'Demo 4B · Tầng 0');
+    assert.equal(await page.locator('.modes [aria-current=page]').getAttribute('data-mode'), 'run4b');
+  } else {
+    await page.goto(url + '?encounter=training');
+    await click('[data-mode=run4b]');
+  }
   await click('.sector[data-form=ice]');
   await click('#ready-form');
   await overlay('intro');
@@ -715,7 +721,7 @@ async function groundedHammerHud(page, url, victory) {
   assert.equal(await page.locator('#strike-readout').textContent(), 'Lượt đã kết thúc');
 }
 
-test('Chromium kiểm tra Demo 4A, Demo 3A, Phòng tập và các liên kết cũ', async (t) => {
+test('Chromium kiểm tra Demo 4B, Demo 3A, Phòng tập và các liên kết cũ', async (t) => {
   const assets = await bundle();
   const contentTypes = { '.js': 'text/javascript', '.css': 'text/css' };
   const server = createServer((request, response) => {
@@ -736,7 +742,7 @@ test('Chromium kiểm tra Demo 4A, Demo 3A, Phòng tập và các liên kết c�
       await scenario(t, browser, viewport, 'Nền tối khi mở và tải lại trước khi game sẵn sàng',
         page => checkFirstPaint(page, url));
       await scenario(t, browser, viewport, 'Phòng tập · sáu hệ và đổi hệ', page => playTraining(page, url));
-      await scenario(t, browser, viewport, '4A · tầng 0 và vào thẳng phòng mẫu',
+      await scenario(t, browser, viewport, '4B · tầng 0 và vào thẳng phòng mẫu',
         page => playFloor(page, url, viewport.width === 1366));
       await scenario(t, browser, viewport, '3A · biến thân, chỉnh chỉ số, dọn quái, năm cổng và Varkha',
         page => playDemo(page, url, viewport.width === 1366 ? 'wind' : 'storm'));

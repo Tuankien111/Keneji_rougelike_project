@@ -1,12 +1,12 @@
 # Hướng dẫn chơi Keneji
 
-**Chọn Demo 4A để vượt ải hoặc Phòng tập để thử kỹ năng của sáu hệ.** Đổi chế độ, tải lại trang hoặc đóng game sẽ kết thúc lượt hiện tại.
+**Chọn Demo 4B để vượt ải hoặc Phòng tập để thử kỹ năng của sáu hệ.** Đổi chế độ, tải lại trang hoặc đóng game sẽ kết thúc lượt hiện tại.
 
 Hướng dẫn này dành cho bản chơi trên máy tính. Xem [README](README.md) để biết cách mở game và tiến độ của từng phần.
 
 | Chế độ | Địa chỉ khi chạy `npm run dev` |
 | --- | --- |
-| Demo 4A · Tầng 0 | `http://localhost:5173/?encounter=run4a` |
+| Demo 4B · Tầng 0 | `http://localhost:5173/?encounter=run4b` |
 | Phòng tập | `http://localhost:5173/?encounter=training` hoặc trang gốc |
 
 Các liên kết cũ `?encounter=run3a`, `?encounter=boss` và `?encounter=run2b` mở Demo 3A từ đồng hồ. Các trận thử 1B và hành trình 2A vẫn truy cập được bằng địa chỉ cũ.
@@ -20,7 +20,7 @@ Chọn hệ trên đồng hồ rồi nhấn **Sẵn sàng** để vào sân có 
 - Aero thu lông bằng chuột phải. Earth vẫn tiêu Giáp khi dùng địa chấn và cần đánh trúng để hồi Giáp.
 - Phòng tập không có cổng nâng cấp hay trạm tiếp tế.
 
-## Demo 4A · Từ đồng hồ đến Đỉnh tháp neo
+## Demo 4B · Từ đồng hồ đến Đỉnh tháp neo
 
 1. Rê chuột lên huy hiệu để xem chỉ số. Chọn **Pyro**, **Aero**, **Nature**, **Galacier**, **Earth** hoặc **Thunder**. Đổi hệ tùy ý trước khi nhấn **Sẵn sàng** rồi bấm **Bắt đầu phòng 1**. Dùng `Tab` để di chuyển giữa các huy hiệu và `Enter` để chọn.
 2. Di chuyển bằng `WASD`, ngắm bằng chuột, lướt bằng `Space`, tạm dừng bằng `Esc`. Nhấn `R` để bỏ lượt và về đồng hồ.
@@ -44,12 +44,26 @@ Gió khởi đầu với A.SPD ×1,2 và tốc chạy 150%. Gió không dùng Ma
 
 ### Cách thử nhanh 14 phòng và 13 lần nhận thưởng
 
-- Sau **Sẵn sàng**, mở **Bảng test**, chọn phòng rồi nhấn **Vào thử** và **Bắt đầu**. Dấu ★ đánh dấu ba phòng mẫu. Bạn giữ HP, chỉ số và các nâng cấp đã nhận. Các phòng bỏ qua không cấp thưởng. Bộ đếm phòng tính từ điểm vào thử.
+- Sau **Sẵn sàng**, mở **Bảng test**, chọn phòng rồi nhấn **Vào thử** và **Bắt đầu**. Dấu ★ đánh dấu phòng 1–7 và phòng mẫu 11. Bạn giữ HP, chỉ số và các nâng cấp đã nhận. Các phòng bỏ qua không cấp thưởng. Bộ đếm phòng tính từ điểm vào thử.
 - Thử phòng 2 và 11 với cùng một hệ. Ở phòng 2 có thể đánh vỡ từng đoạn rào cam. Ở phòng 11 phải lách qua khe giữa các kiện hàng. [Xem ảnh và cách đối chiếu](docs/4a/README.md).
 
 - Bấm **Bảng test** để ẩn hoặc hiện. Kéo thanh trước hoặc trong trận để chỉnh HP tối đa, Mana tối đa (Thunder, Galacier, Pyro, Nature), Giáp tối đa (Earth), DMG, CR, CD, SPD và A.SPD. Chỉnh HP và Mana tối đa sẽ thay đổi lượng hiện tại theo chênh lệch. Các giá trị theo bạn sang phòng sau, nâng cấp cộng tiếp trên giá trị đã chỉnh.
 - Bấm **Dọn quái** khi đang chiến đấu. Mỗi địch nhận một đòn 9.999 sát thương, kể cả tinh anh và boss. Đạn còn trên sân được dọn để bạn chọn thưởng ngay. Bấm **Bắt đầu phòng** sau khi chọn cổng.
 - Thử đặt CR ở 75% và A.SPD ở 2,5. Hai nâng cấp này sẽ bị loại khỏi lần rút tiếp theo. Gió cũng không gặp cổng Mana. Đặt lại bằng `R` rồi chọn hệ mới để đối chiếu chỉ số gốc.
+
+### Từ Phố vỡ đến Ga phủ tơ
+
+Link cũ `?encounter=run4a` mở cùng Demo 4B. [Xem ảnh bảy phòng](docs/4b/README.md).
+
+| Phòng | Cách vượt |
+| --- | --- |
+| 1 · Trạm tiền tiêu | Né ngang Húc Giáp, dùng xe để che đạn rồi vòng ra sau áp sát Gai Nhãn. |
+| 2 · Khu phong tỏa | Giữ rào cam làm vật chắn hoặc đánh vỡ một đoạn để đổi làn. |
+| 3 · Đường vành đai | Hai lối tắt qua hố sụt có mìn nổ luân phiên. Đi vòng khi lối gần nhất đang đỏ. |
+| 4 · Sân ga | Đèn sáng dọc ray báo trước một giây. Khi điện chạy, đi vòng đầu ray hoặc Dash qua. |
+| 5 · Phòng điều độ | Tơ cản Húc Giáp. Đi xuyên dây làm giảm 25% tốc chạy đến 1,5 giây sau khi rời tơ. Dash xuyên hoặc dùng Strike đánh một ổ vàng để gỡ dây đó. |
+| 6 · Chốt Khe Nứt | Dụ Hộ Vệ ra khỏi toa tàu. Đứng trong tâm an toàn hoặc ngoài vành gai. Chọn cổng để đến trạm tiếp tế. |
+| 7 · Varkha | Đứng xa hơn 8 m liên tục 1,5 giây khiến Varkha nhắm bắn tơ khi rảnh. Lách ngang vạch xanh nhạt trong 0,85 giây. Trúng tơ giảm 25% tốc chạy trong 1,5 giây, vẫn Dash được. |
 
 ### Né bẫy và đối phó với quái
 
@@ -71,7 +85,7 @@ Các phòng ngoài sân Varkha rộng 34 × 26 m. Khi đĩa gai dưới chân s�
 
 **Trạm tiếp tế** tự hồi một lần 30% HP tối đa, làm tròn tới đơn vị gần nhất và giới hạn ở mức đầy. Nếu có 126/200 HP, bạn sẽ rời trạm với 186/200 HP. Kiểm tra thưởng rồi chọn **Đến Giao lộ Khe Nứt** và **Bắt đầu trận Varkha**.
 
-**Kết quả** ghi thời gian chiến đấu, số quái hạ và phòng đã dọn. Thời gian chọn cổng, ở trạm hoặc tạm dừng được loại khỏi đồng hồ. Thắng khi hạ Varkha và còn HP. Gục ở bất cứ đâu đều kết thúc lượt. Chọn **Chơi lại từ đầu** hoặc nhấn `R` để về đồng hồ.
+**Kết quả** ghi thời gian chiến đấu, số quái hạ và phòng đã dọn. Thời gian chọn cổng, ở trạm hoặc tạm dừng được loại khỏi đồng hồ. Trong Demo 4B, hạ Varkha mở cổng sang phòng 8. Thắng khi dọn phòng 14 và còn HP. Gục ở bất cứ đâu đều kết thúc lượt. Chọn **Chơi lại từ đầu** hoặc nhấn `R` để về đồng hồ.
 
 ## Hành trình 2A · Qua hai phòng
 
@@ -119,7 +133,7 @@ Sau phòng 6 và trạm tiếp tế, vào Giao lộ Khe Nứt cùng hệ và cá
 
 - Dùng `WASD` để di chuyển Keneji theo màn hình. Rê chuột trên mặt sân để xoay Keneji và di chuyển vòng ngắm xanh. Tọa độ XZ xuất hiện dưới sân.
 - Nhấn `Space` để lướt theo hướng di chuyển. Khi đứng yên, Keneji lướt theo hướng nhìn. Vòng và vệt xanh ngọc báo đang lướt.
-- Trong Phòng tập, bạn có thể Dash tiếp ngay khi kết thúc cú trước. Trong Demo 4A, mỗi lượt Dash hồi sau 1,5 giây và khoảng chờ mặc định giữa hai cú là 0,5 giây.
+- Trong Phòng tập, bạn có thể Dash tiếp ngay khi kết thúc cú trước. Trong Demo 4B, mỗi lượt Dash hồi sau 1,5 giây và khoảng chờ mặc định giữa hai cú là 0,5 giây.
 - Chạm nhanh chuột trái khi cầm búa để đánh. Giữ đủ 180 ms để xoay búa và chuẩn bị lao theo búa, xem phần bên dưới.
 - HUD dưới sân hiện HP, Dash, tài nguyên và lời nhắc dành cho hệ đang tập.
 - Chỉnh độ xoay, độ nghiêng và mức thu phóng trong bảng **Camera**. Nút **Đặt lại** đưa camera về góc nhìn toàn sân mặc định. Bật **Giảm chuyển động** trong hệ điều hành để giảm chuyển động của tia sét, vệt lướt và bụi.
@@ -170,7 +184,7 @@ Rào và tường cản cả đi bộ lẫn Dash. Có thể đi vòng hai bên. 
 
 **Lao theo búa.** Khi cầm búa, giữ chuột trái để xoay búa, rê chuột chọn hướng rồi thả trên mặt sân. Đường ngắm vàng và hai vòng đáp cho biết điểm tới, tối đa 8 m. Cú lao dừng tại vòng đáp, trước rào, tường hoặc trụ đầu tiên trên đường. Vòng cập nhật khi bạn đi chậm trong lúc xoay. Nhấn `Space` để hủy miễn phí. Đòn nặng có thể ngắt lúc xoay, nhưng khi đã lao, bạn vẫn tới điểm đáp và giảm 70% sát thương nhận vào. Đích tập không đánh trả, hãy mở trận Húc Giáp để thử phần này.
 
-**Năng lượng.** Thunder khởi đầu với 75 Mana. Mỗi cú lao tốn 35 Mana. Phòng tập nạp đầy ngay sau khi lao. Trong Demo 4A, mỗi cổng Mana tăng mức tối đa thêm 35 và Mana hồi đầy khi sang phòng. Khi thiếu Mana, bạn vẫn có thể đánh thường, Dash, Dash-Strike, ném và thu búa.
+**Năng lượng.** Thunder khởi đầu với 75 Mana. Mỗi cú lao tốn 35 Mana. Phòng tập nạp đầy ngay sau khi lao. Trong Demo 4B, mỗi cổng Mana tăng mức tối đa thêm 35 và Mana hồi đầy khi sang phòng. Khi thiếu Mana, bạn vẫn có thể đánh thường, Dash, Dash-Strike, ném và thu búa.
 
 Ngắm sao cho quái nằm giữa đường lao hoặc giữa vùng đáp để gây đủ sát thương và choáng 1 giây. Rìa hai bên và vành ngoài chỉ gây nửa sát thương. Tia điện tỏa ra từ điểm đáp, và mục tiêu trúng hiện tia xanh cùng viền nhiễm điện quanh chân. Mỗi nhịp trừ máu trong 2 giây sau đó có một tia xanh riêng, kể cả khi số HP làm tròn chưa đổi. Một mục tiêu trúng nhiều vùng chỉ chịu đòn trực tiếp theo vùng mạnh nhất.
 

@@ -5,7 +5,8 @@ import type { RiftEnemy } from '../modules/rift-enemy';
 import type { Shooter } from '../game/shooter';
 import type { ChargerEntity } from '../modules/charger';
 import { getPlayer } from '../modules/player';
-import type { SpikeTrap } from '../modules/traps';
+import { attackOverlaps } from '../game/combat';
+import { trapArea, type SpikeTrap } from '../modules/traps';
 import type { PlayerEntity } from '../modules/player';
 import { playerHurt } from './impact';
 
@@ -27,6 +28,7 @@ const shooterWarnings = {
 } satisfies Record<string, CombatWarning>;
 
 const bossWarnings: Record<BossAttack, Record<BossTelegraph['state'], string>> = {
+  web: { interruptible: 'Varkha giăng tơ', warning: 'Tơ đã khóa hướng · Né ngang', active: 'Tơ đang bay' },
   charge: { interruptible: 'Varkha lấy đà húc · Có thể ngắt', warning: 'Varkha đã khóa hướng húc', active: 'Varkha đang húc' },
   fissures: { interruptible: 'Varkha sắp xé nứt', warning: 'Vết nứt sắp bùng', active: 'Vết nứt đang bùng' },
   quake: { interruptible: 'Varkha giơ lưỡi hái', warning: 'Varkha sắp bổ chấn động', active: 'Sóng chấn động đang lan' },
@@ -54,6 +56,8 @@ export function getBossWarning(boss: Readonly<BossEntity>): CombatWarning | unde
 
 export function getWarning(state: GameState, extra?: CombatWarning) {
   let warning = extra;
+  if (!warning && (getPlayer(state)?.webbedUntilTick ?? -1) >= state.tick)
+    warning = { text: 'Dính tơ · Chậm 25% · Vẫn Dash được', phase: 'preparing' };
   for (const enemy of state.entities.values()) {
     let candidate: CombatWarning | undefined;
     if (enemy.kind === 'charger') {
@@ -64,8 +68,11 @@ export function getWarning(state: GameState, extra?: CombatWarning) {
       if (phase === 'aiming' || phase === 'locked' || phase === 'volley') candidate = shooterWarnings[phase];
     } else if (enemy.kind === 'trap' && (enemy as SpikeTrap).warning) {
       const p = getPlayer(state);
-      if (p && Math.hypot(p.position.x - enemy.position.x, p.position.z - enemy.position.z) <= enemy.radius + p.radius)
-        candidate = { text: 'Rời bẫy gai!', phase: 'locked' };
+      const trap = enemy as SpikeTrap;
+      if (p && attackOverlaps(trapArea(trap), p)) {
+        const text = trap.style === 'rail' ? 'Rời ray điện!' : trap.style === 'mine' ? 'Rời bãi mìn!' : 'Rời bẫy gai!';
+        candidate = { text, phase: 'locked' };
+      }
     } else if (enemy.kind === 'rift') {
       const { strike } = enemy as RiftEnemy;
       if (strike) candidate = { text: strike.warning, phase: strike.armored ? 'locked' : 'preparing' };

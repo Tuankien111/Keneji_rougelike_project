@@ -4,7 +4,17 @@ export interface ObstacleEntity extends GameEntity {
   readonly kind: 'obstacle';
   readonly halfExtents?: GroundPoint;
   readonly breakable: boolean;
-  readonly surface?: 'shutter' | 'cargo';
+  readonly surface?: 'shutter' | 'cargo' | 'train' | 'car' | 'pit' | 'nest' | 'silk';
+  readonly webId?: string;
+}
+
+export function canShatter(wall: ObstacleEntity) {
+  return wall.surface === 'shutter' || wall.surface === 'nest';
+}
+
+export function shatterPanel(state: GameState, wall: ObstacleEntity) {
+  state.entities.delete(wall.id);
+  if (wall.webId) state.entities.delete(wall.webId);
 }
 
 export const contactClearance = 1e-4;
@@ -13,7 +23,12 @@ export function isObstacle(entity: GameEntity): entity is ObstacleEntity {
   return entity.kind === 'obstacle';
 }
 
+// Silk catches charging enemies, but players and their attacks can pass through.
 export function getObstacles(state: GameState, includeWall = true): ObstacleEntity[] {
+  return getEnemyObstacles(state, includeWall).filter(wall => wall.surface !== 'silk');
+}
+
+export function getEnemyObstacles(state: GameState, includeWall = true): ObstacleEntity[] {
   const obstacles = [...state.entities.values()].filter(isObstacle);
   if (includeWall && state.earthWall) obstacles.push(...state.earthWall);
   return obstacles;

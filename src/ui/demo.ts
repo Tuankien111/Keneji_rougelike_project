@@ -18,7 +18,7 @@ export function mountWatch(viewport: HTMLElement, transform: (form: Playable) =>
   previewStats.className = 'preview-stats';
   document.querySelector('.panel')!.prepend(previewStats);
   layer.innerHTML = `
-    <header><small>KENEJI &nbsp; / &nbsp; ${training ? 'PHÒNG TẬP' : expanded ? '04 A' : '03 A'}</small><h2>Chọn nguyên tố</h2></header>
+    <header><small>KENEJI &nbsp; / &nbsp; ${training ? 'PHÒNG TẬP' : expanded ? '04 B' : '03 A'}</small><h2>Chọn nguyên tố</h2></header>
     ${watchFace()}
     <div class="form-copy"><strong></strong><span></span></div>
     <p role="status"></p>
@@ -142,11 +142,11 @@ export function mountTesting(edit: (key: Stat, value: number) => void, clear?: (
     const select = picker.querySelector('select')!;
     for (const room of floorRooms) {
       const spec = floorZero[room];
-      const sample = ['lanes', 'warehouse', 'varkha'].includes(String(spec.layout));
+      const sample = room <= 7 || spec.layout === 'warehouse';
       const label = spec.layout === 'varkha' ? 'Varkha' : spec.name;
       select.add(new Option((sample ? '★ ' : '') + String(room).padStart(2, '0') + ' · ' + label, String(room)));
     }
-    select.value = '2';
+    select.value = '1';
     picker.querySelector('button')!.onclick = () => jump(floorRooms[select.selectedIndex]);
     list.before(picker);
   }
