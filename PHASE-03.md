@@ -2,7 +2,7 @@
 
 **[Demo 3A](https://github.com/Tuankien111/Keneji_rougelike_project/issues/35) thay [2B](PHASE-02B.md) · Sáu hệ chơi được** · [Lộ trình](KE-HOACH-ROGUELITE-WEB.md) · [Checklist](CHECKLIST-PHASE.md) · [Trạng thái lượt](SAVE-DESIGN.md)
 
-[Thiết kế sau Demo 3A](HE-KY-NANG-VA-HANH-TRINH.md) gọi Lửa là Pyro, Điện là Thunder, Băng là Galacier, Gió là Aero, Đất là Earth và Cỏ là Nature. Từ Phase 3F, đồng hồ hiển thị tên tiếng Anh. Tuyến đến Varkha là mốc tham chiếu cho nửa đầu tầng 0. [Phase 4](PHASE-04.md) dự kiến chuyển Varkha thành mini boss và thêm boss cuối tầng.
+[Thiết kế sau Demo 3A](HE-KY-NANG-VA-HANH-TRINH.md) gọi Lửa là Pyro, Điện là Thunder, Băng là Galacier, Gió là Aero, Đất là Earth và Cỏ là Nature. Từ Phase 3F, đồng hồ hiển thị tên tiếng Anh. Tuyến đến Varkha là mốc tham chiếu cho nửa đầu tầng 0. [Phase 4](PHASE-04.md) đã chốt Varkha làm mini boss phòng 7 và boss cận chiến tốc độ cao ở phòng 14.
 
 ### [Hai chế độ chơi #59](https://github.com/Tuankien111/Keneji_rougelike_project/issues/59)
 

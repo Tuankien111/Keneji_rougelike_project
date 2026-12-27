@@ -60,16 +60,16 @@ Bảng trên dùng để đối chiếu tên. [Thứ tự trên đồng hồ](sr
 
 Một **lượt** đi qua bốn **tầng** đánh số 0–3. Mỗi tầng gồm các phòng. Một trận boss có thể đổi **giai đoạn** ngay trong cùng phòng. Các mốc **Phase** trong lộ trình chỉ tiến độ phát triển game.
 
-Theo [kế hoạch sau Phase 3](PHASE-04.md), tầng 0–2 dự kiến có 12–15 phòng chiến đấu mỗi tầng, gồm một mini boss và một boss cuối. Chia mỗi tầng thành nhiều cảnh, mỗi cảnh thay đổi cả địa hình lẫn cách xử lý giao tranh. Trạm tiếp tế tính riêng.
+Theo [kế hoạch sau Phase 3](PHASE-04.md), tầng 0–2 có 12–15 phòng chiến đấu mỗi tầng, gồm một mini boss và một boss cuối. Chia mỗi tầng thành nhiều cảnh, mỗi cảnh thay đổi cả địa hình lẫn cách xử lý giao tranh. Trạm tiếp tế tính riêng.
 
 | Tầng | Bối cảnh và đối thủ | Trận boss |
 | --- | --- | --- |
-| **0 · Mặt đất** | Phố vỡ, ga phủ tơ, vườn ươm và bãi tiếp vận của bầy côn trùng. | **Varkha** thành mini boss phòng 7, giữ ngủ đông và ba trứng, dự kiến thêm tơ. **Kharvex** là đề xuất boss cuối phòng 14. |
+| **0 · Mặt đất** | Phố vỡ, ga phủ tơ, vườn ươm và bãi tiếp vận của bầy côn trùng. | **Varkha** thành mini boss phòng 7, giữ ngủ đông và ba trứng, dự kiến thêm tơ. Boss cuối phòng 14 (tên tạm **Kharvex**) áp sát tốc độ cao và nối chuỗi chém liên tục. |
 | **1 · Chiến hạm không gian** | Keneji lên chiến hạm của địch, đối đầu các robot. | **Đại tướng robot** dùng kiếm, chém nhanh gây sát thương cao và tung liên tiếp các đòn quét diện rộng. |
 | **2 · Tổng căn cứ** | Côn trùng tầng 0, robot tầng 1 và các sinh vật bậc cao hình người cùng xuất hiện. | **Một thanh niên đã thức tỉnh** giống Keneji, có bộ chiêu kết hợp cả sáu nguyên tố. |
 | **3 · Trận cuối** | Chỉ có một phòng đánh boss. | **DomoGon** chiến đấu qua hai giai đoạn trong cùng trận. Tạo hình, bộ chiêu và điều kiện chuyển giai đoạn còn mở. |
 
-**Cổng thưởng.** Demo 3A giữ năm lần chọn trước Varkha. Tuyến 14 trận dự kiến cho chọn sau Varkha và đi tiếp trong cùng tầng. Có 13 lần chọn nếu kết thúc lượt tại boss tầng 0. Trong hành trình đầy đủ, hạ boss tầng 0, 1 hoặc 2 vẫn còn ải tiếp theo nên mở hai cổng và tính lượt xuất hiện vào tầng vừa kết thúc. Chọn một thưởng rồi mới sang tầng. Tầng 3 không có phòng đủ điều kiện mở cổng, vì vậy không xếp suất Rare. Chuyển giai đoạn của DomoGon không nạp lại tài nguyên theo quy tắc sang phòng. Hạ DomoGon kết thúc lượt.
+**Cổng thưởng.** Demo 3A giữ năm lần chọn trước Varkha. Tuyến 14 trận của tầng 0 cho chọn sau Varkha và đi tiếp trong cùng tầng. Có 13 lần chọn nếu kết thúc lượt tại boss tầng 0. Trong hành trình đầy đủ, hạ boss tầng 0, 1 hoặc 2 vẫn còn ải tiếp theo nên mở hai cổng và tính lượt xuất hiện vào tầng vừa kết thúc. Chọn một thưởng rồi mới sang tầng. Tầng 3 không có phòng đủ điều kiện mở cổng, vì vậy không xếp suất Rare. Chuyển giai đoạn của DomoGon không nạp lại tài nguyên theo quy tắc sang phòng. Hạ DomoGon kết thúc lượt.
 
 ## Những điểm cần chốt trước khi phát triển
 

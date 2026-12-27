@@ -2,7 +2,7 @@
 
 Game hành động roguelite 3D trên trình duyệt PC. Keneji chọn nguyên tố trên đồng hồ, vượt phòng và nhận nâng cấp trong từng lượt chơi.
 
-**Kế hoạch sau Phase 3** · [Phase 4 · Hoàn thiện tầng 0](PHASE-04.md) đề xuất bốn cảnh, 14 phòng chiến đấu, Varkha làm mini boss giữa tầng và Kharvex giữ đường lên chiến hạm. [Lộ trình các phase sau](KE-HOACH-ROGUELITE-WEB.md) · [Checklist](CHECKLIST-PHASE.md). Bản chơi hiện tại vẫn kết thúc ở Varkha.
+**Kế hoạch sau Phase 3** · [Phase 4 · Hoàn thiện tầng 0](PHASE-04.md) gồm 14 phòng chiến đấu và trạm tiếp tế tính riêng. Varkha là mini boss phòng 7. Boss phòng 14 (tên tạm Kharvex) áp sát và chém liên tiếp, buộc người chơi đổi hướng né. [Lộ trình các phase sau](KE-HOACH-ROGUELITE-WEB.md) · [Checklist](CHECKLIST-PHASE.md). Bản chơi hiện tại vẫn kết thúc ở Varkha.
 
 ## [Hai chế độ chơi](HUONG-DAN-CHOI.md)
 

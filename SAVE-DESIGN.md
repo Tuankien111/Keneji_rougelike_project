@@ -21,8 +21,8 @@ Không cần tài khoản, máy chủ hay bản lưu sức mạnh trên máy. N�
 | Tuyến | Chọn trước Varkha | Sau Varkha | Sau boss cuối tầng 0 |
 | --- | --- | --- | --- |
 | Demo 3A hiện tại | 5 lần, vào trạm sau phòng 5 | Kết thúc lượt tại Varkha | Varkha là trận cuối của demo hiện tại |
-| Đề xuất 14 trận, một tầng | 6 lần, vào trạm sau phòng 6 | Chọn lần 7 rồi vào phòng 8 cùng tầng | Kết thúc lượt, tổng 13 lần chọn |
-| Đề xuất 14 trận, còn tầng 1 | Như trên | Như trên, giữ nguyên giới hạn theo tầng | Chọn lần 14, áp dụng thưởng rồi khởi tạo tầng 1 |
+| Tầng 0 · 14 trận, một tầng | 6 lần, dự kiến vào trạm sau phòng 6 | Chọn lần 7 rồi vào phòng 8 cùng tầng | Kết thúc lượt, tổng 13 lần chọn |
+| Tầng 0 · 14 trận, còn tầng 1 | Như trên | Như trên, giữ nguyên giới hạn theo tầng | Chọn lần 14, áp dụng thưởng rồi khởi tạo tầng 1 |
 
 Lập danh sách phòng thưởng theo tuyến thực chơi trước khi xếp Rare. Trạm, hạ mini boss và đổi cảnh không đặt lại hạn mức. Varkha chỉ kết thúc nửa đầu của tuyến mới. Đòn tơ, trứng và quái nở không theo sang phòng 8.
 

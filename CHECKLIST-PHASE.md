@@ -97,10 +97,10 @@ Theo [thiết kế sáu hệ và kỹ năng](HE-KY-NANG-VA-HANH-TRINH.md), các 
 ### Lộ trình sau phản hồi Phase 3
 
 - [ ] **[Phase 4 — Hoàn thiện tầng 0](PHASE-04.md)** · Kế hoạch [#73](https://github.com/Tuankien111/Keneji_rougelike_project/issues/73)
-  - [ ] **4A** · Tách vai trò phòng, trạm, cổng và điều kiện thắng khỏi số thứ tự. Mô phỏng 14 trận, chơi thử ba phòng 2, 7 và 11.
-  - [ ] **4B** · Hoàn thiện phố và ga, tạo hình quái, trạm sau phòng 6, Varkha ở phòng 7. Kiểm tra tơ, phá trứng và nhận thưởng để vào phòng 8.
-  - [ ] **4C** · Thử riêng boss cuối Kharvex với đủ sáu hệ. Thử né chuỗi ghim và thu liềm khi còn hoặc hết trụ, không phụ thuộc Rare.
-  - [ ] **4D** · Dựng vườn ươm và bãi tiếp vận, Liềm Gác, Bọ Kèn, ghép phòng 8–14. Kiểm tra dấu báo trước từ quái thường tới boss cuối.
+  - [ ] **4A** · Tách vai trò phòng, trạm, cổng và điều kiện thắng khỏi số thứ tự. Mô phỏng 14 trận, tính riêng trạm tiếp tế. Chơi thử ba phòng 2, 7 và 11.
+  - [ ] **4B** · Hoàn thiện phố và ga, tạo hình quái, thử đặt trạm sau phòng 6, Varkha ở phòng 7. Kiểm tra tơ, phá trứng và nhận thưởng để vào phòng 8.
+  - [ ] **4C** · Thử chuỗi cận chiến tốc độ cao của boss phòng 14 với cả sáu hệ. Kiểm tra né qua hông, đổi sườn, nhát bổ trễ và lối thoát sát biên khi còn một Dash, không phụ thuộc Rare.
+  - [ ] **4D** · Dựng vườn ươm và bãi tiếp vận, Liềm Gác, Bọ Kèn, ghép phòng 8–14. Đối chiếu dấu báo của Liềm Gác và Bọ Kèn với từng nhịp chém của boss cuối.
   - [ ] **4E** · Chơi trọn tầng với từng hệ. Kiểm tra 13 lần chọn, trần chỉ số, giới hạn Rare và Uncommon, số lần thử lại, HP qua trạm và thời gian mỗi cảnh.
 
 - [ ] **Phase 5A — Nâng cấp riêng theo hệ và chuyển tầng**
