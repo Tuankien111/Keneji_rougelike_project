@@ -1,6 +1,6 @@
 import { attackOverlaps, ensureCombatHealth, getCombatHealth, playerMaxHp, resolveAttackHit } from './combat';
 import type { AttackHits } from './combat';
-import { arenaConfig, simulationConfig } from './config';
+import { arenaConfig, silkSlow, simulationConfig } from './config';
 import type { Attack, GameContext, GameEntity, GameModule, GameState, GroundPoint, HitArea } from './contracts';
 
 export const bossId = 'varkha';
@@ -8,7 +8,7 @@ export const bossName = 'Varkha, Mẫu Chúa Khe Nứt';
 export const bossMaxHp = 1650;
 export const bossBreakRatio = 0.5;
 
-export type BossAttack = 'charge' | 'fissures' | 'quake';
+export type BossAttack = 'charge' | 'fissures' | 'quake' | 'web';
 export type BossPhase = 1 | 2;
 export type BossStage = 'approach' | 'windup' | 'locked' | 'striking' | 'recovery' |
   'staggered' | 'breaking' | 'defeated';
@@ -50,6 +50,7 @@ export interface BossPose {
 
 export interface BossEntity extends GameEntity {
   readonly kind: 'boss';
+  webEnabled?: boolean;
   pose: BossPose;
   telegraphs: readonly BossTelegraph[];
 }
@@ -75,9 +76,11 @@ interface Cast {
   destination: GroundPoint | null;
   strikes: Strike[];
   nextFissureAt: number;
+  webContact?: boolean;
 }
 
 const attackOrder: readonly BossAttack[] = ['charge', 'fissures', 'quake'];
+const silk = { range: 8, wait: 1.5, lock: .85, cooldown: 7, radius: .52, speed: 32 } as const;
 const bossStart = { x: 0, z: -5.2 };
 const chargeRadius = 1.28;
 const bossInset = 1.45;
@@ -151,6 +154,8 @@ export function createBossSimulation(findPlayer: (state: GameState) => GameEntit
   let cast: Cast | null = null;
   let order = 0;
   let serial = 0;
+  let distantSeconds = 0;
+  let nextWeb = 0;
   let nextAt = 0;
   let hammerHitBudget = hammerHitCapacity;
   let hammerBudgetAt = 0;
@@ -184,6 +189,24 @@ export function createBossSimulation(findPlayer: (state: GameState) => GameEntit
   function face(direction: GroundPoint) {
     enemy.facing = Math.atan2(direction.x, direction.z);
     enemy.pose = { ...enemy.pose, direction };
+  }
+
+  function beginWeb(now: number) {
+    const origin = enemy.position;
+    const direction = enemy.pose.direction;
+    const impact = now + silk.lock;
+    const distance = Math.min(...(['x', 'z'] as const).map(axis => {
+      const limit = axis === 'x' ? arenaConfig.halfWidth : arenaConfig.halfDepth;
+      const d = direction[axis];
+      return Math.abs(d) < epsilon ? Infinity : (Math.sign(d) * limit - origin[axis]) / d;
+    }));
+    const activeEnd = impact + distance / silk.speed;
+    cast = {
+      id: 'web-' + ++serial, attack: 'web', start: now, impact, activeEnd, end: activeEnd + .45,
+      origin, direction, destination: along(origin, direction, distance), strikes: [], nextFissureAt: now,
+    };
+    stage('locked', now, impact, { attack: 'web', attackStartedAt: now, moving: false });
+    distantSeconds = 0;
   }
 
   function begin(attack: BossAttack, now: number) {
@@ -298,7 +321,29 @@ export function createBossSimulation(findPlayer: (state: GameState) => GameEntit
   function updateCast(plan: Cast, player: GameEntity, dt: number, context: GameContext) {
     const now = context.state.timeSeconds;
     let telegraphs: BossTelegraph[] = [];
-    if (plan.attack === 'charge') {
+    if (plan.attack === 'web') {
+      const active = now >= plan.impact - epsilon;
+      if (active && enemy.pose.stage === 'locked') {
+        nextWeb = now + silk.cooldown;
+        stage('striking', now, plan.activeEnd);
+      }
+      if (now <= plan.activeEnd + dt && !plan.webContact) {
+        const elapsed = Math.max(0, now - plan.impact);
+        const area: HitArea = {
+          shape: 'capsule', radius: silk.radius,
+          from: active ? along(plan.origin, plan.direction, Math.max(0, elapsed - dt) * silk.speed) : plan.origin,
+          to: active ? along(plan.origin, plan.direction, elapsed * silk.speed) : plan.destination!,
+        };
+        telegraphs.push({ id: plan.id, attack: 'web', area, state: active ? 'active' : 'warning',
+          startsAt: plan.start, endsAt: active ? plan.activeEnd : plan.impact, resolvesAt: plan.impact });
+        if (active && bossAreaOverlaps(area, player.position, player.radius)) {
+          plan.webContact = true;
+          if (player.damageTakenMultiplier !== 0) {
+            player.webbedUntilTick = context.state.tick + silkSlow.ticks;
+          }
+        }
+      }
+    } else if (plan.attack === 'charge') {
       telegraphs = charge(plan, player, now);
       if (plan.destination && now >= plan.impact - epsilon && now <= plan.activeEnd + dt + epsilon &&
           (now <= plan.activeEnd + epsilon || enemy.position !== plan.destination)) {
@@ -377,6 +422,7 @@ export function createBossSimulation(findPlayer: (state: GameState) => GameEntit
       result = 'fighting';
       cast = null;
       order = serial = 0;
+      distantSeconds = nextWeb = 0;
       nextAt = 0.95;
       hammerHitBudget = hammerHitCapacity;
       hammerBudgetAt = state.timeSeconds;
@@ -481,7 +527,12 @@ export function createBossSimulation(findPlayer: (state: GameState) => GameEntit
       const electrifiedUntil = enemy.electrifiedUntil ?? 0;
       if (enemy.pose.electrifiedUntil !== electrifiedUntil) enemy.pose = { ...enemy.pose, electrifiedUntil };
       wake(state);
-      if (enemy.pose.stage === 'breaking') return;
+      if (enemy.pose.stage === 'breaking') {
+        distantSeconds = 0;
+        return;
+      }
+      const distance = Math.hypot(player.position.x - enemy.position.x, player.position.z - enemy.position.z);
+      distantSeconds = enemy.webEnabled && distance > silk.range ? distantSeconds + dt : 0;
       const delay = dt * (state.frost?.slow ?? 0);
       if (delay) {
         dt -= delay;
@@ -511,13 +562,17 @@ export function createBossSimulation(findPlayer: (state: GameState) => GameEntit
       if (enemy.pose.stage === 'staggered' && now < nextAt - epsilon) return;
 
       const attack = attackOrder[order % attackOrder.length];
-      const distance = Math.hypot(player.position.x - enemy.position.x, player.position.z - enemy.position.z);
       const direction = unit(enemy.position, player.position, enemy.pose.direction);
       const preferredRange = attack === 'fissures' ? 4.25 : attack === 'charge' ? 4.0 : 2.35;
       // A fleeing player can still be pressured. All aim points stay inside the arena.
       const ready = now >= nextAt - epsilon;
       const maxPursuit = 2.05;
       face(direction);
+      if (distantSeconds >= silk.wait - epsilon && now >= nextWeb - epsilon) {
+        beginWeb(now);
+        if (cast) updateCast(cast, player, dt, context);
+        return;
+      }
       if (ready && (distance <= preferredRange || now >= nextAt + maxPursuit)) {
         order += 1;
         begin(attack, now);

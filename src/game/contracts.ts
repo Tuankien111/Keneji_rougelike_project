@@ -12,6 +12,7 @@ export interface GameEntity {
   launch?: { start: number; duration: number };
   armor?: number;
   rootedUntil?: number;
+  webbedUntilTick?: number;
   burningUntil?: number;
   slowUntil?: number; // Simulation seconds. Movement receivers choose their slow speed.
   electrifiedUntil?: number; // Simulation seconds. Used by views.

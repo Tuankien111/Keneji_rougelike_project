@@ -184,6 +184,68 @@ export function encounterLayout(at: Pick<RunSnapshot, 'room' | 'reward' | 'route
   const spec = roomSpec(at);
   if (!spec) return (at.hero ? districtLayout : roomLayout)(at.room, at.reward, at.route);
   switch (spec.layout) {
+    case 'outpost': return {
+      obstacles: [{ ...obstacle('evac', { x: -5, z: -3 }, { x: 2.45, z: 1 }), surface: 'car' }],
+      chargers: [{ id: 'ram', position: { x: 2, z: -8 }, startDelaySeconds: .55 }],
+      shooters: [{ id: 'eye', position: { x: -8, z: -8 }, firstAimSeconds: 1.45 }],
+      rift: [{ id: 'guard', species: 'shield', position: { x: 11, z: 4 }, delay: 2.1 }],
+    };
+    case 'sinkhole': return {
+      obstacles: [-7.6, -1.7, 5.5].map((z, i) => ({
+        ...obstacle('pit-' + i, { x: 0, z }, { x: 5, z: [1.5, .85, 1.9][i] }), surface: 'pit',
+      })),
+      chargers: [{ id: 'ram', position: { x: 11, z: 1 }, startDelaySeconds: .9 }],
+      shooters: [{ id: 'eye', position: { x: -10, z: -6 }, firstAimSeconds: 1.5 }],
+      rift: [
+        { id: 'hunter', species: 'reaper', position: { x: -9, z: 3 }, delay: .6 },
+        { id: 'mine', species: 'miner', position: { x: 12, z: -8 }, delay: 2.3 },
+        { id: 'spore', species: 'spore', position: { x: 5, z: 10 }, delay: 3.2 },
+      ],
+    };
+    case 'platform': return {
+      obstacles: [], chargers: [],
+      shooters: [-1, 1].map(i => ({ id: 'eye-' + i, position: { x: i * 11, z: i * 6 }, firstAimSeconds: 2 + i * .75 })),
+      rift: [
+        { id: 'hunter', species: 'reaper', position: { x: 0, z: -9 }, delay: .6 },
+        { id: 'guard', species: 'shield', position: { x: -9, z: 1 }, delay: 1.9 },
+        { id: 'scythe', species: 'scythe', position: { x: 8, z: -3 }, delay: 2.5 },
+        { id: 'spore', species: 'spore', position: { x: 0, z: 10 }, delay: 3 },
+      ],
+    };
+    case 'signals': {
+      const obstacles: ObstacleEntity[] = [];
+      for (const z of [-4.5, 4.5]) {
+        const webId = 'silk-' + z;
+        obstacles.push({ ...obstacle(webId, { x: 0, z }, { x: 5, z: .15 }), surface: 'silk' });
+        for (const x of [-5.5, 5.5]) obstacles.push({
+          ...obstacle(webId + '-' + x, { x, z }, pillarHalf), surface: 'nest', webId,
+        });
+      }
+      return {
+        obstacles, chargers: [-1, 1].map(i => ({
+          id: 'ram-' + i, position: { x: 2 * i, z: 10 * i }, startDelaySeconds: 1.45 + i * .85,
+        })),
+        shooters: [{ id: 'eye', position: { x: 12, z: -6 }, firstAimSeconds: 1.5 }],
+        rift: [
+          { id: 'guard', species: 'shield', position: { x: 10, z: 1 }, delay: 1.2 },
+          { id: 'mine', species: 'miner', position: { x: -12, z: 7 }, delay: 2.8 },
+          { id: 'hunter', species: 'reaper', position: { x: -10, z: -1 }, delay: 2 },
+          { id: 'spore', species: 'spore', position: { x: -7, z: -9 }, delay: 3.6 },
+        ],
+      };
+    }
+    case 'junction': return {
+      obstacles: [-1, 1].map(i => ({
+        ...obstacle('carriage-' + i, { x: 7 * i, z: 3.8 * i }, { x: 3.7, z: 1.15 }), surface: 'train',
+      })),
+      shooters: [{ id: 'eye', position: { x: -12, z: 6 }, firstAimSeconds: 2 }],
+      chargers: [{ id: 'ram', position: { x: 12, z: -5 }, startDelaySeconds: 1.65 }],
+      rift: [
+        { id: 'warden', species: 'warden', position: { x: 0, z: -7 }, delay: .75 },
+        { id: 'hunter', species: 'reaper', position: { x: -10, z: 0 }, delay: 2.5 },
+        { id: 'mine', species: 'miner', position: { x: -3, z: 10 }, delay: 3.2 },
+      ],
+    };
     case 'varkha': return { chargers: [], shooters: [], obstacles: [] };
     case 'lanes': case 'warehouse': return prototypeLayout(spec.layout === 'warehouse');
     case 'summit': return {
@@ -194,7 +256,7 @@ export function encounterLayout(at: Pick<RunSnapshot, 'room' | 'reward' | 'route
         { id: 'right', species: 'scythe', position: { x: 9, z: 1 }, delay: 3.1 },
       ],
     };
-    // The temporary road and station templates have a fixed order on floor 0.
+    // Second-half placeholders retain their fixed order until 4C.
     default: return districtLayout(spec.layout, null, (at.route ?? 0) & 3);
   }
 }

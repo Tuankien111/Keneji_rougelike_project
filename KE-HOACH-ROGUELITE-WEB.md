@@ -7,7 +7,7 @@ Bản 2.2 • [Phase 4 · Tầng 0](PHASE-04.md) · [Sáu hệ, kỹ năng và b
 ## 1. Những quyết định đã có
 
 - Ưu tiên chơi đơn ngoại tuyến trên trình duyệt PC/laptop, điều khiển bằng chuột và bàn phím. Hình ảnh 3D, camera từ trên cao có góc cố định. Bản phát hành cần mở được khi mất Internet sau khi tải về, không yêu cầu tài khoản hay dịch vụ trực tuyến.
-- Menu có hai chế độ. [**Demo 4A · Tầng 0**](docs/4a/README.md) có 14 phòng chiến đấu, trạm sau phòng 6, Varkha ở phòng 7 và trận tạm ở phòng 14. Chỉ Mana hồi đầy khi đổi phòng. **Phòng tập** cho thử cả sáu hệ trên ba bia, hồi kỹ năng và Dash ngay, nạp đầy Mana sau mỗi lần dùng. Các mốc hồi trong chiến đấu bên dưới áp dụng cho Demo. Phòng tập vẫn giữ thời gian vận chiêu, nhịp đánh, hoạt ảnh, thao tác thu lông của Aero và điều kiện đánh trúng để hồi Giáp của Earth.
+- Menu có hai chế độ. [**Demo 4B · Tầng 0**](docs/4b/README.md) có 14 phòng chiến đấu, trạm sau phòng 6, Varkha ở phòng 7 và trận tạm ở phòng 14. Khi đổi phòng, Mana hồi đầy và Aero nhận đủ tám lông. HP, Giáp và nâng cấp đi theo lượt. **Phòng tập** cho thử cả sáu hệ trên ba bia, hồi kỹ năng và Dash ngay, nạp đầy Mana sau mỗi lần dùng. Các mốc hồi trong chiến đấu bên dưới áp dụng cho Demo. Phòng tập vẫn giữ thời gian vận chiêu, nhịp đánh, hoạt ảnh, thao tác thu lông của Aero và điều kiện đánh trúng để hồi Giáp của Earth.
 - Mỗi lượt bắt đầu khi Keneji mở đồng hồ. Đồng hồ có sáu huy hiệu đặt cách đều trên vành. Cả sáu hệ Pyro, Aero, Nature, Galacier, Earth và Thunder đều chơi được. Người chơi có thể đổi hệ để xem trang bị. Chọn **Sẵn sàng** để chốt hệ và vào phòng đầu.
 - Sức mạnh đến từ chỉ số xuất phát của hệ và các nâng cấp nhặt trong lượt. Thắng hay thua đều kết thúc lượt. Lần sau chọn lại hệ từ đầu, không có tài nguyên để mua chỉ số hay mở thần binh.
 - Sau mỗi phòng chiến đấu còn ải tiếp theo, chọn một trong hai cổng thưởng ngẫu nhiên khác nhau. Tính cả tinh anh, bỏ qua trạm nghỉ và trận cuối. Hai cổng cùng dẫn tới một nơi, lựa chọn thưởng không ảnh hưởng đội hình quái. Lọc thưởng theo hệ, giới hạn chỉ số và độ hiếm. Hướng mở rộng sau này là phối hợp hai hệ để tạo hiệu ứng đặc biệt.
@@ -43,7 +43,7 @@ Bộ búa ở 2B là nền cho Điện. [Thông số Phase 3](PHASE-03.md) ghi l
 
 Không gian co lại, mở ra những cánh cổng đưa sinh vật ngoài hành tinh tới Trái Đất. Keneji, một thiếu niên, thiệt mạng trong một đợt càn quét. Gần đó, thần sét Thor đang hấp hối. Thor hòa máu mình vào máu Keneji, khiến cậu hồi sinh với sức mạnh thần linh, khả năng điều khiển búa Mijonia và các thần binh khác.
 
-Keneji phải đánh vào hang ổ DomoGon, hạ hắn, đoạt viên đá thời gian và dùng nó để khôi phục thế giới. Mijonia là tên dùng trong thiết kế mới cho cây búa mà bản 2B gọi là Mjölnir. Đồng hồ giới thiệu sáu hệ của cùng một Keneji. Demo 4A mở đủ cả sáu hệ.
+Keneji phải đánh vào hang ổ DomoGon, hạ hắn, đoạt viên đá thời gian và dùng nó để khôi phục thế giới. Mijonia là tên dùng trong thiết kế mới cho cây búa mà bản 2B gọi là Mjölnir. Đồng hồ giới thiệu sáu hệ của cùng một Keneji. Demo 4B mở đủ cả sáu hệ.
 
 ### Hành trình dự kiến
 

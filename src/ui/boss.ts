@@ -5,6 +5,7 @@ import { getCombatHealth } from '../game/combat';
 import type { GameState } from '../game/contracts';
 
 const attackNames: Record<BossAttack, string> = {
+  web: 'Bắn tơ · Né ngang',
   charge: 'Húc lưỡi hái',
   fissures: 'Nứt liên tiếp',
   quake: 'Bổ chấn động',
@@ -102,7 +103,8 @@ export function mountBossBar(viewport: HTMLElement) {
       const sleeping = pose.stage === 'breaking';
       write(phase, sleeping ? 'Ngủ đông · Miễn sát thương' : pose.phase === 1 ? 'Pha 1 · Giáp nguyên' : 'Pha 2 · Giáp vỡ');
       const eggs = sleeping ? [...state.entities.values()].filter(e => e.kind === 'egg').length : 0;
-      write(action, sleeping ? 'Trứng ' + eggs + '/3 · ' + Math.max(0, pose.stageEndsAt - state.timeSeconds).toFixed(1) + ' s'
+      const tangled = ((getPlayer(state)?.webbedUntilTick ?? -1) - state.tick) / 60;
+      write(action, tangled > 0 ? 'Dính tơ · −25% tốc chạy · ' + tangled.toFixed(1) + ' s' : sleeping ? 'Trứng ' + eggs + '/3 · ' + Math.max(0, pose.stageEndsAt - state.timeSeconds).toFixed(1) + ' s'
         : pose.interruptible && (getPlayer(state)?.fighter || getPlayer(state)?.wing || getPlayer(state)?.hero?.form === 'fire') ? 'Lấy đà · Né ngang' : describe(pose));
       write(bossHp, `Varkha ${Math.ceil(health.hp)}/${health.maxHp} HP`);
       if (bossBar.value !== health.hp) bossBar.value = health.hp;

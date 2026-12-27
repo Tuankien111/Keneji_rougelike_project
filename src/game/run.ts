@@ -78,8 +78,8 @@ function startRun(choiceId: number, route?: number): RunSnapshot {
   });
 }
 
-export function createRun(mode: '2a' | '2b' | '3a' | '4a' = '2a', random = Math.random) {
-  const expanded = mode === '4a';
+export function createRun(mode: '2a' | '2b' | '3a' | '4a' | '4b' = '2a', random = Math.random) {
+  const expanded = mode === '4a' || mode === '4b';
   const demo = mode === '3a' || expanded;
   let floor: ReturnType<typeof createRewards> | undefined;
   const newRoute = () => mode !== '2a' ? Math.floor(random() * 8) : undefined;

@@ -143,11 +143,13 @@ export function createVarkhaView(): EntityView {
   }
 
   mesh(body, organ, sinew, [0, 1.29, -0.07], [0.82, 0.56, 1.19]);
-  mesh(body, organ, carmine, [0, 1.32, -0.66], [0.70, 0.59, 0.73]);
+  const abdomen = new Group();
+  body.add(abdomen);
+  mesh(abdomen, organ, carmine, [0, 1.32, -0.66], [0.70, 0.59, 0.73]);
   for (const [i, z] of [-0.49, -0.86, -1.16].entries()) {
     const width = 0.94 - i * 0.16;
-    mesh(body, scute, i % 2 ? crest : shell, [0, 1.58 - i * 0.13, z], [width, 0.94, 0.59]);
-    mesh(body, scute, seam, [0, 1.51 - i * 0.13, z - 0.14], [width * 0.95, 0.63, 0.54]);
+    mesh(abdomen, scute, i % 2 ? crest : shell, [0, 1.58 - i * 0.13, z], [width, 0.94, 0.59]);
+    mesh(abdomen, scute, seam, [0, 1.51 - i * 0.13, z - 0.14], [width * 0.95, 0.63, 0.54]);
   }
   for (const side of sides) {
     for (let i = 0; i < 3; i += 1) {
@@ -156,6 +158,7 @@ export function createVarkhaView(): EntityView {
       link(body, [side * 0.65, 1.36, z], [side * 0.54, 1.79, z - 0.08], 0.08, crest);
     }
   }
+  bake(abdomen);
   bake(body);
 
   const head = new Group();
@@ -449,6 +452,13 @@ export function createVarkhaView(): EntityView {
       pitch = 0.22 * chop;
       crouch = -0.14 * chop;
       spread = 0.19 * chop;
+    }
+    const silkDraw = pose.attack === 'web' && windup ? progress : 0;
+    abdomen.scale.set(1 + silkDraw * .22, 1 - silkDraw * .12, 1 - silkDraw * .36);
+    abdomen.position.y = silkDraw * .26;
+    if (silkDraw) {
+      crouch = silkDraw * .24;
+      spread = silkDraw * .52;
     }
     body.position.y = crouch - death * 0.74 - (breaking ? Math.sin(progress * Math.PI) * 0.29 : 0)
       - Math.abs(recoil) * 0.16 + (collapse || still ? 0 : Math.sin(now * (pose.moving ? 15 : 4)) * 0.033);

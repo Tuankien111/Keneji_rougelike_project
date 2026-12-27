@@ -1,5 +1,5 @@
 import { resolveAttackHit } from '../game/combat';
-import type { GameEntity, GameState } from '../game/contracts';
+import type { GameEntity, GameState, HitArea } from '../game/contracts';
 import type { RunRoom } from '../game/run';
 import { createTrapView } from '../view/traps';
 import type { ArenaModule } from './extension';
@@ -7,9 +7,27 @@ import { getPlayer } from './player';
 
 export interface SpikeTrap extends GameEntity {
   kind: 'trap';
+  style?: 'mine' | 'rail';
   offset: number;
   warning: number;
   active: boolean;
+}
+
+export function spawnCrossings(state: GameState, layout: 'sinkhole' | 'platform') {
+  const rail = layout === 'platform';
+  const positions = rail ? [{ x: -4, z: 0 }, { x: 4, z: 0 }] : [{ x: 0, z: -4.3 }, { x: 0, z: 2.2 }];
+  positions.forEach((position, i) => {
+    const trap: SpikeTrap = { id: layout + '-' + i, kind: 'trap', position, radius: rail ? .9 : 1.55,
+      style: rail ? 'rail' : 'mine', facing: 0, offset: i * 120, warning: 0, active: false };
+    state.entities.set(trap.id, trap);
+  });
+}
+
+export function trapArea({ style, position, radius }: SpikeTrap): HitArea {
+  const { x } = position;
+  return style === 'rail'
+    ? { shape: 'capsule', from: { x, z: -10 }, to: { x, z: 10 }, radius }
+    : { shape: 'circle', center: position, radius };
 }
 
 export function spawnTraps(state: GameState, room: RunRoom) {
@@ -45,7 +63,7 @@ export function trapModule(remaining: () => number): ArenaModule {
           }
           if (remaining() === 0) continue;
           resolveAttackHit({ id: trap.id, sourceId: trap.id, damage: 12, impact: 'light',
-            area: { shape: 'circle', center: trap.position, radius: trap.radius } }, player, hits, ctx);
+            area: trapArea(trap) }, player, hits, ctx);
         }
       },
     },

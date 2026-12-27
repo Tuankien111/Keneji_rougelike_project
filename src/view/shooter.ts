@@ -1,8 +1,9 @@
 import {
   BoxGeometry, ConeGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, RingGeometry, SphereGeometry,
-  Sprite, SpriteMaterial, Vector3,
+  Vector3,
 } from 'three';
 import type { Material } from 'three';
+import { enemyHealth } from './enemy-health';
 import { getCombatHealth } from '../game/combat';
 import { shooterMuzzleHeight } from '../game/shooter';
 import type { Shooter, ShooterProjectile } from '../game/shooter';
@@ -43,20 +44,7 @@ export function createShooterView(): EntityView {
   }
   root.add(electric, stars);
 
-  // Offset in the camera plane so the bar stays above the spines even at a steep camera angle.
-  function healthLayer(name: string, color: number, width: number, height: number, order: number) {
-    const layer = new Sprite(new SpriteMaterial({ color, depthTest: false, depthWrite: false }));
-    layer.name = name;
-    layer.renderOrder = order;
-    layer.position.y = 0.85;
-    layer.center.y = 0.5 - 1.22 / height;
-    layer.scale.set(width, height, 1);
-    root.add(layer);
-    return layer;
-  }
-  const track = healthLayer('Shooter health track', 0x1a1822, 1.68, 0.24, 10);
-  const fill = healthLayer('Shooter health fill', 0xff6658, 1.56, 0.14, 11);
-  const fullWidth = fill.scale.x;
+  const bar = enemyHealth(root, 'Shooter', .85, 1.22);
 
   function oval(parent: Group, material: Material, x: number, y: number, z: number, sx: number, sy: number, sz: number) {
     const mesh = new Mesh(sphere, material);
@@ -76,9 +64,9 @@ export function createShooterView(): EntityView {
   }
   oval(body, chitin, 0, 0.55, 0.46, 0.31, 0.21, 0.31);
   oval(body, rim, 0, 0.64, 0.58, 0.27, 0.18, 0.2);
-  const lens = oval(body, eye, 0, 0.68, 0.67, 0.225, 0.15, 0.142);
-  const iris = oval(body, pupil, 0, 0.72, 0.778, 0.065, 0.123, 0.038);
-  iris.rotation.x = -0.28;
+  const lens = oval(body, eye, 0, .79, .58, .41, .32, .34);
+  const iris = oval(body, pupil, 0, 1.03, .78, .155, .08, .18);
+  iris.rotation.x = .69;
   for (const side of [-1, 1]) {
     oval(body, shell, side * 0.235, 0.47, 0.68, 0.07, 0.075, 0.24);
   }
@@ -117,8 +105,8 @@ export function createShooterView(): EntityView {
     const hinge = new Group();
     hinge.position.set(x, 0.68, -0.3 - (1 - Math.abs(index - 1)) * 0.33);
     const spike = new Mesh(cone, spineMaterial);
-    spike.position.y = 0.22;
-    spike.scale.set(0.093, 0.53, 0.1);
+    spike.position.y = .45;
+    spike.scale.set(.13, .94, .14);
     spike.castShadow = true;
     hinge.add(spike);
     body.add(hinge);
@@ -143,12 +131,7 @@ export function createShooterView(): EntityView {
       const shooter = entity as Readonly<Shooter>;
       const health = getCombatHealth(shooter);
       const fraction = health && health.maxHp > 0 ? Math.min(1, health.hp / health.maxHp) : 0;
-      track.visible = fill.visible = fraction > 0;
-      if (fill.visible) {
-        fill.scale.x = fullWidth * fraction;
-        // Sprite centers are relative to the scaled width. Keep the left edge fixed.
-        fill.center.x = 0.5 / fraction;
-      }
+      bar.update(fraction);
       const aiming = shooter.phase === 'aiming';
       const locked = shooter.phase === 'locked' || shooter.phase === 'volley';
       const charge = aiming ? (now - shooter.aimStartedAt) / (shooter.phaseEndsAt - shooter.aimStartedAt) : Number(locked);
@@ -166,7 +149,9 @@ export function createShooterView(): EntityView {
       shell.emissive.setHex(hit ? 0xa75628 : 0x000000);
       shell.emissiveIntensity = hit ? 0.85 : 0;
       eye.emissiveIntensity = 0.46 + charge * 1.5 + recoil * 1.1;
-      lens.scale.y = 0.15 + 0.035 * charge;
+      lens.scale.y = .32 + .035 * charge;
+      iris.scale.x = .16 - .115 * charge;
+      iris.position.y = 1.03 + .035 * charge;
       for (const { joint, side } of fins) {
         joint.rotation.y = -side * (0.16 + 0.93 * charge);
         joint.rotation.x = 0.1 + charge * 0.36;
@@ -178,8 +163,8 @@ export function createShooterView(): EntityView {
       }
       for (const [index, spine] of spines.entries()) {
         const raised = index >= shooter.shotsFired ? charge : 0;
-        spine.rotation.x = -1.25 + raised * 1.3;
-        spine.rotation.z = (1 - index) * (0.12 + raised * 0.48);
+        spine.rotation.x = -.89 + raised * 2.04;
+        spine.rotation.z = (1 - index) * (.95 - raised * .84);
       }
       spineMaterial.emissiveIntensity = 0.23 + charge * 0.75;
 
@@ -206,8 +191,7 @@ export function createShooterView(): EntityView {
       box.dispose();
       cone.dispose();
       ring.dispose();
-      track.material.dispose();
-      fill.material.dispose();
+      bar.dispose();
       for (const material of materials) material.dispose();
     },
   };

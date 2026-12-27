@@ -49,6 +49,11 @@ const fragment = /* glsl */ `
       float notch = abs(fract((along + abs(across) * 0.65) / 1.15) - 0.5);
       detail = (1.0 - smoothstep(0.045, 0.10, notch)) * step(abs(across), radius * 0.68);
       detail *= step(0.0, along) * step(along * along, lengthSquared);
+    } else if (motif == 3) {
+      vec2 dir = line * inversesqrt(max(lengthSquared, 0.00001));
+      float crossLine = dot(local, vec2(-dir.y, dir.x));
+      float weave = 0.36 * sin(dot(local, dir) * 4.6);
+      detail = isActive ? 1.0 : 1.0 - smoothstep(0.032, 0.084, abs(abs(crossLine) - abs(weave)));
     } else if (motif == 1) {
       // A shrinking interior ring gives each floor marker its own deadline.
       float fuse = dist - mix(radius * 0.87, radius * 0.18, progress);
@@ -74,13 +79,14 @@ const fragment = /* glsl */ `
 `;
 
 const colors = {
+  web: new Color(0x9af6ff),
   charge: new Color(0xff4945),
   fissures: new Color(0xf94ac7),
   quake: new Color(0xffb547),
   interruptible: new Color(0x66f5df),
   echo: new Color(0xff7636),
 };
-const motifs = { charge: 0, fissures: 1, quake: 2 } as const;
+const motifs = { web: 3, charge: 0, fissures: 1, quake: 2 } as const;
 
 export function createBossTelegraphView() {
   const root = new Group();

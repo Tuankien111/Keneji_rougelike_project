@@ -2,7 +2,7 @@ import { ensureCombatHealth, getCombatHealth, playerMaxHp, resolveAttackHit } fr
 import type { AttackHits } from '../game/combat';
 import { arenaConfig } from '../game/config';
 import type { Attack, GameContext, GameEntity, GameState, GroundPoint } from '../game/contracts';
-import { firstObstacleContact, getObstacles, moveAgainstObstacles, pointAlong, sweepObstacle } from '../game/obstacles';
+import { firstObstacleContact, getEnemyObstacles, moveAgainstObstacles, pointAlong, sweepObstacle } from '../game/obstacles';
 import type { ObstacleEntity } from '../game/obstacles';
 import type { ArenaModule } from './extension';
 import { createObstaclesModule } from './obstacles';
@@ -134,7 +134,7 @@ function charge(charger: ChargerEntity, player: GameEntity, travel: number, cont
   const run = Math.min(phase.remaining, travel);
   const allowed = Math.max(0, Math.min(run, xEdge, zEdge));
   const to = { x: from.x + dx * allowed, z: from.z + dz * allowed };
-  const obstacles = getObstacles(state);
+  const obstacles = getEnemyObstacles(state);
   const wall = firstObstacleContact(from, to, charger.radius, obstacles.filter((obstacle) => !obstacle.breakable));
   for (const obstacle of obstacles) {
     if (!obstacle.breakable) continue;
@@ -186,7 +186,7 @@ function stepCharger(charger: ChargerEntity, player: GameEntity, dt: number, con
   }
 
   const gap = distance(charger.position, player.position);
-  const obstacles = getObstacles(context.state);
+  const obstacles = getEnemyObstacles(context.state);
   // Slatted barriers allow sight. Concrete blocks detection and targeting.
   const canSee = gap <= detectDistance && !firstObstacleContact(charger.position, player.position, 0,
     obstacles.filter((obstacle) => !obstacle.breakable));

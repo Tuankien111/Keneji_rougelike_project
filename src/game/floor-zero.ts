@@ -6,26 +6,26 @@ interface RoomSpec {
   name: string;
   scene: 'Phố vỡ' | 'Ga phủ tơ' | 'Vườn ươm' | 'Bãi tiếp vận';
   role: 'normal' | 'elite' | 'mini' | 'boss';
-  layout: DistrictTemplate | 'lanes' | 'warehouse' | 'varkha' | 'summit';
+  layout: DistrictTemplate | 'outpost' | 'sinkhole' | 'platform' | 'signals' | 'junction' | 'lanes' | 'warehouse' | 'varkha' | 'summit';
   exit: 'next' | 'supply' | 'end';
   tip: string;
 }
 
 export const floorZero: Readonly<Record<RunRoom, Readonly<RoomSpec>>> = {
-  1: { name: 'Trạm tiền tiêu', scene: 'Phố vỡ', role: 'normal', layout: 1, exit: 'next',
-    tip: 'Né ngang cú húc rồi vòng ra sau Khiên Thép.' },
+  1: { name: 'Trạm tiền tiêu', scene: 'Phố vỡ', role: 'normal', layout: 'outpost', exit: 'next',
+    tip: 'Né ngang cú húc. Vòng sau xe để áp sát Gai Nhãn.' },
   2: { name: 'Khu phong tỏa', scene: 'Phố vỡ', role: 'normal', layout: 'lanes', exit: 'next',
     tip: 'Giữ rào cam để chắn đạn hoặc đánh vỡ một đoạn rào để tạt sườn Khiên Thép.' },
-  3: { name: 'Đường vành đai', scene: 'Phố vỡ', role: 'normal', layout: 4, exit: 'next',
-    tip: 'Rời vòng mìn, đi vòng quanh các khối chắn.' },
-  4: { name: 'Sân ga', scene: 'Ga phủ tơ', role: 'normal', layout: 3, exit: 'next',
-    tip: 'Dùng trụ chắn đạn, tránh bẫy gai và Liềm Tốc.' },
-  5: { name: 'Phòng điều độ', scene: 'Ga phủ tơ', role: 'normal', layout: 2, exit: 'next',
-    tip: 'Ưu tiên hạ Phóng Mìn trước khi bị ép vào góc.' },
-  6: { name: 'Chốt Khe Nứt', scene: 'Ga phủ tơ', role: 'elite', layout: 5, exit: 'supply',
-    tip: 'Hạ Hộ Vệ và quân hộ tống, chọn thưởng rồi vào trạm tiếp tế.' },
+  3: { name: 'Đường vành đai', scene: 'Phố vỡ', role: 'normal', layout: 'sinkhole', exit: 'next',
+    tip: 'Mìn nổ luân phiên ở hai lối tắt. Đi đường vòng hoặc vượt trước lúc nổ.' },
+  4: { name: 'Sân ga', scene: 'Ga phủ tơ', role: 'normal', layout: 'platform', exit: 'next',
+    tip: 'Đèn chạy dọc ray trước khi phóng điện. Băng qua bên kia để hạ Gai Nhãn.' },
+  5: { name: 'Phòng điều độ', scene: 'Ga phủ tơ', role: 'normal', layout: 'signals', exit: 'next',
+    tip: 'Tơ chặn Húc Giáp và làm chậm bạn 25%. Dash qua hoặc phá một ổ vàng ở đầu dây.' },
+  6: { name: 'Chốt Khe Nứt', scene: 'Ga phủ tơ', role: 'elite', layout: 'junction', exit: 'supply',
+    tip: 'Dụ Hộ Vệ ra khỏi toa tàu. Né vành gai rồi phản công khi nó hồi sức.' },
   7: { name: 'Giao lộ Khe Nứt', scene: 'Ga phủ tơ', role: 'mini', layout: 'varkha', exit: 'next',
-    tip: 'Né húc và sóng chấn. Khi Varkha còn 50% HP, phá ba trứng trong 5 giây. Chọn thưởng để vào vườn ươm.' },
+    tip: 'Ở xa trên 8 m sẽ bị ngắm bắn tơ. Né ngang vạch xanh nhạt và phá ba trứng trong 5 giây ngủ đông.' },
   8: { name: 'Bờ tổ', scene: 'Vườn ươm', role: 'normal', layout: 1, exit: 'next',
     tip: 'Dụ Húc Giáp lao qua rào, áp sát Gai Nhãn.' },
   9: { name: 'Ruộng nhựa', scene: 'Vườn ươm', role: 'normal', layout: 4, exit: 'next',
