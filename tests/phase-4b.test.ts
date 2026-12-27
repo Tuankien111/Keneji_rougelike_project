@@ -140,7 +140,21 @@ for (const form of ['wind', 'ice', 'storm', 'grass', 'earth', 'fire'] as const) 
           const target = targets.sort((a, b) => cost(a) - cost(b))[0];
           if (target) {
             const aim = target.position;
-            const angle = Math.atan2(aim.z - from.z, aim.x - from.x) + (range(target) < 1.1 ? 1.48 : 0);
+            // A reinforcement may be across multiple pits. Walk the ring road while still aiming at it.
+            let waypoint = aim;
+            if (firstObstacleContact(from, aim, p.radius, walls)?.obstacle.surface === 'pit') {
+              const corners = [-6.1, 6.1].flatMap(x => [-10.3, -4.3, 1.5, 8.6].map(z => ({ x, z })));
+              const distance = (a: GroundPoint, b: GroundPoint) => Math.hypot(a.x - b.x, a.z - b.z);
+              const clear = (a: GroundPoint, b: GroundPoint) => !firstObstacleContact(a, b, p.radius, walls);
+              let shortest = Infinity;
+              for (const a of corners) for (const b of corners) {
+                const length = distance(from, a) + distance(a, b) + distance(b, aim);
+                if (length >= shortest || !clear(from, a) || !clear(a, b) || !clear(b, aim)) continue;
+                shortest = length;
+                waypoint = distance(from, a) < .45 ? b : a;
+              }
+            }
+            const angle = Math.atan2(waypoint.z - from.z, waypoint.x - from.x) + (range(target) < 1.1 ? 1.48 : 0);
             for (const turn of [0, .8, -.8, 1.57, -1.57, 2.35, -2.35]) {
               const x = Math.cos(angle + turn), z = Math.sin(angle + turn);
               const next = { x: from.x + .72 * x, z: from.z + .72 * z };

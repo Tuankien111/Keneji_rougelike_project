@@ -11,6 +11,8 @@ import type { GameCommand, GameEntity, GameState, GroundPoint } from '../game/co
 import { createRiftModule, spawnRift } from './rift-enemy';
 import { spawnCrossings, spawnTraps, trapModule } from './traps';
 import { hasVarkha, roomSpec } from '../game/floor-zero';
+import { createReinforcements, type WaveInfo } from './reinforcements';
+import { createSummonView } from '../view/summon';
 import { encounterLayout, roomLayout } from './run-rooms';
 import { createShooterSimulation, spawnShooter } from '../game/shooter';
 import { createShooterProjectileView, createShooterView } from '../view/shooter';
@@ -118,17 +120,19 @@ function facing(from: GroundPoint, to: GroundPoint) {
   return Math.atan2(to.x - from.x, to.z - from.z);
 }
 
-export function createRunCombat(getLoadout: () => RunLoadout, hatchRandom = Math.random): {
+export function createRunCombat(getLoadout: () => RunLoadout, hatchRandom = Math.random, waveRandom = Math.random): {
   modules: ArenaModule[];
   boss: ReturnType<typeof createBossEncounter>;
   result: () => RunCombatResult;
   remaining: () => number;
+  waveInfo: () => WaveInfo | undefined;
   stats: () => RoomStats;
 } {
   let ticks = 0;
   let outcome: RunCombatResult = 'fighting';
   let layout = roomLayout(1, null);
   let enemies: GameEntity[] = [];
+  let waves: ReturnType<typeof createReinforcements> | undefined;
   let expanded = false;
   let inVarkhaArena = false;
   const boss = createBossEncounter(hatchRandom);
@@ -158,7 +162,11 @@ export function createRunCombat(getLoadout: () => RunLoadout, hatchRandom = Math
   };
 
   const roomEntry: ArenaModule = {
+    views: { summon: createSummonView },
     simulation: {
+      command(command) {
+        if (command.type === 'attack' && command.attack.id.startsWith('test-clear-')) waves?.cancel();
+      },
       reset({ state }) {
         const loadout = getLoadout();
         const { room, phase, hero } = loadout;
@@ -175,6 +183,11 @@ export function createRunCombat(getLoadout: () => RunLoadout, hatchRandom = Math
 
         // Initialize HP before the charger module can supply its default maximum.
         const player = equipHero(state, loadout, false);
+        waves = undefined;
+        if (hero && phase !== 'rest' && roomSpec(loadout)?.role === 'normal') {
+          waves = createReinforcements(state, layout, enemies, waveRandom);
+          return;
+        }
 
         for (const spawn of layout.rift ?? []) enemies.push(spawnRift(state, spawn));
         for (const spawn of layout.chargers) {
@@ -209,12 +222,16 @@ export function createRunCombat(getLoadout: () => RunLoadout, hatchRandom = Math
     };
   }
 
-  function remaining() {
+  function living() {
     let count = 0;
     for (const enemy of enemies) {
       if ((getCombatHealth(enemy)?.hp ?? 0) > 0) count++;
     }
     return count;
+  }
+
+  function remaining() {
+    return living() + (waves?.reserves() ?? 0);
   }
 
   const endDetector: ArenaModule = {
@@ -223,8 +240,13 @@ export function createRunCombat(getLoadout: () => RunLoadout, hatchRandom = Math
         if (outcome !== 'fighting') return;
         ticks = state.tick;
         // Check after charges and projectiles resolve. A lethal last shot takes precedence.
-        if (getCombatHealth(getPlayer(state))?.hp === 0) outcome = 'defeat';
-        else if ((inVarkhaArena && boss.result() === 'victory') || (remaining() === 0 && !hasShooterProjectiles(state))) {
+        if (getCombatHealth(getPlayer(state))?.hp === 0) {
+          outcome = 'defeat';
+          waves?.cancel();
+          return;
+        }
+        waves?.step(enemies.length - living());
+        if ((inVarkhaArena && boss.result() === 'victory') || (remaining() === 0 && !hasShooterProjectiles(state))) {
           // Downed chargers can cover the gate apertures while the scene is paused.
           if (!inVarkhaArena || expanded) for (const enemy of enemies) state.entities.delete(enemy.id);
           for (const entity of state.entities.values()) {
@@ -240,7 +262,7 @@ export function createRunCombat(getLoadout: () => RunLoadout, hatchRandom = Math
 
   const modules = [
     createPlayerModule(), roomEntry, createObstaclesModule(() => layout.obstacles), ...heroSkills(),
-    createRiftModule(), createChargerModule(() => inVarkhaArena ? broodSpawns : layout.chargers, { spawnOnReset: false }),
+    createRiftModule(), createChargerModule(() => inVarkhaArena ? broodSpawns : waves?.chargers ?? layout.chargers, { spawnOnReset: false }),
     {
       simulation: createShooterSimulation(getPlayer),
       views: { shooter: createShooterView, projectile: createShooterProjectileView },
@@ -249,6 +271,7 @@ export function createRunCombat(getLoadout: () => RunLoadout, hatchRandom = Math
   ].map(whileFighting);
   return {
     boss, modules: [...modules, endDetector], result: () => outcome, remaining,
-    stats: () => ({ ticks, kills: enemies.length - remaining() }),
+    waveInfo: () => waves?.info(),
+    stats: () => ({ ticks, kills: enemies.length - living() }),
   };
 }

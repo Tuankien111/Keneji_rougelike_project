@@ -6,6 +6,7 @@ import { playerMaxHp } from '../game/combat';
 import { thunderUpgrades } from '../game/run';
 import type { RunSnapshot } from '../game/run';
 import { hasSupply, hasVarkha, rewardCount, roomCount, roomSpec } from '../game/floor-zero';
+import { waveSize, type WaveInfo } from '../modules/reinforcements';
 import { describeEnemies, encounterLayout, roomName } from '../modules/run-rooms';
 
 const rewards = {
@@ -54,7 +55,7 @@ export function runStatusText(phase: RunSnapshot['phase'], paused: boolean) {
   }
 }
 
-export function runOverlay(snapshot: RunSnapshot) {
+export function runOverlay(snapshot: RunSnapshot, wave?: WaveInfo) {
   const { room, phase, reward, hp, maxHp } = snapshot;
   const { route } = snapshot;
   if (phase === 'rest') {
@@ -72,7 +73,9 @@ export function runOverlay(snapshot: RunSnapshot) {
       if (spec) {
         const label = spec.role === 'mini' ? 'Mini boss · Varkha' : spec.role === 'boss' ? 'Trận cuối · Mẫu tạm'
           : spec.role === 'elite' ? 'Tinh anh' : typeof spec.layout === 'number' ? 'Bố cục tạm' : spec.layout === 'warehouse' ? 'Phòng mẫu' : 'Phòng chiến đấu';
-        const enemies = hasVarkha(snapshot) ? '' : describeEnemies(encounterLayout(snapshot)) + '. ';
+        const enemies = wave
+          ? `${wave.total} quái · Mở đầu ${wave.opening} · Tiếp viện sau mỗi ${waveSize} quái bị hạ.\n`
+          : hasVarkha(snapshot) ? '' : describeEnemies(encounterLayout(snapshot)) + '. ';
         return {
           title: runRoomTitle(snapshot),
           detail: `${spec.scene} · ${label}\n${enemies}${spec.tip}`,
@@ -148,7 +151,7 @@ export function mountRunHud(stage: HTMLElement, journey = false, expanded = fals
   const progress = stage.querySelector<HTMLElement>('#run-progress')!;
 
   return {
-    update(snapshot: RunSnapshot, remaining: number, tick: number) {
+    update(snapshot: RunSnapshot, remaining: number, tick: number, wave?: WaveInfo) {
       const roomText = (snapshot.testStart ? 'Test · ' : '') + (snapshot.phase === 'rest' ? 'Trạm tiếp tế' : runRoomTitle(snapshot));
       const rewardText = `Thưởng · ${describeReward(snapshot)}`;
       const passed = snapshot.phase === 'victory' || snapshot.phase === 'choice' || snapshot.phase === 'rest' ? snapshot.room : snapshot.room - 1;
@@ -175,7 +178,9 @@ export function mountRunHud(stage: HTMLElement, journey = false, expanded = fals
         if (summary.hidden === show) summary.hidden = !show;
       }
       const progressText = snapshot.phase === 'fighting'
-        ? remaining ? `Còn ${remaining} quái` : 'Chờ đạn tan'
+        ? wave && remaining
+          ? `Đã hạ ${wave.total - remaining}/${wave.total}${wave.summoning ? ' · Đang gọi ' + wave.summoning : ''}`
+          : remaining ? `Còn ${remaining} quái` : 'Chờ đạn tan'
         : `Đã dọn ${cleared}/${total} phòng`;
       if (room.textContent !== roomText) room.textContent = roomText;
       if (reward.textContent !== rewardText) reward.textContent = rewardText;

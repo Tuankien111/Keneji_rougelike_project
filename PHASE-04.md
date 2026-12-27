@@ -107,6 +107,10 @@ Thời gian dưới đây tính từ lúc khóa hướng đến lúc chạm đò
 | **4D · Đường lên chiến hạm** | Hoàn thiện phòng 8–13, Liềm Gác và Bọ Kèn, ghép phòng 14 vào tuyến. | Cặp chém, bước bật ngang và bổ trễ có cùng dấu báo ở quái lẫn boss. Kiểm tra đường thoát ở góc và hai đầu cầu. |
 | **4E · Cân bằng cả tầng** | Chạy toàn tuyến, cân lại chiêu, vị trí trạm, số địch và nhịp nghỉ theo dữ liệu, cập nhật hướng dẫn. | Đủ sáu lượt thắng thực chiến, ít nhất một lượt mỗi hệ, không dùng Dọn quái hay chỉnh chỉ số. Chơi lại, thua ở cả hai boss và đổi hệ đều làm sạch trạng thái. |
 
+### Tiếp viện sau phản hồi 4B
+
+[Thay đổi #85](https://github.com/Tuankien111/Keneji_rougelike_project/issues/85) áp dụng cho 10 phòng thường. Mỗi lần vào phòng rút tổng 10–15 quái và số mở màn 3–5. Mỗi mốc 3 quái bị hạ gọi thêm tối đa 3 con tại vị trí ngẫu nhiên, giữ tối đa 5 quái sống cùng lúc. Hạ nhiều quái cùng đòn vẫn giữ phần dư sang mốc sau. Hết quái trên sân khi còn dự bị chưa mở cổng. Giữ nguyên tinh anh 6 và 13, Varkha ở 7 và trận cuối 14.
+
 ### Kết quả 4B và điểm nối sang 4C
 
 - [Kế hoạch, ảnh và cách thử](docs/4b/README.md) đi theo ba chặng. Phòng 1–3 dạy đổi làn và chọn lối tắt. Phòng 4–6 dạy đọc tín hiệu môi trường và dùng tơ cản quái. Phòng 7 kiểm tra né ngang khi Varkha khóa hướng.

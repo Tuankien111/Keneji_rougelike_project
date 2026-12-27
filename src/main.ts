@@ -324,7 +324,7 @@ function initializeArena() {
       }
       const snapshot = run.status();
       testing?.(snapshot, state.paused);
-      runHud?.update(snapshot, runCombat.remaining(), state.tick);
+      runHud?.update(snapshot, runCombat.remaining(), state.tick, runCombat.waveInfo());
       const varkha = hasVarkha(snapshot);
       if (bossHud) bossHud.element.hidden = !varkha || snapshot.phase === 'choice';
       if (varkha) {
@@ -506,7 +506,7 @@ function initializeArena() {
       overlay.hidden = phase === 'choice' || phase === 'fighting';
       overlay.dataset.phase = phase;
       if (!overlay.hidden) {
-        const copy = runOverlay(snapshot);
+        const copy = runOverlay(snapshot, runCombat?.waveInfo());
         overlayTitle.textContent = copy.title;
         overlayDetail.textContent = copy.detail;
         resume.textContent = copy.primary;
