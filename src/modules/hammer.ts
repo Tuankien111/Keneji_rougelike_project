@@ -7,12 +7,11 @@ import type { GameContext, GameState, GroundPoint, HitArea } from '../game/contr
 import { getElectricField, getHammer, hammerId } from '../game/hammer';
 import type { ElectricFieldEntity, HammerEntity, HammerPhase } from '../game/hammer';
 import { getObstacles, moveAgainstObstacles } from '../game/obstacles';
-import { isPracticeTarget } from '../game/practice-target';
 import { createElectricFieldView, createHammerView } from '../view/hammer';
 import { isMeleeActive } from './attacks';
 import { getCharger } from './charger';
 import type { ArenaModule } from './extension';
-import { getPlayer, isSpecialFlying } from './player';
+import { cooldownUntil, getPlayer, isSpecialFlying } from './player';
 import type { PlayerEntity } from './player';
 
 const throwCooldownTicks = Math.round(1 / simulationConfig.stepSeconds);
@@ -107,7 +106,7 @@ function advanceHammer(hammer: HammerEntity, player: PlayerEntity, dt: number, c
     setPhase(hammer, 'grounded', context.state.timeSeconds);
     return true;
   }
-  player.nextThrowTick = context.state.tick + throwCooldownTicks;
+  player.nextThrowTick = cooldownUntil(player, context.state.tick, throwCooldownTicks);
   context.state.entities.delete(hammer.id);
   return false;
 }
@@ -120,7 +119,7 @@ function updateField(field: ElectricFieldEntity, player: PlayerEntity, dt: numbe
     if (!slowableKinds.has(target.kind)) continue;
     const contact = field.contacts.get(target.id);
     if (contact === 'exited') continue;
-    const health = isPracticeTarget(target) ? target.practice : getCombatHealth(target);
+    const health = getCombatHealth(target);
     if (!health || health.hp <= 0 || !attackOverlaps(area, target)) {
       if (contact === 'inside') field.contacts.set(target.id, 'exited');
       continue;

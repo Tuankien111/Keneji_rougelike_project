@@ -218,6 +218,30 @@ async function checkBossAim(page) {
   assert.equal(await page.evaluate(() => window.aimTest.sample().visible), false);
 }
 
+async function playTraining(page, url) {
+  await page.goto(url + '?encounter=boss');
+  await textIs(page, '#status', 'Chọn hệ');
+  assert.deepEqual(await page.locator('.modes a').evaluateAll(links => links.map(a => a.dataset.mode)), ['run3a', 'training']);
+  assert.equal(await page.locator('.modes [aria-current=page]').getAttribute('data-mode'), 'run3a');
+  await page.locator('.modes a[data-mode=training]').click();
+  await textIs(page, '#arena-mode', 'Phòng tập');
+  for (const form of ['wind', 'grass', 'earth', 'ice', 'storm', 'fire']) {
+    await page.locator('.sector[data-form=' + form + ']').click();
+    await page.locator('#ready-form').click();
+    await textIs(page, '#status', 'Đang tập');
+    await page.waitForFunction(() => window.runTest.snapshot().tick > 0);
+    const state = await page.evaluate(() => window.runTest.snapshot());
+    assert.equal(state.kinds.filter(kind => kind === 'target').length, 3);
+    assert.equal(await page.locator('#clear-room, .run-gates').count(), 0);
+    assert.equal(await page.locator('.run-hud').isVisible(), false);
+    assert.equal(await page.locator('#training-tip').isVisible(), true);
+    await page.keyboard.press('Space');
+    await textIs(page, '#dash-readout', '2/2');
+    await page.keyboard.press('r');
+    await textIs(page, '#status', 'Chọn hệ');
+  }
+}
+
 async function playDemo(page, url, form) {
   const air = form === 'wind';
   await page.goto(url + (air ? '?encounter=run3a' : '?encounter=run2b'));
@@ -341,7 +365,7 @@ async function playRun(page, url, reward, viewport) {
   await waitReady(page, 1, [100, 100], 2);
   const timeOrigin = await page.evaluate(() => performance.timeOrigin);
   await focused(start);
-  assert.equal(await page.getByRole('link', { name: 'Hành trình 2A' }).getAttribute('aria-current'), 'page');
+  assert.equal(await page.locator('.modes a').count(), 2);
   assert.equal(await page.locator('#training-tip').isVisible(), false);
   assert.equal(await page.locator('#run-tip').isVisible(), true);
 
@@ -603,7 +627,7 @@ async function groundedHammerHud(page, url, victory) {
   assert.equal(await page.locator('#strike-readout').textContent(), 'Lượt đã kết thúc');
 }
 
-test('Chromium kiểm tra Hành trình và năm chế độ cũ', async (t) => {
+test('Chromium kiểm tra Demo 3A, Phòng tập và các liên kết cũ', async (t) => {
   const assets = await bundle();
   const contentTypes = { '.js': 'text/javascript', '.css': 'text/css' };
   const server = createServer((request, response) => {
@@ -621,6 +645,7 @@ test('Chromium kiểm tra Hành trình và năm chế độ cũ', async (t) => {
     const url = `http://127.0.0.1:${server.address().port}/`;
     browser = await chromium.launch({ channel: 'chromium', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
     for (const viewport of viewports) {
+      await scenario(t, browser, viewport, 'Phòng tập · sáu hệ và đổi hệ', page => playTraining(page, url));
       await scenario(t, browser, viewport, '3A · biến thân, chỉnh chỉ số, dọn quái, năm cổng và Varkha',
         page => playDemo(page, url, viewport.width === 1366 ? 'wind' : 'storm'));
       const fighter = viewport.width === 1366 ? 'grass' : 'earth';
@@ -640,14 +665,14 @@ test('Chromium kiểm tra Hành trình và năm chế độ cũ', async (t) => {
         await scenario(t, browser, viewport, `Hành trình qua ${name}`, (page) => playRun(page, url, reward, viewport));
       }
       for (const [mode, label, intro] of [
-        ['', 'Sân tập', ''], ['charger', 'Húc Giáp', 'Bắt đầu'], ['shooter', 'Gai Nhãn', 'Bắt đầu'],
-        ['arena', 'Võ đài', 'Bắt đầu đợt 1'], ['boss', 'Varkha', 'Bắt đầu'],
+        ['charger', 'Húc Giáp', 'Bắt đầu'], ['shooter', 'Gai Nhãn', 'Bắt đầu'],
+        ['arena', 'Võ đài', 'Bắt đầu đợt 1'],
       ]) {
         await scenario(t, browser, viewport, label, async (page) => {
           await page.goto(`${url}${mode ? `?encounter=${mode}` : ''}`);
           await page.waitForFunction(() => document.querySelectorAll('#dash-slots .dash-slot').length === 2);
           assert.match(await page.locator('#arena-mode').textContent(), new RegExp(label));
-          assert.equal(await page.getByRole('link', { name: 'Hành trình 2A' }).isVisible(), true);
+          assert.equal(await page.locator('.modes a').count(), 2);
           assert.equal(await page.locator('.run-hud').isVisible(), false);
           assert.equal(await page.locator('.run-gates').count(), 0);
           if (intro) {
@@ -655,7 +680,6 @@ test('Chromium kiểm tra Hành trình và năm chế độ cũ', async (t) => {
             await page.locator('#resume').click();
           }
           await page.waitForFunction(() => document.querySelector('#status')?.dataset.state === 'open');
-          if (mode === 'boss') await checkBossAim(page);
           await page.keyboard.press('Escape');
           await page.locator('#pause-overlay').waitFor();
           await page.keyboard.press('Escape');

@@ -44,6 +44,7 @@ export function fireEffects(ground: Group) {
   }));
   ring.rotation.x = -Math.PI/2;
   ground.add(ring);
+  const rings = [ring];
   const ball = new SphereGeometry(1,8,5);
   const spike = new ConeGeometry(1,1,6);
   const ink = new MeshBasicMaterial({ color: 0xffffff });
@@ -66,24 +67,35 @@ export function fireEffects(ground: Group) {
     mesh.setColorAt(mesh.count++,color.setHex(tint));
   }
   function update(player: PlayerEntity, state: GameState) {
-    const { wave, rain, sparks, burns, ring: held } = player.caster!;
+    const { waves, rains, sparks, burns, ring: held } = player.caster!;
     const t = state.timeSeconds;
     const bounds = state.bounds ?? arenaConfig;
     for (const mesh of particles) mesh.count = 0;
-    ring.visible = held || !!wave;
-    if (ring.visible) {
+    const count = waves.length + (held ? 1 : 0);
+    for (let i = count; i < rings.length; i++) rings[i].visible = false;
+    for (let index = 0; index < count; index++) {
+      if (!rings[index]) {
+        const copy = new Mesh(ring.geometry, ring.material.clone());
+        copy.rotation.x = -Math.PI / 2;
+        ground.add(copy);
+        rings.push(copy);
+      }
+      const active = rings[index];
+      active.visible = true;
+      const uniforms = active.material.uniforms;
+      const wave = waves[index];
       const center = wave?.center ?? player.position;
       const radius = wave?.radius ?? flameRadius;
       uniforms.bounds.value.set(bounds.halfWidth,bounds.halfDepth);
       uniforms.center.value.set(center.x,center.z);
       uniforms.radius.value = radius;
       uniforms.time.value = t;
-      uniforms.strength.value = held ? 0.9 : 1;
-      ring.position.set(center.x,0.075,center.z);
-      ring.scale.setScalar(radius + 1.5);
+      uniforms.strength.value = wave ? 1 : 0.9;
+      active.position.set(center.x,0.075,center.z);
+      active.scale.setScalar(radius + 1.5);
       const n = Math.min(260,Math.ceil(radius*15));
       for (let i=0;i<n;i++) {
-        const a = i*2*Math.PI/n + (held ? t*1.4 : 0);
+        const a = i*2*Math.PI/n + (wave ? 0 : t*1.4);
         const x=center.x+Math.sin(a)*radius, z=center.z+Math.cos(a)*radius;
         if (Math.abs(x)>bounds.halfWidth || Math.abs(z)>bounds.halfDepth) continue;
         const life=(i*0.618+t*1.9)%1;
@@ -92,7 +104,7 @@ export function fireEffects(ground: Group) {
         part(0,i%2?gold:hot,x,0.18+life*1.42,z,0.045,0.12,0.05);
       }
     }
-    if (rain) {
+    for (const rain of rains) {
       const { x,z } = rain.center;
       const elapsed = state.tick-rain.start;
       for (let i=0;i<42;i++) {
@@ -147,6 +159,7 @@ export function fireEffects(ground: Group) {
   }
   return { update, dispose() {
     for (const mesh of particles) mesh.dispose();
-    for (const resource of [ring.geometry, ring.material, ink, ball, spike]) resource.dispose();
+    for (const active of rings) active.material.dispose();
+    for (const resource of [ring.geometry, ink, ball, spike]) resource.dispose();
   }};
 }

@@ -2,7 +2,6 @@ import { directDamage } from '../game/elements';
 import { simulationConfig } from '../game/config';
 import type { EntityId, GameContext, GameEntity, HitArea } from '../game/contracts';
 import { attackOverlaps, getCombatHealth } from '../game/combat';
-import { isPracticeTarget } from '../game/practice-target';
 import { specialConfig } from '../game/special';
 import type { SpecialFlight, SpecialLanding } from '../game/special';
 import { createSpecialLandingView } from '../view/special';
@@ -20,9 +19,7 @@ interface ElectricEffect {
   ticksLeft: number;
 }
 
-// Practice targets keep their own HP. Enemies use the shared combat health from #8.
 function getTargetHealth(entity: GameEntity) {
-  if (isPracticeTarget(entity)) return entity.practice;
   return entity.kind === 'player' ? undefined : getCombatHealth(entity);
 }
 

@@ -4,6 +4,11 @@
 
 [Thiết kế sau Demo 3A](HE-KY-NANG-VA-HANH-TRINH.md) gọi Lửa là Pyro, Điện là Thunder, Băng là Galacier, Gió là Aero, Đất là Earth và Cỏ là Nature. Từ Phase 3F, đồng hồ hiển thị tên tiếng Anh. Tuyến đến Varkha là tầng 0 trong hành trình dự kiến.
 
+### [Hai chế độ chơi #59](https://github.com/Tuankien111/Keneji_rougelike_project/issues/59)
+
+- **Demo 3A · Varkha** dùng một lượt xuyên suốt từ phòng 1–5 qua trạm tiếp tế đến Varkha. Cả sáu hệ dùng chung tuyến và giữ nâng cấp đến cuối lượt.
+- **Phòng tập** thay sân 1A, dùng chung đồng hồ và bộ chiêu. Kỹ năng và Dash hồi ngay, Mana nạp đầy sau khi dùng. Giữ thời gian vận chiêu, hoạt ảnh, nhịp Strike, thao tác thu lông Aero và hồi Giáp Earth khi đánh trúng.
+
 ### Kế hoạch và phạm vi đã bàn giao trong Demo 3A
 
 1. Ưu tiên Gió và nền tảng chỉ số. Giữ Điện làm mốc đối chiếu.

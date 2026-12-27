@@ -4,7 +4,7 @@ import { attackOverlaps, getCombatHealth } from '../game/combat';
 import type { GameContext, GameEntity, GameModule, GameState, GroundPoint } from '../game/contracts';
 import { directDamage } from '../game/elements';
 import { firstObstacleContact, getObstacles, pointAlong } from '../game/obstacles';
-import { canUsePrimary, getPlayer } from './player';
+import { canUsePrimary, cooldownUntil, getPlayer, spendMana } from './player';
 import type { PlayerEntity } from './player';
 
 type Hook = 'left' | 'right';
@@ -34,9 +34,12 @@ export function createCaster() {
   return {
     pressed: null as number | null, next: 0, secondary: 0, ultimate: 0, dashUntil: 0, dashSpent: false,
     ring: false,
-    rain: null as null | { center: GroundPoint; start: number; damage: number },
-    wave: null as null | { center: GroundPoint; radius: number; damage: number; hit: Set<GameEntity> },
-    ridge: null as IceRidge | null, hook: null as IceHook | null,
+    rains: [] as { center: GroundPoint; start: number; damage: number }[],
+    waves: [] as { center: GroundPoint; radius: number; damage: number; hit: Set<GameEntity> }[],
+    ridges: [] as IceRidge[],
+    get wave() { return this.waves.at(-1) ?? null; },
+    get ridge() { return this.ridges.at(-1) ?? null; },
+    hook: null as IceHook | null,
     left: true, serial: 0, pose: null as null | { type: Cast; start: number },
     zones: [] as Zone[], sparks: [] as Spark[], burns: new Map<GameEntity, Burn>(),
   };
@@ -88,11 +91,11 @@ function cast(ctx: GameContext, action: 'tap' | 'secondary' | 'hold', aim: Groun
   if (action === 'hold') {
     if (tick < c.ultimate) return;
     if (ice) {
-      if (!player.energy || frost) return;
+      if (!player.energy || (frost && !player.training)) return;
       const mana = player.energy;
-      player.energy = 0;
+      spendMana(player, mana);
       state.frost = { start: tick, end: tick + 600, bonus: mana / 2, slow: 0.3 };
-      c.ultimate = tick + 600;
+      c.ultimate = cooldownUntil(player, tick, 600);
       c.next = tick;
       c.pose = { type: 'slam', start: tick };
 
@@ -102,16 +105,16 @@ function cast(ctx: GameContext, action: 'tap' | 'secondary' | 'hold', aim: Groun
   if (action === 'secondary') {
     if (tick < c.secondary || c.pressed !== null) return;
     if (ice) {
-      c.secondary = tick + 180;
+      c.secondary = cooldownUntil(player, tick, 180);
       const from = player.position;
       const distance = Math.hypot(target.x - from.x, target.z - from.z);
       c.pose = { type: 'ridge', start: tick };
-      c.ridge = { id: 'ridge:' + ++c.serial, start: tick, from, to: target,
-        ticks: Math.max(1, Math.ceil(distance / 0.85)), scale: fury ? 1.5 : 1, damage: fury ? base : base * 0.45 };
+      c.ridges.push({ id: 'ridge:' + ++c.serial, start: tick, from, to: target,
+        ticks: Math.max(1, Math.ceil(distance / 0.85)), scale: fury ? 1.5 : 1, damage: fury ? base : base * 0.45 });
     } else if (player.energy >= 15) {
-      player.energy -= 15;
-      c.secondary = tick + 240;
-      c.rain = { center: target, start: tick, damage: base * 0.65 };
+      spendMana(player, 15);
+      c.secondary = cooldownUntil(player, tick, 240);
+      c.rains.push({ center: target, start: tick, damage: base * 0.65 });
       c.pose = { type: 'rain', start: tick };
     }
     return;
@@ -158,14 +161,14 @@ function iceStep(ctx: GameContext, player: PlayerEntity, c: Caster) {
         hookPoint(player.position, hook, (elapsed + 1) / hook.ticks), hookRadius);
     } else if (elapsed >= hook.ticks + 6) c.hook = null;
   }
-  const ridge = c.ridge;
-  if (ridge) {
+  for (const ridge of c.ridges) {
     const elapsed = tick - ridge.start;
     if (elapsed < ridge.ticks) {
       sweep(ridge, pointAlong(ridge.from, ridge.to, elapsed / ridge.ticks),
         pointAlong(ridge.from, ridge.to, (elapsed + 1) / ridge.ticks), ridgeRadius * ridge.scale, 0.55, ridge.from);
-    } else if (elapsed >= ridge.ticks + ridgeLife) c.ridge = null;
+    }
   }
+  if (c.ridges.length) c.ridges = c.ridges.filter(ridge => tick - ridge.start < ridge.ticks + ridgeLife);
 }
 
 function ignite(c: Caster, enemy: GameEntity, tick: number, strong: boolean) {
@@ -178,18 +181,18 @@ function ignite(c: Caster, enemy: GameEntity, tick: number, strong: boolean) {
 
 function openRing(p: PlayerEntity, c: Caster, tick: number) {
   if (c.ring || tick < c.ultimate || p.energy < 30 || !canUsePrimary(p,tick)) return;
-  p.energy -= 30;
+  spendMana(p, 30);
   c.ring = true;
 }
 
 function closeRing(p: PlayerEntity, c: Caster, tick: number, release: boolean) {
   if (!c.ring) return;
   c.ring = false;
-  c.ultimate = tick + 420;
+  c.ultimate = cooldownUntil(p, tick, 420);
   // Dash starts immediately, but its cancellation event arrives at the end of the tick.
   if (!release || !canUsePrimary(p, tick)) return;
   c.pose = { type: 'wave', start: tick };
-  c.wave = { center: { ...p.position }, radius: flameRadius, damage: directDamage(p.hero, 20) * 1.4, hit: new Set() };
+  c.waves.push({ center: { ...p.position }, radius: flameRadius, damage: directDamage(p.hero, 20) * 1.4, hit: new Set() });
 }
 
 function fireStep(ctx: GameContext, c: Caster, dt: number) {
@@ -197,21 +200,20 @@ function fireStep(ctx: GameContext, c: Caster, dt: number) {
   const tick = state.tick;
   const bounds = state.bounds ?? arenaConfig;
   const p = getPlayer(state)!;
-  const rain = c.rain;
-  if (rain) {
+  for (const rain of c.rains) {
     const age = tick - rain.start;
     if (age === rainDelay || age === rainDelay + rainGap) strike(ctx, 'rain', rain.center, rainRadius, rain.damage);
-    if (age > rainDelay + rainGap + 24) c.rain = null;
   }
-  const wave = c.wave;
-  if (c.ring || wave) {
+  if (c.rains.length) c.rains = c.rains.filter(rain => tick - rain.start <= rainDelay + rainGap + 24);
+  if (c.ring || c.waves.length) {
     for (const enemy of state.entities.values()) {
       if (enemy === p || !getCombatHealth(enemy)?.hp) continue;
       if (c.ring) {
         if (Math.hypot(enemy.position.x - p.position.x, enemy.position.z - p.position.z) <= flameRadius + enemy.radius)
           ignite(c,enemy,tick,false);
       }
-      if (wave && !wave.hit.has(enemy)) {
+      for (const wave of c.waves) {
+        if (wave.hit.has(enemy)) continue;
         const d = Math.hypot(enemy.position.x - wave.center.x, enemy.position.z - wave.center.z);
         const inner = wave.radius === flameRadius ? 0 : wave.radius - 0.65;
         if (d + enemy.radius >= inner && d - enemy.radius <= wave.radius) {
@@ -220,11 +222,11 @@ function fireStep(ctx: GameContext, c: Caster, dt: number) {
         }
       }
     }
-    if (wave) {
+    c.waves = c.waves.filter(wave => {
       wave.radius += 24 * dt;
       const reach = Math.hypot(bounds.halfWidth + Math.abs(wave.center.x), bounds.halfDepth + Math.abs(wave.center.z));
-      if (wave.radius > reach + 1) c.wave = null;
-    }
+      return wave.radius <= reach + 1;
+    });
   }
   c.sparks = c.sparks.filter(spark => {
     const from = spark.position;

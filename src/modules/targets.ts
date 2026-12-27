@@ -35,6 +35,7 @@ function resolveAttack(attack: Attack, context: GameContext) {
     target.flash = { impact: attack.impact, until: now + targetFlashSeconds };
     const damage = Math.min(target.hp, attack.damage * multiplier);
     target.hp -= damage;
+    if (attack.lift && stunSeconds > 0 && target.hp > 0) entity.launch = { start: now, duration: attack.lift };
 
     context.emit({
       type: 'hit', attackId: attack.id, sourceId: attack.sourceId, targetId: entity.id,
@@ -58,6 +59,7 @@ export const targetsModule: ArenaModule = {
           radius: 0.62,
           facing: 0,
           practice: {
+            spawn: position,
             maxHp,
             hp: maxHp,
             hitAttackIds: new Set(),
@@ -83,6 +85,10 @@ export const targetsModule: ArenaModule = {
         if (!isPracticeTarget(entity)) continue;
         const target = entity.practice;
         if (target.hp > 0 || state.timeSeconds < target.respawnAt) continue;
+        entity.position = target.spawn;
+        delete entity.rootedUntil;
+        delete entity.burningUntil;
+        delete entity.launch;
         target.hp = target.maxHp;
         target.stunUntil = 0;
         target.interruptUntil = 0;

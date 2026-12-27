@@ -18,17 +18,15 @@ import { getSpecialAim, specialConfig } from './game/special';
 import type { SpecialAimStatus } from './game/special';
 import { createArena, parseArenaWave } from './modules/arena';
 import { attacksModule, canStartDashStrike } from './modules/attacks';
-import { bossPracticeEnemies, createBossEncounter } from './modules/boss';
 import { chargerEncounter, chargerEncounterObstacles, getCharger } from './modules/charger';
 import type { ChargerEntity } from './modules/charger';
 import { hammerModule } from './modules/hammer';
 import { canUsePrimary, dashRechargeTicks, getPlayer, isSpecialFlying, playerModule } from './modules/player';
 import type { PlayerEntity } from './modules/player';
-import { clearTestRoom, createRunCombat } from './modules/run-combat';
+import { clearTestRoom, createRunCombat, createTraining } from './modules/run-combat';
 import { getShooter, hasShooterProjectiles, shooterEncounter, shooterEncounterObstacles } from './modules/shooter-encounter';
 import { createSpecialModule } from './modules/special';
-import { targetsModule } from './modules/targets';
-import { bossOverlay, mountBossBar, mountBossHud } from './ui/boss';
+import { mountBossBar } from './ui/boss';
 import { mountRunActions } from './ui/run-actions';
 import { mountRunHud, runOverlay, runStatusText } from './ui/run';
 import { buildAimIndicator, buildArena } from './view/arena';
@@ -69,14 +67,15 @@ const arenaTip = document.querySelector<HTMLElement>('#arena-tip-text')!;
 const replayWave = document.querySelector<HTMLButtonElement>('#replay-wave')!;
 const restartRoom = document.querySelector<HTMLButtonElement>('#restart-room')!;
 const query = new URLSearchParams(window.location.search);
-const encounterName = query.get('encounter') === 'run2b' ? 'run3a' : query.get('encounter');
+const requestedMode = query.get('encounter');
+const encounterName = requestedMode === 'run2b' || requestedMode === 'boss' ? 'run3a' : requestedMode;
 const isChargerEncounter = encounterName === 'charger';
 const isShooterEncounter = encounterName === 'shooter';
 const isArena = encounterName === 'arena';
-const isBoss = encounterName === 'boss';
 const isJourney = encounterName === 'run3a';
-const isRun = encounterName === 'run' || isJourney;
-const isEncounter = isChargerEncounter || isShooterEncounter || isArena || isBoss || isRun;
+const isTraining = !isJourney && !isArena && !isChargerEncounter && !isShooterEncounter && encounterName !== 'run';
+const useWatch = isJourney || isTraining;
+const isRun = encounterName === 'run' || useWatch;
 const chargerPhases = {
   idle: 'Chưa phát hiện', approach: 'Áp sát', windup: 'Đang lấy đà', locked: 'Đã khóa hướng',
   charging: 'Đang húc', recovering: 'Hồi thế', stunned: 'Bị choáng', defeated: 'Đã hạ gục',
@@ -86,7 +85,11 @@ const shooterPhases = {
   recovery: 'Hồi thế',
 };
 
-if (isChargerEncounter) {
+if (isTraining) {
+  document.querySelector<HTMLElement>('#reset-label')!.textContent = 'Đổi hệ';
+  document.querySelector<HTMLElement>('#warning-heading')!.textContent = 'Phòng tập';
+  document.querySelector<HTMLElement>('.stage')!.dataset.mode = 'run';
+} else if (isChargerEncounter) {
   document.title = 'Keneji · Húc Giáp';
   document.querySelector<HTMLElement>('#arena-mode')!.textContent = 'Húc Giáp · Trận thử 1B';
   document.querySelector<HTMLElement>('#training-tip')!.hidden = true;
@@ -109,8 +112,7 @@ groundSize.textContent = `Mặt sân ${arenaConfig.halfWidth * 2} × ${arenaConf
 energyBar.max = specialConfig.maxEnergy;
 
 const modeLinks = [...document.querySelectorAll<HTMLAnchorElement>('[data-mode]')];
-const currentMode = modeLinks.find((link) => link.dataset.mode === encounterName)
-  ?? modeLinks.find((link) => link.dataset.mode === 'training');
+const currentMode = modeLinks.find((link) => link.dataset.mode === (isTraining ? 'training' : encounterName));
 currentMode?.setAttribute('aria-current', 'page');
 
 const strikeNames = { 1: '1 · Quét ngang', 2: '2 · Quét ngược', 3: '3 · Bổ thẳng', 'dash-strike': 'Dash Strike · Đập choáng' };
@@ -183,8 +185,8 @@ function updateDashHud(player: PlayerEntity, tick: number) {
 }
 
 function initializeArena() {
-  const run = isRun ? createRun(isJourney ? '3a' : '2a') : undefined;
-  const runHud = run ? mountRunHud(viewport.closest<HTMLElement>('.stage')!, isJourney) : undefined;
+  const run = isRun ? createRun(useWatch ? '3a' : '2a') : undefined;
+  const runHud = run && !isTraining ? mountRunHud(viewport.closest<HTMLElement>('.stage')!, isJourney) : undefined;
   let renderer: WebGLRenderer;
   try {
     renderer = new WebGLRenderer({ canvas, antialias: true });
@@ -206,8 +208,7 @@ function initializeArena() {
 
   const scene = new Scene();
   scene.background = new Color(0x10181a);
-  const varkhaArena = isBoss ? buildVarkhaArena(scene, query.get('bong') === 'nhe' ? 1024 : 2048) : undefined;
-  if (!varkhaArena) buildArena(scene, isJourney);
+  buildArena(scene, isJourney);
   const district = isJourney ? buildDistrict(scene) : undefined;
   const aimMarker = buildAimIndicator();
   scene.add(aimMarker);
@@ -216,42 +217,40 @@ function initializeArena() {
   const combatHud = createCombatHud(document.querySelector<HTMLElement>('.combat-hud')!);
   scene.add(impact.root);
   const arena = isArena ? createArena(parseArenaWave(query.get('wave'))) : undefined;
-  const runCombat = run && createRunCombat(run.status);
-  const runGates = run && createRunGates({
+  const training = run && isTraining ? createTraining(run.status) : undefined;
+  const runCombat = run && !isTraining ? createRunCombat(run.status) : undefined;
+  const runGates = run && !isTraining ? createRunGates({
     viewport, randomized: isJourney,
     onChoose(reward, choiceId, index) {
       const chosen = isJourney ? run.chooseGate(index, choiceId) : run.choose(reward, choiceId);
       if (chosen) loadRunRoom();
     },
-  });
-  const boss = isBoss ? createBossEncounter() : undefined;
-  const bossHud = boss ? mountBossHud(viewport) : isJourney ? mountBossBar(viewport) : undefined;
+  }) : undefined;
+  const bossHud = isJourney ? mountBossBar(viewport) : undefined;
   if (isJourney) bossHud!.element.hidden = true;
   let finalArena: { scene: Scene; arena: ReturnType<typeof buildVarkhaArena> } | undefined;
-  if (boss) scene.add(boss.telegraphs);
   if (runGates) scene.add(runGates.root);
-  const modules = runCombat?.modules ?? (boss
-    ? [playerModule, attacksModule, hammerModule, createSpecialModule(), ...bossPracticeEnemies(), boss.module]
-    : arena ? [playerModule, arena.modules.obstacles, attacksModule, hammerModule, createSpecialModule(),
+  const modules = training ?? runCombat?.modules ?? (arena ? [playerModule, arena.modules.obstacles, attacksModule, hammerModule, createSpecialModule(),
         arena.modules.chargers, arena.modules.shooters, arena.modules.waves]
     : isChargerEncounter
       ? [playerModule, chargerEncounterObstacles, attacksModule, hammerModule, createSpecialModule(), chargerEncounter]
-      : isShooterEncounter
-        ? [playerModule, shooterEncounterObstacles, attacksModule, hammerModule, createSpecialModule(), shooterEncounter]
-        : [playerModule, attacksModule, hammerModule, targetsModule, createSpecialModule()]);
+      : [playerModule, shooterEncounterObstacles, attacksModule, hammerModule, createSpecialModule(), shooterEncounter]);
   const entityViews = createEntityViews(Object.assign({}, ...modules.map(({ views }) => views)));
   scene.add(entityViews.root);
 
   const canPlay = () => !document.hidden && document.hasFocus();
   const simulation = createSimulation([impact.observer, ...modules.flatMap(({ simulation }) => simulation ?? [])],
-    isEncounter || !canPlay());
+    true);
   simulation.reset();
   const { state } = simulation;
   const stagePanel = viewport.closest<HTMLElement>('.stage')!;
-  const watch = isJourney && run ? mountWatch(viewport, form => {
-    if (run.transform(form)) loadRunRoom();
-  }) : undefined;
-  const testing = isJourney && run ? mountTesting((key, value) => {
+  const watch = useWatch && run ? mountWatch(viewport, form => {
+    if (!run.transform(form)) return;
+    if (isTraining) run.begin();
+    loadRunRoom();
+    if (isTraining) startPlay();
+  }, isTraining) : undefined;
+  const testing = useWatch && run ? mountTesting((key, value) => {
     const player = getPlayer(state);
     const health = getCombatHealth(player);
     if (!player || !health) return;
@@ -269,7 +268,7 @@ function initializeArena() {
     needsRender = true;
     if (state.paused) refreshPause();
     render();
-  }, () => {
+  }, isTraining ? undefined : () => {
     if (run.status().phase === 'fighting') {
       clearTestRoom(state, simulation.dispatch);
       canvas.focus({ preventScroll: true });
@@ -335,14 +334,6 @@ function initializeArena() {
         activeScene = finalArena.scene;
         runCombat.boss.sync(state);
         bossHud?.update(state);
-      }
-    } else if (boss) {
-      bossHud?.update(state);
-      boss.sync(state);
-      if (!state.paused && boss.result() !== 'fighting') {
-        simulation.setPaused(true);
-        loop.resetClock();
-        refreshPause(true);
       }
     } else if (arena) {
       const { wave, waveCount, phase, spec, enemies } = arena.status();
@@ -441,7 +432,7 @@ function initializeArena() {
     }
     // Reduced motion freezes the rift shimmer and drifting motes.
     if (entityViews.root.parent !== activeScene) activeScene.add(entityViews.root, aimMarker, impact.root);
-    const arenaView = activeScene === scene ? varkhaArena : finalArena?.arena;
+    const arenaView = activeScene === scene ? undefined : finalArena?.arena;
     arenaView?.update(combatMotion?.matches ? 0 : state.timeSeconds, arenaCamera.camera);
     renderer.render(activeScene, arenaCamera.camera);
     needsRender = false;
@@ -516,7 +507,7 @@ function initializeArena() {
         overlayDetail.textContent = copy.detail;
         resume.textContent = copy.primary;
       }
-      status.textContent = runStatusText(phase, state.paused);
+      status.textContent = isTraining && !state.paused ? 'Đang tập' : runStatusText(phase, state.paused);
       status.dataset.state = state.paused ? 'paused' : 'open';
       pause.disabled = phase !== 'fighting';
       pauseLabel.textContent = phase === 'fighting' && state.paused ? 'Tiếp tục' : 'Tạm dừng';
@@ -524,24 +515,6 @@ function initializeArena() {
       if (focus && canPlay() && phase !== 'choice') {
         (overlay.hidden ? state.paused ? pause : canvas : resume).focus({ preventScroll: true });
       }
-      return;
-    }
-    if (boss) {
-      const result = boss.result();
-      const player = getPlayer(state);
-      const hp = Math.ceil(getCombatHealth(player)?.hp ?? 0);
-      const copy = bossOverlay(result, state.tick, hp, player?.energy ?? 0);
-      overlayTitle.textContent = copy.title;
-      overlayDetail.textContent = copy.detail;
-      resume.textContent = copy.primary;
-      overlay.hidden = !state.paused;
-      restartRoom.hidden = true;
-      pause.disabled = result !== 'fighting';
-      pauseLabel.textContent = state.paused && result === 'fighting' ? copy.primary : 'Tạm dừng';
-      status.textContent = state.paused ? copy.status : 'Đang đấu';
-      status.dataset.state = state.paused ? 'paused' : 'open';
-      refreshAim();
-      if (focus) (state.paused ? resume : canvas).focus();
       return;
     }
     if (arena && state.paused) {
@@ -553,7 +526,7 @@ function initializeArena() {
       return;
     }
     replayWave.hidden = restartRoom.hidden = true;
-    const awaitingStart = isEncounter && state.paused && state.tick === 0;
+    const awaitingStart = state.paused && state.tick === 0;
     status.textContent = encounterResult ?? (awaitingStart ? 'Sẵn sàng' : state.paused ? 'Tạm dừng' : 'Sân đang mở');
     status.dataset.state = state.paused ? 'paused' : 'open';
     overlay.hidden = !state.paused;
@@ -667,7 +640,7 @@ function initializeArena() {
       arenaAction(true);
       return;
     }
-    if ((boss && boss.result() !== 'fighting') || encounterResult || (state.paused && !canPlay())) return;
+    if (encounterResult || (state.paused && !canPlay())) return;
     simulation.setPaused(!state.paused);
     if (state.paused) {
       pointer = null;
@@ -707,12 +680,12 @@ function initializeArena() {
       simulation.setPaused(!canPlay());
     }
     // Encounters go back to their start screen instead of resuming next to an enemy.
-    if (isEncounter) simulation.setPaused(true);
+    simulation.setPaused(true);
     simulation.reset();
     loop.resetClock();
     pointer = null;
     aimAtSpawn = true;
-    refreshPause(isEncounter);
+    refreshPause(true);
     if (!state.paused) canvas.focus();
   }
 
@@ -784,10 +757,7 @@ function initializeArena() {
     pause.addEventListener('click', togglePause);
     resume.addEventListener('click', () => {
       if (arena) arenaAction(false);
-      else if (boss && boss.result() !== 'fighting') {
-        resetArena();
-        startPlay();
-      } else togglePause();
+      else togglePause();
     });
     reset.addEventListener('click', resetArena);
   }

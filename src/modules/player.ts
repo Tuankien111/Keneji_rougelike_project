@@ -31,6 +31,7 @@ export interface PlayerEntity extends GameEntity {
   readonly damageTakenMultiplier: 0 | 0.3 | 0.5 | 1;
   readonly hammerState: 'held' | HammerPhase;
   hero?: Hero;
+  training?: boolean;
   fighter?: Fighter;
   wing?: Wing;
   caster?: Caster;
@@ -72,6 +73,15 @@ export function isSpecialFlying(player: PlayerEntity, tick: number) {
 export function canUsePrimary(player: PlayerEntity, tick: number) {
   return player.hammerState === 'held' && !isDashing(player, tick) &&
     !isSpecialFlying(player, tick) && tick >= player.staggerUntilTick;
+}
+
+// Skill lockouts and Dash recharge are independent of animation and normal attack speed.
+export function cooldownUntil(player: PlayerEntity, tick: number, duration: number) {
+  return player.training ? 0 : tick + duration;
+}
+
+export function spendMana(player: PlayerEntity, cost: number) {
+  player.energy = player.training ? player.maxEnergy : player.energy - cost;
 }
 
 export function enterPlayerRoom(state: GameState, roomId: string) {
@@ -171,7 +181,7 @@ function startDash(player: PlayerEntity, context: GameContext): boolean {
     : { x: Math.sin(player.facing), z: Math.cos(player.facing) };
   dash.lastStartTick = tick;
   dash.endTick = tick + dashDurationTicks;
-  dash.readyTicks[slot] = tick + dashRechargeTicks;
+  dash.readyTicks[slot] = cooldownUntil(player, tick, dashRechargeTicks);
   clearPrimary(player);
   context.emit({ type: 'dash-started', entityId: player.id });
   return true;
@@ -192,7 +202,7 @@ function startSpecial(player: PlayerEntity, aim: GroundPoint | null, state: Game
     sampledPosition: player.position,
     targets: new Map(),
   };
-  player.energy -= specialConfig.cost;
+  spendMana(player, specialConfig.cost);
 }
 
 function movePlayer(player: PlayerEntity, dt: number, tick: number, bounds = arenaConfig) {

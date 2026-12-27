@@ -21,8 +21,49 @@ import { createObstaclesModule } from './obstacles';
 import { createPlayerModule, enterPlayerRoom, getPlayer, upgradePlayerDash } from './player';
 import { hasShooterProjectiles } from './shooter-encounter';
 import { createSpecialModule } from './special';
+import { targetsModule } from './targets';
 
 type RunLoadout = Omit<RunSnapshot, 'phase' | 'choiceId'> & { phase?: RunSnapshot['phase'] };
+
+function equipHero(state: GameState, loadout: RunLoadout, training: boolean) {
+  const { room, hero, hp, maxHp, maxEnergy, dashCapacity, thunderRank } = loadout;
+  const player = getPlayer(state)!;
+  ensureCombatHealth(player, maxHp).hp = hp;
+  player.facing = Math.PI;
+  player.training = training;
+  if (maxEnergy !== undefined) player.maxEnergy = maxEnergy;
+  enterPlayerRoom(state, training ? 'practice' : `run-room-${room}`);
+  if (hero) {
+    player.hero = hero;
+    if (hero.form === 'grass' || hero.form === 'earth') player.fighter = createFighter(hero.form);
+    if (hero.form === 'earth') player.armor = hero.armor;
+    if (hero.form === 'wind') player.wing = createWing();
+    if (hero.form === 'ice' || hero.form === 'fire') player.caster = createCaster();
+    upgradePlayerDash(player, { capacity: hero.dash === 3 ? 3 : undefined, minIntervalSeconds: training || hero.chain ? 0 : 0.5 });
+  } else if (dashCapacity === 3) {
+    const upgrade = thunderUpgrades[(thunderRank ?? 1) - 1];
+    player.hammerBonus = upgrade.hammerBonus;
+    upgradePlayerDash(player, { capacity: 3, minIntervalSeconds: upgrade.interval });
+  }
+  return player;
+}
+
+function heroSkills(): ArenaModule[] {
+  return [attacksModule, hammerModule, { simulation: fighterSimulation }, { simulation: windSimulation },
+    { simulation: casting }, createSpecialModule()];
+}
+
+export function createTraining(getLoadout: () => RunLoadout): ArenaModule[] {
+  const entry: ArenaModule = {
+    simulation: {
+      reset({ state }) {
+        state.bounds = arenaConfig;
+        equipHero(state, getLoadout(), true);
+      },
+    },
+  };
+  return [createPlayerModule(), entry, ...heroSkills(), targetsModule];
+}
 
 // Use the combat receivers so that deaths, the boss result and the five rewards still
 // follow the normal path. Stray shots must not kill the tester after clearing a room.
@@ -84,7 +125,8 @@ export function createRunCombat(getLoadout: () => RunLoadout, hatchRandom = Math
   const roomEntry: ArenaModule = {
     simulation: {
       reset({ state }) {
-        const { room, reward, route, hp, maxHp, maxEnergy, dashCapacity, thunderRank, phase, hero } = getLoadout();
+        const loadout = getLoadout();
+        const { room, reward, route, phase, hero } = loadout;
         inFinalRoom = room === 6;
         state.bounds = hero && !inFinalRoom ? districtConfig : arenaConfig;
         layout = phase === 'rest' ? { obstacles: [], chargers: [], shooters: [] } : (hero ? districtLayout : roomLayout)(room, reward, route);
@@ -94,23 +136,7 @@ export function createRunCombat(getLoadout: () => RunLoadout, hatchRandom = Math
         enemies = [];
 
         // Initialize HP before the charger module can supply its default maximum.
-        const player = getPlayer(state)!;
-        ensureCombatHealth(player, maxHp).hp = hp;
-        player.facing = Math.PI;
-        if (maxEnergy !== undefined) player.maxEnergy = maxEnergy;
-        enterPlayerRoom(state, `run-room-${room}`);
-        if (hero) {
-          player.hero = hero;
-          if (hero.form === 'grass' || hero.form === 'earth') player.fighter = createFighter(hero.form);
-          if (hero.form === 'earth') player.armor = hero.armor;
-          if (hero.form === 'wind') player.wing = createWing();
-          if (hero.form === 'ice' || hero.form === 'fire') player.caster = createCaster();
-          upgradePlayerDash(player, { capacity: hero.dash === 3 ? 3 : undefined, minIntervalSeconds: hero.chain ? 0 : 0.5 });
-        } else if (dashCapacity === 3) {
-          const upgrade = thunderUpgrades[(thunderRank ?? 1) - 1];
-          player.hammerBonus = upgrade.hammerBonus;
-          upgradePlayerDash(player, { capacity: 3, minIntervalSeconds: upgrade.interval });
-        }
+        const player = equipHero(state, loadout, false);
 
         for (const spawn of layout.rift ?? []) enemies.push(spawnRift(state, spawn));
         for (const spawn of layout.chargers) {
@@ -171,8 +197,8 @@ export function createRunCombat(getLoadout: () => RunLoadout, hatchRandom = Math
   };
 
   const modules = [
-    createPlayerModule(), roomEntry, createObstaclesModule(() => layout.obstacles), attacksModule, hammerModule,
-    { simulation: fighterSimulation }, { simulation: windSimulation }, { simulation: casting }, createSpecialModule(), createRiftModule(), createChargerModule(() => inFinalRoom ? broodSpawns : layout.chargers, { spawnOnReset: false }),
+    createPlayerModule(), roomEntry, createObstaclesModule(() => layout.obstacles), ...heroSkills(),
+    createRiftModule(), createChargerModule(() => inFinalRoom ? broodSpawns : layout.chargers, { spawnOnReset: false }),
     {
       simulation: createShooterSimulation(getPlayer),
       views: { shooter: createShooterView, projectile: createShooterProjectileView },
