@@ -3,7 +3,6 @@ import { castHint } from './modules/casting';
 import { forms } from './game/elements';
 import { mountTesting, mountWatch } from './ui/demo';
 import { capacity as wingCapacity, chargeSize, readyFeathers } from './modules/wind';
-import './ui/demo.css';
 import { Color, PCFShadowMap, Scene, WebGLRenderer } from 'three';
 import { getCombatHealth } from './game/combat';
 import { arenaConfig, cameraControls, defaultCamera, simulationConfig } from './game/config';
@@ -37,9 +36,6 @@ import { createEntityViews } from './view/entities';
 import { combatMotion, createCombatImpacts } from './view/impact';
 import { createRunGates } from './view/run-gates';
 import { buildVarkhaArena } from './view/varkha-arena';
-import './style.css';
-import './ui/run.css';
-import './view/run-gates.css';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#arena')!;
 const viewport = document.querySelector<HTMLElement>('#viewport')!;
@@ -782,8 +778,13 @@ function initializeArena() {
     },
     screenToWorldDirection: arenaCamera.screenToWorldDirection,
   }));
-  resize();
   refreshPause(isRun);
+  resize();
+  render();
 }
 
+// The shell must participate in layout before measuring the viewport. Keep the
+// startup screen in place through the first draw (or the WebGL fallback).
+document.querySelector<HTMLElement>('.shell')!.hidden = false;
 initializeArena();
+document.getElementById('startup')!.remove();

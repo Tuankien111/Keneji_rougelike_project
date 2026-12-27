@@ -3,12 +3,40 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
     <meta name="theme-color" content="#111719">
     <title>Keneji · Phòng tập</title>
+    <style>
+      html { background: #111719; color-scheme: dark; }
+      #startup {
+        position: fixed; inset: 0; z-index: 1000;
+        display: grid; place-content: center; justify-items: center; gap: 18px;
+        background: #111719; color: #b0bfba; font: 14px 'Segoe UI', system-ui, sans-serif;
+      }
+      #startup > * { animation: show-startup 150ms ease-out 250ms backwards; }
+      @keyframes show-startup { from { opacity: 0; } }
+      @media (prefers-reduced-motion: reduce) { #startup > * { animation-duration: 0s; } }
+    </style>
+    <link rel="stylesheet" href="/src/ui/demo.css">
+    <link rel="stylesheet" href="/src/ui/boss.css">
+    <link rel="stylesheet" href="/src/style.css">
+    <link rel="stylesheet" href="/src/ui/run.css">
+    <link rel="stylesheet" href="/src/view/run-gates.css">
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
-    <main class="shell">
+    <div id="startup" role="status">
+      <span class="wordmark-icon" aria-hidden="true"></span>
+      <span id="startup-message">Cần bật JavaScript để chơi Keneji.</span>
+    </div>
+    <script>
+      document.getElementById('startup-message').textContent = 'Đang tải Keneji…';
+      document.addEventListener('DOMContentLoaded', () => {
+        const message = document.getElementById('startup-message');
+        if (message) message.textContent = 'Không thể mở Keneji. Hãy tải lại trang.';
+      }, { once: true });
+    </script>
+    <main class="shell" hidden>
       <header class="topbar">
         <div class="wordmark">
           <span class="wordmark-icon" aria-hidden="true"></span>

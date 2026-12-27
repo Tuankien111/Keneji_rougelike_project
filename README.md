@@ -7,6 +7,8 @@ Game hành động roguelite 3D trên trình duyệt PC. Keneji chọn nguyên t
 - **Demo 3A · Varkha** (`?encounter=run3a`) cho chọn một trong sáu hệ để đi qua phòng 1–5, năm lần nhận nâng cấp, trạm tiếp tế và trận Varkha cuối lượt. Liên kết cũ `?encounter=boss` mở đầu lượt này.
 - **Phòng tập** (trang gốc hoặc `?encounter=training`) thay sân tập 1A. Chọn hệ, nhấn **Sẵn sàng** và thử chiêu trên ba bia tự hồi sinh. Kỹ năng và Dash hồi ngay, Mana luôn đầy sau khi dùng. Aero phải thu lông, Earth cần đánh trúng để hồi Giáp. Nhấn `R` để đổi hệ.
 
+Khi [mở hoặc tải lại game #65](https://github.com/Tuankien111/Keneji_rougelike_project/issues/65), trang dùng nền tối ngay từ đầu. Nếu game mất hơn 250 ms để khởi động, biểu tượng và dòng “Đang tải Keneji…” sẽ hiện đến khi khung hình đầu tiên sẵn sàng.
+
 ## [Thiết kế tiếp theo · Sáu hệ và bốn tầng](HE-KY-NANG-VA-HANH-TRINH.md)
 
 [Bản thiết kế #49](https://github.com/Tuankien111/Keneji_rougelike_project/issues/49) quy định tên **Pyro, Thunder, Galacier, Aero, Earth, Nature** và cách gọi **Strike, Dash-Strike, Omega Strike, Special**. Hành trình dự kiến đi từ mặt đất qua chiến hạm và tổng căn cứ tới trận DomoGon hai giai đoạn. Omega Special, triệu hồi Q và Elemental Zone F là các kỹ năng tương lai. F chỉ dùng một lần mỗi tầng.
