@@ -329,3 +329,7 @@ Trang thử kiểm tra riêng phần cổng. Kiểm thử tích hợp [#41](http
 - [Đặc tả chiến đấu Keneji Phase 1](PHASE-01-KENEJI.md)
 - [Phân công Phase 1](PHASE-01-PARTS.md)
 - [Hướng dẫn chơi](HUONG-DAN-CHOI.md)
+
+## Contributing
+
+Write commit messages, pull request titles, and pull request descriptions in English. See the [repository conventions](AGENTS.md) and [pull request template](.github/pull_request_template.md).
