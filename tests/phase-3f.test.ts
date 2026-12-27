@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { createBossSimulation, getBoss } from '../src/game/boss';
 import { ensureCombatHealth, getCombatHealth, resolveAttackHit } from '../src/game/combat';
 import { applyUpgrade, createFloor, newHero } from '../src/game/elements';
 import { createShooterSimulation } from '../src/game/shooter';
@@ -77,7 +78,8 @@ test('Nature · combo trúng hai mục tiêu chỉ hồi một lần, hao Nhựa
   assert.equal(f.sap, 1);
   assert.equal(p.energy, 62);
   assert.equal(f.marks.size, 0);
-  assert.equal(hits.filter(h => h === 'seed').length, 4);
+  // Only the selected enemy carried a seed. Its single burst still hits both enemies.
+  assert.equal(hits.filter(h => h === 'seed').length, 2);
   for (let i = 0; i < 4; i++) { step(20); tap(); }
   step(3);
   assert.deepEqual(hits.slice(-8), ['reverse', 'reverse', 'lash', 'lash', 'spin', 'spin', 'cut', 'cut']);
@@ -87,6 +89,97 @@ test('Nature · combo trúng hai mục tiêu chỉ hồi một lần, hao Nhựa
   assert.equal(f.sap, 4);
   step(60);
   assert.equal(f.sap, 3);
+});
+
+test('Nature · dây chỉ kéo mục tiêu gần tâm ngắm trong 10 m, choáng 1,5 giây và gieo hạt', () => {
+  const { p, f, enemy, hits, step, special } = practice('grass');
+  const near = enemy(9, 'near');
+  const target = enemy(10);
+  special(9.9);
+  assert.equal(p.energy, 60);
+  assert.deepEqual(hits, ['roots']);
+  assert.equal(target.phase, 'stunned');
+  assert.ok(target.rootedUntil);
+  assert.equal(near.rootedUntil, undefined);
+  assert.equal(f.marks.size, 1);
+  step(26);
+  assert.ok(target.position.z < 1.5 && target.position.z >= p.radius + target.radius);
+  assert.equal(near.position.z, 9);
+  const end = target.position;
+  step(58);
+  assert.deepEqual(target.position, end);
+  assert.equal(target.phase, 'stunned');
+  step(8);
+  assert.notEqual(target.phase, 'stunned');
+});
+
+test('Nature · trượt ngoài tầm vẫn mất Mana và hồi chiêu, Elite chỉ nhận sát thương và hạt', () => {
+  const { sim, f, p, hits, step, special, enemy } = practice('grass');
+  enemy(10.1);
+  special(10.1);
+  assert.equal(p.energy, 60);
+  assert.ok(f.vine);
+  assert.equal(hits.length, 0);
+  const elite = spawnRift(sim.state, { species: 'warden', id: 'elite', position: { x: 0, z: 6 }, delay: 60 });
+  special(6);
+  assert.equal(hits.length, 0);
+  step(240);
+  const hp = getCombatHealth(elite)!.hp;
+  special(6);
+  step(30);
+  assert.equal(p.energy, 45);
+  assert.equal(getCombatHealth(elite)!.hp, hp - 17 * 0.8);
+  assert.equal(f.marks.get(elite)?.count, 1);
+  assert.equal(elite.rootedUntil, undefined);
+  assert.equal(elite.slowUntil, undefined);
+  assert.notEqual(elite.phase, 'stunned');
+  assert.equal(elite.position.z, 6);
+});
+
+test('Nature · roi gây sát thương và gieo hạt lên Varkha, không kéo, trói hoặc choáng', () => {
+  const boss = createBossSimulation(getPlayer);
+  const sim = createSimulation([createPlayerModule().simulation!, fighterSimulation, boss.simulation], false);
+  sim.reset();
+  const p = getPlayer(sim.state)!;
+  p.hero = newHero('grass');
+  p.energy = 75;
+  p.fighter = createFighter('grass');
+  const target = getBoss(sim.state)!;
+  target.position = { x: 0, z: 6 };
+  const before = getCombatHealth(target)!.hp;
+  sim.dispatch({ type: 'secondary', aim: target.position });
+  sim.step();
+  sim.step();
+  assert.ok(getCombatHealth(target)!.hp < before);
+  assert.equal(p.fighter.marks.get(target)?.count, 1);
+  assert.equal(p.fighter.pulls.size, 0);
+  assert.equal(target.rootedUntil, undefined);
+  assert.equal(target.slowUntil, undefined);
+  assert.notEqual(target.pose.stage, 'staggered');
+});
+
+test('Earth · đấm kéo phía trước, ép hai bên và đập quanh Keneji, không kéo Elite', () => {
+  const { sim, enemy, tap, step, f } = practice('earth');
+  const unit = enemy(2.5);
+  const behind = enemy(-2.8, 'behind');
+  const far = enemy(4, 'far');
+  const elite = spawnRift(sim.state, { species: 'warden', id: 'elite', position: { x: 0, z: 2 }, delay: 60 });
+  tap();
+  step(27);
+  assert.ok(unit.position.z < 1.5);
+  assert.equal(elite.position.z, 2);
+  assert.equal(getCombatHealth(behind)!.hp, 1000);
+  unit.position = { x: 1, z: 1.35 };
+  tap();
+  assert.equal(f.pose?.move, 'clap');
+  step(27);
+  assert.ok(Math.abs(unit.position.x) < 0.01);
+  assert.equal(elite.position.z, 2);
+  tap();
+  assert.equal(f.pose?.move, 'slam');
+  assert.equal(getCombatHealth(behind)!.hp, 960);
+  assert.equal(getCombatHealth(far)!.hp, 1000);
+  assert.equal(f.marks.get(behind)?.count, 1);
 });
 
 test('Nature · mỗi kiếm khí xuyên tới 8 m, trúng một lần, chỉ hồi tài nguyên một lần', () => {

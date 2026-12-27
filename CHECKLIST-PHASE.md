@@ -4,6 +4,7 @@
 
 Đánh dấu từng việc khi hoàn thành. Đánh dấu cả phase khi đã kiểm tra được kết quả bàn giao. Các mục từ Phase 3 trở đi là kế hoạch, thứ tự có thể điều chỉnh theo phản hồi chơi thử.
 
+- [x] [#67](https://github.com/Tuankien111/Keneji_rougelike_project/issues/67) · [Aero, Nature và Earth](docs/3f-combat/README.md). Kiểm tra lốc khi hết lông, roi hụt và miễn kéo của tinh anh, Varkha, combo ba đòn và hiệu ứng địa chấn.
 - [x] [#65](https://github.com/Tuankien111/Keneji_rougelike_project/issues/65) · Mở và tải lại trang khi JavaScript tải chậm. Kiểm tra nền tối, HUD ẩn trong lúc chờ và đủ sáu hệ khi vào game.
 - [x] [#63](https://github.com/Tuankien111/Keneji_rougelike_project/issues/63) · [Hiệu ứng Pyro](docs/3a-lua/pyro.webp) gồm cầu lửa, va chạm, hai đợt mưa tên, vòng lửa, sóng và thiêu đốt.
 - [x] [#61](https://github.com/Tuankien111/Keneji_rougelike_project/issues/61) · Nature dùng roi dây leo gai. Kiểm tra kiếm khí xuyên nhiều địch, hạt giống, Nhựa Sống, đâm sau Dash và bão kiếm 12 nhịp.

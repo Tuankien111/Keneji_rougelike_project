@@ -2,7 +2,7 @@ import { fighterHint, fighterDashReady } from './modules/fighter';
 import { castHint } from './modules/casting';
 import { forms } from './game/elements';
 import { mountTesting, mountWatch } from './ui/demo';
-import { capacity as wingCapacity, chargeSize, readyFeathers } from './modules/wind';
+import { capacity as wingCapacity, chargeSize, readyFeathers, windDashReady } from './modules/wind';
 import { Color, PCFShadowMap, Scene, WebGLRenderer } from 'three';
 import { getCombatHealth } from './game/combat';
 import { arenaConfig, cameraControls, defaultCamera, simulationConfig } from './game/config';
@@ -383,10 +383,10 @@ function initializeArena() {
       if (energyBar.value !== energy) energyBar.value = energy;
       const inputTick = state.tick + 1;
       const hasPress = player.primaryPressedTick !== null;
-      const dashWindow = player.fighter
+      const dashWindow = player.wing ? windDashReady(player, inputTick) : player.fighter
         ? fighterDashReady(player, inputTick)
         : canStartDashStrike(state, player, inputTick);
-      const strikeReady = !player.wing && !state.paused && !hasPress && dashWindow;
+      const strikeReady = !state.paused && !hasPress && dashWindow;
       const hammerState = player.hammerState;
       const melee = player.melee;
       let strikeLabel = 'Chạm trái để đánh';
@@ -408,6 +408,7 @@ function initializeArena() {
       if (player.wing) {
         const wing = player.wing;
         strikeLabel = state.paused ? (run?.status().phase === 'choice' ? 'Chọn cổng' : forms.wind.weapon)
+          : strikeReady ? 'Trái · Vỗ cánh gọi lốc'
           : !energy ? 'Bấm phải để thu lông' : wing.pressed !== null ? 'Bắn quạt · ' + chargeSize(wing, state.tick) + ' lông'
           : 'Trái bắn · Phải thu';
       }
@@ -774,7 +775,7 @@ function initializeArena() {
     isPaused: () => state.paused,
     canPressPrimary: () => {
       const player = getPlayer(state);
-      return !!player && (canUsePrimary(player, state.tick + 1) || (!!player.fighter && player.dash.endTick !== null));
+      return !!player && (canUsePrimary(player, state.tick + 1) || ((!!player.fighter || !!player.wing) && player.dash.endTick !== null));
     },
     screenToWorldDirection: arenaCamera.screenToWorldDirection,
   }));

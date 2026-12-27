@@ -1,5 +1,5 @@
 import {
-  BufferGeometry, Color, Float32BufferAttribute, ConeGeometry, DodecahedronGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial,
+  BoxGeometry, CylinderGeometry, BufferGeometry, Color, Float32BufferAttribute, ConeGeometry, DodecahedronGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial,
   MeshStandardMaterial, OctahedronGeometry, RingGeometry, Vector3,
 } from 'three';
 import type { Material } from 'three';
@@ -11,6 +11,38 @@ import { offset } from '../modules/earth-wall';
 import { leafGeometry } from './relics';
 
 const up = new Vector3(0, 1, 0);
+
+// Forked fissures share a single mesh, scaled to each shock front.
+function fissures() {
+  const positions: number[] = [], colors: number[] = [];
+  const hot = new Color(0xffed89), ember = new Color(0xf77813), crust = new Color(0x502618);
+  function segment(a: GroundPoint, b: GroundPoint, width: number, y: number, color: Color) {
+    const angle = Math.atan2(b.x - a.x, b.z - a.z) + Math.PI / 2;
+    const left = offset(a, angle, -width), right = offset(a, angle, width);
+    const tip = offset(b, angle, width * 0.38);
+    for (const p of [left, right, tip, tip, b, left]) {
+      positions.push(p.x, y, p.z);
+      colors.push(color.r, color.g, color.b, 0.96);
+    }
+  }
+  for (let i = 0; i < 9; i++) {
+    const a = i * 0.698 + 0.19 * Math.sin(7 * i);
+    let prev = offset({ x: 0, z: 0 }, a, 0.07);
+    for (let j = 1; j <= 6; j++) {
+      const next = offset({ x: 0, z: 0 }, a + Math.sin(i * 4 + j * 3.85) * 0.13,
+        0.07 + j * (0.136 + 0.018 * Math.cos(i)));
+      const w = 0.024 - 0.0026 * j;
+      segment(prev, next, w * 2, 0, crust);
+      segment(prev, next, w, 0.004, (i + j) % 3 ? ember : hot);
+      if (j === 3 || j === 5) segment(prev, offset(prev, a + Math.sin(i + j) * 1.47, 0.19), w * 0.75, 0.005, hot);
+      prev = next;
+    }
+  }
+  const shape = new BufferGeometry();
+  shape.setAttribute('position', new Float32BufferAttribute(positions, 3));
+  shape.setAttribute('color', new Float32BufferAttribute(colors, 4));
+  return shape;
+}
 
 // Taper both tips and blend a pale leading edge into a translucent green wake.
 function cuttingEdge() {
@@ -40,9 +72,11 @@ function cuttingEdge() {
 
 export function fighterEffects(nature: boolean) {
   const root = new Group();
+  const tangent = new Vector3();
   const ink = (color: number, opacity = 1) => new MeshBasicMaterial({
     color, side: DoubleSide, transparent: true, depthWrite: false, opacity,
   });
+  const cracks = fissures();
   const edge = cuttingEdge();
   const energy = new MeshBasicMaterial({ vertexColors: true, transparent: true, side: DoubleSide, depthWrite: false });
   const mint = ink(0x81ffcd, 0.93);
@@ -52,13 +86,16 @@ export function fighterEffects(nature: boolean) {
   const shard = new MeshStandardMaterial({ color: nature ? 0x5ac838 : 0x8c5641,
     flatShading: true, side: DoubleSide, emissive: nature ? 0x174d0b : 0x321313 });
   const dark = new MeshStandardMaterial({ color: nature ? 0x307335 : 0x463947, flatShading: true });
+  const cap = new MeshStandardMaterial({ color: 0xe5a454, flatShading: true, emissive: 0x632503 });
+  const column = new CylinderGeometry(0.91, 1.08, 1, 6);
+  const box = new BoxGeometry();
   const stone = new DodecahedronGeometry(1);
   const chip = nature ? leafGeometry() : stone;
   const diamond = new OctahedronGeometry(1);
   const thorn = new ConeGeometry(1, 1, 5);
   const halo = new RingGeometry(0.96, 1, 64);
   const broad = new RingGeometry(0.77, 1, 64);
-  const arc = new RingGeometry(0.86, 1, 48, 0, Math.PI * 2 / 3);
+  const halfRing = new RingGeometry(0.94, 1, 32, 1, 0, Math.PI);
   const blade = new RingGeometry(0.973, 1, 48, 0, Math.PI * 2 / 3);
   const pool: Mesh[] = [];
   let used = 0;
@@ -84,10 +121,45 @@ export function fighterEffects(nature: boolean) {
     draw(wide ? broad : halo, material, p, y, radius).rotation.x = -Math.PI / 2;
   }
 
-  function crescent(p: GroundPoint, facing: number, reach: number, y: number) {
-    for (let i = 0; i < 3; i++) {
-      const ribbon = draw(i === 0 ? blade : arc, [rim, glow, haze][i], p, y - i * 0.05, reach * (1 - 0.105 * i));
-      ribbon.rotation.set(Math.PI / 2, facing + Math.PI / 3, 0, 'YXZ');
+  // Split rock shafts with a bright seam below the cap.
+  function pillar(p: GroundPoint, angle: number, h: number, width: number, tilt: number) {
+    if (h < 0.02) return;
+    const base = draw(column, dark, p, h * 0.29, width, h * 0.76, width);
+    base.rotation.set(tilt, angle, 0, 'YXZ');
+    const joint = offset(p, angle, h * 0.36 * Math.sin(tilt));
+    draw(column, glow, joint, h * 0.66, width, h * 0.13, width).rotation.copy(base.rotation);
+    const top = offset(p, angle, h * 0.55 * Math.sin(tilt));
+    draw(column, shard, top, h * 0.84, width * 0.98, h * 0.32, width * 0.98).rotation.copy(base.rotation);
+    draw(column, cap, top, h, width * 0.87, 0.055, width * 0.88).rotation.copy(base.rotation);
+  }
+
+  function shock(fx: Flourish, t: number) {
+    const { center, radius, move } = fx;
+    const quake = move === 'quake';
+    const r = radius * Math.min(1, 0.14 + t * 2.8);
+    const pulse = Math.min(1, (1 - t) * 2.6);
+    const lift = Math.sin(Math.PI * t);
+    const count = quake ? 10 + radius * 2 : 12;
+    draw(cracks, energy, center, 0.067, r, pulse, r).rotation.y = radius * 1.78;
+    // The outer line is the actual damage radius. The inner front travels out to meet it.
+    if (t < 0.82) circle(center, radius, 0.065, glow);
+    if (t < 0.48) circle(center, r, 0.09, rim);
+    circle(center, r, 0.055, haze, true);
+    for (let i = 0; i < count; i++) {
+      const a = i * 2 * Math.PI / count + radius * 0.42;
+      const scale = 0.79 + Math.cos(i * 7.7) * 0.21;
+      const size = Math.min(radius * 0.135, 0.53) * scale;
+      const at = offset(center, a, r - size * 0.57);
+      const h = lift * scale * (quake ? 1.25 : 0.72);
+      draw(stone, dark, at, h * 0.19, size * pulse, h * 0.56, size * pulse).rotation.y = a;
+      draw(stone, cap, at, h * 0.54, size * pulse, h * 0.28, size * pulse).rotation.y = a;
+      if (quake && i % 3 !== 1) {
+        const spike = offset(at, a - 0.16, -0.36);
+        draw(thorn, shard, spike, h * 0.43, size * 0.88, h * 1.72).rotation.set(0.5, a, 0, 'YXZ');
+      }
+      const debris = offset(center, a + 0.12, r * (0.72 + 0.42 * t));
+      draw(stone, i % 3 ? shard : rim, debris, 0.2 + h * 1.65, 0.12 * pulse, 0.19 * pulse)
+        .rotation.set(i + t * 7, a, t * 9);
     }
   }
 
@@ -95,14 +167,68 @@ export function fighterEffects(nature: boolean) {
     const { center, facing, move, radius } = fx;
     const t = age / fx.duration;
     const rise = Math.sin(Math.PI * t);
-    if (move === 'sweep') {
-      const r = radius * (0.81 + rise * 0.19);
-      const angle = facing + (0.9 - 1.8 * t);
-      crescent(center, angle, r, 0.6 + rise * 0.32);
-      for (let i = 0; i < 9; i++) {
-        const a = angle + i * 0.25 - 1;
-        const p = offset(center, a, r * (0.78 + 0.14 * Math.cos(i * 5.5)));
-        draw(chip, i % 2 ? shard : rim, p, 0.74 + rise * 0.48, 0.061 * rise, 0.29 * rise).rotation.set(t * 6, a, i);
+    if (move === 'slam' || move === 'quake' || move === 'crash') {
+      shock(fx, t);
+      return;
+    }
+    if (move === 'wall' || move === 'explode') {
+      const blast = move === 'explode';
+      const across = facing + Math.PI / 2;
+      const reach = radius * Math.min(1, t * 3);
+      if (blast) {
+        draw(box, haze, center, 0.058, 4.4, 0.02, reach * 2).rotation.y = facing;
+        for (let i = -1; i <= 1; i++) {
+          const at = offset(center, across, i * 2.05);
+          draw(cracks, energy, at, 0.072, reach).rotation.y = facing + i * 0.4;
+          draw(thorn, glow, at, rise * 0.78, (1 - t) * 0.67, rise * 2.42).rotation.set(i * 0.24, across, 0, 'YXZ');
+          draw(thorn, rim, at, rise * 0.49, (1 - t) * 0.49, rise * 1.53);
+        }
+      }
+      // Two semicircles and the parallel seams outline the capsule across the wall.
+      for (const side of [-1, 1]) {
+        const end = offset(center, across, side * 2.2);
+        draw(halfRing, glow, end, 0.084, reach).rotation.set(Math.PI / 2, facing + side * Math.PI / 2, 0, 'YXZ');
+        draw(box, rim, offset(center, facing, side * reach), 0.06, 4.4, 0.04, 0.08 * rise).rotation.y = facing;
+        for (let i = 0; i < 12; i++) {
+          const p = offset(offset(center, across, (i - 5.5) * 0.4), facing, side * reach * (0.7 + 0.24 * Math.sin(i * 5)));
+          const size = (blast ? 0.24 : 0.12) * (1 - t);
+          draw(stone, i % 3 ? shard : rim, p, 0.09 + rise * (blast ? 2 : 0.74) * (1 + Math.sin(i) * 0.5),
+            size, size * 1.57).rotation.set(i, facing, t * 9);
+        }
+      }
+      return;
+    }
+    if (move === 'clap') {
+      const mid = offset(center, facing, 1.35);
+      for (const side of [-1, 1]) {
+        const a = facing + side * Math.PI / 2;
+        const at = offset(mid, a, 1.65 - 1.32 * Math.min(1, t * 2));
+        pillar(at, a, 1.45 * rise, 0.42 * rise, -0.23);
+        draw(halfRing, glow, at, 0.85, rise * 0.78).rotation.set(Math.PI / 2, a, 0, 'YXZ');
+      }
+      if (t > 0.36) {
+        draw(diamond, rim, mid, 0.91, 0.25 * rise, 1.35 * rise, 0.22 * rise).rotation.y = facing;
+        for (let i = 0; i < 8; i++) {
+          const a = i * Math.PI / 4;
+          draw(diamond, i % 2 ? glow : rim, offset(mid, a, 1.9 * (t - 0.27)), 0.94 + 0.38 * Math.cos(i),
+            0.072 * rise, 0.08 * rise, 0.7 * rise).rotation.y = a;
+        }
+      }
+      return;
+    }
+    if (move === 'ram' || move === 'punch') {
+      const ram = move === 'ram';
+      for (let i = 0; i < 5; i++) {
+        const local = Math.max(0, Math.min(1, (t - i * 0.075) / 0.7));
+        const size = Math.sin(local * Math.PI);
+        const at = offset(center, facing, ram ? 0.64 + i * 0.67 : radius - i * 0.43);
+        if (ram) pillar(at, facing, size * (1.12 + i * 0.26), 0.5 * size, 0.42);
+        for (const side of [-1, 1]) {
+          const a = facing + side * (ram ? 0.8 : -0.78);
+          const p = offset(at, facing + side * Math.PI / 2, (ram ? 0.62 : 0.44) * size);
+          draw(diamond, i % 2 ? glow : rim, p, 0.12 + size * 0.52, 0.1 * size, 0.16 * size, 0.72 * size).rotation.y = a;
+          draw(stone, shard, p, size * (0.95 + i * 0.13), 0.14 * size).rotation.set(t * 6, i, a);
+        }
       }
       return;
     }
@@ -132,28 +258,13 @@ export function fighterEffects(nature: boolean) {
       }
       return;
     }
-    if (move === 'punch' || move === 'ram') {
-      const point = offset(center, facing, radius * 0.55);
-      draw(diamond, glow, point, 0.86, 0.45 * rise, 0.21 * rise, radius * 0.6).rotation.y = facing;
-      draw(diamond, rim, point, 0.91, 0.12 * rise, 0.16 * rise, radius * 0.65).rotation.y = facing;
-      for (let i = 0; i < 7; i++) {
-        const p = offset(center, facing, radius * (i + 1) / 7);
-        draw(thorn, shard, p, 0.34 * rise, 0.19 * rise, rise * 0.9).rotation.set(0.73, facing, 0, 'YXZ');
-      }
-      return;
-    }
-    const rooted = move === 'roots';
-    const r = radius * (rooted ? 1 : Math.min(1, 0.12 + 2.3 * t));
-    if (t < 0.76 || rooted) circle(center, r, 0.062, glow);
+    const r = radius * Math.min(1, 0.12 + 2.3 * t);
+    if (t < 0.76) circle(center, r, 0.062, glow);
     circle(center, r * (0.8 + t * 0.2), 0.052, haze, true);
     for (let i = 0; i < 18; i++) {
       const angle = i * Math.PI / 9;
       const p = offset(center, angle, r * (0.87 + 0.1 * Math.sin(7 * i)));
-      const size = rooted ? Math.min(1, 8 * t, 8 * (1 - t)) : rise;
-      if (rooted || move === 'quake' || move === 'slam') {
-        const spike = draw(thorn, i % 3 ? shard : dark, p, 0.27 * size, 0.19 * size, (0.91 + 0.46 * Math.cos(i)) * size);
-        spike.rotation.set(rooted ? -0.55 : 0.33, angle, 0, 'YXZ');
-      }
+      const size = rise;
       draw(chip, i % 3 ? glow : rim, p, 0.13 + (0.72 + Math.cos(i) * 0.45) * rise,
         0.084 * size, 0.22 * size).rotation.set(i + 5 * t, angle, t * 6);
     }
@@ -168,6 +279,38 @@ export function fighterEffects(nature: boolean) {
       const { tick, timeSeconds: time } = state;
       root.rotation.y = -facing;
       root.position.set(-position.x, 0, -position.z).applyAxisAngle(up, -facing);
+      if (f.vine) {
+        const { start, target, tip } = f.vine;
+        const age = tick - start;
+        const end = target?.position ?? tip;
+        const dx = end.x - position.x, dz = end.z - position.z;
+        const angle = Math.atan2(dx, dz);
+        const reach = Math.hypot(dx, dz) * Math.min(1, (age + 1) / 5, (25 - age) / 8);
+        let prev = position;
+        let y = 1.01;
+        for (let i = 1; i <= 18; i++) {
+          const u = i / 18;
+          const wave = Math.sin(Math.PI * u);
+          const a = u * 9 - age * 0.44;
+          const point = offset(offset(position, angle, u * reach), angle + Math.PI / 2, Math.sin(a) * wave * 0.24);
+          const height = 1.01 - u * 0.35 + Math.cos(a) * wave * 0.26;
+          const length = Math.hypot(point.x - prev.x, height - y, point.z - prev.z);
+          const mid = { x: (point.x + prev.x) / 2, z: (point.z + prev.z) / 2 };
+          const link = draw(column, i % 2 ? shard : glow, mid, (y + height) / 2, 0.078, length + 0.026, 0.078);
+          link.quaternion.setFromUnitVectors(up, tangent.set(point.x - prev.x, height - y, point.z - prev.z).normalize());
+          if (i % 2) draw(chip, i % 4 === 1 ? mint : rim, point, height, 0.093, 0.36, 0.22)
+            .rotation.set(1.25, angle + (i % 4 === 1 ? 1 : -1), age * 0.19, 'YXZ');
+          prev = point;
+          y = height;
+        }
+      }
+      if (nature) for (const enemy of state.entities.values()) {
+        if ((enemy.rootedUntil ?? 0) <= time) continue;
+        for (let i = 0; i < 3; i++) {
+          const ring = draw(broad, i === 1 ? shard : glow, enemy.position, 0.23 + i * 0.28, enemy.radius + 0.23);
+          ring.rotation.set(Math.PI / 2 + 0.21, time * 3 + i * 2, 0, 'YXZ');
+        }
+      }
       for (const fx of f.effects) burst(fx, tick - fx.start);
       for (const wave of f.waves) {
         const t = (tick - wave.start) / wave.duration;
@@ -237,11 +380,13 @@ export function fighterEffects(nature: boolean) {
       }
       if (f.wall && state.earthWall) {
         const scale = Math.min(1, (f.wall.end - tick) / 15, (tick - f.wall.end + 241) / 10);
-        for (const [i, pillar] of state.earthWall.entries()) {
+        for (const [i, block] of state.earthWall.entries()) {
           const h = (0.83 + 0.17 * Math.cos(i * 2.5)) * scale;
-          draw(stone, dark, pillar.position, h * 0.65, 0.43, h, 0.38).rotation.y = pillar.facing;
-          draw(stone, glow, pillar.position, h * 1.12, 0.41, h * 0.28, 0.36).rotation.y = pillar.facing;
-          draw(stone, shard, pillar.position, h * 1.44, 0.409, h * 0.59, 0.35).rotation.y = pillar.facing;
+          pillar(block.position, block.facing, 2.16 * h, 0.41, 0);
+          if (i % 2 === 0) {
+            const crest = offset(block.position, block.facing, -0.075);
+            draw(thorn, rim, crest, h * 2.22, 0.17, 0.48 * h).rotation.y = block.facing;
+          }
         }
       }
       const held = f.pressed === null ? 0 : tick - f.pressed;
@@ -270,7 +415,7 @@ export function fighterEffects(nature: boolean) {
       for (let i = used; i < pool.length; i++) pool[i].visible = false;
     },
     dispose() {
-      for (const item of new Set([edge, energy, mint, stone, chip, diamond, thorn, halo, broad, arc, blade, rim, glow, haze, shard, dark])) item.dispose();
+      for (const item of new Set([edge, cracks, energy, mint, stone, chip, diamond, thorn, halo, broad, halfRing, column, box, cap, blade, rim, glow, haze, shard, dark])) item.dispose();
     },
   };
 }

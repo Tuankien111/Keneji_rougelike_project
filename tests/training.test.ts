@@ -137,6 +137,48 @@ test('Phòng tập · Earth tiêu Giáp, hồi khi đánh trúng và giữ đủ
   assert.ok(p.fighter!.wall);
 });
 
+test('Aero · lốc sau Dash cuốn từng bia một lần, không gây sát thương hoặc tốn lông', () => {
+  const { sim, p, target, step, hits, primary } = practice('wind');
+  p.position = { x: 0, z: 5 };
+  target.position = { x: 0, z: -1 };
+  const second = sim.state.entities.get('practice-target-2')!;
+  second.position = { x: 0.8, z: -5 };
+  const outside = sim.state.entities.get('practice-target-3')!;
+  outside.position = { x: 3, z: -3 };
+  sim.dispatch({ type: 'dash' });
+  primary();
+  step(24);
+  assert.ok(target.launch);
+  assert.ok(target.position.z < -1);
+  assert.equal(p.wing!.tornadoes.length, 1);
+  assert.equal(readyFeathers(p.wing!), 8);
+  step(28);
+  assert.ok(second.launch);
+  assert.equal(outside.launch, undefined);
+  assert.equal(getCombatHealth(target)!.hp, 100);
+  assert.equal(getCombatHealth(second)!.hp, 100);
+  assert.deepEqual(hits, ['tornado']);
+  assert.ok(Math.abs(p.wing!.tornadoes[0].position.z - (p.position.z - 10)) < 0.001);
+  step(22);
+  assert.equal(p.wing!.tornadoes.length, 0);
+});
+
+test('Aero · dùng một lần sau Dash cả khi hết lông và hủy thao tác đang đệm khi tạm dừng', () => {
+  const { sim, p, step, primary } = practice('wind');
+  primary(120);
+  assert.equal(readyFeathers(p.wing!), 0);
+  sim.dispatch({ type: 'dash' });
+  primary();
+  sim.setPaused(true);
+  sim.setPaused(false);
+  step(12);
+  assert.equal(p.wing!.tornadoes.length, 0);
+  primary();
+  primary();
+  assert.equal(p.wing!.tornadoes.length, 1);
+  assert.equal(readyFeathers(p.wing!), 0);
+});
+
 test('Phòng tập · Aero vẫn phải thu lông thủ công', () => {
   const { p, step, primary, special } = practice('wind');
   primary(120);

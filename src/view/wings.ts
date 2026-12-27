@@ -1,6 +1,7 @@
 import {
   BufferGeometry, Color, DoubleSide, DynamicDrawUsage, Euler, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, Quaternion, Vector3,
 } from 'three';
+import { createTornadoes } from './tornado';
 import { hub, sockets, wingFrameGeometry } from './wing-frame';
 import { gustGeometry } from './gust';
 import { capacity, chargeSize, featherSpacing } from '../modules/wind';
@@ -52,6 +53,7 @@ export function createWings() {
   const ink = new MeshBasicMaterial({ vertexColors: true, side: DoubleSide });
   const wind = new MeshBasicMaterial({ vertexColors: true, side: DoubleSide, transparent: true, depthWrite: false });
   wind.forceSinglePass = true;
+  const tornadoes = createTornadoes(root, wind);
   const frameGeometry = wingFrameGeometry();
   const frames = [1,-1].map(side => {
     const frame = new Mesh(frameGeometry, ink);
@@ -80,12 +82,15 @@ export function createWings() {
   return {
     root,
     update(time: number, wing?: Wing, player?: PlayerEntity, tick = 0) {
+      tornadoes.update(wing, player, tick);
+      const beat = Math.min(1, (tick - (wing?.flap ?? -Infinity)) / 20);
+      const stroke = Math.sin(beat * Math.PI) * Math.cos(beat * Math.PI * 1.6);
       const armed = wing?.pressed != null ? chargeSize(wing, tick) : 0;
       const moving = player && (player.movement.x || player.movement.z);
       for (const frame of frames) {
         const side = frame.scale.x;
         const flap = Math.sin(time * 3.8);
-        frame.rotation.set(-0.18 - (moving ? 0.21 : 0), side * (0.28 + 0.14 * flap), side * 0.09 * flap, 'YXZ');
+        frame.rotation.set(-0.18 - (moving ? 0.21 : 0), side * (0.28 + 0.14 * flap + 1.36 * stroke), side * (0.09 * flap + 0.48 * stroke), 'YXZ');
       }
       for (const [i, { blade, trail, flex }] of blades.entries()) {
         const f = wing?.feathers[i];
@@ -142,6 +147,7 @@ export function createWings() {
       }
     },
     dispose() {
+      tornadoes.dispose();
       frameGeometry.dispose();
       for (const { blade } of blades) blade.geometry.dispose();
       ink.dispose();
