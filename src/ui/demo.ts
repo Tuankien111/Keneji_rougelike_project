@@ -45,7 +45,7 @@ export function mountWatch(viewport: HTMLElement, transform: (form: Playable) =>
     previewStats.innerHTML = `<h2>${form.name} · ${form.weapon}</h2>
       <dl>${(Object.keys(controls) as Stat[]).filter(stat => usesStat(key, stat)).map(stat => `
         <dt>${controls[stat][0]}</dt><dd>${stats[stat].toLocaleString('vi-VN') + controls[stat][4]}</dd>`).join('')}</dl>
-      <p>${key === 'grass' ? 'Kiếm lá · Trói và gieo hạt, chém để kích nổ. Tích 5 Nhựa Sống để hồi HP hoặc tung thêm hai sóng kiếm.' :
+      <p>${key === 'grass' ? 'Roi dây leo gai · Quất kiếm khí để kích nổ hạt. Tích 5 Nhựa Sống để hồi HP khi đánh trúng và cường hóa bão kiếm.' :
          key === 'earth' ? 'Lõi đá · Đấm để hồi Giáp. Đòn thứ ba gây Rạn Nứt. Dựng tường, húc địch vào tường rồi kích nổ. Đổi Giáp lấy ba đợt địa chấn.' :
          key === 'wind' ? 'Bắn xuyên quái, thu lông để hất nhẹ kẻ địch.' :
          key === 'storm' ? 'Quật búa cận chiến, ném búa và lao theo sét.' : key === 'ice'
@@ -136,7 +136,7 @@ export function mountTesting(edit: (key: Stat, value: number) => void, clear?: (
   testing.after(actions);
   const hints = [...panel.querySelectorAll('.controls dd')];
   const original = hints.map(hint => hint.textContent);
-  const grass = ['Liên trảm ×4 · Kích nổ hạt', 'Sóng kiếm · 2 giây · 30 Mana', 'Rễ trói · 12 m · 15 Mana', 'Lướt + trái để đâm, gieo hạt'];
+  const grass = ['Kiếm khí ×4 · Xuyên địch 8 m', 'Bão kiếm · 5 m · 3 giây · 30 Mana', 'Rễ trói · 12 m · 15 Mana', 'Lướt + trái · Đâm 7 m, gieo hạt'];
   const earth = ['Liên quyền ×3 · Hồi 3 Giáp', 'Địa chấn ×3 · Tối đa 30 Giáp', 'Dựng tường · Bấm lại để nổ', 'Lướt + trái để húc vào tường'];
   const wind = ['Bắn một lông', 'Bắn quạt · Tối đa 2 giây', 'Thu tất cả lông', 'Lướt né'];
   const ice = ['Móc trái, phải luân phiên', 'Băng vực · Giữ 3 giây', 'Dãy băng · 13 m · Rộng ×1,5 khi cuồng nộ', 'Lướt + chạm trái để đập đất'];

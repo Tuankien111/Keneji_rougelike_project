@@ -28,7 +28,7 @@ Chọn hệ trên đồng hồ rồi nhấn **Sẵn sàng** để vào sân có 
 
 | Hệ | Chạm trái | Giữ trái | Chuột phải |
 | --- | --- | --- | --- |
-| Nature · Sylvaris | Chém liên tiếp bốn nhịp. Lướt rồi chạm để đâm và gieo hạt. Chém vào dấu hạt để kích nổ. | Giữ tối đa 2 giây để tung sóng kiếm. Đủ 5 Nhựa Sống sẽ phóng thêm hai sóng. Tốn 30 Mana. | Trói quái thường và gieo hạt trong bán kính 3 m. Tốn 15 Mana. |
+| Nature · Sylvaris | Quất roi phóng kiếm khí xuyên địch 8 m. Mỗi chuỗi gồm 4 nhát. Lướt rồi chạm để đâm 7 m và gieo hạt. Kiếm khí kích nổ hạt. | Giữ tối đa 2 giây rồi thả. Bão kiếm bán kính 5 m đi theo bạn trong 3 giây. Có thể chạy và Dash khi Keneji tự quất roi. Tốn 30 Mana. Đủ 5 Nhựa Sống sẽ tiêu hết để tăng sát thương. | Trói quái thường và gieo hạt trong bán kính 3 m. Tốn 15 Mana. |
 | Earth · Titanheart | Đấm hồi Giáp. Đòn thứ ba và cú húc sau Dash gây Rạn Nứt. Húc địch vào tường để gây choáng. | Vận tối đa 2,5 giây, dùng đến 30 Giáp cho ba đợt địa chấn. | Dựng tường trong 4 giây để chặn quái và đạn. Bấm lại để phá tường gây sát thương. |
 | Aero · Skyreaver | Bắn một lông xuyên quái tới vật cản hoặc biên sân | Bắn quạt khi thả. Từ một lông, thêm một mỗi 0,25 giây. Sau 2 giây tự bắn toàn bộ lông sẵn sàng. | Thu tất cả lông về. Mỗi đợt thu chỉ hất nhẹ từng quái một lần, không gây sát thương. |
 | Galacier · Frostmaul | Móc luân phiên theo hướng ngắm, tầm 2,82 m. Chạm sau Dash để đập đất hất tung quái. | Giữ 3 giây để tiêu hết Mana, tạo Băng vực trong 10 giây. | Dựng dãy băng từ chân Keneji tới điểm ngắm, xa nhất 13 m. Mỗi địch trên đường chỉ bị hất một lần. Hồi 3 giây. |

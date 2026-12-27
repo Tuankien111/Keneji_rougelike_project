@@ -4,6 +4,7 @@
 
 Đánh dấu từng việc khi hoàn thành. Đánh dấu cả phase khi đã kiểm tra được kết quả bàn giao. Các mục từ Phase 3 trở đi là kế hoạch, thứ tự có thể điều chỉnh theo phản hồi chơi thử.
 
+- [x] [#61](https://github.com/Tuankien111/Keneji_rougelike_project/issues/61) · Nature dùng roi dây leo gai. Kiểm tra kiếm khí xuyên nhiều địch, hạt giống, Nhựa Sống, đâm sau Dash và bão kiếm 12 nhịp.
 - [x] [#59](https://github.com/Tuankien111/Keneji_rougelike_project/issues/59) · Menu chỉ có Demo 3A đến Varkha và Phòng tập sáu hệ. Kiểm tra đổi hệ, hồi kỹ năng và Dash, Mana, Giáp Earth, lông Aero và các đợt sát thương liên tiếp.
 
 ## Từ bản thử chiến đấu đến demo web

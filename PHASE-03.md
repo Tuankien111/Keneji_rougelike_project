@@ -93,10 +93,12 @@ Pyro mặc áo choàng đỏ viền vàng dài tới chân, có mũ trùm đầu
 
 ### Nature · Sylvaris
 
-- **Strike** chém hai nhát, đâm rồi xoay 360° với hệ số lần lượt 100%, 100%, 120%, 150%. Tầm 2,7 m, nhát xoay 3,2 m. Mỗi nhát trúng hồi 2 Mana và thêm một tầng Nhựa Sống dù trúng nhiều địch.
+[Roi dây leo gai](docs/3f/nature-whip.png) · [Strike](docs/3f/nature-strike.png) · [Dash-Strike](docs/3f/nature-dash.png) · [Omega Strike](docs/3f/nature-storm.png)
+
+- **Sylvaris** là roi dây leo gai. **Strike** quất roi phóng kiếm khí hình lưỡi liềm 8 m theo hướng ngắm. Bốn nhịp gây lần lượt 100%, 100%, 120%, 150% sát thương cơ bản. Mỗi nhát xuyên nhiều mục tiêu, mỗi mục tiêu chỉ trúng một lần. Mỗi nhát trúng hồi 2 Mana và thêm một tầng Nhựa Sống.
 - **Nhựa Sống** tăng 5% tốc đánh mỗi tầng, tối đa năm tầng và giới hạn A.SPD 2,5. Từ nhát đạt năm tầng, mỗi Strike trúng hồi 2 HP. Sau 4 giây hụt nhịp, mất một tầng rồi giảm mỗi giây một tầng.
-- **Dash-Strike** đâm xuyên 4,5 m, gây 140% sát thương và gieo hạt. **Special** tốn 15 Mana, hồi 4 giây, tầm 12 m, bán kính 3 m. Gây 80%, gieo hạt và giữ chân 1,5 giây. Tinh anh và boss bị làm chậm. Trong 5 giây, Strike trúng mục tiêu có hạt kích nổ một lần, gây thêm 60% trong bán kính 2 m.
-- **Omega Strike** tốn 30 Mana, hồi 6 giây. Giữ rồi thả hoặc tự tung sau 2 giây. Sóng kiếm quét góc 120° xa 16 m, gây 150–350%. Khi đủ năm tầng, tiêu hết để tung thêm hai sóng 75%.
+- **Dash-Strike** đâm xuyên 7 m theo vệt lá, gây 140% sát thương và gieo hạt. **Special** tốn 15 Mana, hồi 4 giây, tầm 12 m, bán kính 3 m. Gây 80%, gieo hạt và giữ chân 1,5 giây. Tinh anh và boss bị làm chậm. Trong 5 giây, Strike trúng mục tiêu có hạt kích nổ một lần, gây thêm 60% trong bán kính 2 m.
+- **Omega Strike** tốn 30 Mana, hồi 6 giây tính từ lúc tung chiêu. Giữ rồi thả hoặc tự tung sau 2 giây. Keneji tự quất roi tạo bão kiếm bán kính 5 m trong 3 giây. Được di chuyển và Dash, các đòn khác tạm khóa. Bão đi theo Keneji và kiểm tra lại mục tiêu mỗi 0,25 giây, tổng cộng 12 nhịp. Mỗi nhịp gây 40–75% sát thương cơ bản tùy thời gian vận. Đủ 5 tầng Nhựa Sống sẽ tiêu hết, cộng 25 điểm phần trăm mỗi nhịp. Phòng tập cho dùng lại ngay khi bão kết thúc.
 
 ### Earth · Titanheart
 

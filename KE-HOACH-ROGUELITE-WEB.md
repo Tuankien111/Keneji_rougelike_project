@@ -71,7 +71,7 @@ Phase là mốc phát triển. Các tầng 0–3 là địa điểm trong một 
 | 3C • Gió | Cánh, tám lông vũ xếp quạt, bắn thường, vận chiêu và thu hồi. | Chơi trọn tuyến bằng Gió, HUD và cổng phù hợp với hệ không dùng Mana. |
 | 3D • Băng | Frostmaul, đấu sĩ đỡ đòn. | Đã có trong Demo 3A. Kiểm thử lối đánh chậm, mạnh trước quái thường, tinh anh và boss. |
 | 3E • Lửa | Ignivar, đánh xa, đốt theo % HP và hồi Mana khi trúng. | Đã có trong Demo 3A. Kiểm tra sát thương đốt và lượng hồi trước nhóm quái và boss. |
-| 3F • Nature và Earth | Kiếm lá Sylvaris và lõi đá Titanheart. | Đã mở sáu hệ trên đồng hồ. Thử Nhựa Sống, Rạn Nứt, tường đá và cổng Giáp đến Varkha. |
+| 3F • Nature và Earth | Roi dây leo gai Sylvaris và lõi đá Titanheart. | Đã mở sáu hệ trên đồng hồ. Thử Nhựa Sống, Rạn Nứt, tường đá và cổng Giáp đến Varkha. |
 | 4 • Nâng cấp theo hệ | Mở rộng danh sách riêng từng hệ. Thử tuyến từ tầng 0 sang tầng 1 và đòn bắn tơ của Varkha. | Trong bản thử nhiều tầng, hạ Varkha cho chọn thưởng rồi mới chuyển tầng. Giữ nâng cấp và tính đúng giới hạn xuất hiện. |
 | 5 • Demo web | Hoàn thiện giao diện, hình ảnh, âm thanh, cân bằng và hiệu năng. | Thử đủ sáu hệ ngoại tuyến trên PC. Hướng tới 60 FPS và lượt thắng dài 10–15 phút cho demo một tầng. |
 | 6 • Kết hợp hai hệ | Thử hiệu ứng đặc biệt của một cặp hệ. | Xác định cách nhận hệ thứ hai trong lượt, điều kiện kích hoạt, giới hạn cộng dồn và tín hiệu nhận biết. |
