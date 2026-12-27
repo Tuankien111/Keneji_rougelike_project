@@ -2,11 +2,11 @@
 
 Game hành động roguelite 3D trên trình duyệt PC. Keneji chọn nguyên tố trên đồng hồ, vượt phòng và nhận nâng cấp trong từng lượt chơi.
 
-**Kế hoạch sau Phase 3** · [Phase 4 · Hoàn thiện tầng 0](PHASE-04.md) gồm 14 phòng chiến đấu và trạm tiếp tế tính riêng. Varkha là mini boss phòng 7. Boss phòng 14 (tên tạm Kharvex) áp sát và chém liên tiếp, buộc người chơi đổi hướng né. [Lộ trình các phase sau](KE-HOACH-ROGUELITE-WEB.md) · [Checklist](CHECKLIST-PHASE.md). Bản chơi hiện tại vẫn kết thúc ở Varkha.
+**[Demo 4A · Tầng 0](docs/4a/README.md)** đã có 14 trận và một trạm tiếp tế tính riêng. Ba phòng mẫu là Khu phong tỏa (2), Giao lộ Khe Nứt với Varkha (7) và Kho nhựa cứng (11). Các phòng còn lại dùng bố cục tạm. Kharvex dự kiến thử ở 4C. [Kế hoạch Phase 4](PHASE-04.md) · [Checklist](CHECKLIST-PHASE.md).
 
 ## [Hai chế độ chơi](HUONG-DAN-CHOI.md)
 
-- **Demo 3A · Varkha** (`?encounter=run3a`) cho chọn một trong sáu hệ để đi qua phòng 1–5, năm lần nhận nâng cấp, trạm tiếp tế và trận Varkha cuối lượt. Liên kết cũ `?encounter=boss` mở đầu lượt này.
+- **Demo 4A · Tầng 0** (`?encounter=run4a`) cho chọn một trong sáu hệ và nhận 13 nâng cấp trên tuyến đầy đủ. Bảng test cho vào từng phòng, giữ HP và các chỉ số hiện có. Chỉ Mana tự đầy khi chuyển phòng.
 - **Phòng tập** (trang gốc hoặc `?encounter=training`) thay sân tập 1A. Chọn hệ, nhấn **Sẵn sàng** và thử chiêu trên ba bia tự hồi sinh. Kỹ năng và Dash hồi ngay, Mana luôn đầy sau khi dùng. Aero phải thu lông, Earth cần đánh trúng để hồi Giáp. Nhấn `R` để đổi hệ.
 
 Khi [mở hoặc tải lại game #65](https://github.com/Tuankien111/Keneji_rougelike_project/issues/65), trang dùng nền tối ngay từ đầu. Nếu game mất hơn 250 ms để khởi động, biểu tượng và dòng “Đang tải Keneji…” sẽ hiện đến khi khung hình đầu tiên sẵn sàng.
@@ -15,11 +15,11 @@ Khi [mở hoặc tải lại game #65](https://github.com/Tuankien111/Keneji_rou
 
 [Bản thiết kế #49](https://github.com/Tuankien111/Keneji_rougelike_project/issues/49) quy định tên **Pyro, Thunder, Galacier, Aero, Earth, Nature** và cách gọi **Strike, Dash-Strike, Omega Strike, Special**. Hành trình dự kiến đi từ mặt đất qua chiến hạm và tổng căn cứ tới trận DomoGon hai giai đoạn. Omega Special, triệu hồi Q và Elemental Zone F là các kỹ năng tương lai. F chỉ dùng một lần mỗi tầng.
 
-**Demo 3A đã mở sáu hệ và kết thúc ở Varkha.** Xem [lộ trình](KE-HOACH-ROGUELITE-WEB.md) để theo dõi các phần chưa triển khai.
+Liên kết cũ `?encounter=run3a` vẫn mở Demo 3A đến Varkha. Xem [lộ trình](KE-HOACH-ROGUELITE-WEB.md) để theo dõi các phần chưa triển khai.
 
 ## [Demo 3A · Sáu hệ](PHASE-03.md)
 
-Chọn **Demo 3A** trong bảng Chế độ hoặc mở `?encounter=run3a`. Đường dẫn cũ `?encounter=run2b` cũng mở demo. Trong [đợt 3A](https://github.com/Tuankien111/Keneji_rougelike_project/issues/35), phần cổng và Gió dự kiến ban đầu cho 3B và 3C đã được đưa vào bản chơi thử.
+Để chơi bản cũ, mở `?encounter=run3a`. Đường dẫn cũ `?encounter=run2b` cũng mở demo. Trong [đợt 3A](https://github.com/Tuankien111/Keneji_rougelike_project/issues/35), phần cổng và Gió dự kiến ban đầu cho 3B và 3C đã được đưa vào bản chơi thử.
 
 - [Galacier #71 · Xem năm đoạn trong Phòng tập](docs/3a-galacier/README.md) · Găng và trụ băng có mặt cắt sắc nét. Vòng phép báo thời gian vận chiêu, tinh thể bung quanh Keneji khi đủ 3 giây. Mảnh vỡ trên địch thay đổi theo sát thương nhận được.
 - [Hiệu ứng #69](docs/3a-vine-pyro/README.md) · Dây leo nối tay Nature với mục tiêu bị kéo. Khi Pyro vận Omega Strike, ấn lửa hiện dưới chân, vòng lửa lớn dần rồi tỏa ra toàn sân khi thả.

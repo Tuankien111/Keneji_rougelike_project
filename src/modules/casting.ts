@@ -242,7 +242,10 @@ function fireStep(ctx: GameContext, c: Caster, dt: number) {
       strike(ctx, 'bolt', enemy.position, 0.2, spark.damage, 0, enemy, from);
       return false;
     }
-    if (block) burst();
+    if (block) {
+      if (block.obstacle.surface === 'shutter') state.entities.delete(block.obstacle.id);
+      burst();
+    }
     return !block && tick < spark.end && Math.abs(to.x) < bounds.halfWidth && Math.abs(to.z) < bounds.halfDepth;
   });
   for (const [target, burn] of c.burns) {

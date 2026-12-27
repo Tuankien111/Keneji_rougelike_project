@@ -5,12 +5,13 @@ import { createWing, windSimulation } from './wind';
 import { getBoss } from '../game/boss';
 import { broodSpawns, createBossEncounter } from './boss';
 import { thunderUpgrades } from '../game/run';
-import type { RoomStats, RunSnapshot } from '../game/run';
+import type { RoomResources, RoomStats, RunSnapshot } from '../game/run';
 import { ensureCombatHealth, getCombatHealth } from '../game/combat';
 import type { GameCommand, GameEntity, GameState, GroundPoint } from '../game/contracts';
 import { createRiftModule, spawnRift } from './rift-enemy';
 import { spawnTraps, trapModule } from './traps';
-import { districtLayout, roomLayout } from './run-rooms';
+import { hasVarkha, roomSpec } from '../game/floor-zero';
+import { encounterLayout, roomLayout } from './run-rooms';
 import { createShooterSimulation, spawnShooter } from '../game/shooter';
 import { createShooterProjectileView, createShooterView } from '../view/shooter';
 import { attacksModule } from './attacks';
@@ -24,6 +25,22 @@ import { createSpecialModule } from './special';
 import { targetsModule } from './targets';
 
 type RunLoadout = Omit<RunSnapshot, 'phase' | 'choiceId'> & { phase?: RunSnapshot['phase'] };
+
+export function roomResources(state: GameState): RoomResources {
+  const player = getPlayer(state)!;
+  const skill = player.fighter ?? player.caster;
+  const remaining = (tick = 0) => Math.max(0, tick - state.tick);
+  return {
+    armor: player.armor,
+    sap: player.fighter?.sap ?? 0,
+    decay: remaining(player.fighter?.decay),
+    spentFeathers: player.wing ? player.wing.spent + player.wing.feathers.length : 0,
+    dash: player.dash.readyTicks.map(remaining),
+    secondary: remaining(skill?.secondary),
+    ultimate: remaining(skill?.ultimate),
+    hammer: remaining(player.nextThrowTick),
+  };
+}
 
 function equipHero(state: GameState, loadout: RunLoadout, training: boolean) {
   const { room, hero, hp, maxHp, maxEnergy, dashCapacity, thunderRank } = loadout;
@@ -40,6 +57,23 @@ function equipHero(state: GameState, loadout: RunLoadout, training: boolean) {
     if (hero.form === 'wind') player.wing = createWing();
     if (hero.form === 'ice' || hero.form === 'fire') player.caster = createCaster();
     upgradePlayerDash(player, { capacity: hero.dash === 3 ? 3 : undefined, minIntervalSeconds: training || hero.chain ? 0 : 0.5 });
+    const saved = loadout.resources;
+    if (saved) {
+      if (player.wing) player.wing.spent = saved.spentFeathers;
+      if (saved.armor !== undefined) player.armor = saved.armor;
+      if (player.fighter) {
+        player.fighter.hadArmor = !!player.armor;
+        player.fighter.sap = saved.sap;
+        player.fighter.decay = saved.decay;
+      }
+      player.dash.readyTicks = player.dash.readyTicks.map((_, i) => saved.dash[i] ?? 0);
+      player.nextThrowTick = saved.hammer;
+      const skill = player.fighter ?? player.caster;
+      if (skill) {
+        skill.secondary = saved.secondary;
+        skill.ultimate = saved.ultimate;
+      }
+    }
   } else if (dashCapacity === 3) {
     const upgrade = thunderUpgrades[(thunderRank ?? 1) - 1];
     player.hammerBonus = upgrade.hammerBonus;
@@ -65,7 +99,7 @@ export function createTraining(getLoadout: () => RunLoadout): ArenaModule[] {
   return [createPlayerModule(), entry, ...heroSkills(), targetsModule];
 }
 
-// Use the combat receivers so that deaths, the boss result and the five rewards still
+// Use the combat receivers so that deaths, the boss result and the rewards still
 // follow the normal path. Stray shots must not kill the tester after clearing a room.
 export function clearTestRoom(state: GameState, dispatch: (cmd: GameCommand) => void) {
   const player = getPlayer(state);
@@ -97,22 +131,23 @@ export function createRunCombat(getLoadout: () => RunLoadout, hatchRandom = Math
   let outcome: RunCombatResult = 'fighting';
   let layout = roomLayout(1, null);
   let enemies: GameEntity[] = [];
-  let inFinalRoom = false;
+  let expanded = false;
+  let inVarkhaArena = false;
   const boss = createBossEncounter(hatchRandom);
   const bossSimulation = boss.module.simulation!;
-  const finalRoom: ArenaModule = {
+  const varkhaModule: ArenaModule = {
     views: boss.module.views,
     simulation: {
       reset(context) {
-        if (!inFinalRoom) return;
+        if (!inVarkhaArena) return;
         bossSimulation.reset?.(context);
         enemies.push(getBoss(context.state)!);
       },
       command(command, context) {
-        if (inFinalRoom) bossSimulation.command?.(command, context);
+        if (inVarkhaArena) bossSimulation.command?.(command, context);
       },
       step(dt, context) {
-        if (!inFinalRoom) return;
+        if (!inVarkhaArena) return;
         bossSimulation.step?.(dt, context);
         for (const { id } of broodSpawns) {
           const hatchling = context.state.entities.get(id);
@@ -126,11 +161,13 @@ export function createRunCombat(getLoadout: () => RunLoadout, hatchRandom = Math
     simulation: {
       reset({ state }) {
         const loadout = getLoadout();
-        const { room, reward, route, phase, hero } = loadout;
-        inFinalRoom = room === 6;
-        state.bounds = hero && !inFinalRoom ? districtConfig : arenaConfig;
-        layout = phase === 'rest' ? { obstacles: [], chargers: [], shooters: [] } : (hero ? districtLayout : roomLayout)(room, reward, route);
-        if (hero && !inFinalRoom && phase !== 'rest') spawnTraps(state, room);
+        const { room, phase, hero } = loadout;
+        expanded = !!loadout.floorZero;
+        const template = roomSpec(loadout)?.layout ?? room;
+        inVarkhaArena = hasVarkha(loadout) && phase !== 'rest';
+        state.bounds = hero && !inVarkhaArena ? districtConfig : arenaConfig;
+        layout = phase === 'rest' ? { obstacles: [], chargers: [], shooters: [] } : encounterLayout(loadout);
+        if (hero && !inVarkhaArena && phase !== 'rest' && typeof template === 'number') spawnTraps(state, template);
         outcome = 'fighting';
         ticks = 0;
         enemies = [];
@@ -186,10 +223,14 @@ export function createRunCombat(getLoadout: () => RunLoadout, hatchRandom = Math
         ticks = state.tick;
         // Check after charges and projectiles resolve. A lethal last shot takes precedence.
         if (getCombatHealth(getPlayer(state))?.hp === 0) outcome = 'defeat';
-        else if ((inFinalRoom && boss.result() === 'victory') || (remaining() === 0 && !hasShooterProjectiles(state))) {
+        else if ((inVarkhaArena && boss.result() === 'victory') || (remaining() === 0 && !hasShooterProjectiles(state))) {
           // Downed chargers can cover the gate apertures while the scene is paused.
-          if (!inFinalRoom) for (const enemy of enemies) state.entities.delete(enemy.id);
-          for (const entity of state.entities.values()) if (entity.kind === 'trap') state.entities.delete(entity.id);
+          if (!inVarkhaArena || expanded) for (const enemy of enemies) state.entities.delete(enemy.id);
+          for (const entity of state.entities.values()) {
+            if (entity.kind === 'trap' || (expanded && ['obstacle', 'projectile', 'egg'].includes(entity.kind))) {
+              state.entities.delete(entity.id);
+            }
+          }
           outcome = 'cleared';
         }
       },
@@ -198,12 +239,12 @@ export function createRunCombat(getLoadout: () => RunLoadout, hatchRandom = Math
 
   const modules = [
     createPlayerModule(), roomEntry, createObstaclesModule(() => layout.obstacles), ...heroSkills(),
-    createRiftModule(), createChargerModule(() => inFinalRoom ? broodSpawns : layout.chargers, { spawnOnReset: false }),
+    createRiftModule(), createChargerModule(() => inVarkhaArena ? broodSpawns : layout.chargers, { spawnOnReset: false }),
     {
       simulation: createShooterSimulation(getPlayer),
       views: { shooter: createShooterView, projectile: createShooterProjectileView },
     },
-    trapModule(remaining), finalRoom,
+    trapModule(remaining), varkhaModule,
   ].map(whileFighting);
   return {
     boss, modules: [...modules, endDetector], result: () => outcome, remaining,

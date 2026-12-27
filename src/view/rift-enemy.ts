@@ -20,14 +20,16 @@ export function createRiftView(entity: Readonly<GameEntity>): EntityView {
   const spore = enemy.species === 'spore';
   const shield = enemy.species === 'shield';
   const miner = enemy.species === 'miner';
-  const color = shield ? 0x41768d : miner ? 0xcb601b : elite ? 0x196686 : spore ? 0x7536ac : 0xb83231;
+  const scythe = enemy.species === 'scythe';
+  if (scythe) body.scale.setScalar(1.21);
+  const color = scythe ? 0x285954 : shield ? 0x41768d : miner ? 0xcb601b : elite ? 0x196686 : spore ? 0x7536ac : 0xb83231;
   const plates = new MeshStandardMaterial({ color, roughness: 0.45, metalness: 0.3 });
   const joints = new MeshStandardMaterial({ color: 0x302739 });
   const glow = new MeshBasicMaterial({ color: shield ? 0x65efff : spore ? 0xabff94 : 0xffdb7d });
   const shell = new SphereGeometry(1, 8, 5);
   const spur = new ConeGeometry(1, 1, 5);
 
-  function part(parent: Group, geometry: BufferGeometry, material: Material,
+  function part(parent: Group | Mesh, geometry: BufferGeometry, material: Material,
     x: number, y: number, z: number, width = 1, height = 1, depth = 1) {
     const mesh = new Mesh(geometry, material);
     mesh.position.set(x, y, z);
@@ -111,6 +113,11 @@ export function createRiftView(entity: Readonly<GameEntity>): EntityView {
     if (spore || shield || miner) continue;
     const claw = part(body, spur, glow, side * 0.47, 0.45, 0.54, 0.12, 0.94, 0.18);
     claw.rotation.set(1.14, 0, side * 0.36);
+    if (scythe) {
+      claw.scale.set(.2, side === 1 ? 1.65 : 1.35, .23);
+      claw.position.y = .72;
+      part(claw, spur, glow, -side * .39, .32, .18, .52, .46, .42).rotation.z = side * .95;
+    }
     claws.push(claw);
   }
 
@@ -162,7 +169,11 @@ export function createRiftView(entity: Readonly<GameEntity>): EntityView {
         hip.rotation.z = walking ? side * Math.max(0, Math.cos(step)) * 0.32 : 0;
       }
       if (elite) body.rotation.x = strike ? -0.18 : enemy.phase === 'recovery' ? 0.24 : 0;
-      for (const claw of claws) claw.rotation.x = strike ? 0.42 : 1.14;
+      for (const [index, claw] of claws.entries()) {
+        const lifted = strike && (!scythe || strike.slash === index + 1);
+        claw.rotation.x = lifted ? .42 : 1.14;
+        if (scythe) claw.rotation.y = (index ? 1 : -1) * (lifted ? .83 : -.28);
+      }
       if (elite) {
         const exposed = enemy.phase === 'recovery';
         glow.color.setHex(exposed ? 0x6affff : strike?.armored ? 0xff5148 : 0xffdb7d);

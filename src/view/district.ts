@@ -3,6 +3,7 @@ import {
 } from 'three';
 import type { Camera, Scene } from 'three';
 import { arenaConfig, districtConfig } from '../game/config';
+import { roomSpec } from '../game/floor-zero';
 import type { RunSnapshot } from '../game/run';
 import { crossingIndex } from '../modules/run-rooms';
 
@@ -145,12 +146,44 @@ export function buildDistrict(scene: Scene) {
     paint(6 * side, 0, 0.76, 2.9, verdigris);
   }
   const supplies = batch('Trạm tiếp tế');
-  const markings = [post, blockade, station, road, rift, supplies];
+  // Floor 0 prototypes use world metres to align markings with colliders.
+  for (const z of [-6.9, 2.2]) {
+    for (const side of [-1,1]) {
+      paint(0, z + 3.45 * side, 28, .1, 0x8c8461);
+      for (let i = 0; i < 3; i++) {
+        paint(side * (9.6 + i * 1.2), z, .27, 2.5, 0xca9a59, side * .41);
+      }
+    }
+    for (let x = -7; x <= 7; x += 2) paint(x, z, 1.1, .11, 0xb0b7aa);
+  }
+  for (const side of [-1,1]) {
+    paint(0, -2.8 + side * .53, 15, .12, amber);
+    for (let x = -6; x <= 6; x += 3) paint(x, -2.8 + side * .85, .09, .56, amber);
+  }
+  const lanes = batch('Hai làn phong tỏa');
+  lanes.scale.setScalar(1);
+  for (const sx of [-1,1]) for (const sz of [-1,1]) {
+    const x = sx * 5, z = sz * 3.8;
+    for (const side of [-1,1]) {
+      paint(x, z + side * 1.83, 4.6, .12, amber);
+      paint(x + side * 2.26, z, .12, 3.6, amber);
+      paint(sx * 11 + side * 1.6, sz * 6, .1, 10, steel);
+    }
+    for (let i = 0; i < 7; i++) paint(sx * 11, sz * (2 + i*1.3), 2.4, .16, 0x65726b, sx*sz*.4);
+    paint(sx * 2.1, sz*6, .11, 10, verdigris);
+  }
+  const freight = batch('Kho nhựa cứng');
+  freight.scale.setScalar(1);
+  const markings = [post, blockade, station, road, rift, supplies, lanes, freight];
   const direction = new Vector3();
 
   return {
-    update({ room, route, phase }: RunSnapshot, camera: Camera) {
-      const index = room === 3 || room === 4 ? 2 + crossingIndex(room, route) : room - 1;
+    update(snapshot: RunSnapshot, camera: Camera) {
+      const { room, route, phase } = snapshot;
+      const template = roomSpec(snapshot)?.layout;
+      const index = template === 'lanes' ? 6 : template === 'warehouse' ? 7 : template === 'summit' ? 4
+        : typeof template === 'number' ? template - 1
+        : room === 3 || room === 4 ? 2 + crossingIndex(room, route) : room - 1;
       for (const [i, mesh] of markings.entries()) mesh.visible = (phase === 'rest' ? 5 : index) === i;
       breach.visible = room >= 3 || phase === 'rest';
       camera.getWorldDirection(direction);

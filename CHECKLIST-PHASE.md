@@ -1,6 +1,6 @@
 # Keneji — Checklist phát triển game
 
-**Demo 3A đã có đủ sáu hệ**, sáu phòng chiến đấu và trạm tiếp tế. Xem [cách thử](HUONG-DAN-CHOI.md) và [kết quả kiểm thử](docs/phan-hoi-3a/README.md).
+**Demo 4A** có tuyến 14 trận và ba phòng mẫu. Xem [cách thử](HUONG-DAN-CHOI.md) và [ảnh trong game](docs/4a/README.md).
 
 Đánh dấu từng việc khi hoàn thành. Đánh dấu cả phase khi đã kiểm tra được kết quả bàn giao. Sau Phase 3, ưu tiên [hoàn thiện tầng 0](PHASE-04.md) trước khi mở rộng nâng cấp riêng theo hệ.
 
@@ -97,7 +97,7 @@ Theo [thiết kế sáu hệ và kỹ năng](HE-KY-NANG-VA-HANH-TRINH.md), các 
 ### Lộ trình sau phản hồi Phase 3
 
 - [ ] **[Phase 4 — Hoàn thiện tầng 0](PHASE-04.md)** · Kế hoạch [#73](https://github.com/Tuankien111/Keneji_rougelike_project/issues/73)
-  - [ ] **4A** · Tách vai trò phòng, trạm, cổng và điều kiện thắng khỏi số thứ tự. Mô phỏng 14 trận, tính riêng trạm tiếp tế. Chơi thử ba phòng 2, 7 và 11.
+  - [x] **4A** [#75](https://github.com/Tuankien111/Keneji_rougelike_project/issues/75) · Tách vai trò phòng, trạm, cổng và điều kiện thắng khỏi số thứ tự. Mô phỏng 14 trận, tính riêng trạm tiếp tế. Chơi thử ba phòng 2, 7 và 11.
   - [ ] **4B** · Hoàn thiện phố và ga, tạo hình quái, thử đặt trạm sau phòng 6, Varkha ở phòng 7. Kiểm tra tơ, phá trứng và nhận thưởng để vào phòng 8.
   - [ ] **4C** · Thử chuỗi cận chiến tốc độ cao của boss phòng 14 với cả sáu hệ. Kiểm tra né qua hông, đổi sườn, nhát bổ trễ và lối thoát sát biên khi còn một Dash, không phụ thuộc Rare.
   - [ ] **4D** · Dựng vườn ươm và bãi tiếp vận, Liềm Gác, Bọ Kèn, ghép phòng 8–14. Đối chiếu dấu báo của Liềm Gác và Bọ Kèn với từng nhịp chém của boss cuối.

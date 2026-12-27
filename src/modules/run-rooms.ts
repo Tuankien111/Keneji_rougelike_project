@@ -1,6 +1,7 @@
 import type { GroundPoint } from '../game/contracts';
 import type { ObstacleEntity } from '../game/obstacles';
-import type { RunReward, RunRoom } from '../game/run';
+import { floorZero, roomSpec } from '../game/floor-zero';
+import type { RunReward, RunRoom, RunSnapshot } from '../game/run';
 import type { ChargerSpawn } from './charger';
 import { riftTypes } from './rift-enemy';
 import type { RiftSpawn } from './rift-enemy';
@@ -91,6 +92,7 @@ export function roomName(room: RunRoom, route?: number) {
   if (room === 2) return 'Khu phong tỏa';
   if (room === 6) return 'Giao lộ Khe Nứt';
   if (room === 5) return 'Chốt Khe Nứt';
+  if (room !== 3 && room !== 4) return floorZero[room].name;
   return crossingIndex(room, route) === 0 ? 'Ga đổ nát' : 'Đường vành đai';
 }
 
@@ -122,6 +124,7 @@ export function roomLayout(room: RunRoom, reward: RunReward | null, route?: numb
   if (right) shooters.push({ id: 'run-support', position: support, firstAimSeconds: 2.5 });
   else chargers.push({ id: 'run-wing', position: support, startDelaySeconds: 1.65 });
 
+  if (room !== 3 && room !== 4) throw new Error('Cần cấu hình tầng cho phòng ' + room);
   const obstacles = crossings[crossingIndex(room, route)];
   const rift: RiftSpawn[] = [
     { id: 'sickle-west', species: 'reaper', position: { x: -3, z: -8 }, delay: 0.2 },
@@ -152,6 +155,48 @@ export function districtLayout(room: RunRoom, reward: RunReward | null, route?: 
     add('reaper', -9, 9, 4.6);
   }
   return { ...base, rift };
+}
+
+// Same squad and spawn points in both prototypes, so the routes through cover can be compared.
+function prototypeLayout(warehouse: boolean): RoomLayout {
+  const obstacles: ObstacleEntity[] = [];
+  if (warehouse) {
+    for (const x of [-5, 5]) for (const z of [-3.8, 3.8]) {
+      obstacles.push({ ...obstacle('cargo-' + x + '-' + z, { x, z }, { x: 1.75, z: 1.35 }), surface: 'cargo' });
+    }
+  } else {
+    for (let i = -2; i <= 2; i++) {
+      obstacles.push({ ...obstacle('shutter-' + i, { x: i * 3, z: -2.8 }, { x: 1.49, z: .26 }, true), surface: 'shutter' });
+    }
+  }
+  return {
+    obstacles, chargers: [],
+    shooters: [{ id: 'sentry', position: { x: 0, z: -8.5 }, firstAimSeconds: 1.4 }],
+    rift: [
+      { id: 'guard', species: 'shield', position: { x: -9.5, z: -5.5 }, delay: 1.3 },
+      { id: 'scythe', species: 'scythe', position: { x: 9.5, z: 1 }, delay: .5 },
+      { id: 'flank', species: 'reaper', position: { x: -10, z: 5 }, delay: 2.8 },
+    ],
+  };
+}
+
+export function encounterLayout(at: Pick<RunSnapshot, 'room' | 'reward' | 'route' | 'hero' | 'floorZero'>): RoomLayout {
+  const spec = roomSpec(at);
+  if (!spec) return (at.hero ? districtLayout : roomLayout)(at.room, at.reward, at.route);
+  switch (spec.layout) {
+    case 'varkha': return { chargers: [], shooters: [], obstacles: [] };
+    case 'lanes': case 'warehouse': return prototypeLayout(spec.layout === 'warehouse');
+    case 'summit': return {
+      chargers: [], shooters: [], obstacles: [],
+      rift: [
+        { id: 'warden', species: 'warden', position: { x: 0, z: -7 }, delay: .7 },
+        { id: 'left', species: 'scythe', position: { x: -9, z: 1 }, delay: 1.6 },
+        { id: 'right', species: 'scythe', position: { x: 9, z: 1 }, delay: 3.1 },
+      ],
+    };
+    // The temporary road and station templates have a fixed order on floor 0.
+    default: return districtLayout(spec.layout, null, (at.route ?? 0) & 3);
+  }
 }
 
 export function describeEnemies(layout: RoomLayout) {

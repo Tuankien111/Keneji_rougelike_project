@@ -12,6 +12,7 @@ import { getPlayer } from './player';
 export const riftTypes = {
   warden: { name: 'Hộ Vệ Khe Nứt', hp: 480, radius: 1.1, speed: 3.8, reach: 12 },
   spore: { name: 'Bào Tử', hp: 70, radius: 0.74, speed: 2.4, reach: 12 },
+  scythe: { name: 'Liềm Gác', hp: 85, radius: .62, speed: 4.7, reach: 2.2 },
   reaper: { name: 'Liềm Tốc', hp: 45, radius: 0.48, speed: 6.2, reach: 1.5 },
   shield: { name: 'Khiên Thép', hp: 90, radius: 0.76, speed: 3.1, reach: 1.9 },
   miner: { name: 'Phóng Mìn', hp: 60, radius: 0.68, speed: 2.45, reach: 14 },
@@ -27,6 +28,7 @@ export interface RiftSpawn {
 interface Strike {
   innerRadius?: number;
   followUp?: boolean;
+  slash?: 1 | 2;
   center: GroundPoint;
   radius: number;
   damage: number;
@@ -91,6 +93,12 @@ function predictedTarget(player: PlayerEntity, bounds = arenaConfig) {
 function prepareStrike(enemy: RiftEnemy, player: PlayerEntity, distance: number, bounds = arenaConfig): Strike {
   const { x, z } = enemy.position;
   enemy.facing = Math.atan2(player.position.x - x, player.position.z - z);
+  if (enemy.species === 'scythe') {
+    return {
+      center: { x: x + Math.sin(enemy.facing) * 1.46, z: z + Math.cos(enemy.facing) * 1.46 },
+      slash: 1, radius: 1.27, damage: 8, windup: .7, recovery: 1.4, warning: 'Liềm Gác · Vòng qua hông',
+    };
+  }
   if (enemy.species === 'warden') {
     if (enemy.lastAttack && enemy.lastAttack !== 'stomp' && distance <= 2.8) {
       enemy.lastAttack = 'stomp';
@@ -144,7 +152,7 @@ function stepEnemy(enemy: RiftEnemy, player: PlayerEntity, dt: number, context: 
   const { state } = context;
   const now = state.timeSeconds;
   const slow = state.frost?.slow ?? 0;
-  const melee = enemy.species === 'reaper' || enemy.species === 'shield';
+  const melee = enemy.species === 'scythe' || enemy.species === 'reaper' || enemy.species === 'shield';
   if (enemy.phase === 'windup' || enemy.phase === 'recovery') enemy.until += slow * dt;
   dt *= 1 - slow;
   if (now + 1e-8 < enemy.until) return;
@@ -160,6 +168,12 @@ function stepEnemy(enemy: RiftEnemy, player: PlayerEntity, dt: number, context: 
         area: { shape: 'circle', center: strike.center, radius: strike.radius },
         impact: strike.armored ? 'heavy' : 'light', damage: strike.damage,
       }, player, new Map(), context);
+    }
+    if (strike.slash === 1) {
+      // Neither the body nor the strike pivots to track the player on the return cut.
+      enemy.strike = { ...strike, slash: 2, windup: .55, warning: 'Liềm Gác · Chém ngược' };
+      enemy.until = now + enemy.strike.windup;
+      return;
     }
     if (strike.followUp) {
       enemy.strike = {

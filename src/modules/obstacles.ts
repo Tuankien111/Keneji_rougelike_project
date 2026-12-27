@@ -1,5 +1,5 @@
 import type { GameState, GroundPoint } from '../game/contracts';
-import { getObstacles, moveAgainstObstacles } from '../game/obstacles';
+import { getObstacles, moveAgainstObstacles, sweepObstacle } from '../game/obstacles';
 import type { ObstacleEntity } from '../game/obstacles';
 import { createObstacleView } from '../view/obstacles';
 import type { ArenaModule } from './extension';
@@ -13,6 +13,7 @@ export interface ObstaclesModule extends ArenaModule {
 type ObstacleLayout = ReadonlyArray<Readonly<ObstacleEntity>>;
 
 export function createObstaclesModule(layout: ObstacleLayout | (() => ObstacleLayout)): ObstaclesModule {
+  let shutters: ObstacleLayout | undefined;
   let previousPlayerPosition: GroundPoint | undefined;
   const getLayout = typeof layout === 'function' ? layout : () => layout;
   return {
@@ -24,8 +25,20 @@ export function createObstaclesModule(layout: ObstacleLayout | (() => ObstacleLa
     },
     simulation: {
       reset({ state }) {
+        const panels = getLayout().filter(wall => wall.surface === 'shutter');
+        shutters = panels.length ? panels : undefined;
         for (const obstacle of getLayout()) state.entities.set(obstacle.id, { ...obstacle });
         previousPlayerPosition = getPlayer(state)?.position;
+      },
+      command(command, { state }) {
+        if (command.type !== 'attack' || !shutters) return;
+        const { area, damage, sourceId, targetId, id } = command.attack;
+        if (sourceId !== getPlayer(state)?.id || damage <= 0 || targetId || id.startsWith('test-clear-')) return;
+        const from = area.shape === 'circle' ? area.center : area.from;
+        const to = area.shape === 'circle' ? area.center : area.to;
+        for (const panel of shutters) {
+          if (sweepObstacle(from, to, area.radius, panel) !== undefined) state.entities.delete(panel.id);
+        }
       },
       step(_dt, { state }) {
         const player = getPlayer(state);

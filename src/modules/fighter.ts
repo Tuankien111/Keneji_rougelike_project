@@ -1,6 +1,6 @@
 import { attackOverlaps, getCombatHealth } from '../game/combat';
 import type { GameContext, GameEntity, GameModule, GroundPoint, HitArea } from '../game/contracts';
-import { firstObstacleContact, getObstacles, moveAgainstObstacles, pointAlong } from '../game/obstacles';
+import { firstObstacleContact, getObstacles, isObstacle, moveAgainstObstacles, pointAlong, sweepObstacle } from '../game/obstacles';
 import { directDamage } from '../game/elements';
 import { bounded, isHeavy, knockBack, offset, raiseWall } from './earth-wall';
 import { canUsePrimary, cooldownUntil, getPlayer, spendMana } from './player';
@@ -57,6 +57,12 @@ function attack(ctx: GameContext, move: Move, area: HitArea, damage: number, tar
   const id = move + ':' + ++f.serial;
   // Share an attack id across all receivers so cleaving a group grants one resource proc.
   for (const enemy of target ? [target] : ctx.state.entities.values()) {
+    if (isObstacle(enemy) && enemy.surface === 'shutter') {
+      const from = area.shape === 'circle' ? area.center : area.from;
+      const to = area.shape === 'circle' ? area.center : area.to;
+      if (sweepObstacle(from, to, area.radius, enemy) !== undefined) ctx.state.entities.delete(enemy.id);
+      continue;
+    }
     if (enemy === p || !getCombatHealth(enemy)?.hp || !attackOverlaps(area, enemy)) continue;
     if (move === 'punch' && area.shape === 'capsule' &&
         (enemy.position.x - area.from.x) * (area.to.x - area.from.x) +
@@ -214,12 +220,17 @@ function advanceWaves(ctx: GameContext, f: Fighter, sourceId: string) {
     const center = arcCenter(wave, tick);
     const sin = Math.sin(wave.facing), cos = Math.cos(wave.facing);
     for (const enemy of entities.values()) {
-      if (enemy.kind === 'player' || wave.hit.has(enemy) || !getCombatHealth(enemy)?.hp) continue;
+      const shutter = isObstacle(enemy) && enemy.surface === 'shutter';
+      if (enemy.kind === 'player' || wave.hit.has(enemy) || (!shutter && !getCombatHealth(enemy)?.hp)) continue;
       const dx = enemy.position.x - center.x, dz = enemy.position.z - center.z;
       const angle = Math.atan2(dx * cos - dz * sin, dx * sin + dz * cos);
       const limit = natureSkill.halfAngle;
       const point = offset(center, wave.facing + Math.max(-limit, Math.min(limit, angle)), natureSkill.arcRadius);
       const area: HitArea = { shape: 'circle', center: point, radius: 0.2 };
+      if (shutter) {
+        if (sweepObstacle(point, point, area.radius, enemy) !== undefined) entities.delete(enemy.id);
+        continue;
+      }
       if (!attackOverlaps(area, enemy)) continue;
       wave.hit.add(enemy);
       ctx.dispatch({ type: 'attack', attack: {

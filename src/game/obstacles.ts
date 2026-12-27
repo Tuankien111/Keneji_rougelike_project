@@ -4,6 +4,7 @@ export interface ObstacleEntity extends GameEntity {
   readonly kind: 'obstacle';
   readonly halfExtents?: GroundPoint;
   readonly breakable: boolean;
+  readonly surface?: 'shutter' | 'cargo';
 }
 
 export const contactClearance = 1e-4;

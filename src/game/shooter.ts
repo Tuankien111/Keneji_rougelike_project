@@ -59,9 +59,9 @@ function isLive(entity: GameEntity | undefined): entity is GameEntity {
   return !!entity && (getCombatHealth(entity)?.hp ?? 0) > 0;
 }
 
-// Only hard obstacles block sight and bullets. Slatted barriers can be seen and shot through.
+// Closed shutters stop bullets until broken. The old slatted barriers allow fire through.
 function hardCover(state: GameState, from: GroundPoint, to: GroundPoint, radius: number) {
-  const walls = getObstacles(state).filter((obstacle) => !obstacle.breakable);
+  const walls = getObstacles(state).filter((obstacle) => !obstacle.breakable || obstacle.surface === 'shutter');
   const contact = firstObstacleContact(from, to, radius, walls);
   return { fraction: contact?.fraction ?? Infinity, obstacle: contact?.obstacle as ObstacleEntity | undefined };
 }
