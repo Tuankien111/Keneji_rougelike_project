@@ -24,6 +24,15 @@ Thao tác kéo hai ngón trên sân và HUD không phóng to trang ở cả hai 
 | R2 | Dùng Special của hệ đang chọn. | Chuột phải |
 | R3 | Lướt theo hướng đang di chuyển. Khi đứng yên, lướt theo hướng Keneji đang nhìn. | Space |
 
+**Trạng thái nút** · Chỉ hiện trên điện thoại.
+
+- **Vùng tối và số giây** · Chiêu đang hồi. R3 chỉ hiện khi đã dùng hết lượt lướt.
+- **Gạch chéo** · Chưa đủ điều kiện để dùng. Ví dụ, Aero còn đủ lông thì chưa thu được, hết lông thì chưa bắn được. Thunder chưa cầm lại búa thì chưa đánh thường được.
+- **Ω ở góc phải trên R1** · Báo Omega Strike đã dùng được chưa. Vòng tròn quanh Ω đầy dần khi đang hồi.
+- **Nút hoặc Ω mờ đi** · Không đủ Mana.
+
+Phòng tập không có thời gian hồi chiêu nên nút không hiện số giây hồi của Special và Omega Strike.
+
 **Ngắm** · Keneji tự ngắm địch còn sống gần nhất hoặc bia gần nhất trong Phòng tập. Chạm một điểm trong sân để chọn vị trí cho lần dùng R1 hoặc R2 tiếp theo. Sau đó game tự ngắm lại. Bạn cũng có thể đổi điểm ngắm trong khi giữ R1.
 
 **Camera** · Khi đang đánh, sân được phóng to và camera đi theo Keneji. Địch ở xa có thể nằm ngoài màn hình. Lúc chọn cổng, xem kết quả hoặc nghỉ, camera lùi lại để thấy toàn sân.

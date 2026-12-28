@@ -1,5 +1,6 @@
 import { fighterHint, fighterDashReady } from './modules/fighter';
 import { castHint } from './modules/casting';
+import { createSkillPad } from './ui/skill-pad';
 import { forms } from './game/elements';
 import { mountTesting, mountWatch } from './ui/demo';
 import { capacity as wingCapacity, chargeSize, readyFeathers, windDashReady } from './modules/wind';
@@ -281,6 +282,7 @@ function initializeArena() {
   const settings = { ...defaultCamera };
   let pointer: { x: number; y: number } | null = null;
   const pad = document.querySelector<HTMLElement>('#touch-pad')!;
+  const skillPad = createSkillPad(pad);
   const phone = matchMedia('(pointer: coarse) and (hover: none) and (max-width: 600px), ' +
     '(pointer: coarse) and (hover: none) and (max-height: 600px)');
   const landscape = matchMedia('(orientation: landscape)');
@@ -414,6 +416,7 @@ function initializeArena() {
     if (player) {
       combatHud.update(player, state);
       updateDashHud(player, state.tick);
+      if (!pad.hidden) skillPad.update(player, state);
       const energy = player.wing ? readyFeathers(player.wing) : player.armor ?? player.energy;
       const capacity = player.wing ? wingCapacity : player.armor !== undefined ? player.hero!.armor : player.maxEnergy;
       if (energyBar.max !== (capacity || 1)) energyBar.max = capacity || 1;

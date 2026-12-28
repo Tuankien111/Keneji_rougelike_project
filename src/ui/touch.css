@@ -1,6 +1,6 @@
 #touch-pad {
   --edge: clamp(10px, 3.6vw, 24px);
-  --small: clamp(46px, 13vw, 60px);
+  --small: clamp(50px, 14.4vw, 66px);
   --large: calc(var(--small) * 1.26);
   position: absolute;
   z-index: 1;
@@ -55,7 +55,7 @@
 #touch-pad [data-pad="secondary"] {
   --tone: 255 206 139;
   bottom: calc(var(--edge) + var(--large) + 7px);
-  right: calc(var(--edge) + var(--small) * .32);
+  right: calc(var(--edge) + var(--small) * .45);
 }
 #touch-pad [data-pad="dash"] {
   --tone: 200 228 255;
@@ -80,6 +80,76 @@
   background: #62bba75c;
   box-shadow: 0 2px 6px #06191b6b;
 }
+
+/* Skill states. Dark wedges and rims use --done, the elapsed share of a cooldown. */
+#touch-pad .pad-timer { display: none; }
+#touch-pad [data-look]::before,
+#touch-pad [data-look]::after { content: none; position: absolute; border-radius: 50%; pointer-events: none; }
+#touch-pad button[data-look~="cooling"] { opacity: 1; color: rgb(var(--tone) / .28); }
+#touch-pad button[data-look~="cooling"]::before {
+  content: '';
+  inset: 0;
+  background: conic-gradient(#050c0f00 calc(var(--done, 0) * 1turn), #050c0fb8 0);
+}
+#touch-pad [data-look~="cooling"]::after {
+  --rim: 3px;
+  content: '';
+  inset: 0;
+  background: conic-gradient(rgb(var(--tone)) calc(var(--done, 0) * 1turn), #0000 0);
+  -webkit-mask: radial-gradient(farthest-side, #0000 calc(100% - var(--rim)), #000 calc(100% - var(--rim) + .5px));
+  mask: radial-gradient(farthest-side, #0000 calc(100% - var(--rim)), #000 calc(100% - var(--rim) + .5px));
+}
+#touch-pad [data-look~="cooling"] .pad-timer {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  color: #fff;
+  font-size: calc(var(--small) * .36);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 3px #081215, 0 0 5px #081215, 0 1px 2px #081215;
+}
+#touch-pad [data-look~="locked"] { --tone: 169 181 179; }
+#touch-pad button[data-look~="locked"] svg { opacity: .5; }
+#touch-pad [data-look~="locked"]::after {
+  --bar: 4px;
+  content: '';
+  top: calc(50% - var(--bar) / 2);
+  left: 3%;
+  width: 94%;
+  height: var(--bar);
+  border-radius: var(--bar);
+  background: #ff9a86;
+  box-shadow: 0 0 0 2px #081215;
+  transform: rotate(-45deg);
+}
+#touch-pad button[data-look~="poor"] { opacity: .42; }
+
+/* Omega Strike shares R1, so its badge only reports whether a hold will work. */
+#touch-pad [data-skill="omega"] {
+  --tone: 255 224 138;
+  position: absolute;
+  right: calc(var(--edge) - 4px);
+  bottom: calc(var(--edge) + var(--large) * .94);
+  width: 30px;
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid rgb(var(--tone));
+  border-radius: 50%;
+  background: #0c1b20e6;
+  color: rgb(var(--tone));
+}
+#touch-pad [data-skill="omega"] svg { width: 82%; stroke-width: 9; }
+#touch-pad [data-skill="omega"][data-look~="cooling"] { border-color: #4c5958; }
+#touch-pad [data-skill="omega"][data-look~="cooling"] svg { opacity: .55; }
+#touch-pad [data-skill="omega"][data-look~="cooling"]::after { inset: -2.5px; }
+#touch-pad [data-skill="omega"][data-look~="locked"] { --tone: 169 181 179; }
+#touch-pad [data-skill="omega"][data-look~="locked"]::after { --bar: 3px; }
+#touch-pad [data-skill="omega"][data-look~="poor"] { opacity: .38; }
 
 [data-touch-controls] .controls .desktop-key,
 :root:not([data-touch-controls]) .controls .touch-key { display: none; }
@@ -218,13 +288,15 @@
 
 [data-phone-landscape] #touch-pad {
   --edge: 8px;
-  --small: clamp(44px, 23cqh, 56px);
+  --small: clamp(48px, 25.5cqh, 62px);
   left: var(--safe-left);
   right: var(--safe-right);
 }
-[data-phone-landscape] #touch-pad [data-pad="move"] { width: calc(2 * var(--small)); }
-/* Keep the stacked R2 clear of the pause button as the field gets shorter. */
-@container (max-height: 168px) {
+[data-phone-landscape] #touch-pad [data-pad="move"] { width: clamp(88px, 46cqh, 112px); }
+/* Keep R2 and the Omega badge clear of the pause button as the field gets shorter. */
+@container (max-height: 178px) {
+  [data-phone-landscape] #touch-pad { right: calc(var(--safe-right) + 24px); }
+  [data-phone-landscape] #touch-pad [data-skill="omega"] { right: -20px; bottom: 41px; }
   [data-phone-landscape] #touch-pad [data-pad="secondary"] {
     right: calc(var(--edge) + var(--large) + var(--small) + 16px);
     bottom: var(--edge);

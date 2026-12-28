@@ -22,7 +22,7 @@ export const earthSkill = {
 } as const;
 
 export const natureSkill = {
-  vineRange: 10, vineStun: 1.5, vineVisualTicks: 34,
+  vineRange: 10, vineMana: 15, vineStun: 1.5, vineVisualTicks: 34,
   range: 8, thrust: 7, waveTicks: 20, arcRadius: 2.2, halfAngle: Math.PI / 3,
   chargeTicks: 120, stormRadius: 5, stormTicks: 180, pulseTicks: 15, mana: 30,
 } as const;
@@ -160,7 +160,7 @@ function special(ctx: GameContext, p: PlayerEntity, aim: GroundPoint | null) {
   const tick = state.tick;
   if (!canUsePrimary(p, tick)) return;
   const damage = directDamage(p.hero, 20);
-  if (tick < f.secondary || (f.nature && p.energy < 15)) return;
+  if (tick < f.secondary || (f.nature && p.energy < natureSkill.vineMana)) return;
   const facing = direction(p, aim);
   if (f.nature) {
     const target = vineTarget(ctx, p, aim);
@@ -169,7 +169,7 @@ function special(ctx: GameContext, p: PlayerEntity, aim: GroundPoint | null) {
     const tip = target?.position ?? moveAgainstObstacles(p.position, bounded(offset(p.position, facing, range), state),
       0.05, getObstacles(state));
     f.vine = { start: tick, tip, target };
-    spendMana(p, 15);
+    spendMana(p, natureSkill.vineMana);
     f.secondary = cooldownUntil(p, tick, 240);
     f.pose = { move: 'roots', center: p.position, facing, radius: 1, start: tick, duration: natureSkill.vineVisualTicks };
     if (target) attack(ctx, 'roots', { shape: 'circle', center: target.position, radius: 0.6 }, damage * 0.8, target);
