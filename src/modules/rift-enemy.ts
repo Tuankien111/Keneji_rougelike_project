@@ -46,7 +46,7 @@ export interface RiftEnemy extends GameEntity {
   flashUntil: number;
   readonly guarding: boolean;
   blockUntil?: number;
-  blast?: { center: GroundPoint; radius: number; start: number };
+  blast?: Pick<Strike, 'center' | 'radius' | 'innerRadius' | 'slash' | 'armored'> & { start: number; facing: number };
   strike?: Strike;
   lastAttack?: 'mark' | 'stomp' | 'ring';
 }
@@ -169,6 +169,11 @@ function stepEnemy(enemy: RiftEnemy, player: PlayerEntity, dt: number, context: 
         impact: strike.armored ? 'heavy' : 'light', damage: strike.damage,
       }, player, new Map(), context);
     }
+    // The view may render after the next slash or mark has already begun.
+    enemy.blast = {
+      center: { ...strike.center }, radius: strike.radius, innerRadius: strike.innerRadius,
+      slash: strike.slash, armored: strike.armored, start: now, facing: enemy.facing,
+    };
     if (strike.slash === 1) {
       // Neither the body nor the strike pivots to track the player on the return cut.
       enemy.strike = { ...strike, slash: 2, windup: .55, warning: 'Liềm Gác · Chém ngược' };
@@ -183,7 +188,6 @@ function stepEnemy(enemy: RiftEnemy, player: PlayerEntity, dt: number, context: 
       enemy.until = now + enemy.strike.windup;
       return;
     }
-    if (enemy.species === 'miner') enemy.blast = { center: strike.center, radius: strike.radius, start: now };
     enemy.strike = undefined;
     enemy.phase = 'recovery';
     enemy.until = now + strike.recovery;

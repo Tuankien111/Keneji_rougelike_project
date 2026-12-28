@@ -203,6 +203,7 @@ export function createCombatImpacts(reducedMotion: () => boolean) {
       // Pyro draws its own flame strokes, and a burning enemy already wears its ring.
       if (form === 'fire' && /^(bolt|arrow|rain|wave|burn):/.test(event.attackId)) return;
       const color = event.damage <= 0 ? undefined :
+        source?.kind === 'charger' ? 0xff3447 : source?.kind === 'shooter' ? 0xffbe27 :
         form === 'grass' ? 0xb5e738 : form === 'wind' ? 0x65efbe : undefined;
       const strength = kind === 'electric' || kind === 'stun' ? 1 : 0.63 + 0.37 * Math.min(1, event.damage / 20);
       // Legacy arenas equip Mijonia without an elemental loadout. Status ticks,
