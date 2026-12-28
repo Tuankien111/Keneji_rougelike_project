@@ -10,7 +10,9 @@ import type { PlayerEntity } from './player';
 type Hook = 'left' | 'right';
 type Cast = Hook | 'slam' | 'ridge' | 'bolt' | 'arrow' | 'rain' | 'wave';
 type Zone = { center: GroundPoint; radius: number; start: number; end: number } &
-  ({ type: 'slam'; facing: number } | { type: 'bolt' | 'arrow' });
+  ({ type: 'slam'; facing: number } | { type: 'bolt' | 'arrow'; blocked?: boolean });
+// Where Pyro's damage landed. Only the view reads these.
+type FlameHit = { center: GroundPoint; radius: number; angle: number; strong: boolean; start: number; end: number };
 type Sweep = { id: string; start: number; ticks: number; damage: number };
 export type IceHook = Sweep & { type: Hook; facing: number };
 export type IceRidge = Sweep & { scale: number; from: GroundPoint; to: GroundPoint };
@@ -29,9 +31,9 @@ function hookPoint(center: GroundPoint, hook: IceHook, progress: number) {
 }
 
 const boltSpeed = 21;
-export const dashArrow = { speed: boltSpeed * 2, radius: 2, direct: 1.5, splash: .6 } as const;
+export const dashArrow = { speed: 60, radius: 2, direct: 1.5, splash: .6 } as const;
 type Spark = { type: 'arrow' | 'bolt'; origin: GroundPoint; position: GroundPoint; angle: number; damage: number; end: number };
-type Burn = { next: number; end: number; strongUntil: number };
+type Burn = { start: number; next: number; end: number; strongUntil: number };
 
 export function createCaster() {
   return {
@@ -44,7 +46,7 @@ export function createCaster() {
     get ridge() { return this.ridges.at(-1) ?? null; },
     hook: null as IceHook | null,
     left: true, serial: 0, pose: null as null | { type: Cast; start: number },
-    zones: [] as Zone[], sparks: [] as Spark[], burns: new Map<GameEntity, Burn>(),
+    zones: [] as Zone[], hits: [] as FlameHit[], sparks: [] as Spark[], burns: new Map<GameEntity, Burn>(),
   };
 }
 export type Caster = ReturnType<typeof createCaster>;
@@ -180,7 +182,7 @@ const omegaBurnTicks = 120;
 function ignite(c: Caster, enemy: GameEntity, tick: number, source: 'ring' | 'wave' | 'bolt' | 'rain') {
   const prev = c.burns.get(enemy);
   const end = tick + (source === 'wave' || source === 'ring' ? omegaBurnTicks : 180);
-  c.burns.set(enemy, { next: prev?.next ?? tick + 30, end: Math.max(end, prev?.end ?? 0),
+  c.burns.set(enemy, { start: prev?.start ?? tick, next: prev?.next ?? tick + 30, end: Math.max(end, prev?.end ?? 0),
     strongUntil: source === 'wave' ? end : prev?.strongUntil ?? 0 });
   enemy.burningUntil = Math.max(enemy.burningUntil ?? 0, end / 60);
 }
@@ -269,7 +271,7 @@ function fireStep(ctx: GameContext, c: Caster, dt: number) {
     const block = firstObstacleContact(from, end, 0.12, getObstacles(state));
     const to = spark.position = pointAlong(from, end, block?.fraction ?? 1);
     // Keep a short visual at the contact point even if the projectile and target disappear this tick.
-    const burst = () => c.zones.push({ type: 'bolt', center: to, radius: 1.42, start: tick, end: tick + 26 });
+    const burst = (blocked = false) => c.zones.push({ type: 'bolt', center: to, radius: 1.42, start: tick, end: tick + 26, blocked });
     if (spark.type === 'arrow') {
       if (arrowHit(ctx, c, from, to, spark.damage)) return false;
     } else {
@@ -283,7 +285,7 @@ function fireStep(ctx: GameContext, c: Caster, dt: number) {
     }
     if (block) {
       if (canShatter(block.obstacle)) shatterPanel(state, block.obstacle);
-      burst();
+      burst(true);
     }
     return !block && tick < spark.end && Math.abs(to.x) < bounds.halfWidth && Math.abs(to.z) < bounds.halfDepth;
   });
@@ -345,9 +347,15 @@ export const casting: GameModule = {
     }
     if (event.type !== 'hit' || event.sourceId !== p.id || event.damage <= 0 || p.hero?.form !== 'fire') return;
     const type = event.attackId.split(':')[0];
-    if (type !== 'bolt' && type !== 'rain' && type !== 'wave') return;
+    if (type !== 'bolt' && type !== 'rain' && type !== 'wave' && type !== 'arrow') return;
     const enemy = state.entities.get(event.targetId);
     if (!enemy) return;
+    const { tick } = state;
+    // A Dash arrow strikes its main target before the splash reaches anyone else.
+    const strong = type === 'wave' || (type === 'arrow' && !c.hits.some(hit => hit.strong && hit.start === tick));
+    c.hits.push({ center: { ...enemy.position }, radius: enemy.radius, strong, start: tick, end: tick + (strong ? 27 : 17),
+      angle: Math.atan2(enemy.position.x - p.position.x, enemy.position.z - p.position.z) });
+    if (type === 'arrow') return;
     ignite(c, enemy, state.tick, type);
     p.energy = Math.min(p.maxEnergy, p.energy + 3);
   },
@@ -366,6 +374,7 @@ export const casting: GameModule = {
       else closeRing(p,c,state.tick,true);
     }
     c.zones = c.zones.filter(zone => zone.end > state.tick);
+    c.hits = c.hits.filter(hit => hit.end > state.tick);
     if (ice) iceStep(ctx, p, c);
     else fireStep(ctx, c, dt);
   },

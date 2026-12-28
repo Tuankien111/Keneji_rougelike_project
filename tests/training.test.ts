@@ -213,12 +213,13 @@ test('Pyro · Dash-Strike trúng địch gần trước, chỉ nổ lên địch
   primary();
   const c = p.caster!;
   assert.equal(c.sparks[0].type, 'arrow');
-  assert.ok(Math.abs(origin - c.sparks[0].position.z - 1.4) < 1e-6);
+  assert.ok(Math.abs(origin - c.sparks[0].position.z - 2) < 1e-6);
   step(5);
   assert.equal(getCombatHealth(first)!.hp, 77.5);
   assert.equal(getCombatHealth(target)!.hp, 91);
   assert.equal(getCombatHealth(outside)!.hp, 100);
   assert.equal(c.zones[0].radius, 2);
+  assert.deepEqual(c.hits.map(hit => [hit.center.z, hit.strong]), [[-1.5, true], [-1.69, false]]);
   assert.equal(c.burns.size, 0);
   assert.equal(p.energy, 0);
   assert.deepEqual(hits, ['arrow']);

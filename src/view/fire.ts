@@ -10,7 +10,8 @@ import { fireFloor, fireParticle, fireVertex } from './fire-shaders';
 
 const tau = 2 * Math.PI;
 const floorKind = { mantle: 0, wave: 1, seal: 2 };
-const airKind = { bolt: 0, arrow: 1, wisp: 2, burst: 3, ember: 4 };
+// The first three stretch along their flight path. The shader relies on this order.
+const airKind = { shot: 0, lance: 1, arrow: 2, wisp: 3, burst: 4, ember: 5, slash: 6, bloom: 7, blaze: 8 };
 
 // One draw per layer, including overlapping casts in training. Refill only the visible records.
 function layer(parent: Group, floor: boolean, capacity: number) {
@@ -73,7 +74,7 @@ function layer(parent: Group, floor: boolean, capacity: number) {
 export function fireEffects(ground: Group) {
   const floor = layer(ground, true, 96);
   const air = layer(ground, false, 1800);
-  const { bolt, arrow, wisp, burst, ember } = airKind;
+  const { shot, lance, arrow, wisp, burst, ember, slash, bloom, blaze } = airKind;
 
   function scatter(center: GroundPoint, height: number, radius: number, life: number, count: number) {
     const fade = 1 - life;
@@ -97,9 +98,9 @@ export function fireEffects(ground: Group) {
       const { x, z } = spark.position;
       const dx = Math.sin(spark.angle), dz = Math.cos(spark.angle);
       const charged = spark.type === 'arrow';
-      const trail = Math.min(charged ? 4.5 : 3.15, Math.hypot(x - spark.origin.x, z - spark.origin.z));
-      air.add(charged ? arrow : bolt, x, 0.93, z, 0.97, 1, spark.end, -dx * trail, 0.08, -dz * trail);
-      for (let i = 0; i < 9; i++) {
+      const trail = Math.min(charged ? 6.4 : 4, Math.hypot(x - spark.origin.x, z - spark.origin.z));
+      air.add(charged ? lance : shot, x, 0.93, z, charged ? 1.36 : 1.04, 1, spark.end, -dx * trail, 0.08, -dz * trail);
+      for (let i = 0; i < (charged ? 16 : 7); i++) {
         const life = (i * .618 + 3 * t) % 1;
         const spread = Math.cos(i * 3.72) * life * .6;
         air.add(ember, x - dx * life * trail + dz * spread, 1 + Math.sin(i) * life * .42,
@@ -108,8 +109,8 @@ export function fireEffects(ground: Group) {
     }
     for (const hit of c.zones) {
       const life = (state.tick - hit.start) / (hit.end - hit.start);
-      air.add(burst, hit.center.x, .9 + life * .6, hit.center.z, hit.radius, life, hit.start);
-      scatter(hit.center, .7, 1.6, life, 15);
+      if (hit.type !== 'slam' && hit.blocked) air.add(burst, hit.center.x, .9 + life * .6, hit.center.z, hit.radius, life, hit.start);
+      scatter(hit.center, .7, hit.type === 'arrow' ? 2.3 : 1.4, life, hit.type === 'arrow' ? 22 : 10);
     }
 
     for (const rain of c.rains) {
@@ -148,16 +149,24 @@ export function fireEffects(ground: Group) {
     }
     for (const [enemy, burn] of c.burns) {
       const strong = state.tick < burn.strongUntil;
-      const scale = strong ? 1.22 : 1;
-      const amount = Math.max(5, Math.ceil(enemy.radius * 7));
-      for (let i = 0; i < amount; i++) {
-        const a = i * tau / amount + t * 1.7;
+      const scale = strong ? 1.16 : 1;
+      // Let the first hit read before its ring opens. It then swells as each burn tick lands.
+      const spread = Math.min(1, Math.max(0, (state.tick - burn.start - 5) / 12)) ** .5;
+      const flare = Math.max(0, 1 - (state.tick - burn.next + 30) / 12) + (strong ? .25 : 0);
+      air.add(blaze, enemy.position.x, .42, enemy.position.z, (enemy.radius + .52) * scale / .6 * spread, Math.min(1, flare), enemy.radius);
+      for (let i = 0; i < 6; i++) {
+        const a = i * tau / 6 + t * 1.7;
         const x = enemy.position.x + Math.sin(a) * enemy.radius;
         const z = enemy.position.z + Math.cos(a) * enemy.radius;
         const life = (i * .618 + t * 1.85) % 1;
-        air.add(wisp, x, .31, z, .39 * scale, .89, i, .12 * Math.sin(a), scale * (.51 + .25 * Math.sin(i + t * 8)));
         air.add(ember, x, .54 + life * 1.26, z, .058, 1 - life, i, .05, .14);
       }
+    }
+    for (const hit of c.hits) {
+      const { x, z } = hit.center;
+      const life = (state.tick - hit.start) / (hit.end - hit.start);
+      air.add(hit.strong ? bloom : slash, x, .95, z, hit.strong ? 1.5 + hit.radius : .95 + hit.radius * .8, life,
+        hit.start % 7, Math.sin(hit.angle) * .01, 0, Math.cos(hit.angle) * .01);
     }
     floor.finish(state);
     air.finish(state);

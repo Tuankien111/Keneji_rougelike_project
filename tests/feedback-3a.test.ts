@@ -247,7 +247,7 @@ test('Lửa · đạn nhẹ, hồi Mana khi trúng, làm mới đốt không ch�
   assert.equal(p.energy, 31);
 });
 
-test('Pyro · điểm nổ của cầu lửa đứng yên sau va chạm và tự tắt, không gây thêm đòn', () => {
+test('Pyro · điểm nổ của mũi tên thường đứng yên sau va chạm và tự tắt, không gây thêm đòn', () => {
   const { c, target, step, tap, attacks } = practice('fire');
   tap();
   step(7);
@@ -256,12 +256,15 @@ test('Pyro · điểm nổ của cầu lửa đứng yên sau va chạm và tự
   const impact = c.zones[0];
   const center = { ...impact.center };
   assert.equal(impact.type, 'bolt');
+  assert.ok(!impact.blocked);
+  assert.deepEqual(c.hits.map(hit => hit.strong), [false]);
   assert.ok(center.z < 0 && center.z > target.position.z);
   target.position = { x: 6, z: 0 };
   step(12);
   assert.deepEqual(c.zones[0].center, center);
   step(9);
   assert.equal(c.zones.length, 0);
+  assert.equal(c.hits.length, 0);
   assert.equal(attacks.length, 1);
 });
 
@@ -279,9 +282,9 @@ test('Pyro · ngoài Phòng tập, mũi tên chỉ gây sát thương tức thì
   assert.equal(attacks.length, 1);
 });
 
-test('Pyro · tên sau Dash bị chặn ở tường, hết thời gian nối chiêu sẽ bắn cầu lửa', () => {
+test('Pyro · tên sau Dash bị chặn ở tường, hết thời gian nối chiêu sẽ bắn mũi tên thường', () => {
   const { p, sim, step, target, tap, c, attacks } = practice('fire');
-  p.position = { x: 0, z: 5 };
+  p.position = { x: 0, z: 6 };
   const wall: ObstacleEntity = { kind: 'obstacle', id: 'wall', position: { x: 0, z: 0 }, facing: 0, radius: .5, breakable: false };
   sim.state.entities.set(wall.id, wall);
   sim.dispatch({ type: 'dash' });
@@ -311,6 +314,8 @@ test('Pyro · va tường chỉ tạo đốm lửa, không đốt hoặc hồi M
   step(15);
   assert.equal(c.zones.length, 1);
   assert.ok(Math.abs(c.zones[0].center.z + 1.38) < 0.001);
+  assert.ok('blocked' in c.zones[0] && c.zones[0].blocked);
+  assert.equal(c.hits.length, 0);
   assert.equal(c.sparks.length, 0);
   assert.equal(attacks.length, 0);
   assert.equal(p.energy, 15);
