@@ -5,8 +5,10 @@ export const fireVertex = `
   attribute vec4 params;
   varying vec2 p, ground;
   varying vec4 effect;
+  varying float reach;
   void main() {
     effect = params;
+    reach = 1.;
     float size = params.x;
     vec2 q = position.xy;
     #ifdef ON_FLOOR
@@ -15,16 +17,27 @@ export const fireVertex = `
       ground = at.xz;
       gl_Position = projectionMatrix * modelViewMatrix * vec4(at, 1.);
     #else
+      if (params.y > 7.5) {
+        // Burning circles an enemy, so its near side passes in front of the body.
+        p = position.xy;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(anchor + size*vec3(p.x,0.,p.y),1.);
+        return;
+      }
       vec4 at = modelViewMatrix * vec4(anchor, 1.);
       vec2 trail = (modelViewMatrix * vec4(tail, 0.)).xy;
       float span = length(trail);
       vec2 along = span > 0.0001 ? trail / span : vec2(0., 1.);
       p = q;
       // Projectiles have their head at zero, with extra space above it for the trail.
-      if (params.y < 1.5) p.y += .5 * min(3.,span/size) * (q.y + 1.);
+      bool flying = params.y < 2.5;
+      float stretch = min(abs(params.y-1.) < .5 ? 4.6 : 3., span/size);
+      if (flying) p.y += .5 * stretch * (q.y + 1.);
+      reach = 1. + stretch;
       at.xy += size * along.yx * vec2(1.,-1.) * q.x;
-      if (params.y < 1.5) at.xy += along * p.y * size;
+      if (flying) at.xy += along * p.y * size;
       else at.xy += along * q.y * size + trail * (.5 + .5 * q.y);
+      // Hit strokes stay readable over the enemy they belong to.
+      if (params.y > 5.5) at.z += 1.8;
       gl_Position = projectionMatrix * at;
     #endif
   }`;
@@ -150,17 +163,159 @@ export const fireFloor = fireMath + `
     gl_FragColor=vec4(flame,max(opacity,.18*band(cut,.15)));
   }`;
 
-export const fireParticle = fireMath + `
+// Flat colour bands with hard edges: red rim, orange body, amber core.
+const flameInk = `
+  varying float reach;
+  vec4 paint(float d, float core, float glow) {
+    float aa=clamp(fwidth(d),.006,.05);
+    float fill=1.-smoothstep(-aa,aa,d);
+    vec3 c=mix(vec3(.90,.07,.02),vec3(1.,.31,.02),smoothstep(.015,.05,-d));
+    c=mix(c,vec3(1.,.71,.05),smoothstep(-aa,aa,core));
+    c=mix(c,vec3(1.,.95,.58),smoothstep(.055,.11,core));
+    float halo=glow*exp(-9.*max(d,0.));
+    return vec4(mix(vec3(1.,.33,.03),c,fill),max(fill,halo));
+  }
+  vec4 over(vec4 top, vec4 under) {
+    float a=top.a+under.a*(1.-top.a);
+    return vec4((top.rgb*top.a+under.rgb*under.a*(1.-top.a))/max(a,.001),a);
+  }
+  // An arc from a rounded, lumpy head to a pointed tail. x is the distance, y the amber core.
+  vec2 lick(vec2 q, float radius, float start, float len, float thick, float seed) {
+    float v=mod(start-atan(q.y,q.x+.00001),6.283185)/len;
+    float n=noise(vec2(v*5.+seed,seed*3.));
+    float w=thick*pow(max(0.,sin(3.1416*pow(min(v,1.),.62))),.75)*(.62+.8*n)-.014;
+    float off=length(q)-radius-thick*.7*(n-.5);
+    float jag=noise(vec2(v*13.+seed,off*16.+seed));
+    return vec2(abs(off)-w, w*.62-abs(off+.12*thick)-.075*jag*thick*6.);
+  }
+  vec2 join(vec2 a, vec2 b) { return a.x < b.x ? a : b; }
+
+  vec4 shot() {
+    float y=p.y, ax=abs(p.x);
+    float k=clamp((y+.3)/(reach+.1),0.,1.);
+    // A swept spearhead with its shaft buried in the flame.
+    float head=max((ax-.42*(y+.96)/.92)*.9,(y+.44-1.15*ax)*.66);
+    head=min(head,max(ax-.06,abs(y)-.5));
+    vec4 tip=paint(head,-head,0.);
+    tip.rgb=mix(vec3(1.,.72,.06),vec3(1.,.98,.72),smoothstep(.02,.12,-head));
+    // The flame wraps the shoulders, then pinches into one waving tail.
+    float x=p.x-.17*smoothstep(.2,1.4,y)*sin(y*3.1-time*15.);
+    float rim=1.+.2*sin(y*6.5-time*23.+sign(x)*1.4);
+    float w=.5*smoothstep(-.4,.05,y)*(1.-smoothstep(.12,.52,k))*rim+.11*smoothstep(0.,.3,y)*(1.-k);
+    float body=abs(x)-w+.05*smoothstep(.45,1.,k);
+    // Curls peel off both shoulders. Red shows between them.
+    float n=noise(vec2(x*3.,y*2.4-time*15.));
+    float swirl=sin(y*4.6-time*19.+abs(x)*8.+n*2.4)-.3-.9*k;
+    vec4 flame=paint(body,min(-body-.07,swirl*.13),.4*smoothstep(-.7,.1,y)*(1.-smoothstep(.6,1.,k)));
+    flame.rgb=mix(flame.rgb*vec3(1.,.72,.8),flame.rgb,smoothstep(.0,.02,min(-body-.07,swirl*.13)));
+    return over(tip,flame);
+  }
+
+  // The Dash arrow: a white leaf blade, a pressure wave and two flames coiled round its path.
+  vec4 lance() {
+    float y=p.y, ax=abs(p.x);
+    float k=clamp((y+.2)/(reach+.2),0.,1.);
+    float leaf=ax-.215*pow(max(0.,sin(3.1416*pow(clamp((y+.99)/1.08,0.,1.),.8))),.85)+.004;
+    vec4 blade=paint(leaf,-leaf,.6*smoothstep(-1.,-.8,y)*(1.-smoothstep(-.1,.5,y)));
+    blade.rgb=mix(vec3(1.,.77,.12),vec3(1.,1.,.94),smoothstep(.012,.05,-leaf));
+    // Two swept barbs give the blade the silhouette of an arrow.
+    float barb=max(abs(y+.52-1.15*ax-.35*ax*ax)-.17*(1.-ax/.66),ax-.66)*.7;
+    vec4 wave=paint(barb,-barb-.012,0.);
+    vec4 back=vec4(0.), front=vec4(0.);
+    for (int i=0;i<2;i++) {
+      float turn=y*2.75-time*21.+float(i)*3.1416;
+      float a=.4*smoothstep(-.35,.45,y)*(1.-.5*k);
+      float w=.25*smoothstep(-.5,.12,y)*pow(1.-k,.72)*(.82+.4*noise(vec2(y*3.4-time*14.,float(i)*7.)))-.012;
+      float slope=a*2.75*cos(turn);
+      float d=(abs(p.x-a*sin(turn))-w)/sqrt(1.+slope*slope*.7);
+      float jag=.12*noise(vec2(p.x*7.,y*3.-time*16.));
+      float glow=.42*smoothstep(-.7,.1,y)*(1.-smoothstep(.5,.95,k));
+      // Each flame dims as it passes behind the other.
+      float core=-d-jag-mix(.13,.015+.03*k,smoothstep(-.7,.6,cos(turn)));
+      if (cos(turn) > 0.) front=over(front,paint(d,core,glow));
+      else back=over(back,paint(d,core,glow));
+    }
+    return over(blade,over(wave,over(front,back)));
+  }
+
+  vec4 slash(float life, float seed) {
+    vec2 q=vec2(p.x,p.y+.2);
+    float grow=smoothstep(-.12,.3,life), melt=smoothstep(.36,1.,life);
+    float len=3.9*grow*(1.-.72*melt);
+    vec2 f=lick(q,.56+.1*life,3.4-3.*melt,len+.05,.2*(1.-.62*melt),seed);
+    // One ragged horn splits off the outside of the crescent.
+    f=join(f,lick(q-vec2(.13,.1),.6+.16*life,1.9-1.4*melt,1.25*grow*(1.-.5*melt)+.05,.12*(1.-melt),seed+3.));
+    return paint(f.x,f.y,.4*(1.-life)*(1.-smoothstep(.72,.98,length(p))));
+  }
+
+  vec4 bloom(float life, float seed) {
+    float open=1.-pow(1.-life,3.), melt=smoothstep(.3,1.,life);
+    vec2 q=p*vec2(1.,.92);
+    vec2 f=vec2(9.,-9.);
+    for (int i=0;i<4;i++) {
+      float n=float(i);
+      float turn=n*1.72+seed-life*1.5-melt*.9;
+      float len=(i==0?2.5:i==1?1.9:1.25)*(1.-.66*melt)*smoothstep(-.1,.16,life);
+      f=join(f,lick(q,mix(.2,.62+.07*mod(n,2.),open),turn,len+.05,(i<2?.17:.11)*(1.-.68*melt),seed+n*2.3));
+    }
+    // Shards leave between the arcs.
+    for (int i=0;i<7;i++) {
+      float n=float(i), a=n*2.4+seed;
+      vec2 dir=vec2(cos(a),sin(a));
+      float r=mix(.25,.72+.2*fract(n*.618),open);
+      vec2 v=vec2(dot(q,dir)-r,dot(q,vec2(-dir.y,dir.x)));
+      float d=(abs(v.y)/.3+abs(v.x)-.12*(1.-melt))*.45;
+      f=join(f,vec2(d,-d-.02));
+    }
+    vec4 ink=paint(f.x,f.y,.5*(1.-life)*(1.-smoothstep(.72,.98,length(p))));
+    float flash=(1.-smoothstep(.0,.3,life))*exp(-5.5*length(p));
+    return over(ink,vec4(1.,.9,.5,flash));
+  }
+
+  // Overlapping puffs chase each other round the enemy. Their tails flick outwards.
+  vec4 blaze(float flare, float seed) {
+    float a=atan(p.y,p.x+.00001), r=length(p);
+    vec2 f=vec2(9.,-9.);
+    float spin=a*.795775+time*1.1+seed;
+    for (int i=0;i<2;i++) {
+      float cell=floor(spin)-float(i);
+      float v=(fract(spin)+float(i))/1.75;
+      if (v > 1.) continue;
+      float id=hash(vec2(mod(cell,5.)+2.,3.));
+      float puff=.86+.3*id+.3*flare;
+      float w=.19*puff*pow(1.-v,1.15)*sqrt(min(1.,v*7.))*(1.+.3*sin(v*17.+id*6.))-.008;
+      float off=r-.53-.08*id-.32*v*v;
+      float d=abs(off)-w;
+      float jag=noise(vec2(v*8.+id*9.,off*15.-time*2.));
+      f=join(f,vec2(d,w*.42-abs(off+.05)-.07*jag+.03*flare));
+    }
+    // Two thin inner curls keep the middle open.
+    f=join(f,lick(p,.36,-time*4.+seed,1.5,.055,seed));
+    f=join(f,lick(p,.38,-time*4.+seed+3.1,1.2,.05,seed+5.));
+    vec4 ink=paint(f.x,f.y,.18+.3*flare);
+    ink.a*=1.-smoothstep(.93,1.,r);
+    return ink;
+  }
+`;
+
+export const fireParticle = fireMath + flameInk + `
   void main() {
     float kind=effect.y, life=effect.z, seed=effect.w;
     float t=time+seed;
-    if (kind > 3.5) {
-      // Flecks use the same projected geometry as bolts, without sampling noise.
-      float w=band(length(p),1.);
-      gl_FragColor=vec4(heat(.52+w*.6),w*life);
+    if (kind > 5.5 || kind < 1.5) {
+      vec4 c=kind > 7.5 ? blaze(life,seed) : kind > 6.5 ? bloom(life,seed) : kind > 5.5 ? slash(life,seed) :
+        kind > .5 ? lance() : shot();
+      if (c.a < .01) discard;
+      gl_FragColor=c;
       return;
     }
-    if (kind > 2.5) {
+    if (kind > 4.5) {
+      // Flecks use the same projected geometry as bolts, without sampling noise.
+      float w=band(length(p),1.);
+      gl_FragColor=vec4(heat(.36+w*.42),w*life);
+      return;
+    }
+    if (kind > 3.5) {
       // Broad, uneven impact, with a short flash, a ragged expanding rim and a smoky finish.
       float r=length(p);
       float n=billow(p*4.3+seed+vec2(0.,-life*2.));
@@ -174,7 +329,7 @@ export const fireParticle = fireMath + `
       gl_FragColor=vec4(color,opacity*band(max(r-.72,0.),.28));
       return;
     }
-    if (kind > 1.5) {
+    if (kind > 2.5) {
       // Wisps curl upwards. The shader keeps a soft ember glow just outside the flame.
       float y=p.y*.5+.5;
       vec2 q=vec2(p.x*2.3, y*3.6-t*4.);
@@ -187,24 +342,17 @@ export const fireParticle = fireMath + `
       gl_FragColor=vec4(heat(v+.11),life*min(1.,alpha)*band(max(abs(p.x)-.65,0.),.35)*(1.-smoothstep(.74,1.,y)));
       return;
     }
-    bool arrow=kind>.5;
+    // Arrow rain keeps its thin, falling streaks.
     float y=max(p.y,0.);
     float n=billow(vec2(p.x*3.2+seed,p.y*2.-t*9.));
     float x=abs(p.x+.12*y*(n-.5)+.044*y*sin(5.*y-11.*t));
     float taper=1.-smoothstep(.0,4.,y);
-    float head=length(p*vec2(1.,1.04))+.26*(.5-n);
-    float core=1.-smoothstep(.16,.62,head);
-    float streak=taper-x*(arrow?4.8:2.13)+(n-.5)*.69;
-    streak*=smoothstep(-.16,.1,p.y);
-    float h=max(core*1.29,streak);
-    if (arrow) {
-      float tip=clamp((p.y+.67)*1.16,0.,1.);
-      float point=(1.-smoothstep(.39*tip,.39*tip+.095,abs(p.x)))*step(-.67,p.y)
-          *(1.-smoothstep(-.17,.04,p.y-abs(p.x)*.92));
-      h=max(streak*.68,max(point,band(x,.12)*taper*step(-.33,p.y)));
-    }
+    float streak=(taper-x*4.8+(n-.5)*.69)*smoothstep(-.16,.1,p.y);
+    float tip=clamp((p.y+.67)*1.16,0.,1.);
+    float point=(1.-smoothstep(.39*tip,.39*tip+.095,abs(p.x)))*step(-.67,p.y)
+        *(1.-smoothstep(-.17,.04,p.y-abs(p.x)*.92));
+    float h=max(streak*.68,max(point,band(x,.12)*taper*step(-.33,p.y)));
     float aura=band(length(vec2(p.x,min(p.y,0.))),1.) * taper;
-    float alpha=min(1.,smoothstep(.03,.3,h)+.54*aura);
-    if (arrow) alpha*=smoothstep(-.87,-.56,p.y);
+    float alpha=min(1.,smoothstep(.03,.3,h)+.54*aura)*smoothstep(-.87,-.56,p.y);
     gl_FragColor=vec4(heat(h),alpha*(1.-smoothstep(3.25,4.,y))*life);
   }`;

@@ -28,9 +28,9 @@ Các lần đáp cách nhau 0,4 giây. Earth có 25 sát thương cơ bản và 
 
 ## Pyro · Ignivar
 
-[Dash-Strike](elemental-vfx/README.md) · Lướt xong, chạm trái trong 0,25 giây để bắn một mũi tên theo điểm ngắm. Tên bay 42 m/s, nhanh gấp đôi cầu lửa. Địch đầu tiên nhận 150% sát thương cơ bản. Những địch khác trong bán kính 2 m quanh nó nhận 60%. Mũi tên không chí mạng, không gây đốt và không thay đổi Mana.
+[Dash-Strike](elemental-vfx/README.md) · Lướt xong, chạm trái trong 0,25 giây để bắn một mũi tên theo điểm ngắm. Tên bay 60 m/s, nhanh gần gấp ba mũi tên thường. Địch đầu tiên nhận 150% sát thương cơ bản. Những địch khác trong bán kính 2 m quanh nó nhận 60%. Mũi tên không chí mạng, không gây đốt và không thay đổi Mana.
 
-Thử đứng cách địch hơn 3 m rồi giữ và thả chuột trái. Sóng vẫn quét toàn sân, gây sát thương trực tiếp một lần và đốt mạnh tối đa bốn nhịp trong 2 giây. Địch ở gần vòng lửa cũng có thể bị đốt khi Keneji đang giữ chuột. Cầu lửa và mưa tên vẫn làm mới đốt thường 3 giây.
+Thử đứng cách địch hơn 3 m rồi giữ và thả chuột trái. Sóng vẫn quét toàn sân, gây sát thương trực tiếp một lần và đốt mạnh tối đa bốn nhịp trong 2 giây. Địch ở gần vòng lửa cũng có thể bị đốt khi Keneji đang giữ chuột. Mũi tên thường và mưa tên vẫn làm mới đốt thường 3 giây.
 
 ## Thunder · Mijonia
 

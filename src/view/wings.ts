@@ -3,10 +3,11 @@ import {
 } from 'three';
 import { createTornadoes } from './tornado';
 import { hub, sockets, wingFrameGeometry } from './wing-frame';
-import { gustGeometry } from './gust';
-import { capacity, chargeSize, featherSpacing } from '../modules/wind';
-import type { Wing } from '../modules/wind';
+import { windCurrents } from './wind-currents';
+import { capacity, chargeSize, featherSpacing, featherSpeed } from '../modules/wind';
+import type { Feather, Wing } from '../modules/wind';
 import type { PlayerEntity } from '../modules/player';
+import { simulationConfig } from '../game/config';
 
 // Rows across the vane use a pale rachis and darker, split trailing edge.
 // The tip flexes later than the root during each downstroke.
@@ -48,6 +49,10 @@ function createVane() {
   return { geometry, flex };
 }
 
+const trailLength = 4.3;
+const fadeTicks = 14;
+const burstTicks = 18;
+
 export function createWings() {
   const root = new Group();
   const ink = new MeshBasicMaterial({ vertexColors: true, side: DoubleSide });
@@ -66,19 +71,50 @@ export function createWings() {
   const target = new Vector3();
   const facing = new Euler();
   const rotation = new Quaternion();
-  const gust = gustGeometry(), line = gustGeometry(true);
+  const currents = windCurrents(root);
   const blades = Array.from({ length: capacity }, () => {
     const { geometry, flex } = createVane();
     const blade = new Mesh(geometry, ink);
     blade.name = 'Aero feather';
     blade.frustumCulled = false;
-    const trail = new Mesh(gust, wind);
-    trail.visible = false;
-    trail.position.y = 1.14;
-    blade.add(trail);
     root.add(blade);
-    return { blade, flex, trail };
+    return { blade, flex, landed: null as null | { feather: Feather; tick: number } };
   });
+  let volley: null | { tick: number; x: number; z: number; angle: number; count: number } = null;
+
+  // Wind spirals in from the floor as feathers gather. A full charge closes a bright collar around them.
+  function gather(time: number, armed: number, held: number) {
+    const power = Math.min(1, held / 12);
+    // Three strokes at a time keep the spiral even on every side of Keneji.
+    for (let i = 0; i < 9; i++) {
+      const ring = Math.floor(i / 3);
+      const travel = (time * 1.15 + ring / 3) % 1 * 1.6;
+      currents.stroke({ x: 0, y: 0.12, z: 0, yaw: (i + ring / 3) * Math.PI * 2 / 3 - 3.5 * (travel - 0.8) + time * 6 },
+        { span: 3.5, from: 2.7, to: 0.62, rise: 1.25 },
+        { width: 0.36 + 0.03 * armed, opacity: power * 0.92, travel, seed: i });
+    }
+    if (armed < capacity) return;
+    for (const side of [0, 1]) {
+      currents.stroke({ x: 0, y: 1.05, z: 0, yaw: side * Math.PI + time * 9 },
+        { span: 2.6, from: 1.02, to: 1.12, rise: 0.2 }, { width: 0.36, opacity: 0.9, travel: 3, seed: side + 9 });
+    }
+  }
+
+  // The front follows the fan's direction. Loose strokes curl off behind Keneji.
+  function release(burst: NonNullable<typeof volley>, x: number, z: number, yaw: number, age: number) {
+    const fade = (1 - age) ** 0.8;
+    const spread = (burst.count - 1) * featherSpacing + 0.9;
+    const reach = 1 + 3.1 * (1 - (1 - age) ** 2);
+    for (const [i, scale] of [1, 0.72].entries()) {
+      currents.stroke({ x, y: 0.72 - i * 0.2, z, yaw }, { span: spread, from: reach * scale, to: reach * scale, rise: 0 },
+        { width: 0.95 * (1 - 0.5 * age), opacity: fade * (1 - i * 0.3), travel: 3, seed: i });
+    }
+    for (let i = 0; i < 5; i++) {
+      const radius = 0.7 + 2.1 * age;
+      currents.stroke({ x, y: 0.3 + 0.2 * (i % 3), z, yaw: yaw + Math.PI + (i - 2) * 0.72 },
+        { span: 1.5, from: radius, to: radius + 0.75, rise: 0.4 }, { width: 0.5, opacity: fade * 0.85, travel: 0.4 + age * 0.9, seed: i + 4 });
+    }
+  }
   return {
     root,
     update(time: number, wing?: Wing, player?: PlayerEntity, tick = 0) {
@@ -86,36 +122,58 @@ export function createWings() {
       const beat = Math.min(1, (tick - (wing?.flap ?? -Infinity)) / 20);
       const stroke = Math.sin(beat * Math.PI) * Math.cos(beat * Math.PI * 1.6);
       const armed = wing?.pressed != null ? chargeSize(wing, tick) : 0;
+      const cos = Math.cos(player?.facing ?? 0), sin = Math.sin(player?.facing ?? 0);
+      const local = (x: number, z: number) => {
+        const dx = x - player!.position.x, dz = z - player!.position.z;
+        return { x: dx * cos - dz * sin, z: dx * sin + dz * cos };
+      };
+      const shot = wing?.feathers.at(-1);
+      if (wing && player && shot && shot.phase !== 'back' && shot.legStart !== volley?.tick) {
+        const fan = wing.feathers.filter(f => f.legStart === shot.legStart);
+        if (fan.length > 1) {
+          volley = { tick: shot.legStart, x: player.position.x, z: player.position.z,
+            angle: (fan[0].angle + shot.angle) / 2, count: fan.length };
+        }
+      }
+      if (volley && player) {
+        const age = (tick - volley.tick) / burstTicks;
+        const { x, z } = local(volley.x, volley.z);
+        if (age >= 0 && age < 1) release(volley, x, z, volley.angle - player.facing, age);
+      }
+      if (armed && wing) gather(time, armed, tick - wing.pressed!);
       const moving = player && (player.movement.x || player.movement.z);
       for (const frame of frames) {
         const side = frame.scale.x;
         const flap = Math.sin(time * 3.8);
         frame.rotation.set(-0.18 - (moving ? 0.21 : 0), side * (0.28 + 0.14 * flap + 1.36 * stroke), side * (0.09 * flap + 0.48 * stroke), 'YXZ');
       }
-      for (const [i, { blade, trail, flex }] of blades.entries()) {
+      for (const [i, slot] of blades.entries()) {
+        const { blade, flex } = slot;
         const f = wing?.feathers[i];
         const side = i % 2 ? -1 : 1;
         const n = Math.floor(i / 2);
         const phase = time * 3.8 - n * 0.56;
-        trail.visible = false;
         if (f && player) {
-          const dx = f.position.x - player.position.x;
-          const dz = f.position.z - player.position.z;
-          const cos = Math.cos(player.facing), sin = Math.sin(player.facing);
-          blade.position.set(dx * cos - dz * sin, f.phase === 'waiting' ? 0.38 : 0.84, dx * sin + dz * cos);
+          const at = local(f.position.x, f.position.z);
+          blade.position.set(at.x, f.phase === 'waiting' ? 0.38 : 0.84, at.z);
           blade.rotation.set(Math.PI / 2, f.angle - player.facing, 0, 'YXZ');
           blade.scale.set(f.phase === 'waiting' ? 1.32 : 1.89, f.phase === 'waiting' ? .66 : 1.34, 1);
           blade.translateY(-blade.scale.y * 0.88);
           flex(0, 0);
           if (f.phase !== 'waiting') {
+            slot.landed = { feather: f, tick };
             const back = f.phase === 'back';
-            const growth = Math.min(1, (tick - f.legStart + 1) / 9);
-            trail.visible = true;
-            const volley = !back && wing?.feathers.some(other => other !== f && other.legStart === f.legStart);
-            trail.geometry = volley ? line : gust;
-            trail.rotation.y = volley ? .3 * Math.sin(time * 8 + i) : time * (back ? -6 : 6) + i * 2.4;
-            const size = back ? .63 : .95;
-            trail.scale.set(size, growth * size, size);
+            const flown = (tick - f.legStart + 1) * featherSpeed[f.phase] * simulationConfig.stepSeconds;
+            // Neighbours leave from one point, so let each coil widen as the fan opens.
+            const fan = !back && wing!.feathers.some(other => other !== f && other.legStart === f.legStart);
+            const girth = back ? 0.62 : fan ? Math.min(0.92, 0.36 + flown * featherSpacing * 0.62) : 1.08;
+            currents.trail(at.x, 0.88, at.z, f.angle - player.facing,
+              Math.min(back ? 2.7 : trailLength, 0.35 + flown), girth, back ? 0.72 : 1, i * 2.4);
+          } else if (slot.landed?.feather === f) {
+            // Let the last coils catch up with a feather that has stopped.
+            const age = (tick - slot.landed.tick) / fadeTicks;
+            if (age < 1) currents.trail(at.x, 0.88 - 0.4 * age, at.z, f.angle - player.facing,
+              trailLength * (1 - age) ** 2 + 0.2, 0.9 + 0.5 * age, (1 - age) * 0.8, i * 2.4);
           }
           continue;
         }
@@ -143,10 +201,13 @@ export function createWings() {
           blade.quaternion.slerp(rotation, ease);
           blade.scale.lerp(target.set(side * 1.12, 1.36, 1), ease);
           flex(phase, 1 - ease);
+          const reach = 1.7 + 1.18;
+          currents.trail(reach * Math.sin(angle), 1.47, reach * Math.cos(angle), angle, 1.15 + 0.12 * armed, 0.34, ease * 0.8, i * 2.4);
         } else {
           flex(phase, 1);
         }
       }
+      currents.finish(time);
     },
     dispose() {
       tornadoes.dispose();
@@ -154,8 +215,7 @@ export function createWings() {
       for (const { blade } of blades) blade.geometry.dispose();
       ink.dispose();
       wind.dispose();
-      gust.dispose();
-      line.dispose();
+      currents.dispose();
     },
   };
 }

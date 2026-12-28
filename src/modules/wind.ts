@@ -7,7 +7,7 @@ import { firstObstacleContact, getObstacles, moveAgainstObstacles, pointAlong } 
 import { canUsePrimary, getPlayer } from './player';
 import type { PlayerEntity } from './player';
 
-type Feather = {
+export type Feather = {
   id: string; position: GroundPoint; angle: number; phase: 'out' | 'waiting' | 'back';
   damage: number;
   legStart: number;
@@ -29,6 +29,7 @@ export function createWing() {
 export type Wing = ReturnType<typeof createWing>;
 export const capacity = 8;
 export const featherSpacing = 0.15;
+export const featherSpeed = { out: 24, back: 26 } as const;
 // Eight hits share the previous full volley's power (six times 20 before hero modifiers).
 const featherPower = 6 * 20 / capacity;
 export const readyFeathers = (wing: Wing) => capacity - wing.feathers.length;
@@ -180,7 +181,7 @@ export const windSimulation: GameModule = {
       const back = f.phase === 'back';
       const dx = player.position.x - from.x, dz = player.position.z - from.z;
       if (back) f.angle = Math.atan2(dx, dz);
-      const step = (back ? 26 : 24) * dt;
+      const step = featherSpeed[f.phase] * dt;
       const vx = Math.sin(f.angle) * step, vz = Math.cos(f.angle) * step;
       const end = { x: from.x + vx, z: from.z + vz };
       const edge = (pos: number, delta: number, bound: number) =>

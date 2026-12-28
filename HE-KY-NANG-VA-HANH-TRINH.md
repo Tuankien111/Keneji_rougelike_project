@@ -32,7 +32,7 @@ Bảng trên dùng để đối chiếu tên. [Thứ tự trên đồng hồ](sr
 
 | Hệ | Strike | Dash-Strike | Omega Strike | Special |
 | --- | --- | --- | --- | --- |
-| Pyro | Bắn cầu lửa | Chưa có đòn riêng | Tạo vòng lửa đốt địch gần, thả hoặc đủ 4 giây để quét cả sân và đốt mạnh 2 giây | Hai đợt mưa tên lửa cách nhau 0,8 giây tại cùng điểm ngắm |
+| Pyro | Bắn mũi tên lửa | Chưa có đòn riêng | Tạo vòng lửa đốt địch gần, thả hoặc đủ 4 giây để quét cả sân và đốt mạnh 2 giây | Hai đợt mưa tên lửa cách nhau 0,8 giây tại cùng điểm ngắm |
 | Thunder | Combo ba đòn búa, hồi 3 Mana mỗi địch trúng từng nhát | Đập búa gây choáng | Xoay búa, thả để hóa sét lao theo búa | Ném búa tạo bãi điện, bấm lại để thu |
 | Galacier | Móc trái và phải luân phiên | Đập hai tay xuống đất, hất tung | Vận 3 giây, tiêu toàn bộ Mana để mở Băng vực 10 giây | Dựng dãy băng đến điểm ngắm, tối đa 13 m |
 | Aero | Bắn một lông vũ | Lốc 10 m cuốn và hất, không gây sát thương hay tốn lông | Xếp lông thành quạt, thả để bắn hoặc tự bắn sau 2 giây | Thu lông, hất mỗi địch một lần và không gây sát thương |
