@@ -240,10 +240,16 @@ async function phone(browser, engine) {
       visualViewport.dispatchEvent(new Event('resize'));
     }, height);
     const pause = await page.locator('#field-pause').boundingBox();
-    const buttons = await page.locator(pad).evaluateAll(nodes => nodes.map(node => {
+    const buttons = await page.locator(`${pad}, [data-skill="omega"]`).evaluateAll(nodes => nodes.map(node => {
       const { left, top, right, bottom } = node.getBoundingClientRect();
-      return { name: node.dataset.pad, left, top, right, bottom };
+      return { name: node.dataset.pad ?? node.dataset.skill, left, top, right, bottom };
     }));
+    // Round controls may share a bounding box corner, but their circles must stay apart.
+    for (const [i, a] of buttons.entries()) for (const b of buttons.slice(i + 1)) {
+      const gap = Math.hypot((a.left + a.right - b.left - b.right) / 2, (a.top + a.bottom - b.top - b.bottom) / 2) -
+        (a.right - a.left + b.right - b.left) / 2;
+      assert.ok(gap >= 0, `${a.name} overlaps ${b.name} at ${height}px`);
+    }
     for (const { name, left, top, right, bottom } of buttons) {
       assert.ok(left >= 47 && right <= 844 - 47, `${name} must stay inside the safe area at ${height}px`);
       assert.ok(right <= pause.x || left >= pause.x + pause.width ||

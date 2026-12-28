@@ -51,7 +51,8 @@ export function createCaster() {
 }
 export type Caster = ReturnType<typeof createCaster>;
 export const channelTicks = { ice: 180, fire: 240 };
-const holdThreshold = Math.ceil(primaryHoldSeconds * 60);
+export const holdThreshold = Math.ceil(primaryHoldSeconds * 60);
+export const fireMana = { rain: 15, ring: 30 } as const;
 export const rainRadius = 3.15, rainDelay = 24, rainGap = 48, flameRadius = 2.95;
 
 function strike(ctx: GameContext, type: Cast | 'burn', center: GroundPoint, radius: number, damage: number,
@@ -111,8 +112,8 @@ function cast(ctx: GameContext, action: 'tap' | 'secondary' | 'hold', aim: Groun
       c.pose = { type: 'ridge', start: tick };
       c.ridges.push({ id: 'ridge:' + ++c.serial, start: tick, from, to: target,
         ticks: Math.max(1, Math.ceil(distance / 0.85)), scale: fury ? 1.5 : 1, damage: fury ? base : base * 0.45 });
-    } else if (player.energy >= 15) {
-      spendMana(player, 15);
+    } else if (player.energy >= fireMana.rain) {
+      spendMana(player, fireMana.rain);
       c.secondary = cooldownUntil(player, tick, 240);
       c.rains.push({ center: target, start: tick, damage: base * 0.65 });
       c.pose = { type: 'rain', start: tick };
@@ -188,8 +189,8 @@ function ignite(c: Caster, enemy: GameEntity, tick: number, source: 'ring' | 'wa
 }
 
 function openRing(p: PlayerEntity, c: Caster, tick: number) {
-  if (c.ring || tick < c.ultimate || p.energy < 30 || !canUsePrimary(p,tick)) return;
-  spendMana(p, 30);
+  if (c.ring || tick < c.ultimate || p.energy < fireMana.ring || !canUsePrimary(p,tick)) return;
+  spendMana(p, fireMana.ring);
   c.ring = true;
 }
 
