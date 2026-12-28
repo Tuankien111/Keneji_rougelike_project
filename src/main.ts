@@ -8,7 +8,7 @@ import { getCombatHealth } from './game/combat';
 import { arenaConfig, cameraControls, defaultCamera, simulationConfig } from './game/config';
 import type { CameraSettings } from './game/config';
 import type { GameEntity, GroundPoint } from './game/contracts';
-import { nearestTarget } from './modules/touch-input';
+import { mountStageGestures, nearestTarget } from './modules/touch-input';
 import { getObstacles } from './game/obstacles';
 import { createRun } from './game/run';
 import { shooterMaxHp } from './game/shooter';
@@ -870,6 +870,7 @@ function initializeArena() {
     },
     screenToWorldDirection: arenaCamera.screenToWorldDirection,
   }));
+  mountStageGestures(stagePanel, () => touchLayout);
   phone.addEventListener('change', syncTouchLayout);
   landscape.addEventListener('change', syncTouchLayout);
   visual?.addEventListener('resize', syncVisualViewport);

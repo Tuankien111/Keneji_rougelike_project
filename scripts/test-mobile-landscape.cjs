@@ -67,6 +67,45 @@ async function fits(page, selectors, active = false) {
   assert.deepEqual(problems, []);
 }
 
+async function gestureScope(page, stageAction) {
+  const actual = await page.evaluate(() => {
+    const stage = document.querySelector('.stage');
+    const surface = document.querySelector('#arena');
+    const hud = document.querySelector('.combat-hud');
+    const outside = document.querySelector('.panel');
+    function dispatch(target, type, touches = []) {
+      const event = new Event(type, { bubbles: true, cancelable: true });
+      Object.defineProperty(event, 'touches', { value: touches.map(target => ({ target })) });
+      target.dispatchEvent(event);
+      return event.defaultPrevented;
+    }
+    const result = {
+      stage: getComputedStyle(stage).touchAction,
+      outside: getComputedStyle(outside).touchAction,
+      singleTouch: dispatch(surface, 'touchstart', [surface]),
+      singleMove: dispatch(surface, 'touchmove', [surface]),
+      hudPinch: dispatch(hud, 'touchstart', [surface, hud]),
+      mixedStart: dispatch(outside, 'touchstart', [surface, outside]),
+      mixedMove: dispatch(outside, 'touchmove', [surface, outside]),
+      mixedGesture: dispatch(document.body, 'gesturechange'),
+    };
+    dispatch(outside, 'touchcancel');
+    result.stageGesture = dispatch(hud, 'gesturestart');
+    result.outsideGestureAfterCancel = dispatch(outside, 'gesturechange');
+    result.outsideStart = dispatch(outside, 'touchstart', [outside, outside]);
+    result.outsideMove = dispatch(outside, 'touchmove', [outside, outside]);
+    result.outsideGesture = dispatch(outside, 'gesturestart');
+    dispatch(outside, 'touchend');
+    return result;
+  });
+  const guarded = stageAction !== 'auto';
+  assert.deepEqual(actual, {
+    stage: stageAction, outside: 'auto', singleTouch: false, singleMove: false,
+    hudPinch: guarded, mixedStart: guarded, mixedMove: guarded, mixedGesture: guarded,
+    stageGesture: guarded, outsideGestureAfterCancel: false, outsideStart: false, outsideMove: false, outsideGesture: false,
+  });
+}
+
 async function touchCombat(page, context, engine) {
   const tap = selector => page.locator(selector).tap();
   const step = ticks => page.evaluate(ticks => window.mobileTest.step(ticks), ticks);
@@ -79,23 +118,54 @@ async function touchCombat(page, context, engine) {
 
   if (engine === 'chromium') {
     const cdp = await context.newCDPSession(page);
+    const send = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+    const zoom = () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => resolve(visualViewport.scale))));
+    async function pinchHud() {
+      const hud = await page.locator('.run-hud').boundingBox();
+      const points = offset => [-offset, offset].map((dx, id) => ({
+        x: hud.x + hud.width / 2 + dx, y: hud.y + hud.height / 2, id,
+      }));
+      const before = await zoom();
+      await send('touchStart', points(20));
+      for (const offset of [35, 55, 85]) await send('touchMove', points(offset));
+      await send('touchEnd', []);
+      assert.equal(await zoom(), before);
+    }
+    await pinchHud();
     const stick = await page.locator('[data-pad="move"]').boundingBox();
     const dash = await page.locator('[data-pad="dash"]').boundingBox();
     const left = { x: stick.x + stick.width * .8, y: stick.y + stick.height / 2, id: 1 };
     const right = { x: dash.x + dash.width / 2, y: dash.y + dash.height / 2, id: 2 };
-    const send = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
     await send('touchStart', [left]);
     await step(6);
     assert.ok(await page.evaluate(() => window.mobileTest.player().walkStrength > 0));
     await send('touchStart', [left, right]);
     assert.equal(await page.locator(`${pad}[data-down]`).count(), 2);
     await step();
+    const scale = await zoom();
+    await send('touchMove', [{ ...left, x: left.x - 55 }, { ...right, x: right.x + 55 }]);
+    assert.equal(await zoom(), scale);
+    assert.equal(await page.locator(`${pad}[data-down]`).count(), 2);
+    await send('touchEnd', []);
+    await step();
+    assert.equal(await page.locator(`${pad}[data-down]`).count(), 0);
+    assert.equal(await page.evaluate(() => window.mobileTest.player().movement.x), 0);
+    await send('touchStart', [left]);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.locator('html:not([data-phone-landscape])').waitFor({ state: 'attached' });
     assert.equal(await page.locator(`${pad}[data-down]`).count(), 0);
     await step();
     assert.equal(await page.evaluate(() => window.mobileTest.player().movement.x), 0);
     await send('touchEnd', []);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const canvas = await page.locator('#arena').boundingBox();
+    const start = { x: canvas.x + canvas.width / 2, y: canvas.y + canvas.height * .7, id: 3 };
+    await send('touchStart', [start]);
+    for (const dy of [30, 60, 120]) await send('touchMove', [{ ...start, y: start.y - dy }]);
+    await send('touchEnd', []);
+    await page.waitForFunction(() => scrollY > 0);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await pinchHud();
     await cdp.detach();
     await page.setViewportSize({ width: 1024, height: 480 });
   } else {
@@ -116,6 +186,7 @@ async function phone(browser, engine) {
   await tap('[data-form="fire"]');
   await page.setViewportSize({ width: 390, height: 844 });
   await page.locator('.preview-stats:visible').waitFor();
+  await gestureScope(page, 'pan-y');
   await page.locator('.preview-stats').scrollIntoViewIfNeeded();
   assert.ok(await page.evaluate(() => scrollY > 0));
   await page.setViewportSize({ width: 844, height: 390 });
@@ -124,6 +195,7 @@ async function phone(browser, engine) {
   await fits(page, ['#resume', '.run-hud', '.combat-hud']);
   await tap('#resume');
   await fits(page, ['#field-pause', '.run-hud', '.combat-hud'], true);
+  await gestureScope(page, 'none');
   await touchCombat(page, context, engine);
   await tap('#field-pause');
   await fits(page, ['#resume', '#field-replay']);
@@ -199,6 +271,7 @@ async function desktop(browser) {
   const errors = await open(page);
   assert.equal(await page.locator('html[data-phone-landscape]').count(), 0);
   assert.ok(await page.locator('.panel').isVisible());
+  await gestureScope(page, 'auto');
   await page.locator('[data-form="fire"]').click();
   await page.locator('#ready-form').click();
   await page.locator('#resume').click();
@@ -218,7 +291,7 @@ async function desktop(browser) {
     try {
       await phone(browser, name);
       await desktop(browser);
-      console.log(`${name}: phone portrait, landscape, boss rooms, pause/resume at 272px and 260px, and desktop passed`);
+      console.log(`${name}: gesture scope, phone combat, boss rooms, pause/resume at 272px and 260px, and desktop passed`);
     } finally {
       await browser.close();
     }

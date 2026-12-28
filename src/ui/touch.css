@@ -83,7 +83,9 @@
 
 [data-touch-controls] .controls .desktop-key,
 :root:not([data-touch-controls]) .controls .touch-key { display: none; }
-[data-phone-landscape] #arena { touch-action: none; }
+[data-touch-controls] .stage,
+[data-touch-controls] .stage .overlay { touch-action: pan-y; }
+[data-phone-landscape] .stage { touch-action: none; }
 [data-touch-controls]:not([data-phone-landscape]) .shell {
   padding-top: env(safe-area-inset-top);
   padding-bottom: calc(26px + env(safe-area-inset-bottom));

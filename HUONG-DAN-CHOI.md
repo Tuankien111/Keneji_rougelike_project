@@ -15,6 +15,8 @@ Các liên kết cũ `?encounter=run3a`, `?encounter=boss` và `?encounter=run2b
 
 Khi vào trận trong Phòng tập hoặc Demo 4C, bốn nút mờ nằm ở hai góc dưới của sân. Bạn có thể giữ L bằng ngón trái và dùng các nút bên phải cùng lúc.
 
+Thao tác kéo hai ngón trên sân và HUD không phóng to trang ở cả hai hướng màn hình. Khi cầm dọc, vuốt một ngón để cuộn tới bảng test và các tùy chọn bên dưới sân. Bạn vẫn có thể chụm hoặc kéo hai ngón để đổi mức thu phóng ở khu vực ngoài sân và HUD.
+
 | Nút | Thao tác | Tương ứng trên PC |
 | --- | --- | --- |
 | L | Kéo theo hướng muốn đi. Kéo càng xa tâm, Keneji càng chạy nhanh. Thả để dừng. | WASD |
