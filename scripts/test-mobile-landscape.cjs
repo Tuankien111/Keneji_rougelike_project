@@ -155,21 +155,35 @@ async function phone(browser, engine) {
     await fits(page, ['#field-pause', '.boss-hud', '.combat-hud'], true);
   }
 
-  // Headless browsers lack Safari's toolbars and hardware cutouts. Model the reduced visual height and side insets.
+  // Model Safari's toolbars and the iPhone's side and bottom safe areas.
   await page.evaluate(() => {
-    Object.defineProperty(visualViewport, 'height', { configurable: true, value: 260 });
     const shell = document.querySelector('.shell');
     shell.style.setProperty('--safe-left', '47px');
     shell.style.setProperty('--safe-right', '47px');
     shell.style.paddingBottom = '21px';
-    visualViewport.dispatchEvent(new Event('resize'));
   });
-  await fits(page, ['#field-pause', '.boss-hud', '.combat-hud'], true);
-  const [stick, primary] = await Promise.all(['move', 'primary'].map(key => page.locator(`[data-pad="${key}"]`).boundingBox()));
-  assert.ok(stick.x >= 47 && primary.x + primary.width <= 844 - 47);
-  await tap('#field-pause');
-  await fits(page, ['#resume', '#field-replay']);
-  await tap('#resume');
+  for (const height of [272, 260]) {
+    await page.evaluate(height => {
+      Object.defineProperty(visualViewport, 'height', { configurable: true, value: height });
+      visualViewport.dispatchEvent(new Event('resize'));
+    }, height);
+    const pause = await page.locator('#field-pause').boundingBox();
+    const buttons = await page.locator(pad).evaluateAll(nodes => nodes.map(node => {
+      const { left, top, right, bottom } = node.getBoundingClientRect();
+      return { name: node.dataset.pad, left, top, right, bottom };
+    }));
+    for (const { name, left, top, right, bottom } of buttons) {
+      assert.ok(left >= 47 && right <= 844 - 47, `${name} must stay inside the safe area at ${height}px`);
+      assert.ok(right <= pause.x || left >= pause.x + pause.width ||
+        bottom <= pause.y || top >= pause.y + pause.height, `${name} overlaps Pause at ${height}px`);
+    }
+    await fits(page, ['#field-pause', '.boss-hud', '.combat-hud'], true);
+    await page.touchscreen.tap(pause.x + pause.width / 2, pause.y + pause.height / 2);
+    assert.equal(await page.locator('#status').getAttribute('data-state'), 'paused');
+    await fits(page, ['#resume', '#field-replay']);
+    await tap('#resume');
+    assert.equal(await page.locator('#status').getAttribute('data-state'), 'open');
+  }
 
   await page.evaluate(() => { window.mobileTest.defeat(); window.mobileTest.step(); });
   await fits(page, ['#resume', '#run-summary']);
@@ -204,7 +218,7 @@ async function desktop(browser) {
     try {
       await phone(browser, name);
       await desktop(browser);
-      console.log(`${name}: phone portrait, landscape, short visual viewport, boss rooms and desktop passed`);
+      console.log(`${name}: phone portrait, landscape, boss rooms, pause/resume at 272px and 260px, and desktop passed`);
     } finally {
       await browser.close();
     }

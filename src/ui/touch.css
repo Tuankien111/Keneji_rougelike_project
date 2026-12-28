@@ -221,7 +221,8 @@
   right: var(--safe-right);
 }
 [data-phone-landscape] #touch-pad [data-pad="move"] { width: calc(2 * var(--small)); }
-@container (max-height: 135px) {
+/* Keep the stacked R2 clear of the pause button as the field gets shorter. */
+@container (max-height: 168px) {
   [data-phone-landscape] #touch-pad [data-pad="secondary"] {
     right: calc(var(--edge) + var(--large) + var(--small) + 16px);
     bottom: var(--edge);
