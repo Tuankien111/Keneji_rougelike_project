@@ -10,7 +10,6 @@ export interface ArenaInput {
   screenToWorldDirection(right: number, down: number): GroundPoint;
   touch: {
     pad: HTMLElement;
-    media: MediaQueryList;
     aim(consume?: boolean): GroundPoint | null;
   };
 }
@@ -18,5 +17,5 @@ export interface ArenaInput {
 export interface ArenaModule {
   simulation?: GameModule;
   views?: EntityViewFactories;
-  mountInput?(input: ArenaInput): { refreshMovement(): void } | void;
+  mountInput?(input: ArenaInput): { refreshMovement(): void; cancelTouch(): void } | void;
 }

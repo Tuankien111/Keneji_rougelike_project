@@ -283,7 +283,10 @@ export function createRunGates({ viewport, onChoose, journey = false, randomized
   }, listenerOptions);
 
   win.addEventListener('pointercancel', clearPointer, listenerOptions);
-  viewport.addEventListener('pointerleave', clearPointer, listenerOptions);
+  viewport.addEventListener('pointerleave', (event) => {
+    // Touch pointers leave after pointerup, before the browser sends click.
+    if (event.pointerType !== 'touch' || pointer?.releasedAt == null) clearPointer();
+  }, listenerOptions);
   viewport.addEventListener('click', (event) => {
     if (!available(event) || event.button !== 0) return;
     const press = pointer;

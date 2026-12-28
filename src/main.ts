@@ -46,6 +46,8 @@ const overlay = document.querySelector<HTMLElement>('#pause-overlay')!;
 const overlayTitle = document.querySelector<HTMLElement>('#overlay-title')!;
 const overlayDetail = document.querySelector<HTMLElement>('#overlay-detail')!;
 const resume = document.querySelector<HTMLButtonElement>('#resume')!;
+const fieldPause = document.querySelector<HTMLButtonElement>('#field-pause')!;
+const fieldReplay = document.querySelector<HTMLButtonElement>('#field-replay')!;
 const pause = document.querySelector<HTMLButtonElement>('#pause')!;
 const reset = document.querySelector<HTMLButtonElement>('#reset')!;
 const pauseLabel = document.querySelector<HTMLElement>('#pause-label')!;
@@ -279,7 +281,13 @@ function initializeArena() {
   const settings = { ...defaultCamera };
   let pointer: { x: number; y: number } | null = null;
   const pad = document.querySelector<HTMLElement>('#touch-pad')!;
-  const phone = matchMedia('(max-width: 760px), (max-width: 960px) and (max-height: 500px) and (any-pointer: coarse)');
+  const phone = matchMedia('(pointer: coarse) and (hover: none) and (max-width: 600px), ' +
+    '(pointer: coarse) and (hover: none) and (max-height: 600px)');
+  const landscape = matchMedia('(orientation: landscape)');
+  const visual = window.visualViewport;
+  const root = document.documentElement;
+  let touchLayout = false;
+  let landscapeLayout = false;
   let touchPoint: GroundPoint | null = null;
   let aimAtSpawn = true;
   let needsRender = true;
@@ -499,8 +507,34 @@ function initializeArena() {
   }
 
   function syncPad() {
-    pad.hidden = state.paused || !phone.matches;
+    pad.hidden = state.paused || !touchLayout;
     if (pad.hidden) touchPoint = null;
+    fieldPause.hidden = !landscapeLayout || state.paused;
+    fieldReplay.hidden = true;
+  }
+
+  function syncVisualViewport() {
+    if (!landscapeLayout || !visual) return;
+    root.style.setProperty('--game-width', `${visual.width}px`);
+    root.style.setProperty('--game-height', `${visual.height}px`);
+    root.style.setProperty('--game-left', `${visual.offsetLeft}px`);
+    root.style.setProperty('--game-top', `${visual.offsetTop}px`);
+  }
+
+  function syncTouchLayout() {
+    const nextTouch = phone.matches;
+    const nextLandscape = nextTouch && landscape.matches;
+    if (nextTouch === touchLayout && nextLandscape === landscapeLayout) return;
+    for (const input of mountedInputs) input?.cancelTouch();
+    pointer = touchPoint = null;
+    aimAtSpawn = false;
+    touchLayout = nextTouch;
+    landscapeLayout = nextLandscape;
+    root.toggleAttribute('data-touch-controls', touchLayout);
+    root.toggleAttribute('data-phone-landscape', landscapeLayout);
+    if (landscapeLayout) window.scrollTo(0, 0);
+    syncVisualViewport();
+    refreshPause();
   }
 
   function refreshPause(focus = false) {
@@ -520,14 +554,19 @@ function initializeArena() {
           return;
         }
       }
-      overlay.hidden = phase === 'choice' || phase === 'fighting';
+      const fieldPaused = landscapeLayout && state.paused && phase === 'fighting';
+      overlay.hidden = phase === 'choice' || (phase === 'fighting' && !fieldPaused);
       overlay.dataset.phase = phase;
       if (!overlay.hidden) {
-        const copy = runOverlay(snapshot, runCombat?.waveInfo());
+        const copy = fieldPaused ? {
+          title: 'Sân đang tạm dừng', detail: 'Chọn tiếp tục để quay lại sân.', primary: 'Tiếp tục',
+        } : runOverlay(snapshot, runCombat?.waveInfo());
         overlayTitle.textContent = copy.title;
         overlayDetail.textContent = copy.detail;
         resume.textContent = copy.primary;
       }
+      fieldReplay.hidden = !fieldPaused;
+      fieldReplay.textContent = isTraining ? 'Đổi hệ' : 'Chơi lại từ đầu';
       status.textContent = isTraining && !state.paused ? 'Đang tập' : runStatusText(phase, state.paused);
       status.dataset.state = state.paused ? 'paused' : 'open';
       pause.disabled = phase !== 'fighting';
@@ -560,6 +599,7 @@ function initializeArena() {
     else overlayDetail.textContent = 'Chọn tiếp tục để quay lại sân.';
     resume.hidden = encounterResult !== null;
     resume.textContent = awaitingStart ? 'Bắt đầu' : 'Tiếp tục';
+    fieldReplay.hidden = !landscapeLayout || !state.paused || awaitingStart;
     pause.disabled = encounterResult !== null;
     if (arena) pause.disabled = false;
     pauseLabel.textContent = state.paused ? resume.textContent : 'Tạm dừng';
@@ -598,6 +638,8 @@ function initializeArena() {
     const { phase } = run.status();
     if (phase === 'intro') {
       if (run.begin()) startPlay();
+    } else if (phase === 'fighting' && state.paused && landscapeLayout) {
+      startPlay();
     } else if (phase === 'rest') {
       if (run.depart()) loadRunRoom();
     } else if (phase === 'victory' || phase === 'defeat') resetArena();
@@ -712,7 +754,7 @@ function initializeArena() {
 
   function trackPointer(event: PointerEvent) {
     if (state.paused) return;
-    if (!pad.hidden && event.pointerType === 'touch') {
+    if (touchLayout && event.pointerType === 'touch') {
       if (event.type === 'pointerdown') {
         // A tap selects the next spell's aim. Suppress the browser's emulated mouse attack.
         event.preventDefault();
@@ -784,15 +826,19 @@ function initializeArena() {
     if (event.code === 'Escape') togglePause();
     if (event.code === 'KeyR') resetArena();
   });
-  const clearRunActions = run ? mountRunActions(new Map([[resume, runAction], [pause, togglePause], [reset, resetArena]]),
+  const clearRunActions = run ? mountRunActions(new Map([
+    [resume, runAction], [pause, togglePause], [fieldPause, togglePause], [reset, resetArena], [fieldReplay, resetArena],
+  ]),
     { canPlay, resume, canvas }) : undefined;
   if (!run) {
     pause.addEventListener('click', togglePause);
+    fieldPause.addEventListener('click', togglePause);
     resume.addEventListener('click', () => {
       if (arena) arenaAction(false);
       else togglePause();
     });
     reset.addEventListener('click', resetArena);
+    fieldReplay.addEventListener('click', resetArena);
   }
   replayWave.addEventListener('click', replayArenaWave);
   restartRoom.addEventListener('click', resetArena);
@@ -807,7 +853,7 @@ function initializeArena() {
   const mountedInputs = modules.map((module) => module.mountInput?.({
     canvas,
     touch: {
-      pad, media: phone,
+      pad,
       aim(consume = false) {
         pointer = null;
         refreshAim();
@@ -824,12 +870,11 @@ function initializeArena() {
     },
     screenToWorldDirection: arenaCamera.screenToWorldDirection,
   }));
-  phone.addEventListener('change', () => {
-    syncPad();
-    pointer = null;
-    aimAtSpawn = false;
-    refreshAim();
-  });
+  phone.addEventListener('change', syncTouchLayout);
+  landscape.addEventListener('change', syncTouchLayout);
+  visual?.addEventListener('resize', syncVisualViewport);
+  visual?.addEventListener('scroll', syncVisualViewport);
+  syncTouchLayout();
   refreshPause(isRun);
   resize();
   render();
