@@ -200,9 +200,8 @@ export function createCombatImpacts(reducedMotion: () => boolean) {
         return;
       }
       const form = source?.kind === 'player' ? (source as PlayerEntity).hero?.form : undefined;
-      if (form === 'fire' && event.attackId.startsWith('burn:')) return;
       const color = event.damage <= 0 ? undefined :
-        form === 'grass' ? 0xb5e738 : form === 'wind' ? 0x65efbe : form === 'fire' ? 0xff8626 : undefined;
+        form === 'grass' ? 0xb5e738 : form === 'wind' ? 0x65efbe : undefined;
       const strength = kind === 'electric' || kind === 'stun' ? 1 : 0.63 + 0.37 * Math.min(1, event.damage / 20);
       // Legacy arenas equip Mijonia without an elemental loadout. Status ticks,
       // blocked hits and the debug clear must never call down a sky bolt.

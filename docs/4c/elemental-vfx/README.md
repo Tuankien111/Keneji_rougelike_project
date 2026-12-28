@@ -1,6 +1,6 @@
 # Demo 4C · Hiệu ứng năm hệ
 
-Nhánh thử nghiệm `experiment/elemental-vfx` giữ nguyên Earth. Năm hệ còn lại dùng cạnh sáng trên nền đậm, mảng màu tách rõ và chớp ngắn lúc trúng đòn. Cách chuyển động giúp nhận ra từng hệ ngay cả khi nhiều chiêu cùng xuất hiện.
+Nhánh thử nghiệm `experiment/elemental-vfx` giữ nguyên Earth và dùng hiệu ứng Pyro của `main`. Thunder, Galacier, Aero và Nature dùng cạnh sáng trên nền đậm, mảng màu tách rõ và chớp ngắn lúc trúng đòn. Cách chuyển động giúp nhận ra từng hệ ngay cả khi nhiều chiêu cùng xuất hiện.
 
 [![Bốn kỹ năng của Pyro, Thunder, Galacier, Aero và Nature trong Phòng tập](skills.png)](skills.png)
 
@@ -8,7 +8,7 @@ Nhánh thử nghiệm `experiment/elemental-vfx` giữ nguyên Earth. Năm hệ 
 
 | Hệ | Chi tiết nên quan sát |
 | --- | --- |
-| Pyro | Cầu lửa có đầu rộng. Mũi tên sau Dash có lõi sáng dài và đuôi chẻ. Khi thả Omega Strike, các vệt lửa tỏa từ trong ra ngoài. |
+| Pyro | Giữ cầu lửa, mưa tên, vòng lửa và sóng lửa của `main`. Mũi tên sau Dash dùng cùng kiểu với mưa tên. |
 | Thunder | Búa Mijonia để lại hai vệt vàng khi bay. Sét gãy khúc đánh vào mục tiêu trúng đòn. |
 | Galacier | Mảnh băng bay theo cú móc. Trụ Dash-Strike nhô về phía ngắm, dãy Special có nhiều đỉnh cao thấp xen kẽ. |
 | Aero | Vệt gió xanh ngọc uốn theo lông vũ. Lốc cuốn theo đường xoắn và tám lông xòe thành quạt. |
