@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#111719">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%232c251e' stroke='%23d8955d' d='M16 1 31 16 16 31 1 16Z'/%3E%3Cpath fill='%23ffc484' d='M16 8h6l-6 7h5L10 25l4-8h-4Z'/%3E%3C/svg%3E">
+    <title>Keneji · Phòng tập</title>
+    <style>
+      html { background: #111719; color-scheme: dark; }
+      #startup {
+        position: fixed; inset: 0; z-index: 1000;
+        display: grid; place-content: center; justify-items: center; gap: 18px;
+        background: #111719; color: #b0bfba; font: 14px 'Segoe UI', system-ui, sans-serif;
+      }
+      #startup > * { animation: show-startup 150ms ease-out 250ms backwards; }
+      @keyframes show-startup { from { opacity: 0; } }
+      @media (prefers-reduced-motion: reduce) { #startup > * { animation-duration: 0s; } }
+    </style>
+    <script type="module" crossorigin src="./assets/index-B7BMyigX.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Cbhf4ec4.css">
+  </head>
+  <body>
+    <div id="startup" role="status">
+      <span class="wordmark-icon" aria-hidden="true"></span>
+      <span id="startup-message">Cần bật JavaScript để chơi Keneji.</span>
+    </div>
+    <script>
+      document.getElementById('startup-message').textContent = 'Đang tải Keneji…';
+      document.addEventListener('DOMContentLoaded', () => {
+        const message = document.getElementById('startup-message');
+        if (message) message.textContent = 'Không thể mở Keneji. Hãy tải lại trang.';
+      }, { once: true });
+    </script>
+    <main class="shell" hidden>
+      <header class="topbar">
+        <div class="wordmark">
+          <span class="wordmark-icon" aria-hidden="true"></span>
+          <div>
+            <h1>Keneji</h1>
+            <p id="arena-mode">Phòng tập</p>
+          </div>
+        </div>
+        <p class="status" id="status" role="status">Đang mở sân</p>
+      </header>
+
+      <div class="layout">
+        <section class="stage" aria-label="Phòng tập 3D">
+          <section class="run-hud" aria-labelledby="run-room" hidden>
+            <h2 id="run-room"></h2>
+            <span id="run-reward"></span>
+            <span id="run-progress"></span>
+            <span id="run-time" role="timer" aria-label="Thời gian chiến đấu" hidden></span>
+          </section>
+          <div class="viewport" id="viewport">
+            <canvas id="arena" tabindex="0" aria-label="Mặt sân 3D"></canvas>
+            <button id="field-pause" type="button" hidden>Tạm dừng</button>
+            <div id="touch-pad" role="group" aria-label="Điều khiển cảm ứng" hidden>
+              <button type="button" data-pad="move" aria-label="L · Di chuyển">
+                <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M44 13 50 7 56 13 M87 44 93 50 87 56 M44 87 50 93 56 87 M13 44 7 50 13 56"/></svg>
+                <span>L</span>
+              </button>
+              <button type="button" data-pad="primary" aria-label="R1 · Đánh thường, giữ để vận chiêu">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 13 10-10 4-1-1 4-10 10zM5 11l8 8M8 16l-5 5"/></svg>
+                R1
+              </button>
+              <button type="button" data-pad="secondary" aria-label="R2 · Chiêu đặc biệt">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></svg>
+                R2
+              </button>
+              <button type="button" data-pad="dash" aria-label="R3 · Lướt">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 5 7 7-7 7M13 5l7 7-7 7"/></svg>
+                R3
+              </button>
+            </div>
+            <div class="overlay" id="pause-overlay" hidden>
+              <h2 id="overlay-title">Sân đang tạm dừng</h2>
+              <p id="overlay-detail">Chọn tiếp tục để quay lại sân.</p>
+              <dl id="run-summary" hidden>
+                <div><dt>Phòng đã dọn</dt><dd id="summary-rooms"></dd></div>
+                <div><dt>Quái đã hạ</dt><dd id="summary-kills"></dd></div>
+                <div><dt>Chiến đấu</dt><dd id="summary-time"></dd></div>
+              </dl>
+              <div class="overlay-actions">
+                <button class="primary-button" id="resume" type="button">Tiếp tục</button>
+                <button class="secondary-button" id="field-replay" type="button" hidden>Chơi lại</button>
+                <button class="secondary-button" id="replay-wave" type="button" hidden>Chơi lại đợt</button>
+                <button class="secondary-button" id="restart-room" type="button" hidden>Chơi lại từ đầu <kbd>R</kbd></button>
+              </div>
+            </div>
+          </div>
+          <div class="combat-hud">
+            <section class="hud-health" aria-labelledby="hp-heading">
+              <div class="hud-heading">
+                <h2 id="hp-heading">Máu Keneji</h2>
+                <output id="hp-readout" aria-live="off">100/100 HP</output>
+              </div>
+              <progress id="hp-bar" aria-labelledby="hp-heading" max="100" value="100"></progress>
+              <output id="hurt-readout" aria-live="off"></output>
+            </section>
+            <section class="hud-dash" aria-labelledby="dash-heading">
+              <div class="hud-heading">
+                <h2 id="dash-heading">Dash</h2>
+                <output id="dash-readout" aria-live="off">—</output>
+              </div>
+              <div class="dash-slots" id="dash-slots"></div>
+            </section>
+            <section class="hud-strike" aria-labelledby="strike-heading">
+              <div class="hud-heading">
+                <h2 id="strike-heading">Mjölnir</h2>
+                <span class="energy" id="energy-label">Năng lượng <output id="energy-readout" aria-live="off">70/70</output></span>
+              </div>
+              <progress class="energy-bar" id="energy-bar" aria-labelledby="energy-label" max="70" value="70"></progress>
+              <output id="strike-readout" aria-live="off">—</output>
+            </section>
+            <section class="hud-warning" aria-labelledby="warning-heading">
+              <h2 id="warning-heading">Báo đòn</h2>
+              <output id="combat-warning" aria-live="off">Chưa có đòn báo trước</output>
+            </section>
+          </div>
+          <div class="stage-footer">
+            <span class="aim-caption"><i aria-hidden="true"></i>Điểm ngắm <output id="aim-readout" aria-live="off">—</output></span>
+            <span id="ground-size"></span>
+          </div>
+        </section>
+
+        <aside class="panel" aria-labelledby="controls-heading">
+          <section>
+            <h2 id="controls-heading">Điều khiển</h2>
+            <dl class="controls">
+              <dt><kbd class="desktop-key">WASD</kbd><kbd class="touch-key">L</kbd></dt><dd>Di chuyển</dd>
+              <dt><span class="desktop-key">Rê chuột</span><span class="touch-key">Chạm sân</span></dt>
+              <dd><span class="desktop-key">Ngắm</span><span class="touch-key">Tự ngắm địch gần nhất. Chạm sân để ngắm riêng cho một lần dùng R1 hoặc R2.</span></dd>
+              <dt><span class="desktop-key">Chạm trái</span><span class="touch-key">Chạm R1</span></dt><dd>Đánh combo khi cầm búa</dd>
+              <dt><span class="desktop-key">Giữ trái, thả</span><span class="touch-key">Giữ R1, thả</span></dt><dd>Lao theo búa · 35 năng lượng</dd>
+              <dt><span class="desktop-key">Bấm phải</span><kbd class="touch-key">R2</kbd></dt><dd>Ném hoặc thu búa</dd>
+              <dt><kbd class="desktop-key">Space</kbd><kbd class="touch-key">R3</kbd></dt><dd>Lướt · Hủy đòn 1–2 hoặc vận chiêu</dd>
+            </dl>
+            <div class="tip" id="training-tip">
+              <h3>Phòng tập</h3>
+              <p>Kỹ năng và Dash hồi ngay. Bia tập tự hồi sinh sau 2 giây. Nhấn <kbd>R</kbd> để đổi hệ.</p>
+            </div>
+            <div class="tip" id="charger-tip" hidden>
+              <h3>Húc Giáp</h3>
+              <p>Vệt vàng còn xoay. Khi vệt chuyển đỏ, né sang bên để dụ quái lao vào tường.</p>
+              <output id="charger-readout" aria-live="off"></output>
+            </div>
+            <div class="tip" id="arena-tip" hidden>
+              <h3>Võ đài 1B</h3>
+              <p id="arena-tip-text">Ba đợt trong một phòng. Năng lượng không hồi giữa các đợt.</p>
+              <output id="arena-readout" aria-live="off"></output>
+            </div>
+            <div class="tip" id="shooter-tip" hidden>
+              <h3>Gai Nhãn</h3>
+              <p>Né ngang sau khi vệt ngắm chuyển đỏ. Nấp sau tường hoặc áp sát sau viên thứ ba.</p>
+              <output id="shooter-readout" aria-live="off"></output>
+            </div>
+            <div class="tip" id="run-tip" hidden>
+              <h3>Qua hai phòng</h3>
+              <p>Dọn quái, chờ đạn tan rồi chọn cổng bằng chuột hoặc <kbd>1</kbd> / <kbd>2</kbd>. Nhấn <kbd>R</kbd> để bắt đầu lượt mới.</p>
+            </div>
+          </section>
+          <nav class="modes" aria-labelledby="modes-heading">
+            <h2 id="modes-heading">Chế độ</h2>
+            <a class="mode-run" data-mode="run4c" href="./?encounter=run4c">Demo 4C · Tầng 0</a>
+            <a class="mode-run" data-mode="training" href="./?encounter=training">Phòng tập</a>
+          </nav>
+          <section class="camera-panel" aria-labelledby="camera-heading">
+            <div class="panel-heading">
+              <h2 id="camera-heading">Camera</h2>
+              <button class="text-button" id="camera-reset" type="button">Đặt lại</button>
+            </div>
+            <div class="camera-sliders" id="camera-sliders"></div>
+          </section>
+          <div class="actions">
+            <button class="action-button" id="pause" type="button"><span id="pause-label">Tạm dừng</span><kbd>Esc</kbd></button>
+            <button class="action-button" id="reset" type="button"><span id="reset-label">Đặt lại sân</span> <kbd>R</kbd></button>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </body>
+</html>
