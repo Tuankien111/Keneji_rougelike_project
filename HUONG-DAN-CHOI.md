@@ -26,6 +26,8 @@ Thao tác kéo hai ngón trên sân và HUD không phóng to trang ở cả hai 
 
 **Ngắm** · Keneji tự ngắm địch còn sống gần nhất hoặc bia gần nhất trong Phòng tập. Chạm một điểm trong sân để chọn vị trí cho lần dùng R1 hoặc R2 tiếp theo. Sau đó game tự ngắm lại. Bạn cũng có thể đổi điểm ngắm trong khi giữ R1.
 
+**Camera** · Khi đang đánh, sân được phóng to và camera đi theo Keneji. Địch ở xa có thể nằm ngoài màn hình. Lúc chọn cổng, xem kết quả hoặc nghỉ, camera lùi lại để thấy toàn sân.
+
 **Dash-Strike** · Kéo L, chạm R3 rồi chạm R1 ngay khi lướt xong.
 
 **Màn hình ngang** · Sân, HUD và các nút cần thiết nằm trong vùng hiển thị của trình duyệt, kể cả khi thanh Safari đang mở. Chạm **Tạm dừng** trên sân rồi chọn **Tiếp tục** hoặc **Chơi lại từ đầu** trong Demo 4C. Trong Phòng tập, chọn **Đổi hệ** để trở về đồng hồ. Khi dọn xong phòng, chạm thẻ thưởng để đi tiếp.

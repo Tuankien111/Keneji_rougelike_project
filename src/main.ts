@@ -5,7 +5,7 @@ import { mountTesting, mountWatch } from './ui/demo';
 import { capacity as wingCapacity, chargeSize, readyFeathers, windDashReady } from './modules/wind';
 import { Color, PCFShadowMap, Scene, WebGLRenderer } from 'three';
 import { getCombatHealth } from './game/combat';
-import { arenaConfig, cameraControls, defaultCamera, simulationConfig } from './game/config';
+import { arenaConfig, cameraControls, defaultCamera, phoneCamera, simulationConfig } from './game/config';
 import type { CameraSettings } from './game/config';
 import type { GameEntity, GroundPoint } from './game/contracts';
 import { mountStageGestures, nearestTarget } from './modules/touch-input';
@@ -291,6 +291,7 @@ function initializeArena() {
   let touchPoint: GroundPoint | null = null;
   let aimAtSpawn = true;
   let needsRender = true;
+  let cameraTime = performance.now();
   let encounterResult: string | null = null;
 
   function refreshAim() {
@@ -305,6 +306,18 @@ function initializeArena() {
     aimMarker.visible = aiming;
     if (aiming) aimMarker.position.set(aim.x, 0, aim.z);
     needsRender = true;
+  }
+
+  // Gate cards and end screens need the whole arena, so only combat gets the close view.
+  function updatePhoneCamera() {
+    const now = performance.now();
+    const elapsed = Math.min((now - cameraTime) / 1000, 0.1);
+    cameraTime = now;
+    const player = getPlayer(state);
+    const close = touchLayout && player && (!run || run.status().phase === 'fighting');
+    const snap = state.paused || combatMotion?.matches;
+    arenaCamera.follow(close ? player.position : null, landscapeLayout ? 0 : phoneCamera.portraitInset,
+      snap ? 1 : 1 - Math.exp(-elapsed / phoneCamera.easeSeconds));
   }
 
   function resize() {
@@ -444,6 +457,7 @@ function initializeArena() {
       strikeReadout.toggleAttribute('data-strike-ready', strikeReady);
       setOutput(strikeReadout, strikeLabel);
     }
+    updatePhoneCamera();
     entityViews.sync(state);
     impact.update(state);
     if (run && runGates) {

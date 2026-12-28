@@ -24,6 +24,9 @@ export const cameraControls = {
 
 export type CameraSettings = Record<keyof typeof cameraControls, number>;
 
+// Phones magnify the arena and follow the player. Portrait controls cover the lower part of the field.
+export const phoneCamera = { zoom: 1.5, portraitInset: 0.3, easeSeconds: 0.14 };
+
 export const defaultCamera: CameraSettings = {
   azimuth: cameraControls.azimuth.initial,
   elevation: cameraControls.elevation.initial,
