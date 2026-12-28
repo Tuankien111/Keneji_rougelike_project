@@ -27,6 +27,33 @@ export function stickPosition(x: number, y: number, radius: number) {
   return { right: x * scale, down: y * scale, strength };
 }
 
+export function mountStageGestures(stage: HTMLElement, enabled: () => boolean) {
+  let stageTouched = false;
+  const inStage = (target: EventTarget | null) => target instanceof Node && stage.contains(target);
+
+  function trackTouches(event: TouchEvent) {
+    stageTouched = enabled() && Array.from(event.touches).some(touch => inStage(touch.target));
+  }
+
+  function preventPinch(event: TouchEvent) {
+    trackTouches(event);
+    if (stageTouched && event.touches.length > 1 && event.cancelable) event.preventDefault();
+  }
+
+  function preventSafariGesture(event: Event) {
+    if (enabled() && (stageTouched || inStage(event.target)) && event.cancelable) event.preventDefault();
+  }
+
+  // A second finger can land outside the stage. Touch targets still identify where each finger began.
+  const capture = { capture: true, passive: false };
+  window.addEventListener('touchstart', preventPinch, capture);
+  window.addEventListener('touchmove', preventPinch, capture);
+  window.addEventListener('touchend', trackTouches, { capture: true, passive: true });
+  window.addEventListener('touchcancel', trackTouches, { capture: true, passive: true });
+  window.addEventListener('gesturestart', preventSafariGesture, capture);
+  window.addEventListener('gesturechange', preventSafariGesture, capture);
+}
+
 export function mountTouchInput(input: ArenaInput, handlers: {
   move: (stick: ReturnType<typeof stickPosition> | null) => void;
   press: (time: number) => void;
