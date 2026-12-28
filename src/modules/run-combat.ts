@@ -1,3 +1,5 @@
+import { createKharvexSimulation, kharvexId, spawnKharvex } from '../game/kharvex';
+import { createKharvexView } from '../view/kharvex';
 import { createFighter, fighterSimulation } from './fighter';
 import { arenaConfig, districtConfig } from '../game/config';
 import { casting, createCaster } from './casting';
@@ -138,7 +140,10 @@ export function createRunCombat(getLoadout: () => RunLoadout, hatchRandom = Math
   const boss = createBossEncounter(hatchRandom);
   const bossSimulation = boss.module.simulation!;
   const varkhaModule: ArenaModule = {
-    views: boss.module.views,
+    views: {
+      ...boss.module.views,
+      boss: entity => entity.id === kharvexId ? createKharvexView() : boss.module.views!.boss!(entity),
+    },
     simulation: {
       reset(context) {
         if (!inVarkhaArena) return;
@@ -184,6 +189,10 @@ export function createRunCombat(getLoadout: () => RunLoadout, hatchRandom = Math
         // Initialize HP before the charger module can supply its default maximum.
         const player = equipHero(state, loadout, false);
         waves = undefined;
+        if (template === 'summit' && phase !== 'rest') {
+          enemies.push(spawnKharvex(state));
+          return;
+        }
         if (hero && phase !== 'rest' && roomSpec(loadout)?.role === 'normal') {
           waves = createReinforcements(state, layout, enemies, waveRandom);
           return;
@@ -267,7 +276,7 @@ export function createRunCombat(getLoadout: () => RunLoadout, hatchRandom = Math
       simulation: createShooterSimulation(getPlayer),
       views: { shooter: createShooterView, projectile: createShooterProjectileView },
     },
-    trapModule(remaining), varkhaModule,
+    trapModule(remaining), varkhaModule, { simulation: createKharvexSimulation(getPlayer) },
   ].map(whileFighting);
   return {
     boss, modules: [...modules, endDetector], result: () => outcome, remaining,

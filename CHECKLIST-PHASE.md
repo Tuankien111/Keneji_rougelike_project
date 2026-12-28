@@ -1,6 +1,6 @@
 # Keneji — Checklist phát triển game
 
-**Demo 4B** có tuyến 14 trận, bảy phòng đầu và trạm sau phòng 6 đã được cập nhật. Xem [cách thử](HUONG-DAN-CHOI.md) và [ảnh trong game](docs/4b/README.md).
+**Demo 4C** có 14 trận, trạm sau phòng 6, Varkha ở phòng 7 và Kharvex ở phòng 14. Xem [cách thử](HUONG-DAN-CHOI.md) và [kết quả sáu hệ](docs/4c/README.md).
 
 Đánh dấu từng việc khi hoàn thành. Đánh dấu cả phase khi đã kiểm tra được kết quả bàn giao. Sau Phase 3, ưu tiên [hoàn thiện tầng 0](PHASE-04.md) trước khi mở rộng nâng cấp riêng theo hệ.
 
@@ -100,7 +100,8 @@ Theo [thiết kế sáu hệ và kỹ năng](HE-KY-NANG-VA-HANH-TRINH.md), các 
   - [x] **4A** [#75](https://github.com/Tuankien111/Keneji_rougelike_project/issues/75) · Tách vai trò phòng, trạm, cổng và điều kiện thắng khỏi số thứ tự. Mô phỏng 14 trận, tính riêng trạm tiếp tế. Chơi thử ba phòng 2, 7 và 11.
   - [x] **4B** [#83](https://github.com/Tuankien111/Keneji_rougelike_project/issues/83) · Hoàn thiện phố và ga, tạo hình quái, thử đặt trạm sau phòng 6, Varkha ở phòng 7. Kiểm tra tơ, phá trứng và nhận thưởng để vào phòng 8.
     - [ ] Chơi thử với người chơi để ghi nhận đòn khó nhìn ở mỗi hệ và HP còn lại sau Varkha.
-  - [ ] **4C** · Thử chuỗi cận chiến tốc độ cao của boss phòng 14 với cả sáu hệ. Kiểm tra né qua hông, đổi sườn, nhát bổ trễ và lối thoát sát biên khi còn một Dash, không phụ thuộc Rare.
+  - [x] **4C** [#87](https://github.com/Tuankien111/Keneji_rougelike_project/issues/87) · Thử chuỗi cận chiến tốc độ cao của boss phòng 14 với cả sáu hệ. Kiểm tra né qua hông, đổi sườn, nhát bổ trễ và lối thoát sát biên khi còn một Dash, không phụ thuộc Rare.
+    - [ ] Chơi thử để đánh giá khả năng nhận biết càng đang nâng và khoảng cách giữa hai nhát khi bị ép sát biên.
   - [ ] **4D** · Dựng vườn ươm và bãi tiếp vận, Liềm Gác, Bọ Kèn, ghép phòng 8–14. Đối chiếu dấu báo của Liềm Gác và Bọ Kèn với từng nhịp chém của boss cuối.
   - [ ] **4E** · Chơi trọn tầng với từng hệ. Kiểm tra 13 lần chọn, trần chỉ số, giới hạn Rare và Uncommon, số lần thử lại, HP qua trạm và thời gian mỗi cảnh.
 

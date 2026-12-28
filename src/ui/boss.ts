@@ -1,3 +1,4 @@
+import { getKharvex, moves } from '../game/kharvex';
 import { getPlayer } from '../modules/player';
 import { bossBreakRatio, bossMaxHp, bossName, getBoss } from '../game/boss';
 import type { BossAttack, BossPose, BossResult } from '../game/boss';
@@ -90,9 +91,39 @@ export function mountBossBar(viewport: HTMLElement) {
   const action = hud.querySelector<HTMLOutputElement>('.boss-hud-action')!;
   const bossBar = hud.querySelector<HTMLProgressElement>('.boss-hud-track progress')!;
 
+  const title = hud.querySelector('h2')!;
+  const track = hud.querySelector<HTMLElement>('.boss-hud-track')!;
+  const marker = document.createElement('span');
+  marker.className = 'boss-hud-threshold';
+  marker.style.left = '35%';
+  marker.hidden = true;
+  track.append(marker);
+
   return {
     element: hud,
     update(state: GameState) {
+      const duel = getKharvex(state);
+      if (hud.hasAttribute('data-duel') !== Boolean(duel)) {
+        hud.toggleAttribute('data-duel', !!duel);
+        marker.hidden = !duel;
+        write(title, duel ? 'Kharvex · Đao Dực' : bossName);
+        track.style.setProperty('--boss-threshold', duel ? '70%' : (1 - bossBreakRatio) * 100 + '%');
+        bossBar.setAttribute('aria-label', duel ? 'Máu Kharvex' : 'Máu Varkha');
+        bossBar.setAttribute('aria-description', duel ? 'Đổi chuỗi ở 70% và 35%' : 'Ngủ đông 5 giây ở mốc 50 phần trăm');
+        bossBar.max = duel ? getCombatHealth(duel)!.maxHp : bossMaxHp;
+      }
+      if (duel) {
+        const { hp, maxHp } = getCombatHealth(duel)!;
+        const [name] = moves[duel.stage];
+        const opening = duel.stage === 'stuck' || duel.stage === 'recover';
+        hud.toggleAttribute('data-opening', opening);
+        if (hud.dataset.phase !== String(duel.phase)) hud.dataset.phase = String(duel.phase);
+        write(phase, 'Pha ' + duel.phase + '/3');
+        write(action, opening ? name + ' · Phản công' : name);
+        write(bossHp, 'Kharvex ' + Math.ceil(hp) + '/' + maxHp + ' HP');
+        if (bossBar.value !== hp) bossBar.value = hp;
+        return;
+      }
       const boss = getBoss(state);
       const health = getCombatHealth(boss);
       if (!boss || !health) return;

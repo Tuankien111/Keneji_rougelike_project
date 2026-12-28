@@ -260,8 +260,8 @@ async function checkFirstPaint(page, url) {
 async function playTraining(page, url) {
   await page.goto(url + '?encounter=boss');
   await textIs(page, '#status', 'Chọn hệ');
-  assert.deepEqual(await page.locator('.modes a').evaluateAll(links => links.map(a => a.dataset.mode)), ['run4b', 'training']);
-  assert.equal(await page.locator('.modes [aria-current=page]').getAttribute('data-mode'), 'run4b');
+  assert.deepEqual(await page.locator('.modes a').evaluateAll(links => links.map(a => a.dataset.mode)), ['run4c', 'training']);
+  assert.equal(await page.locator('.modes [aria-current=page]').getAttribute('data-mode'), 'run4c');
   await page.locator('.modes a[data-mode=training]').click();
   await textIs(page, '#arena-mode', 'Phòng tập');
   for (const form of ['wind', 'grass', 'earth', 'ice', 'storm', 'fire']) {
@@ -285,12 +285,14 @@ async function playFloor(page, url, fullRoute) {
   const click = selector => page.locator(selector).click();
   const overlay = phase => page.locator('#pause-overlay[data-phase=' + phase + ']').waitFor();
   if (fullRoute) {
+    await page.goto(url + '?encounter=run4b');
+    await textIs(page, '#arena-mode', 'Demo 4C · Tầng 0');
     await page.goto(url + '?encounter=run4a');
-    await textIs(page, '#arena-mode', 'Demo 4B · Tầng 0');
-    assert.equal(await page.locator('.modes [aria-current=page]').getAttribute('data-mode'), 'run4b');
+    await textIs(page, '#arena-mode', 'Demo 4C · Tầng 0');
+    assert.equal(await page.locator('.modes [aria-current=page]').getAttribute('data-mode'), 'run4c');
   } else {
     await page.goto(url + '?encounter=training');
-    await click('[data-mode=run4b]');
+    await click('[data-mode=run4c]');
   }
   await click('.sector[data-form=ice]');
   await click('#ready-form');
@@ -304,6 +306,10 @@ async function playFloor(page, url, fullRoute) {
     assert.match(await page.textContent('#run-room'), new RegExp('Test · Phòng ' + room + '/14'));
   };
   if (!fullRoute) {
+    await jump(14);
+    await page.waitForFunction(() => document.querySelector('#boss-hud-name').textContent.includes('Kharvex'));
+    assert.equal(await page.locator('.boss-hud progress').evaluate(bar => bar.value / bar.max), 1);
+    await click('#resume');
     await jump(11);
     await click('#resume');
     await jump(2);
@@ -324,7 +330,8 @@ async function playFloor(page, url, fullRoute) {
       assert.equal(await page.locator('.run-gates-card:visible').count(), 0);
     }
     if (room === 7) await checkBossAim(page);
-    assert.equal(await page.locator('.boss-hud').isVisible(), room === 7);
+    assert.equal(await page.locator('.boss-hud').isVisible(), room === 7 || room === 14);
+    if (room === 14) assert.match(await page.textContent('#boss-hud-name'), /Kharvex/);
     await click('#clear-room');
     if (room === 14) break;
     const cards = page.locator('.run-gates-card');
@@ -346,6 +353,7 @@ async function playFloor(page, url, fullRoute) {
   }
   if (fullRoute) {
     await overlay('victory');
+    assert.equal(await page.locator('.boss-hud').isVisible(), false);
     assert.equal(rare, 1);
     assert.equal(await page.textContent('#summary-rooms'), '14/14');
     assert.match(await page.textContent('#run-reward'), /13\/13/);
@@ -740,7 +748,7 @@ async function groundedHammerHud(page, url, victory) {
   assert.equal(await page.locator('#strike-readout').textContent(), 'Lượt đã kết thúc');
 }
 
-test('Chromium kiểm tra Demo 4B, Demo 3A, Phòng tập và các liên kết cũ', async (t) => {
+test('Chromium kiểm tra Demo 4C, Demo 3A, Phòng tập và các liên kết cũ', async (t) => {
   const assets = await bundle();
   const contentTypes = { '.js': 'text/javascript', '.css': 'text/css' };
   const server = createServer((request, response) => {
@@ -761,7 +769,7 @@ test('Chromium kiểm tra Demo 4B, Demo 3A, Phòng tập và các liên kết c�
       await scenario(t, browser, viewport, 'Nền tối khi mở và tải lại trước khi game sẵn sàng',
         page => checkFirstPaint(page, url));
       await scenario(t, browser, viewport, 'Phòng tập · sáu hệ và đổi hệ', page => playTraining(page, url));
-      await scenario(t, browser, viewport, '4B · tầng 0 và vào thẳng phòng mẫu',
+      await scenario(t, browser, viewport, '4C · tầng 0 và vào thẳng phòng mẫu',
         page => playFloor(page, url, viewport.width === 1366));
       await scenario(t, browser, viewport, '3A · biến thân, chỉnh chỉ số, dọn quái, năm cổng và Varkha',
         page => playDemo(page, url, viewport.width === 1366 ? 'wind' : 'storm'));

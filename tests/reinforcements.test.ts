@@ -76,7 +76,7 @@ test('Only normal Floor 0 rooms get reinforcements, at open points away from pla
       assert.equal(combat.waveInfo(), undefined);
       const layout = encounterLayout(run.status());
       const fixed = layout.chargers.length + layout.shooters.length + (layout.rift?.length ?? 0);
-      assert.equal(combat.remaining(), room === 7 ? 1 : fixed);
+      assert.equal(combat.remaining(), room === 7 || room === 14 ? 1 : fixed);
       continue;
     }
     assert.equal(living().length, 5);

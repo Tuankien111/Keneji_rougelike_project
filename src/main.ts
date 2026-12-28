@@ -69,7 +69,7 @@ const encounterName = requestedMode === 'run2b' || requestedMode === 'boss' ? 'r
 const isChargerEncounter = encounterName === 'charger';
 const isShooterEncounter = encounterName === 'shooter';
 const isArena = encounterName === 'arena';
-const expanded = encounterName === 'run4b' || encounterName === 'run4a';
+const expanded = encounterName === 'run4c' || encounterName === 'run4b' || encounterName === 'run4a';
 const isJourney = expanded || encounterName === 'run3a';
 const isTraining = !isJourney && !isArena && !isChargerEncounter && !isShooterEncounter && encounterName !== 'run';
 const useWatch = isJourney || isTraining;
@@ -110,7 +110,7 @@ groundSize.textContent = `Mặt sân ${arenaConfig.halfWidth * 2} × ${arenaConf
 energyBar.max = specialConfig.maxEnergy;
 
 const modeLinks = [...document.querySelectorAll<HTMLAnchorElement>('[data-mode]')];
-const currentMode = modeLinks.find((link) => link.dataset.mode === (isTraining ? 'training' : isJourney ? 'run4b' : encounterName));
+const currentMode = modeLinks.find((link) => link.dataset.mode === (isTraining ? 'training' : isJourney ? 'run4c' : encounterName));
 currentMode?.setAttribute('aria-current', 'page');
 
 const strikeNames = { 1: '1 · Quét ngang', 2: '2 · Quét ngược', 3: '3 · Bổ thẳng', 'dash-strike': 'Dash Strike · Đập choáng' };
@@ -183,7 +183,7 @@ function updateDashHud(player: PlayerEntity, tick: number) {
 }
 
 function initializeArena() {
-  const run = isRun ? createRun(expanded ? '4b' : useWatch ? '3a' : '2a') : undefined;
+  const run = isRun ? createRun(expanded ? '4c' : useWatch ? '3a' : '2a') : undefined;
   const runHud = run && !isTraining ? mountRunHud(viewport.closest<HTMLElement>('.stage')!, isJourney, expanded) : undefined;
   let renderer: WebGLRenderer;
   try {
@@ -326,7 +326,11 @@ function initializeArena() {
       testing?.(snapshot, state.paused);
       runHud?.update(snapshot, runCombat.remaining(), state.tick, runCombat.waveInfo());
       const varkha = hasVarkha(snapshot);
-      if (bossHud) bossHud.element.hidden = !varkha || snapshot.phase === 'choice';
+      if (bossHud) {
+        const summit = snapshot.floorZero && snapshot.room === 14 && snapshot.phase !== 'victory';
+        bossHud.element.hidden = !(varkha || summit) || snapshot.phase === 'choice';
+        if (summit) bossHud.update(state);
+      }
       if (varkha) {
         if (!finalArena) {
           const stage = new Scene();

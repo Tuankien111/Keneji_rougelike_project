@@ -40,6 +40,13 @@
   border-color: #9f5d4e;
   background: linear-gradient(105deg, #492730, #291f28 55%, #211e25);
 }
+.boss-hud[data-duel] {
+  --boss-fill: #efae51;
+  border-color: #976936;
+  background: linear-gradient(105deg, #193734, #172326 55%, #30251d);
+}
+.boss-hud[data-duel][data-phase='2'] { --boss-fill: #ff8949; }
+.boss-hud[data-duel][data-phase='3'] { --boss-fill: #ff614a; }
 .boss-hud-heading, .boss-hud-detail {
   display: flex;
   justify-content: space-between;

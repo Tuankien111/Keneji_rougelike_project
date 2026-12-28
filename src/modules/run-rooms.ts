@@ -246,17 +246,9 @@ export function encounterLayout(at: Pick<RunSnapshot, 'room' | 'reward' | 'route
         { id: 'mine', species: 'miner', position: { x: -3, z: 10 }, delay: 3.2 },
       ],
     };
-    case 'varkha': return { chargers: [], shooters: [], obstacles: [] };
+    case 'summit': case 'varkha': return { chargers: [], shooters: [], obstacles: [] };
     case 'lanes': case 'warehouse': return prototypeLayout(spec.layout === 'warehouse');
-    case 'summit': return {
-      chargers: [], shooters: [], obstacles: [],
-      rift: [
-        { id: 'warden', species: 'warden', position: { x: 0, z: -7 }, delay: .7 },
-        { id: 'left', species: 'scythe', position: { x: -9, z: 1 }, delay: 1.6 },
-        { id: 'right', species: 'scythe', position: { x: 9, z: 1 }, delay: 3.1 },
-      ],
-    };
-    // Second-half placeholders retain their fixed order until 4C.
+    // Second-half placeholders retain their fixed order until 4D.
     default: return districtLayout(spec.layout, null, (at.route ?? 0) & 3);
   }
 }
