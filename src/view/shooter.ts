@@ -210,6 +210,14 @@ export function createShooterProjectileView(): EntityView {
   flare.position.copy(core.position);
   flare.scale.set(0.21, 0.16, 0.31);
   const trail = new Mesh(geometry, trailMaterial);
+  const finGeometry = new ConeGeometry(.061, .72, 4);
+  const fins = [-1, 1].map(side => {
+    const fin = new Mesh(finGeometry, flareMaterial);
+    fin.position.set(side * .15, shooterMuzzleHeight, -.25);
+    fin.rotation.set(Math.PI / 2, -side * .32, 0, 'YXZ');
+    root.add(fin);
+    return fin;
+  });
   trail.renderOrder = 1;
   flare.renderOrder = 2;
   core.renderOrder = 3;
@@ -218,14 +226,16 @@ export function createShooterProjectileView(): EntityView {
     root,
     update(entity, { timeSeconds }) {
       const projectile = entity as Readonly<ShooterProjectile>;
-      const length = Math.min(0.92, projectile.distanceTravelled);
+      const length = Math.min(1.22, projectile.distanceTravelled);
+      for (const fin of fins) fin.visible = length > .55;
       trail.visible = length > 0;
       trail.position.set(0, shooterMuzzleHeight, -length / 2);
       trail.scale.set(0.105, 0.083, length / 2);
-      core.scale.x = 0.115 + 0.025 * Math.sin(timeSeconds * 38);
+      core.scale.x = combatMotion?.matches ? .115 : .115 + .025 * Math.sin(timeSeconds * 38);
     },
     dispose() {
       geometry.dispose();
+      finGeometry.dispose();
       coreMaterial.dispose();
       flareMaterial.dispose();
       trailMaterial.dispose();

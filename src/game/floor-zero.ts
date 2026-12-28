@@ -25,7 +25,7 @@ export const floorZero: Readonly<Record<RunRoom, Readonly<RoomSpec>>> = {
   6: { name: 'Chốt Khe Nứt', scene: 'Ga phủ tơ', role: 'elite', layout: 'junction', exit: 'supply',
     tip: 'Dụ Hộ Vệ ra khỏi toa tàu. Né vành gai rồi phản công khi nó hồi sức.' },
   7: { name: 'Giao lộ Khe Nứt', scene: 'Ga phủ tơ', role: 'mini', layout: 'varkha', exit: 'next',
-    tip: 'Ở xa trên 8 m sẽ bị ngắm bắn tơ. Né ngang vạch xanh nhạt và phá ba trứng trong 5 giây ngủ đông.' },
+    tip: 'Trúng đòn tích độc tối đa 3 lần. Ngoài 8 m, né ngang tia axit. Phá ba trứng trong 5 giây ngủ đông rồi tránh vòng độc tím.' },
   8: { name: 'Bờ tổ', scene: 'Vườn ươm', role: 'normal', layout: 1, exit: 'next',
     tip: 'Dụ Húc Giáp lao qua rào, áp sát Gai Nhãn.' },
   9: { name: 'Ruộng nhựa', scene: 'Vườn ươm', role: 'normal', layout: 4, exit: 'next',

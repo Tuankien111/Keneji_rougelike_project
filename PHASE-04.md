@@ -34,7 +34,7 @@ Từ giao lộ, người chơi thấy một chiến hạm hút nhựa sống qua
 
 **Trạm và thưởng.** Thử giữ một trạm sau khi chọn thưởng phòng 6, hồi 30% HP tối đa một lần như hiện tại. Đo HP còn lại sau Varkha và trước Kharvex trước khi quyết định thêm trạm. Không đếm trạm là phòng chiến đấu. Kén phải vỡ hoặc nở hết, quái sinh ra phải bị hạ trước khi mở cổng. Dọn bẫy, đạn và vùng sát thương khi chuyển sang lựa chọn.
 
-**Varkha ở giữa tầng.** Giữ hình dáng, hai giai đoạn, mốc 50% HP, giáp miễn sát thương 5 giây và ba trứng 100 HP. Thử bắn tơ khi người chơi ở xa hơn 8 m liên tục 1,5 giây. Bụng nhện co lại và vạch tơ khóa hướng 0,85 giây trước khi bắn. Trúng làm chậm chạy 25% trong 1,5 giây, vẫn Dash được. Hồi 7 giây, không bắn trong ngủ đông hoặc khi đang có sóng chấn. Đo độ khó với sáu nâng cấp trước khi đổi HP hay sát thương của Varkha.
+**Varkha ở giữa tầng.** Giữ hai pha, mốc 50% HP, giáp miễn sát thương 5 giây và ba trứng 100 HP. Tăng khoảng 10% tốc độ di chuyển và ra chiêu. Các đòn trúng gây [độc tối đa ba cộng dồn](HUONG-DAN-CHOI.md#trận-varkha-mẫu-chúa-khe-nứt). Khi người chơi ở xa hơn 8 m liên tục 1,5 giây, Varkha có thể khóa hướng khoảng 0,77 giây rồi phun axit. Trúng đạn làm chậm 25% trong 1,5 giây và gây độc. Hồi 7 giây. Vũng axit chỉ là hiệu ứng.
 
 ## Tạo hình và nhận diện quái
 

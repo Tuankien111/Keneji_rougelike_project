@@ -99,6 +99,12 @@ export function createChargerView(initial: Readonly<ChargerEntity>, range: numbe
   const rush = mesh(root, new RingGeometry(initial.radius, initial.radius + 0.14, 36, 1, Math.PI, Math.PI),
     warningEdge, 0, 0.052, 0);
   rush.rotation.x = -Math.PI / 2;
+  const wakes = [-1, 1].map(side => {
+    const wake = mesh(root, new CylinderGeometry(.085, 0, 1, 5), warningEdge,
+      side * initial.radius * .86, .23, -.55);
+    wake.rotation.set(Math.PI / 2, -side * .19, 0, 'YXZ');
+    return wake;
+  });
   for (let i = 0; i < 3; i += 1) {
     const angle = i * Math.PI * 2 / 3;
     const star = mesh(stars, new BoxGeometry(0.12, 0.12, 0.12), gold, Math.sin(angle) * 0.62, 1.64, Math.cos(angle) * 0.62);
@@ -126,6 +132,10 @@ export function createChargerView(initial: Readonly<ChargerEntity>, range: numbe
       lane.visible = laneEnd.visible = braced;
       for (const mark of laneMarks) mark.visible = braced;
       rush.visible = charging;
+      for (const wake of wakes) {
+        wake.visible = charging;
+        wake.scale.y = still ? 1 : 1.35 + .25 * Math.sin(elapsed * 25);
+      }
       warning.color.setHex(locked ? 0xff5630 : 0xffae41);
       warning.opacity = locked ? 0.58 : still ? 0.4 : 0.27 + 0.14 * Math.sin(elapsed * 15) ** 2;
       warningEdge.color.setHex(locked || charging ? 0xff6b42 : 0xffca64);

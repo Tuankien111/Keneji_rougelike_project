@@ -14,6 +14,7 @@ import { hammerModule } from '../src/modules/hammer';
 import { getPlayer, playerModule } from '../src/modules/player';
 import { createSpecialModule } from '../src/modules/special';
 import { getBossWarning, getWarning } from '../src/view/combat-hud';
+import { createVenomView } from '../src/view/venom';
 import { createCombatImpacts, showsDirectHit } from '../src/view/impact';
 import { createMjolnir } from '../src/view/keneji';
 import { createSpecialPlayerEffects } from '../src/view/special';
@@ -85,6 +86,27 @@ function bossFixture() {
   return { sim, enemy, impacts, visible, events };
 }
 
+test('Varkha vẫn hiện đầu lâu khi bỏ qua khung hình nổ và xóa hiệu ứng khi bắt đầu lại', () => {
+  const { sim, enemy } = bossFixture();
+  const view = createVenomView();
+  const render = () => view.update(enemy(), getPlayer(sim.state), sim.state.timeSeconds, false);
+  for (let i = 0; i < 60 * 20 && !enemy().eruption; i++) {
+    getCombatHealth(getPlayer(sim.state))!.hp = 100;
+    sim.step();
+  }
+  assert.ok(enemy().eruption);
+  for (let i = 0; i < 10; i++) sim.step();
+  render();
+  const skull = view.root.getObjectByName('Venom eruption')!;
+  assert.equal(skull.visible, true);
+  for (let i = 0; i < 17; i++) sim.step();
+  render();
+  assert.equal(skull.visible, false);
+  sim.reset();
+  render();
+  assert.ok(view.root.children.every(child => !child.visible));
+});
+
 test('HUD báo đòn theo vùng báo của Varkha thay vì báo chưa có đòn', () => {
   const { sim, enemy } = bossFixture();
   assert.equal(getWarning(sim.state), undefined);
@@ -131,7 +153,7 @@ for (const phase of [1, 2]) {
       finalId = last.id;
       expiresAtTick = Math.ceil((last.resolvesAt + 0.11) * 60 - 1e-8);
       assert.equal(warning?.text, enemy().telegraphs.some((zone) => zone.state === 'active')
-        ? 'Vết nứt đang bùng' : 'Vết nứt sắp bùng');
+        ? 'Đầu lâu đang phun độc' : 'Đầu lâu sắp trồi lên');
     }
     assert.equal(enemy().pose.phase, phase);
     assert.ok(finalId);

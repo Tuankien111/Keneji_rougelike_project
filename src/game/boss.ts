@@ -8,7 +8,7 @@ export const bossName = 'Varkha, Mẫu Chúa Khe Nứt';
 export const bossMaxHp = 1650;
 export const bossBreakRatio = 0.5;
 
-export type BossAttack = 'charge' | 'fissures' | 'quake' | 'web';
+export type BossAttack = 'charge' | 'fissures' | 'quake' | 'acid';
 export type BossPhase = 1 | 2;
 export type BossStage = 'approach' | 'windup' | 'locked' | 'striking' | 'recovery' |
   'staggered' | 'breaking' | 'defeated';
@@ -50,7 +50,10 @@ export interface BossPose {
 
 export interface BossEntity extends GameEntity {
   readonly kind: 'boss';
-  webEnabled?: boolean;
+  acidEnabled?: boolean;
+  poison?: { stacks: number; nextTick: number; untilTick: number };
+  acidSplash?: { start: number; center: GroundPoint };
+  eruption?: { id: string; start: number; center: GroundPoint };
   pose: BossPose;
   telegraphs: readonly BossTelegraph[];
 }
@@ -76,22 +79,24 @@ interface Cast {
   destination: GroundPoint | null;
   strikes: Strike[];
   nextFissureAt: number;
-  webContact?: boolean;
+  acidContact?: boolean;
 }
 
 const attackOrder: readonly BossAttack[] = ['charge', 'fissures', 'quake'];
-const silk = { range: 8, wait: 1.5, lock: .85, cooldown: 7, radius: .52, speed: 32 } as const;
+const tempo = 1.1;
+const acid = { range: 8, wait: 1.5, lock: .85 / tempo, cooldown: 7, radius: .52, speed: 32 * tempo } as const;
+const poisonInterval = Math.round(.2 / simulationConfig.stepSeconds);
 const bossStart = { x: 0, z: -5.2 };
 const chargeRadius = 1.28;
 const bossInset = 1.45;
 const quakeInner = 2.35;
 const quakeReach = 10.5;
 const quakeWidth = 0.65;
-const quakeTravel = 1.02;
-const pulsePeriod = 1.58;
+const quakeTravel = 1.02 / tempo;
+const pulsePeriod = 1.58 / tempo;
 const fissurePattern = {
-  1: { count: 5, interval: 0.55, radius: 1.56 },
-  2: { count: 7, interval: 0.5, radius: 1.72 },
+  1: { count: 5, interval: 0.55 / tempo, radius: 1.56 },
+  2: { count: 7, interval: 0.5 / tempo, radius: 1.72 },
 };
 export const eggSites = [{ x: -5.2, z: -2.7 }, { x: 5.2, z: -2.7 }, { x: 0, z: 4.3 }];
 export const eggHp = 100;
@@ -138,7 +143,7 @@ function clampToArena(point: GroundPoint): GroundPoint {
 }
 
 function chargeLockSeconds(phase: BossPhase) {
-  return phase === 2 ? 0.46 : 0.54;
+  return (phase === 2 ? 0.46 : 0.54) / tempo;
 }
 
 export function bossAreaOverlaps(area: BossArea, position: GroundPoint, radius: number) {
@@ -155,7 +160,7 @@ export function createBossSimulation(findPlayer: (state: GameState) => GameEntit
   let order = 0;
   let serial = 0;
   let distantSeconds = 0;
-  let nextWeb = 0;
+  let nextAcid = 0;
   let nextAt = 0;
   let hammerHitBudget = hammerHitCapacity;
   let hammerBudgetAt = 0;
@@ -182,6 +187,9 @@ export function createBossSimulation(findPlayer: (state: GameState) => GameEntit
 
   function finish(winner: BossResult, now: number) {
     result = winner;
+    delete enemy.poison;
+    delete enemy.acidSplash;
+    delete enemy.eruption;
     cancelCast();
     stage(winner === 'victory' ? 'defeated' : 'approach', now, now);
   }
@@ -191,21 +199,21 @@ export function createBossSimulation(findPlayer: (state: GameState) => GameEntit
     enemy.pose = { ...enemy.pose, direction };
   }
 
-  function beginWeb(now: number) {
+  function beginAcid(now: number) {
     const origin = enemy.position;
     const direction = enemy.pose.direction;
-    const impact = now + silk.lock;
+    const impact = now + acid.lock;
     const distance = Math.min(...(['x', 'z'] as const).map(axis => {
       const limit = axis === 'x' ? arenaConfig.halfWidth : arenaConfig.halfDepth;
       const d = direction[axis];
       return Math.abs(d) < epsilon ? Infinity : (Math.sign(d) * limit - origin[axis]) / d;
     }));
-    const activeEnd = impact + distance / silk.speed;
+    const activeEnd = impact + distance / acid.speed;
     cast = {
-      id: 'web-' + ++serial, attack: 'web', start: now, impact, activeEnd, end: activeEnd + .45,
+      id: 'acid-' + ++serial, attack: 'acid', start: now, impact, activeEnd, end: activeEnd + .45,
       origin, direction, destination: along(origin, direction, distance), strikes: [], nextFissureAt: now,
     };
-    stage('locked', now, impact, { attack: 'web', attackStartedAt: now, moving: false });
+    stage('locked', now, impact, { attack: 'acid', attackStartedAt: now, moving: false });
     distantSeconds = 0;
   }
 
@@ -213,9 +221,9 @@ export function createBossSimulation(findPlayer: (state: GameState) => GameEntit
     const phaseTwo = enemy.pose.phase === 2;
     const windup = attack === 'charge' ? (phaseTwo ? 0.69 : 0.79) : attack === 'quake'
       ? (phaseTwo ? 0.84 : 1.03) : (phaseTwo ? 0.74 : 0.83);
-    const impact = now + windup;
+    const impact = now + windup / tempo;
     const pattern = fissurePattern[enemy.pose.phase];
-    const activeEnd = impact + (attack === 'charge' ? (phaseTwo ? 0.27 : 0.34) :
+    const activeEnd = impact + (attack === 'charge' ? (phaseTwo ? 0.27 : 0.34) / tempo :
       attack === 'quake' ? quakeTravel + 0.11 + pulsePeriod * (phaseTwo ? 2 : 1) : (pattern.count - 1) * pattern.interval + 0.15);
     const end = activeEnd + (attack === 'quake' ? (phaseTwo ? 1.62 : 1.93) : phaseTwo ? 0.63 : 0.86);
     cast = {
@@ -227,14 +235,38 @@ export function createBossSimulation(findPlayer: (state: GameState) => GameEntit
       { attack, attackStartedAt: now, moving: false });
   }
 
+  function infect(tick: number) {
+    // Refresh without postponing a pulse already due on the current schedule.
+    const stacks = Math.min(3, (enemy.poison?.stacks ?? 0) + 1);
+    enemy.poison = { stacks, nextTick: enemy.poison?.nextTick ?? tick + poisonInterval,
+      untilTick: tick + stacks * 5 * poisonInterval };
+  }
+
+  function tickPoison(player: GameEntity, context: GameContext) {
+    const tick = context.state.tick;
+    const effect = enemy.poison;
+    if (!effect) return;
+    if (tick >= effect.nextTick) {
+      effect.nextTick += poisonInterval;
+      const health = getCombatHealth(player)!;
+      const damage = Math.min(effect.stacks === 3 ? 2 : 1, health.hp);
+      health.hp -= damage;
+      context.emit({ type: 'hit', attackId: 'venom-' + tick, sourceId: enemy.id,
+        targetId: player.id, damage, impact: 'light', stunSeconds: 0 });
+      if (health.hp === 0) context.emit({ type: 'entity-defeated', entityId: player.id });
+    }
+    if (tick >= effect.untilTick) delete enemy.poison;
+  }
+
   function hitPlayer(id: string, area: BossArea, damage: number, player: GameEntity, context: GameContext,
     impact: Attack['impact'] = 'heavy') {
     if (area.shape === 'annulus' && !bossAreaOverlaps(area, player.position, player.radius)) return;
     const hitArea: HitArea = area.shape === 'annulus'
       ? { shape: 'circle', center: area.center, radius: area.radius } : area;
-    resolveAttackHit({
+    const hit = resolveAttackHit({
       id, sourceId: enemy.id, targetId: player.id, area: hitArea, damage, impact,
     }, player, outgoing, context);
+    if (hit) infect(context.state.tick);
   }
 
   function charge(plan: Cast, player: GameEntity, now: number): BossTelegraph[] {
@@ -321,26 +353,31 @@ export function createBossSimulation(findPlayer: (state: GameState) => GameEntit
   function updateCast(plan: Cast, player: GameEntity, dt: number, context: GameContext) {
     const now = context.state.timeSeconds;
     let telegraphs: BossTelegraph[] = [];
-    if (plan.attack === 'web') {
+    if (plan.attack === 'acid') {
       const active = now >= plan.impact - epsilon;
       if (active && enemy.pose.stage === 'locked') {
-        nextWeb = now + silk.cooldown;
+        nextAcid = now + acid.cooldown;
         stage('striking', now, plan.activeEnd);
       }
-      if (now <= plan.activeEnd + dt && !plan.webContact) {
+      if (now <= plan.activeEnd + dt && !plan.acidContact) {
         const elapsed = Math.max(0, now - plan.impact);
         const area: HitArea = {
-          shape: 'capsule', radius: silk.radius,
-          from: active ? along(plan.origin, plan.direction, Math.max(0, elapsed - dt) * silk.speed) : plan.origin,
-          to: active ? along(plan.origin, plan.direction, elapsed * silk.speed) : plan.destination!,
+          shape: 'capsule', radius: acid.radius,
+          from: active ? along(plan.origin, plan.direction, Math.max(0, elapsed - dt) * acid.speed) : plan.origin,
+          to: active ? along(plan.origin, plan.direction, elapsed * acid.speed) : plan.destination!,
         };
-        telegraphs.push({ id: plan.id, attack: 'web', area, state: active ? 'active' : 'warning',
+        telegraphs.push({ id: plan.id, attack: 'acid', area, state: active ? 'active' : 'warning',
           startsAt: plan.start, endsAt: active ? plan.activeEnd : plan.impact, resolvesAt: plan.impact });
         if (active && bossAreaOverlaps(area, player.position, player.radius)) {
-          plan.webContact = true;
+          plan.acidContact = true;
+          enemy.acidSplash = { start: now, center: player.position };
           if (player.damageTakenMultiplier !== 0) {
             player.webbedUntilTick = context.state.tick + silkSlow.ticks;
+            infect(context.state.tick);
           }
+        } else if (active && now >= plan.activeEnd - epsilon) {
+          plan.acidContact = true;
+          enemy.acidSplash = { start: now, center: plan.destination! };
         }
       }
     } else if (plan.attack === 'charge') {
@@ -383,8 +420,14 @@ export function createBossSimulation(findPlayer: (state: GameState) => GameEntit
         continue;
       }
       const active = now >= strike.impactAt - epsilon;
-      if (active) hitPlayer(strike.id, strike.area, strike.damage, player, context,
-        plan.attack === 'fissures' ? 'light' : 'heavy');
+      if (active) {
+        // Preserve the onset across render frames, even on a miss or a short 0.1 s blast.
+        if (strike.area.shape === 'circle' && enemy.eruption?.id !== strike.id) {
+          enemy.eruption = { id: strike.id, start: now, center: strike.area.center };
+        }
+        hitPlayer(strike.id, strike.area, strike.damage, player, context,
+          plan.attack === 'fissures' ? 'light' : 'heavy');
+      }
       telegraphs.push({
         id: strike.id, area: strike.area, attack: plan.attack, state: active ? 'active' : 'warning',
         startsAt: strike.shownAt, endsAt: active ? strike.endsAt : strike.impactAt, resolvesAt: strike.impactAt,
@@ -401,7 +444,7 @@ export function createBossSimulation(findPlayer: (state: GameState) => GameEntit
     }
     if (now < plan.end - epsilon) return;
     cancelCast();
-    nextAt = now + (enemy.pose.phase === 2 ? 0.43 : 0.62);
+    nextAt = now + (enemy.pose.phase === 2 ? 0.43 : 0.62) / tempo;
     stage('approach', now, nextAt);
   }
 
@@ -422,7 +465,7 @@ export function createBossSimulation(findPlayer: (state: GameState) => GameEntit
       result = 'fighting';
       cast = null;
       order = serial = 0;
-      distantSeconds = nextWeb = 0;
+      distantSeconds = nextAcid = 0;
       nextAt = 0.95;
       hammerHitBudget = hammerHitCapacity;
       hammerBudgetAt = state.timeSeconds;
@@ -498,6 +541,8 @@ export function createBossSimulation(findPlayer: (state: GameState) => GameEntit
       if (enemy.pose.phase === 1 && health.hp <= breakHp + epsilon) {
         health.hp = Math.min(health.hp, breakHp);
         cancelCast();
+        delete enemy.eruption;
+        delete enemy.acidSplash;
         order = 0;
         nextAt = now + sleepSeconds;
         eggSites.forEach((site, index) => {
@@ -520,6 +565,7 @@ export function createBossSimulation(findPlayer: (state: GameState) => GameEntit
       const now = state.timeSeconds;
       const player = findPlayer(state);
       if (!player) return;
+      if (getCombatHealth(player)?.hp) tickPoison(player, context);
       if (getCombatHealth(player)?.hp === 0) {
         finish('defeat', now);
         return;
@@ -532,7 +578,7 @@ export function createBossSimulation(findPlayer: (state: GameState) => GameEntit
         return;
       }
       const distance = Math.hypot(player.position.x - enemy.position.x, player.position.z - enemy.position.z);
-      distantSeconds = enemy.webEnabled && distance > silk.range ? distantSeconds + dt : 0;
+      distantSeconds = enemy.acidEnabled && distance > acid.range ? distantSeconds + dt : 0;
       const delay = dt * (state.frost?.slow ?? 0);
       if (delay) {
         dt -= delay;
@@ -568,8 +614,8 @@ export function createBossSimulation(findPlayer: (state: GameState) => GameEntit
       const ready = now >= nextAt - epsilon;
       const maxPursuit = 2.05;
       face(direction);
-      if (distantSeconds >= silk.wait - epsilon && now >= nextWeb - epsilon) {
-        beginWeb(now);
+      if (distantSeconds >= acid.wait - epsilon && now >= nextAcid - epsilon) {
+        beginAcid(now);
         if (cast) updateCast(cast, player, dt, context);
         return;
       }
@@ -580,7 +626,7 @@ export function createBossSimulation(findPlayer: (state: GameState) => GameEntit
         return;
       }
       const slowed = now < (enemy.slowUntil ?? 0);
-      const speed = (enemy.pose.phase === 2 ? 5.2 : 4.5) * (slowed ? 0.73 : 1);
+      const speed = (enemy.pose.phase === 2 ? 5.2 : 4.5) * tempo * (slowed ? 0.73 : 1);
       const travel = Math.min(speed * dt, Math.max(0, distance - preferredRange + 0.04));
       const destination = clampToArena(along(enemy.position, direction, travel));
       const moving = Math.hypot(destination.x - enemy.position.x, destination.z - enemy.position.z) > epsilon;

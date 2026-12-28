@@ -7,6 +7,8 @@ import { eggView, shieldedBoss } from '../view/brood';
 import { createBossSimulation, getBoss } from '../game/boss';
 import type { GameState } from '../game/contracts';
 import { createBossTelegraphView } from '../view/boss-telegraphs';
+import { createVenomView } from '../view/venom';
+import { combatMotion } from '../view/impact';
 import type { ArenaModule } from './extension';
 import { getPlayer } from './player';
 
@@ -29,6 +31,8 @@ export function createBossEncounter(random = Math.random) {
     else spawnRift(state, { id, species: kind === 2 ? 'reaper' : 'spore', position, delay: 0.35 });
   });
   const telegraphs = createBossTelegraphView();
+  const venom = createVenomView();
+  telegraphs.root.add(venom.root);
   const module: ArenaModule = {
     simulation,
     views: { boss: shieldedBoss, egg: eggView },
@@ -37,7 +41,11 @@ export function createBossEncounter(random = Math.random) {
   return {
     module, result, telegraphs: telegraphs.root,
     sync(state: GameState) {
-      telegraphs.update(getBoss(state)?.telegraphs ?? [], state.timeSeconds);
+      const boss = getBoss(state);
+      const still = combatMotion?.matches ?? false;
+      telegraphs.update(boss?.telegraphs ?? [], state.timeSeconds, boss?.pose.phase, still);
+      venom.root.visible = !!boss;
+      if (boss) venom.update(boss, getPlayer(state), state.timeSeconds, still);
     },
   };
 }

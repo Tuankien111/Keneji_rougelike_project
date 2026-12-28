@@ -181,7 +181,7 @@ export function createCombatImpacts(reducedMotion: () => boolean) {
       attack = undefined;
     },
     event(event, { state }) {
-      if (event.type !== 'hit') return;
+      if (event.type !== 'hit' || event.attackId.startsWith('venom-')) return;
       const target = state.entities.get(event.targetId);
       if (!target) return;
       const source = state.entities.get(event.sourceId);
@@ -224,20 +224,21 @@ export function createCombatImpacts(reducedMotion: () => boolean) {
     if (!boss) return;
     const now = state.timeSeconds;
     const strength = boss.pose.phase === 2 ? 1.15 : 1;
+    const venom = boss.pose.phase === 2 ? 0xcd56ff : 0xb4ff19;
     if (boss.pose.stage === 'breaking' && !shattered) {
-      emit('shatter', boss.position, boss.facing, 1.1, now);
+      emit('shatter', boss.position, boss.facing, 1.1, now, 1, undefined, venom);
       shattered = true;
     }
     for (const zone of boss.telegraphs) {
       if (zone.state !== 'active') continue;
       if (zone.area.shape === 'capsule') {
-        if (!still && now - rushAt >= 0.075) {
-          emit('rush', zone.area.from, boss.facing, 0.12, now, strength);
+        if (zone.attack === 'charge' && !still && now - rushAt >= 0.075) {
+          emit('rush', zone.area.from, boss.facing, 0.12, now, strength, undefined, venom);
           rushAt = now;
         }
       } else if (lastBlast !== zone.id && zone.area.shape === 'circle') {
         lastBlast = zone.id;
-        emit(zone.attack === 'fissures' ? 'rupture' : 'quake', zone.area.center, 0, 0.05, now, strength);
+        emit(zone.attack === 'fissures' ? 'rupture' : 'quake', zone.area.center, 0, 0.05, now, strength, undefined, venom);
       }
     }
   }

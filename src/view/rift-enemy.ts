@@ -166,6 +166,11 @@ export function createRiftView(entity: Readonly<GameEntity>): EntityView {
   part(warning, ring, line, 0, 0.05, 0).rotation.x = -Math.PI / 2;
   const countdown = part(warning, ring, line, 0, 0.055, 0);
   countdown.rotation.x = -Math.PI / 2;
+  const sparks = mine ? Array.from({ length: 7 }, (_, index) => {
+    const spark = part(warning, spur, line, 0, 0, 0);
+    spark.rotation.set(.97, index * Math.PI * 2 / 7, 0, 'YXZ');
+    return spark;
+  }) : [];
   const electric = part(ground, ring, new MeshBasicMaterial({ color: 0x72dae4 }), 0, 0.05, 0);
   electric.rotation.x = -Math.PI / 2;
   electric.scale.setScalar(enemy.radius + 0.15);
@@ -233,9 +238,16 @@ export function createRiftView(entity: Readonly<GameEntity>): EntityView {
       warning.visible = !!strike;
       if (mine) {
         mine.visible = !!strike;
+        for (const spark of sparks) spark.visible = false;
         const blast = enemy.blast;
         if (blast && now - blast.start < 0.24) {
           const t = (now - blast.start) / 0.24;
+          for (const spark of sparks) {
+            spark.visible = !combatMotion?.matches;
+            const yaw = spark.rotation.y;
+            spark.position.set(Math.sin(yaw)*t*.84, .06 + .3*Math.sin(t*Math.PI), Math.cos(yaw)*t*.84);
+            spark.scale.set(.047, .49, .047).multiplyScalar(1 - t);
+          }
           warning.visible = true;
           warning.position.set(blast.center.x - position.x, 0, blast.center.z - position.z);
           warning.scale.setScalar(blast.radius);
