@@ -3,6 +3,7 @@
   --small: clamp(46px, 13vw, 60px);
   --large: calc(var(--small) * 1.26);
   position: absolute;
+  z-index: 1;
   inset: 0;
   pointer-events: none;
   user-select: none;
@@ -80,19 +81,150 @@
   box-shadow: 0 2px 6px #06191b6b;
 }
 
-/* Keep both thumbs on the field when the phone is rotated. */
-@media (orientation: landscape) and (max-height: 500px) {
-  .shell:has(#touch-pad:not([hidden])) .topbar { display: none; }
-  .layout:has(#touch-pad:not([hidden])) { grid-template-columns: minmax(0, 1fr); }
-  .run-hud:not([hidden]) ~ .viewport { --run-height: 42px; }
-  .boss-hud:not([hidden]) ~ .viewport { --boss-height: 78px; }
-  #viewport:has(#touch-pad:not([hidden])) {
-    height: calc(100dvh - 3px - var(--run-height, 0px) - var(--boss-height, 0px));
-    min-height: 180px;
-  }
-  #touch-pad { --edge: 12px; --small: clamp(46px, 13dvh, 56px); }
-  #touch-pad [data-pad="move"] { width: calc(2 * var(--small)); }
+[data-touch-controls] .controls .desktop-key,
+:root:not([data-touch-controls]) .controls .touch-key { display: none; }
+[data-phone-landscape] #arena { touch-action: none; }
+[data-touch-controls]:not([data-phone-landscape]) .shell {
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: calc(26px + env(safe-area-inset-bottom));
 }
 
-.shell:has(#touch-pad:not([hidden])) .controls .desktop-key,
-.shell:not(:has(#touch-pad:not([hidden]))) .controls .touch-key { display: none; }
+#field-pause, #field-replay { display: none; }
+
+/* Size the field from the space left after the HUD and the phone's safe areas. */
+:root[data-phone-landscape], [data-phone-landscape] body {
+  min-height: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+[data-phone-landscape] .shell {
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  position: fixed;
+  top: var(--game-top, 0px);
+  left: var(--game-left, 0px);
+  width: var(--game-width, 100vw);
+  height: var(--game-height, 100vh);
+  height: var(--game-height, 100dvh);
+  margin: 0;
+  padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px);
+  overflow: hidden;
+  background: #10181a;
+}
+[data-phone-landscape] :is(.topbar, .panel, .stage-footer) { display: none; }
+[data-phone-landscape] .stage:has(.overlay:is([data-phase='rest'], [data-phase='victory'], [data-phase='defeat']):not([hidden]))
+  > :is(.combat-hud, .boss-hud) { display: none; }
+[data-phone-landscape] :is(.layout, .stage) { height: 100%; }
+[data-phone-landscape] .layout { display: block; }
+[data-phone-landscape] .stage { display: flex; flex-direction: column; border: 0; }
+[data-phone-landscape] #viewport {
+  flex: 1 1 0;
+  height: auto;
+  min-height: 0;
+  container-type: size;
+}
+[data-phone-landscape] :is(.run-hud, .boss-hud, .combat-hud) {
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+}
+[data-phone-landscape] .run-hud {
+  gap: 2px 10px;
+  padding-block: 4px;
+  padding-left: calc(var(--safe-left) + 8px);
+  padding-right: calc(var(--safe-right) + 8px);
+}
+[data-phone-landscape] #run-time { padding-left: 8px; }
+[data-phone-landscape] .boss-hud {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: 'name action health phase' 'track track track track';
+  gap: 3px 8px;
+  padding-block: 4px;
+  padding-left: calc(var(--safe-left) + 8px);
+  padding-right: calc(var(--safe-right) + 8px);
+}
+[data-phone-landscape] :is(.boss-hud-heading, .boss-hud-detail) { display: contents; }
+[data-phone-landscape] .boss-hud h2 { grid-area: name; }
+[data-phone-landscape] .boss-hud-action { grid-area: action; }
+[data-phone-landscape] .boss-hud-health { grid-area: health; }
+[data-phone-landscape] .boss-hud-phase { grid-area: phase; }
+[data-phone-landscape] .boss-hud-track { grid-area: track; }
+[data-phone-landscape] .boss-hud progress { height: 5px; }
+[data-phone-landscape] .combat-hud {
+  grid-template-columns: minmax(0, 1fr) minmax(0, .65fr) minmax(0, 1.45fr) minmax(0, 1.25fr);
+}
+[data-phone-landscape] .combat-hud > section {
+  position: relative;
+  gap: 3px;
+  padding: 4px 6px;
+  border-top: 0;
+}
+[data-phone-landscape] .combat-hud > section + section { border-left: 1px solid var(--line); }
+[data-phone-landscape] .combat-hud .hud-heading { gap: 2px 6px; flex-wrap: wrap; }
+[data-phone-landscape] .combat-hud :is(h2, #strike-readout, #combat-warning) { font-size: .75rem; }
+[data-phone-landscape] .combat-hud #combat-warning { min-height: 0; padding: 2px 4px; }
+[data-phone-landscape] .combat-hud #hurt-readout {
+  position: absolute;
+  bottom: 3px;
+  right: 6px;
+  background: #402a28;
+}
+[data-phone-landscape] .dash-slots { display: none; }
+
+[data-phone-landscape] #field-pause {
+  display: block;
+  position: absolute;
+  z-index: 1;
+  top: 4px;
+  right: calc(var(--safe-right) + 8px);
+  min-height: 44px;
+  padding-inline: 10px;
+  border: 1px solid #577e75;
+  border-radius: 5px;
+  background: #152526e8;
+  color: #e7ede6;
+  font-size: .8rem;
+}
+[data-phone-landscape] #field-replay { display: inline-flex; }
+[data-phone-landscape] :is(.overlay, .attune) { inset-inline: var(--safe-left) var(--safe-right); }
+[data-phone-landscape] .stage .overlay {
+  justify-content: safe center;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 6px 12px;
+}
+[data-phone-landscape] .overlay h2 { font-size: 1.15rem; }
+[data-phone-landscape] .overlay p { margin: 5px 0 8px; }
+[data-phone-landscape] .overlay-actions > button { min-height: 44px; }
+[data-phone-landscape] .overlay-actions kbd { display: none; }
+[data-phone-landscape] .attune .dial { top: 44%; width: min(66cqh, 44cqw); }
+[data-phone-landscape] .attune .sector { width: max(36px, var(--size)); }
+[data-phone-landscape] #ready-form {
+  top: auto;
+  bottom: 5px;
+  transform: translateX(-50%);
+  min-height: 44px;
+}
+[data-phone-landscape] .run-gates-panel {
+  inset-inline: calc(var(--safe-left) + 8px) calc(var(--safe-right) + 8px);
+  bottom: 6px;
+  width: auto;
+  max-width: 900px;
+  padding: 6px;
+}
+[data-phone-landscape] .run-gates-panel h2 { margin-bottom: 4px; }
+[data-phone-landscape] .run-gates-card kbd { display: none; }
+
+[data-phone-landscape] #touch-pad {
+  --edge: 8px;
+  --small: clamp(44px, 23cqh, 56px);
+  left: var(--safe-left);
+  right: var(--safe-right);
+}
+[data-phone-landscape] #touch-pad [data-pad="move"] { width: calc(2 * var(--small)); }
+@container (max-height: 135px) {
+  [data-phone-landscape] #touch-pad [data-pad="secondary"] {
+    right: calc(var(--edge) + var(--large) + var(--small) + 16px);
+    bottom: var(--edge);
+  }
+  [data-phone-landscape] #touch-pad [data-pad="dash"] { bottom: var(--edge); }
+}

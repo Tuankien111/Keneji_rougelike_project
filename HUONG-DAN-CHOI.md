@@ -2,7 +2,7 @@
 
 **Chọn Demo 4C để vượt ải hoặc Phòng tập để thử kỹ năng của sáu hệ.** Đổi chế độ, tải lại trang hoặc đóng game sẽ kết thúc lượt hiện tại.
 
-Hướng dẫn này dành cho bản chơi trên máy tính. Xem [README](README.md) để biết cách mở game và tiến độ của từng phần.
+Xem [README](README.md) để biết cách mở game và tiến độ của từng phần.
 
 | Chế độ | Địa chỉ khi chạy `npm run dev` |
 | --- | --- |
@@ -26,7 +26,9 @@ Khi vào trận trong Phòng tập hoặc Demo 4C, bốn nút mờ nằm ở hai
 
 **Dash-Strike** · Kéo L, chạm R3 rồi chạm R1 ngay khi lướt xong.
 
-[Xem bố cục dọc](docs/4c/touch/portrait.png) · [Xem bố cục ngang](docs/4c/touch/landscape.png)
+**Màn hình ngang** · Sân, HUD và các nút cần thiết nằm trong vùng hiển thị của trình duyệt, kể cả khi thanh Safari đang mở. Chạm **Tạm dừng** trên sân rồi chọn **Tiếp tục** hoặc **Chơi lại từ đầu** trong Demo 4C. Trong Phòng tập, chọn **Đổi hệ** để trở về đồng hồ. Khi dọn xong phòng, chạm thẻ thưởng để đi tiếp.
+
+**Màn hình dọc** · Cuộn xuống dưới sân để mở **Bảng test**, **Vào thử** một phòng trong Demo 4C hoặc chỉnh camera. Xoay điện thoại giữ nguyên lượt đang chơi.
 
 ## Phòng tập · Sáu hệ
 

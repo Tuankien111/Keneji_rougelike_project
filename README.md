@@ -6,7 +6,7 @@ Game hành động roguelite 3D trên trình duyệt. Keneji chọn nguyên tố
 
 ## [Hai chế độ chơi](HUONG-DAN-CHOI.md)
 
-[Điều khiển trên điện thoại](HUONG-DAN-CHOI.md#điều-khiển-trên-điện-thoại) · Kéo L để di chuyển, dùng R1 để đánh, R2 để tung chiêu đặc biệt và R3 để lướt. Xem ảnh Demo 4C [màn hình dọc](docs/4c/touch/portrait.png) và [màn hình ngang](docs/4c/touch/landscape.png).
+[Điều khiển trên điện thoại](HUONG-DAN-CHOI.md#điều-khiển-trên-điện-thoại) · Kéo L để di chuyển, dùng R1 để đánh, R2 để tung chiêu đặc biệt và R3 để lướt. Xoay ngang để chơi sát viền với HUD và các nút trong trận. Xoay dọc để mở bảng test, chọn phòng hoặc chỉnh camera.
 
 [Thử nghiệm #95](docs/4c/elemental-vfx/README.md) · Xem ảnh 20 kỹ năng của năm hệ theo phong cách Earth. Với Pyro, nhấn Space rồi chạm chuột trái ngay khi lướt xong để bắn một mũi tên lửa.
 

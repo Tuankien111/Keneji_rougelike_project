@@ -104,6 +104,7 @@ export function mountPlayerInput(input: ArenaInput) {
   return {
     refreshMovement,
     cancelPrimary,
+    cancelTouch: resetTouch,
     cancel() {
       keys.clear();
       cancelPrimary();

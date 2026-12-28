@@ -32,7 +32,7 @@ export function mountTouchInput(input: ArenaInput, handlers: {
   press: (time: number) => void;
   release: (time: number, cancelled: boolean) => void;
 }) {
-  const { pad, media, aim } = input.touch;
+  const { pad, aim } = input.touch;
   const knob = pad.querySelector<HTMLElement>('[data-pad="move"] span')!;
   // Each button owns one finger, even when that finger slides off the edge.
   const held = new Map<HTMLButtonElement, number>();
@@ -81,9 +81,7 @@ export function mountTouchInput(input: ArenaInput, handlers: {
     button.addEventListener('pointercancel', event => finish(button, event));
     button.addEventListener('lostpointercapture', event => finish(button, event));
   }
-  function reset() {
+  return () => {
     for (const button of held.keys()) finish(button);
-  }
-  media.addEventListener('change', reset);
-  return reset;
+  };
 }

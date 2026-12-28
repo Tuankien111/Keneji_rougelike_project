@@ -1,0 +1,212 @@
+const assert = require('node:assert/strict');
+const { chromium, webkit } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
+
+const url = new URL('?encounter=run4c&bong=nhe', process.env.VITE_MOBILE_URL || 'http://127.0.0.1:55299/').href;
+const pad = '#touch-pad button';
+const auxiliary = '.topbar, .panel, .stage-footer, .test-stats, .room-picker, .camera-panel';
+
+async function open(page) {
+  const errors = [];
+  page.setDefaultTimeout(10000);
+  page.on('pageerror', error => errors.push(error.message));
+  await page.route(/\/src\/main\.ts(?:\?|$)/, async route => {
+    const response = await route.fetch();
+    const source = await response.text();
+    const loop = 'const loop = startFrameLoop(simulation, render);';
+    assert.ok(source.includes(loop), 'Use the Vite development server');
+    // Advance the real simulation on demand so the tests can check input and reach later rooms quickly.
+    await route.fulfill({ response, body: source.replace(loop, `
+      const loop = { resetClock() {} };
+      window.mobileTest = {
+        player: () => getPlayer(state),
+        get phase() { return run.status().phase; },
+        step(ticks = 1) {
+          for (let i = 0; i < ticks; i++) simulation.step();
+          render();
+        },
+        clearRoom: () => clearTestRoom(state, simulation.dispatch),
+        defeat: () => { getCombatHealth(getPlayer(state)).hp = 0; },
+      };
+    `) });
+  });
+  await page.goto(url);
+  await page.locator('.attune').waitFor();
+  return errors;
+}
+
+async function fits(page, selectors, active = false) {
+  await page.locator('html[data-phone-landscape]').waitFor({ state: 'attached' });
+  assert.equal(await page.locator(`:is(${auxiliary}):visible`).count(), 0);
+  assert.equal(await page.locator(`${pad}:visible`).count(), active ? 4 : 0);
+  const problems = await page.evaluate(({ selectors, active, pad }) => {
+    window.scrollTo(0, 900);
+    const { offsetLeft, offsetTop, width, height } = visualViewport;
+    const root = document.documentElement;
+    const errors = [];
+    if (scrollX || scrollY || root.scrollHeight > root.clientHeight || root.scrollWidth > root.clientWidth) {
+      errors.push('The document can scroll');
+    }
+    const arena = document.querySelector('#arena').getBoundingClientRect();
+    if (Math.abs(arena.width - width) > 1) errors.push('The arena does not span the visible width');
+    for (const selector of ['#arena', ...selectors, ...(active ? [pad] : [])]) {
+      const nodes = [...document.querySelectorAll(selector)].filter(node => !!node.getClientRects().length);
+      if (!nodes.length) errors.push(`${selector} is hidden`);
+      for (const node of nodes) {
+        const rect = node.getBoundingClientRect();
+        if (rect.top < offsetTop - 1 || rect.bottom > offsetTop + height + 1 ||
+            rect.left < offsetLeft - 1 || rect.right > offsetLeft + width + 1) {
+          errors.push(`${selector} is outside the visible area (${JSON.stringify(rect)})`);
+        }
+        if (node.matches('button') && !node.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2))) {
+          errors.push(`${selector} cannot be tapped`);
+        }
+      }
+    }
+    return errors;
+  }, { selectors, active, pad });
+  assert.deepEqual(problems, []);
+}
+
+async function touchCombat(page, context, engine) {
+  const tap = selector => page.locator(selector).tap();
+  const step = ticks => page.evaluate(ticks => window.mobileTest.step(ticks), ticks);
+  await tap('[data-pad="primary"]');
+  await step();
+  assert.equal(await page.evaluate(() => window.mobileTest.player().caster.pose?.type), 'bolt');
+  await tap('[data-pad="secondary"]');
+  await step();
+  assert.equal(await page.evaluate(() => window.mobileTest.player().caster.rains.length), 1);
+
+  if (engine === 'chromium') {
+    const cdp = await context.newCDPSession(page);
+    const stick = await page.locator('[data-pad="move"]').boundingBox();
+    const dash = await page.locator('[data-pad="dash"]').boundingBox();
+    const left = { x: stick.x + stick.width * .8, y: stick.y + stick.height / 2, id: 1 };
+    const right = { x: dash.x + dash.width / 2, y: dash.y + dash.height / 2, id: 2 };
+    const send = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+    await send('touchStart', [left]);
+    await step(6);
+    assert.ok(await page.evaluate(() => window.mobileTest.player().walkStrength > 0));
+    await send('touchStart', [left, right]);
+    assert.equal(await page.locator(`${pad}[data-down]`).count(), 2);
+    await step();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.locator('html:not([data-phone-landscape])').waitFor({ state: 'attached' });
+    assert.equal(await page.locator(`${pad}[data-down]`).count(), 0);
+    await step();
+    assert.equal(await page.evaluate(() => window.mobileTest.player().movement.x), 0);
+    await send('touchEnd', []);
+    await cdp.detach();
+    await page.setViewportSize({ width: 1024, height: 480 });
+  } else {
+    await tap('[data-pad="dash"]');
+    await step();
+  }
+  assert.ok((await page.locator('#dash-readout').textContent()).startsWith('1/2'));
+}
+
+async function phone(browser, engine) {
+  const context = await browser.newContext({
+    isMobile: true, hasTouch: true, viewport: { width: 1024, height: 480 }, deviceScaleFactor: 1,
+  });
+  const page = await context.newPage();
+  const errors = await open(page);
+  const tap = selector => page.locator(selector).tap();
+  await fits(page, ['.attune', '[data-form="fire"]', '#ready-form']);
+  await tap('[data-form="fire"]');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator('.preview-stats:visible').waitFor();
+  await page.locator('.preview-stats').scrollIntoViewIfNeeded();
+  assert.ok(await page.evaluate(() => scrollY > 0));
+  await page.setViewportSize({ width: 844, height: 390 });
+  await fits(page, ['.attune', '#ready-form']);
+  await tap('#ready-form');
+  await fits(page, ['#resume', '.run-hud', '.combat-hud']);
+  await tap('#resume');
+  await fits(page, ['#field-pause', '.run-hud', '.combat-hud'], true);
+  await touchCombat(page, context, engine);
+  await tap('#field-pause');
+  await fits(page, ['#resume', '#field-replay']);
+  assert.equal(await page.locator('#resume').textContent(), 'Tiếp tục');
+  await tap('#resume');
+
+  await page.evaluate(() => {
+    for (let i = 0; i < 4 && window.mobileTest.phase === 'fighting'; i++) {
+      window.mobileTest.clearRoom();
+      window.mobileTest.step(140);
+    }
+  });
+  await fits(page, ['.run-gates-card:not([hidden])']);
+  await page.locator('.run-gates-card:not([hidden])').first().tap();
+  assert.match(await page.locator('#run-room').textContent(), /Phòng 2\/14/);
+
+  for (const [room, boss] of [['7', 'Varkha'], ['14', 'Kharvex']]) {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.locator('#test-room:visible').waitFor();
+    assert.ok(await page.locator('.camera-panel').isVisible());
+    await page.locator('#test-room').selectOption(room);
+    await tap('#jump-room');
+    await page.locator('#jump-room').scrollIntoViewIfNeeded();
+    assert.ok(await page.evaluate(() => scrollY > 0));
+    await page.setViewportSize({ width: 844, height: 390 });
+    await fits(page, ['#resume', '.boss-hud']);
+    await tap('#resume');
+    assert.ok(await page.getByRole('progressbar', { name: `Máu ${boss}`, exact: true }).isVisible());
+    await fits(page, ['#field-pause', '.boss-hud', '.combat-hud'], true);
+  }
+
+  // Headless browsers lack Safari's toolbars and hardware cutouts. Model the reduced visual height and side insets.
+  await page.evaluate(() => {
+    Object.defineProperty(visualViewport, 'height', { configurable: true, value: 260 });
+    const shell = document.querySelector('.shell');
+    shell.style.setProperty('--safe-left', '47px');
+    shell.style.setProperty('--safe-right', '47px');
+    shell.style.paddingBottom = '21px';
+    visualViewport.dispatchEvent(new Event('resize'));
+  });
+  await fits(page, ['#field-pause', '.boss-hud', '.combat-hud'], true);
+  const [stick, primary] = await Promise.all(['move', 'primary'].map(key => page.locator(`[data-pad="${key}"]`).boundingBox()));
+  assert.ok(stick.x >= 47 && primary.x + primary.width <= 844 - 47);
+  await tap('#field-pause');
+  await fits(page, ['#resume', '#field-replay']);
+  await tap('#resume');
+
+  await page.evaluate(() => { window.mobileTest.defeat(); window.mobileTest.step(); });
+  await fits(page, ['#resume', '#run-summary']);
+  assert.equal(await page.locator('#overlay-title').textContent(), 'Keneji đã gục');
+  await tap('#resume');
+  await fits(page, ['.attune', '#ready-form']);
+  assert.deepEqual(errors, []);
+  await context.close();
+}
+
+async function desktop(browser) {
+  const page = await browser.newPage({ viewport: { width: 844, height: 390 } });
+  const errors = await open(page);
+  assert.equal(await page.locator('html[data-phone-landscape]').count(), 0);
+  assert.ok(await page.locator('.panel').isVisible());
+  await page.locator('[data-form="fire"]').click();
+  await page.locator('#ready-form').click();
+  await page.locator('#resume').click();
+  assert.equal(await page.locator(`${pad}:visible, #field-pause:visible`).count(), 0);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#pause-label').textContent(), 'Tiếp tục');
+  assert.equal(await page.locator('#pause-overlay:visible').count(), 0);
+  await page.locator('#pause').click();
+  assert.equal(await page.locator('#status').getAttribute('data-state'), 'open');
+  assert.deepEqual(errors, []);
+  await page.close();
+}
+
+(async () => {
+  for (const [name, engine] of Object.entries({ chromium, webkit })) {
+    const browser = await engine.launch(name === 'chromium' ? { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } : {});
+    try {
+      await phone(browser, name);
+      await desktop(browser);
+      console.log(`${name}: phone portrait, landscape, short visual viewport, boss rooms and desktop passed`);
+    } finally {
+      await browser.close();
+    }
+  }
+})().catch(error => { console.error(error); process.exitCode = 1; });

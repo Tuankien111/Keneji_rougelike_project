@@ -2,7 +2,7 @@
 <html lang="vi">
   <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="color-scheme" content="dark">
     <meta name="theme-color" content="#111719">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%232c251e' stroke='%23d8955d' d='M16 1 31 16 16 31 1 16Z'/%3E%3Cpath fill='%23ffc484' d='M16 8h6l-6 7h5L10 25l4-8h-4Z'/%3E%3C/svg%3E">
@@ -60,6 +60,7 @@
           </section>
           <div class="viewport" id="viewport">
             <canvas id="arena" tabindex="0" aria-label="Mặt sân 3D"></canvas>
+            <button id="field-pause" type="button" hidden>Tạm dừng</button>
             <div id="touch-pad" role="group" aria-label="Điều khiển cảm ứng" hidden>
               <button type="button" data-pad="move" aria-label="L · Di chuyển">
                 <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M44 13 50 7 56 13 M87 44 93 50 87 56 M44 87 50 93 56 87 M13 44 7 50 13 56"/></svg>
@@ -88,6 +89,7 @@
               </dl>
               <div class="overlay-actions">
                 <button class="primary-button" id="resume" type="button">Tiếp tục</button>
+                <button class="secondary-button" id="field-replay" type="button" hidden>Chơi lại</button>
                 <button class="secondary-button" id="replay-wave" type="button" hidden>Chơi lại đợt</button>
                 <button class="secondary-button" id="restart-room" type="button" hidden>Chơi lại từ đầu <kbd>R</kbd></button>
               </div>
