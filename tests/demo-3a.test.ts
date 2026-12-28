@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import type { InstancedBufferGeometry, Mesh } from 'three';
 import { createWings } from '../src/view/wings';
 import { arenaConfig, districtConfig } from '../src/game/config';
 import { ensureCombatHealth, getCombatHealth } from '../src/game/combat';
@@ -143,37 +144,41 @@ function windArena() {
   return { sim, wing, player, steps, press, release };
 }
 
-test('Gió · từng lông có vệt khi bắn, tắt lúc dừng và thu gọn khi bay về', () => {
+test('Gió · vệt gió có khi tụ và bắn, tắt sau khi dừng và thu gọn khi bay về', () => {
   const { sim, wing, player, steps, press, release } = windArena();
   const view = createWings();
   const frames = view.root.children.filter(child => child.name === 'Aero frame');
   const feathers = view.root.children.filter(child => child.name === 'Aero feather');
-  const trails = feathers.map(blade => blade.children[0]);
+  const trail = view.root.children.find(child => child.name === 'Aero trail') as Mesh<InstancedBufferGeometry>;
+  const current = view.root.children.find(child => child.name === 'Aero current')!;
+  const shape = (i: number) => trail.geometry.getAttribute('shape').array.slice(i * 4, i * 4 + 4);
   assert.equal(frames.length, 2);
   assert.equal(feathers.length, 8);
   function render(n: number) {
     steps(n);
     view.update(sim.state.timeSeconds, wing, player, sim.state.tick);
     assert.ok(frames.every(frame => frame.visible && frame.parent === view.root && frame.position.z < 0));
-    return trails.filter(t => t.visible).length;
+    return trail.visible ? trail.geometry.instanceCount : 0;
   }
   press();
-  assert.equal(render(117), 0);
+  assert.equal(render(117), 8);
+  assert.ok(current.visible);
   assert.ok(feathers.every(blade => blade.position.z > 1));
   release();
   assert.equal(render(12), 8);
-  const length = trails[0].scale.y;
-  const rotation = trails[0].rotation.y;
+  const [length, girth] = shape(0);
   assert.equal(render(3), 8);
-  assert.notEqual(trails[0].rotation.y, rotation);
-  assert.equal(render(20), 0);
+  assert.ok(shape(0)[1] > girth);
+  assert.equal(render(40), 0);
+  assert.ok(!current.visible);
   sim.dispatch({ type: 'secondary', aim });
   assert.equal(render(11), 8);
-  assert.ok(trails.every(t => t.scale.y < length));
+  assert.ok(feathers.every((_, i) => shape(i)[0] < length));
   assert.equal(render(23), 0);
   press();
   sim.dispatch({ type: 'primary', phase: 'released', gesture: 'tap', aim });
   assert.equal(render(4), 1);
+  assert.ok(!current.visible);
   view.dispose();
 });
 

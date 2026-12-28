@@ -142,7 +142,7 @@ Từng lông bay từ lưng đến trước mặt và xếp thành quạt. Đủ
 
 **Sát thương.** Mỗi lông lượt đi gây 75% sát thương cơ bản cho cả bắn lẻ và bắn quạt. Ở chỉ số khởi đầu, một lông gây 15 × 0,75 = 11,25 sát thương trước chí mạng và giảm trừ. Cả 8 lông cộng lại bằng 90 nếu đều trúng, tương đương bộ 6 lông cũ. Khi nâng DMG lên 85%, mỗi lông gây 12,75 và cả bộ gây 102. Chỉ bắn thường mới có thể chí mạng.
 
-**Cánh và vệt gió.** Tám lông xanh ngọc có mũi nhọn, uốn dần từ gốc tới ngọn. Mỗi lông đang bay có một vệt xoáy trắng và xanh ngọc. Vệt dừng khi lông chạm biên hoặc vật cản, thu ngắn và đảo chiều xoáy khi lông quay về.
+**Cánh và vệt gió.** Tám lông xanh ngọc có mũi nhọn, uốn dần từ gốc tới ngọn. Mỗi lông đang bay có mũi gió sáng và ba dải gió xoắn vào nhau, giống nhau ở bắn lẻ và bắn quạt. Khi lông chạm biên hoặc vật cản, vệt tan trong khoảng 0,25 giây. Khi lông quay về, vệt ngắn và mảnh hơn. Trong lúc tụ, gió cuộn vào quanh Keneji và dày dần theo số lông.
 
 **Đường bay và thu hồi.** Lượt đi xuyên qua quái, dừng ở vật cản hoặc biên sân và chờ thu. Trong phòng, chỉ bấm chuột phải mới thu lông. Hết lông thì không bắn được và không tự thu. Sang phòng chiến đấu mới, Keneji có lại đủ 8 lông.
 

@@ -11,7 +11,7 @@ Nhánh thử nghiệm `experiment/elemental-vfx` giữ nguyên Earth và dùng h
 | Pyro | Giữ cầu lửa, mưa tên, vòng lửa và sóng lửa của `main`. Mũi tên sau Dash dùng cùng kiểu với mưa tên. |
 | Thunder | Búa Mijonia để lại hai vệt vàng khi bay. Sét gãy khúc đánh vào mục tiêu trúng đòn. |
 | Galacier | Mảnh băng bay theo cú móc. Trụ Dash-Strike nhô về phía ngắm, dãy Special có nhiều đỉnh cao thấp xen kẽ. |
-| Aero | Vệt gió xanh ngọc uốn theo lông vũ. Lốc cuốn theo đường xoắn và tám lông xòe thành quạt. |
+| Aero | Strike và Omega Strike dùng chung mũi gió sáng với các dải gió xoắn vào nhau phía sau. Khi tụ Omega, gió cuộn từ sàn vào quanh Keneji và dày dần theo số lông. Đủ tám lông thì có thêm vòng gió sáng quanh người. Khi thả, một luồng gió đẩy ra theo quạt lông. |
 | Nature | Kiếm khí cong như lá, dây leo nối tay với mục tiêu và các lưỡi xoay quanh người khi gọi bão. |
 
 ## Thử Dash-Strike của Pyro
