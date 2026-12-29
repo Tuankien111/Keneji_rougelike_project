@@ -39,7 +39,7 @@ export const floorZero: Readonly<Record<RunRoom, Readonly<RoomSpec>>> = {
   13: { name: 'Cổng thang nâng', scene: 'Bãi tiếp vận', role: 'elite', layout: 5, exit: 'next',
     tip: 'Hộ Vệ giữ cổng. Né vành gai rồi phản công vào lúc nó hồi sức.' },
   14: { name: 'Đỉnh tháp neo', scene: 'Thang nâng chiến hạm', role: 'boss', layout: 'summit', exit: 'end',
-    tip: 'Né điểm đáp, vòng qua càng gập. Khi hai càng khép, né ngang rồi phản công trong 3,6 giây.' },
+    tip: 'Coi chừng ba lần áp sát. Né ngang khi hai đao bắt chéo. Dưới 35% HP, Kharvex mọc cánh và nối đòn.' },
 };
 
 export const floorRooms = Object.keys(floorZero).map(Number) as RunRoom[];

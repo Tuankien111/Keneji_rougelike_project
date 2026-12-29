@@ -2,7 +2,7 @@
 
 Game hành động roguelite 3D trên trình duyệt. Keneji chọn nguyên tố trên đồng hồ, vượt phòng và nhận nâng cấp trong từng lượt chơi.
 
-**[Demo 4C · Tầng 0](docs/4c/README.md)** có 14 trận và một trạm tiếp tế sau phòng 6. Bảy phòng đầu dẫn từ Phố vỡ đến Ga phủ tơ, nơi Varkha canh lối vào Vườn ươm. Phòng 8–13 giữ bố cục thử đến 4D. Ở phòng 14, Kharvex chặn thang nâng lên chiến hạm. [Kế hoạch Phase 4](PHASE-04.md) · [Checklist](CHECKLIST-PHASE.md).
+**[Demo 4C · Tầng 0](docs/4c/README.md)** có 14 trận và một trạm tiếp tế sau phòng 6. Bảy phòng đầu dẫn từ Phố vỡ đến Ga phủ tơ, nơi Varkha canh lối vào Vườn ươm. Phòng 8–13 giữ bố cục thử đến 4D. Ở phòng 14, [Kharvex, Đao Dực](docs/4c/kharvex/README.md) canh thang nâng. Boss lướt chém ba lần, phóng chữ X và mọc cánh khi còn 35% HP. [Kế hoạch Phase 4](PHASE-04.md) · [Checklist](CHECKLIST-PHASE.md).
 
 ## [Hai chế độ chơi](HUONG-DAN-CHOI.md)
 

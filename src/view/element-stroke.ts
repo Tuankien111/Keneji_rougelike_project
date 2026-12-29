@@ -3,6 +3,8 @@ import { BufferGeometry, Color, Float32BufferAttribute } from 'three';
 // Each cross-section has a dark trailing face, a coloured bevel and a narrow light edge.
 // The caller supplies the path in local space so the same cut works on arcs and helices.
 export const strokePalette = {
+  ember: [0x93102b, 0xf52e23, 0xff8b42, 0xfff6c8],
+  prism: [0x3d1b99, 0xb150fa, 0xffa3f0, 0xfffaff],
   ice: [0x125097, 0x2697e5, 0x74daff, 0xf1ffff],
   grass: [0x366416, 0x79af19, 0xccf546, 0xffffc2],
   wind: [0x066558, 0x16b694, 0x61f3bc, 0xceffec],

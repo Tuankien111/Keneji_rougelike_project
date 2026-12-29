@@ -105,14 +105,15 @@ Các link cũ `?encounter=run4a` và `?encounter=run4b` mở cùng Demo 4C. [Xem
 
 ### Phòng 14 · Kharvex, Đao Dực
 
-Đi qua 13 cổng thưởng hoặc chọn **Bảng test → ★ 14 · Kharvex → Vào thử**. Kharvex luôn bắt đầu với **5.600/5.600 HP**. Hai vạch trên thanh máu đánh dấu 70% và 35%. Boss đánh hết chuỗi đang dùng trước khi đổi pha.
+Trong **Demo 4C**, đi qua 13 cổng thưởng hoặc chọn hệ rồi vào **Bảng test → ★ 14 · Kharvex → Vào thử**. Trên điện thoại, chọn phòng khi đang cầm dọc rồi xoay ngang. Đại tướng tầng 0 có **5.600 HP**. Hãy nhìn màu dưới chân và đếm nhịp trên thanh máu boss.
 
-- **Vồ mồi**. Bước ngang khỏi vòng đỏ cuối làn. Đường bay an toàn.
-- **Song liềm**. Lách qua phía càng đang gập. Hai nhát quét ngược nhau trên cùng một trục.
-- **Đảo sườn**. Nhìn cánh vàng để biết hướng bật. Đổi hướng khi boss đáp để tránh nhát móc.
-- **Bổ dọc**. Chờ hai càng khép, né ngang dải đỏ rồi phản công trong 3,6 giây.
+- **Vồ mồi ×3** — Kharvex ngắm lại trước mỗi lần lướt tối đa 5 m. Vòng vàng chỉ điểm đáp. Đi ngang qua vai nó để tránh nhát quét sau khi đáp. Đợi hết nhịp thứ ba rồi mới quay lại.
+- **Kiếm khí chữ X** — Ra khỏi làn tím ngay khi hai càng khép lại. Lưỡi X bay thẳng tối đa 15 m, giữ nguyên hướng đã ngắm.
+- **Bổ dọc và Địa chấn** — Né cú bổ rồi rời hình quạt 90°. Ba vành lần lượt nứt ra xa. Nếu còn ở giữa hình quạt, lướt ngược vào phần đất vừa nứt.
+- **Lao xuyên** — Tránh đường đỏ trước khi hai càng vụt qua. Cả đường lao đều nguy hiểm.
+- **Song liềm** — Hai nhát chém lam trắng đổi bên rất nhanh, tầm 2,82 m. Lách ra sau lưng hoặc lùi hẳn khỏi tầm quét.
 
-Mỗi nhát nhẹ trừ 8 HP. Bạn vẫn có thể Dash ngay sau khi trúng. Cú bổ trừ 20 HP trước giảm trừ. Chuỗi cuối có thể gây 68 sát thương. [Xem ảnh từng nhịp](docs/4c/README.md).
+Ở **70% HP**, Kharvex đổi thứ tự ra đòn. Tới **35% HP**, nó bỏ dở đòn đang tung, bung cánh và tăng tốc từ 7,5 lên 10,5 m/s. Sau ba cú vồ còn có chữ X. Sau Song liềm hoặc Địa chấn còn có Lao xuyên. Chờ dòng **Hở sườn** trước khi dồn sát thương. [Xem ảnh và nhịp đòn](docs/4c/kharvex/README.md).
 
 ### Né bẫy và đối phó với quái
 
