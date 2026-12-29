@@ -6,7 +6,9 @@ import { impactLifetime, progress, spreads, warningProgress, type Footprint, typ
 import type { GroundPoint } from '../game/contracts';
 import { getPlayer } from '../modules/player';
 import { dustCurl, splitRock } from './earth-geometry';
-import { crescent, indicesPerStep, strokeBuilder } from './element-stroke';
+import { crescent, strokeBuilder } from './element-stroke';
+import { ridgeCluster } from './ice-crystals';
+import { crackLine, glow, paintedSlash, repaint } from './kharvex-slash';
 import { lightning } from './lightning';
 import { createKharvexBody } from './kharvex-body';
 import type { EntityView } from './entities';
@@ -59,14 +61,6 @@ function swarm(parent: Group, name: string, shape: BufferGeometry, material: Mes
 }
 
 const bladeSteps = 32;
-// Draw the cut from heel to tip, then erase it from the heel as Galacier's hook does.
-function swing(mesh: Mesh, age: number, still: boolean) {
-  const head = still ? 1 : Math.min(1, .25 + age*3);
-  const tail = still ? 0 : Math.max(0, (age-.38)/.62);
-  const first = Math.floor(bladeSteps*tail), last = Math.ceil(bladeSteps*head);
-  mesh.geometry.setDrawRange(first*indicesPerStep, Math.max(0, last-first)*indicesPerStep);
-}
-
 // Anchored effects keep the locked world-space heading if the boss turns or moves.
 function anchor(group: Group, boss: Kharvex, start: GroundPoint, facing: number, height: number) {
   const dx = start.x - boss.position.x, dz = start.z - boss.position.z;
@@ -138,7 +132,7 @@ function warningLayer(root: Group) {
     anchor(field, b, b.start, b.facing, .09);
     const cross = b.stage === 'cross' || b.stage === 'bolt';
     const landing = b.stage === 'pounce';
-    const near = a.shape === 'arc' ? a.inner ?? 0 : a.length*b.travel;
+    const near = a.shape === 'arc' ? 0 : a.length*b.travel;
     const end = a.length;
     const tick = near + Math.max(0, end-near)*t;
     const hot = t > .77;
@@ -176,21 +170,6 @@ function warningLayer(root: Group) {
   };
 }
 
-function crossShape() {
-  const stroke = strokeBuilder('prism');
-  // Bend both blades back from the knot. Tilt the X in depth so it reads from above.
-  for (const sign of [-1,1]) {
-    for (const echo of [0,1]) {
-      stroke.add(32, echo ? .56 : 1, (t, edge) => {
-        const u = 2*t-1;
-        const width = Math.sin(pi*t)**.68 * (1-edge) * (echo ? .14 : .38);
-        return [u, .91 + sign*u*.84 - sign*width, -sign*u*.54 - u*u*.42 - width - echo*.41];
-      });
-    }
-  }
-  return stroke.finish();
-}
-
 function rushShape() {
   const slash = strokeBuilder('ember');
   slash.add(44, 1, (t, edge) => {
@@ -219,33 +198,9 @@ function rushShape() {
   return slash.finish();
 }
 
-// A single mesh holds the pressure ridge, branching cracks and flying rock splinters.
-// Its local unit radius corresponds to the outer edge of one pulse.
-function ruptureShape() {
-  const stroke = strokeBuilder('storm');
-  stroke.add(40, 1, (t, edge, i) => {
-    const a = (t-.5)*2*spreads.quake, s = Math.sin(pi*t);
-    const r = 1 - (1-edge)*(.065+.095*(i%3===1 ? 1 : .2))*s;
-    return [Math.sin(a)*r, .055 + .22*(1-edge)*s, Math.cos(a)*r];
-  });
-  for (let i=0; i<15; i++) {
-    const a = (i-7)*.155;
-    const dx = Math.sin(a), dz = Math.cos(a);
-    for (const fork of [-1,0,1]) {
-      stroke.add(8, fork ? .71 : 1, (t, edge, j) => {
-        const r = fork ? .43 + (fork+1)*.13 + t*.26 : .05 + .94*t;
-        const x = .025*Math.sin(i*61+j*14) + .023*(edge-.5)*(fork ? .48 : 1) + fork*t*.077;
-        return [r*dx+x*dz, .03, r*dz-x*dx];
-      });
-    }
-    stroke.add(5, .97, (t, edge) => {
-      const x = .09*(edge-.5)*(1-t);
-      const r = .88 + t*.09;
-      return [r*dx+x*dz, t*(.35+(i*7%5)*.18), r*dz-x*dx];
-    });
-  }
-  return stroke.finish();
-}
+// Half extents of the flying X. Its front tips ride on the line that deals damage.
+const crossReach = { x: 2.8, z: 1.9 };
+const riftClusters = 26, armClusters = 7;
 
 export function createKharvexView(): EntityView {
   const root = new Group();
@@ -259,30 +214,64 @@ export function createKharvexView(): EntityView {
   const warning = warningLayer(root);
   const trace = new Group();
   root.add(trace);
-  // Galacier's ice hook for the twin scythes, Nature's broad arc in gold for the landing sweep.
   const cuts = {
-    slash: glyph(trace, 'kharvex-slash', crescent('ice', bladeSteps, -spreads.slash, spreads.slash, 1, .4, .3)),
-    cleave: glyph(trace, 'kharvex-cleave', crescent('storm', bladeSteps, -spreads.cleave, spreads.cleave, 1, .44, .16)),
+    slash: paintedSlash(trace, 'kharvex-slash', 'dusk', -spreads.slash - .85, spreads.slash, .74, .42),
+    cleave: paintedSlash(trace, 'kharvex-cleave', 'blood', -spreads.cleave - .5, spreads.cleave, .66, .3),
   };
-  // Three overhead blades fan slightly so the vertical cut also reads from the high camera.
+  // Black lacquer blades fall from overhead. The side blades keep the cut readable from above.
   const smash = new Group();
   smash.name = 'kharvex-smash';
   trace.add(smash);
-  const smashBlade = glyph(smash, 'kharvex-smash-blade', crescent('ember', bladeSteps, 2.25, .02, 1, .46));
-  smashBlade.rotation.z = pi/2;
-  for (const lean of [-.42, .42]) {
-    const side = new Mesh(smashBlade.geometry, smashBlade.material);
-    side.rotation.z = pi/2 + lean;
-    side.scale.setScalar(.86);
-    smash.add(side);
-  }
+  const smashBlades = [0, -.4, .4].map((lean, i) => {
+    const blade = paintedSlash(smash, 'kharvex-smash-blade', 'ink', 2.7, .02, i ? .42 : .6, i ? .12 : .3);
+    blade.mesh.rotation.z = pi/2 + lean;
+    blade.mesh.scale.setScalar(i ? .8 : 1);
+    return blade;
+  });
   const rocks = swarm(trace, 'kharvex-rocks', splitRock(),
     new MeshBasicMaterial({ vertexColors: true, side: DoubleSide }), 22);
   const shards = swarm(trace, 'kharvex-shards', new OctahedronGeometry(), ink(0xffffff), 12);
   const dustInk = new MeshBasicMaterial({ vertexColors: true, transparent: true, side: DoubleSide, depthWrite: false });
   const dust = swarm(trace, 'kharvex-dust', dustCurl(), dustInk, 8);
-  const quake = glyph(trace, 'kharvex-rupture', ruptureShape());
-  const cross = glyph(root, 'kharvex-x-cut', crossShape());
+  // The travelling cuts keep the lane they were fired along after Kharvex turns away.
+  const lane = new Group();
+  root.add(lane);
+  const crystalInk = new MeshBasicMaterial({ vertexColors: true, side: DoubleSide });
+  const rift = new Group();
+  rift.name = 'kharvex-rift';
+  lane.add(rift);
+  const seam = glyph(rift, 'kharvex-rift-seam', crackLine(0x07070b, 0xf2f7ff, 22, 1.25));
+  const obsidian = swarm(rift, 'kharvex-obsidian', repaint(ridgeCluster(1), [0x030306, 0x1b1e2a, 0xe6eeff]), crystalInk, riftClusters);
+  const splash = swarm(rift, 'kharvex-ink', new OctahedronGeometry(), ink(0xffffff), 20);
+  const crest = paintedSlash(rift, 'kharvex-rift-crest', 'ink', 2.5, .05, .62, .34);
+  crest.mesh.rotation.z = pi/2;
+  const cross = new Group();
+  cross.name = 'kharvex-x-cut';
+  lane.add(cross);
+  const armYaw = Math.atan2(crossReach.x, crossReach.z), armLength = Math.hypot(crossReach.x, crossReach.z);
+  const armCrack = crackLine(0x12041f, 0xe79bff, 9, .95), armInk = ink(0xffffff);
+  armInk.vertexColors = true;
+  const hook = crescent('prism', 22, -1.15, 1.15, 1, .42);
+  for (const side of [-1, 1]) for (const end of [-1, 1]) {
+    const yaw = Math.atan2(side*crossReach.x, end*crossReach.z);
+    const arm = new Mesh(armCrack, armInk);
+    arm.rotation.y = yaw;
+    arm.position.y = .04;
+    arm.scale.set(1, 1, armLength);
+    // An upright crescent caps each arm, curling away from the core.
+    const cap = new Mesh(hook, armInk);
+    cap.rotation.set(0, yaw, pi/2, 'YXZ');
+    cap.position.set(side*(crossReach.x - .5), .75, end*(crossReach.z - .34));
+    cap.scale.setScalar(1.15);
+    arm.renderOrder = cap.renderOrder = 4;
+    cross.add(arm, cap);
+  }
+  const flame = swarm(cross, 'kharvex-x-crystals', repaint(ridgeCluster(2), [0x23045e, 0x7d1ff2, 0xf3b8ff]), crystalInk, armClusters*4);
+  const core = [glow(cross, 0xc77bff), glow(cross, 0xffffff), glow(cross, 0xb45cff)];
+  core[0].rotation.x = core[1].rotation.x = -pi/2;
+  core[0].position.y = .16;
+  core[1].position.y = .9;
+  core[2].position.y = .8;
   const rush = glyph(root, 'kharvex-blade-rush', rushShape());
   const halo = new Mesh(new RingGeometry(.94, 1, 52), ink(0xffcd68));
   halo.rotation.x = -pi/2;
@@ -317,11 +306,10 @@ export function createKharvexView(): EntityView {
 
       const hit = b.impact;
       const slash = !!hit && (hit.stage === 'first' || hit.stage === 'second');
-      const cleave = hit?.stage === 'cleave', rupture = hit?.stage === 'quake', chop = hit?.stage === 'chop';
-      trace.visible = slash || cleave || rupture || chop;
-      cuts.slash.visible = slash;
-      cuts.cleave.visible = cleave;
-      quake.visible = rupture;
+      const cleave = hit?.stage === 'cleave', chop = hit?.stage === 'chop';
+      trace.visible = slash || cleave || chop;
+      cuts.slash.mesh.visible = slash;
+      cuts.cleave.mesh.visible = cleave;
       smash.visible = chop;
       if (trace.visible && hit) {
         const a = hit.area, age = Math.min(1, hit.age / impactLifetime(hit.stage));
@@ -331,21 +319,21 @@ export function createKharvexView(): EntityView {
         if (slash || cleave) {
           const blade = slash ? cuts.slash : cuts.cleave;
           const spread = slash ? spreads.slash : spreads.cleave;
-          blade.scale.set(hit.side*a.length, 1.5, a.length);
-          blade.position.y = .62;
-          swing(blade, age, still);
+          blade.mesh.scale.set(hit.side*a.length, a.length*.62, a.length);
+          blade.mesh.position.y = .7;
+          blade.play(age, state.timeSeconds, still);
           for (let i=0; i<12 && !still; i++) {
             const u = i/11, life = age*1.35 - u*.35;
             if (life <= 0 || life >= 1) continue;
             const angle = hit.side*(2*u-1)*spread, r = a.length*(.86 + .22*life);
             const size = Math.sin(pi*life)*(.7 + i%3*.3);
             shards.put(Math.sin(angle)*r, .8 + .5*u + .3*life*(i%4), Math.cos(angle)*r, .1*size, .1*size, .55*size,
-              angle + hit.side*1.1, 0, slash ? 0x9deaff : 0xffd45c);
+              angle + hit.side*1.1, 0, slash ? (i%3 ? 0xd28bff : 0x4fd8e8) : 0xffb05c);
           }
         } else if (chop) {
           smash.scale.setScalar(a.length);
           smash.position.y = 0;
-          swing(smashBlade, age, still);
+          for (const blade of smashBlades) blade.play(age, state.timeSeconds, still);
           // Earth's split rock erupts along both lips of the cut.
           for (let i=0; i<12; i++) {
             const side = i%2*2-1, z = a.length*(.2 + .78*Math.floor(i/2)/5);
@@ -357,21 +345,6 @@ export function createKharvexView(): EntityView {
             const side = i%2*2-1;
             dust.put(side*(.9 + age*1.1), .05, a.length*(.3 + i*.13), .8*rise, .9*rise, .8*rise, side*pi/2);
           }
-        } else if (a.shape === 'arc') {
-          quake.scale.set(a.length, still ? .3 : 1-age*.84, a.length);
-          quake.material.opacity = fade(age*age);
-          const inner = a.inner ?? 0;
-          for (let i=0; i<22; i++) {
-            const angle = a.spread*((i+.5)/11 - 1)*.96;
-            const r = inner + (a.length-inner)*(.46 + .4*Math.abs(Math.sin(i*4.1)));
-            const size = .3 + .05*a.length*Math.abs(Math.cos(i*2.3));
-            rocks.put(Math.sin(angle)*r, 0, Math.cos(angle)*r, size*rise, rise*(.7 + .11*a.length)*(.6 + .4*Math.sin(i*7.7)**2),
-              size*rise, angle + .5*Math.sin(i*3.7));
-          }
-          for (let i=0; i<8; i++) {
-            const angle = a.spread*(i/3.5 - 1)*.9, r = a.length*(.84 + .1*age);
-            dust.put(Math.sin(angle)*r, .05, Math.cos(angle)*r, 1.1*rise, 1.2*rise, 1.1*rise, angle - pi/2);
-          }
         }
       }
       shards.flush();
@@ -379,29 +352,86 @@ export function createKharvexView(): EntityView {
       dust.flush();
 
       const width = b.area?.shape === 'lane' ? b.area.width : 0;
-      cross.visible = b.stage === 'cross' || b.stage === 'bolt';
+      const travelling = b.stage === 'rift' || b.stage === 'bolt' || b.stage === 'cross';
+      const after = !travelling && hit && (hit.stage === 'rift' || hit.stage === 'bolt') ? hit : undefined;
+      const stage = after?.stage ?? b.stage;
+      const cooling = after ? Math.min(1, after.age / impactLifetime(after.stage)) : 0;
+      const travel = after ? 1 : b.travel;
+      const span = after ? (after.area.shape === 'lane' ? after.area.length : 0)
+        : Math.hypot(b.end.x-b.start.x, b.end.z-b.start.z);
+      anchor(lane, b, after?.start ?? b.start, after?.facing ?? b.facing, 0);
+
+      rift.visible = stage === 'rift' && travel > 0;
+      if (rift.visible) {
+        const front = span*travel;
+        seam.position.y = .05;
+        seam.scale.set(1, 1, Math.max(.01, span));
+        const whole = seam.geometry.index!.count;
+        seam.geometry.setDrawRange(0, Math.ceil(whole*travel/6)*6);
+        seam.material.opacity = fade(cooling*cooling);
+        for (let i=0; i<riftClusters; i++) {
+          const at = (i+.6)/riftClusters;
+          if (at > travel) break;
+          // Galacier's ridge erupts one cluster at a time behind the running front.
+          const rise = Math.min(1, .25 + (travel-at)*7) * (still ? 1 : fade(Math.max(0, cooling*1.5 - at*.5)));
+          const size = .72 + .3*Math.sin(i*2.7)**2;
+          obsidian.put((i%2 ? 1 : -1)*(.2 + .28*Math.abs(Math.sin(i*4.4))), .02, at*span,
+            size, size*rise*(.75 + .35*at), size, .5*Math.sin(i*5.1));
+        }
+        for (let i=0; i<20 && !still; i++) {
+          const back = (i*.618 + state.timeSeconds*3)%1, side = i%2*2-1;
+          if (back*3.4 > front) continue;
+          const size = fade(back)*fade(cooling);
+          splash.put(side*(.35 + back*1.2), .25 + Math.sin(back*pi)*(.7 + i%4*.35), front - back*3.4,
+            .05, .06, .55*size, side*.5, -.5, i%3 ? 0x0a0a10 : 0xffffff);
+        }
+        crest.mesh.visible = !after;
+        crest.mesh.scale.setScalar(2.5);
+        crest.mesh.position.set(0, .05, Math.max(0, front - 2.3));
+        crest.play(.24, state.timeSeconds, still);
+      }
+      obsidian.flush();
+      splash.flush();
+
+      cross.visible = stage === 'cross' || stage === 'bolt';
       if (cross.visible) {
-        const firing = b.stage === 'bolt';
-        // The X gathers above the axes, then opens to the full width of its lane.
-        const size = firing ? 1.7 : .5 + .8*t*t;
-        cross.scale.set(firing ? (width || 5.6)*.5 : size*1.25, size, size);
-        cross.position.z = firing ? Math.hypot(b.end.x-b.start.x, b.end.z-b.start.z)*b.travel : 1.45;
-        cross.position.y = firing ? .07 : 1.3 + .5*t;
-        cross.material.opacity = firing ? 1 : .35+.6*t;
+        const charging = stage === 'cross';
+        const time = still ? 0 : state.timeSeconds;
+        const life = after ? fade(cooling) : 1;
+        // Gathered upright between the axes, the X drops flat onto the lane when it is released.
+        cross.rotation.x = charging ? pi/2 : 0;
+        cross.scale.setScalar(charging ? .16 + .4*t*t : 1);
+        cross.position.set(0, charging ? 1.7 + .5*t : .06, charging ? 1.75 : Math.max(1.4, span*travel - crossReach.z));
+        armInk.opacity = charging ? .5 + .5*t : life;
+        for (let i=0; i<armClusters*4; i++) {
+          const n = Math.floor(i/4), d = (n+.4)/armClusters;
+          const yaw = (i%2 ? 1 : -1)*(i%4 < 2 ? armYaw : pi-armYaw);
+          // Tall crystals crowd the core and thin out towards the crescents.
+          const flicker = .86 + .14*Math.sin(time*23 + i*2.4);
+          const height = (1.05 - .86*d)*(.45 + .65*Math.sin(i*3.7)**2)*flicker*life;
+          const width = (.4 - .2*d)*(.4 + .6*life), aside = .2*Math.sin(i*9.1);
+          flame.put(Math.sin(yaw)*d*armLength + Math.cos(yaw)*aside, 0, Math.cos(yaw)*d*armLength - Math.sin(yaw)*aside,
+            width, height, width, yaw + .4*Math.sin(i*5));
+        }
+        const pulse = 1 + .1*Math.sin(time*31);
+        core[0].scale.setScalar(2.6*pulse*life + .01);
+        core[1].scale.setScalar(1.05*pulse*life + .01);
+        core[2].scale.set(1.7*life + .01, 1.5*pulse*life + .01, 1);
         const { z } = cross.position;
-        for (let i=0; i<26 && !still; i++) {
-          if (firing) {
+        for (let i=0; i<26 && !still && !after; i++) {
+          if (!charging) {
             // Shards tear loose from both edges and mark the width that has just been cut.
-            const x = (i/12.5-1)*(width || 5.6)/2, back = (i*.618+state.timeSeconds*4)%1;
+            const x = (i/12.5-1)*crossReach.x, back = (i*.618+state.timeSeconds*4)%1;
             chips.put(x, .3 + .9*Math.abs(Math.sin(i*2.4)), z - .6 - back*2.6, .09, .1, .62*(1-back), 0, 0, i%3 ? 0xc668ff : 0xffe5ff);
           } else {
-            const life = (i*.618 + state.timeSeconds*(1.1 + t))%1, angle = i*2.4 + life*1.5;
-            const r = (1-life)*(2.2 + 1.5*t), size = life*(.4 + .7*t);
-            chips.put(Math.sin(angle)*r, 1.6 + Math.sin(i*1.7)*1.3*(1-life), z + Math.cos(angle)*r,
+            const pull = (i*.618 + state.timeSeconds*(1.1 + t))%1, angle = i*2.4 + pull*1.5;
+            const r = (1-pull)*(2.2 + 1.5*t), size = pull*(.4 + .7*t);
+            chips.put(Math.sin(angle)*r, 1.9 + Math.sin(i*1.7)*1.3*(1-pull), z + Math.cos(angle)*r,
               .1*size, .1*size, .7*size, angle, 0, i%3 ? 0xb84dff : 0xffe5ff);
           }
         }
       }
+      flame.flush();
       // Thunder's current climbs around Kharvex for the last part of the charge.
       if (b.stage === 'cross' && t > .35 && !still) charge.current(state.timeSeconds, 1.1 + .7*t);
       else charge.root.visible = false;

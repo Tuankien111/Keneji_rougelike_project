@@ -83,7 +83,7 @@ export function getWarning(state: GameState, extra?: CombatWarning) {
       else if (duel.stage === 'molt') candidate = { text: 'Mọc cánh · Sắp tăng tốc', phase: 'preparing' };
       else if (duel.area) {
         const stage = duel.stage;
-        const hint = stage === 'quake' ? 'Ra khỏi hình quạt'
+        const hint = stage === 'rift' ? 'Né ngang đường nứt'
           : stage === 'chop' ? 'Né cú bổ'
           : stage === 'bolt' || stage === 'cross' ? 'Chí mạng! Né ngang'
           : stage === 'rush' ? 'Né ngang'

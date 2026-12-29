@@ -109,13 +109,13 @@ Trong **Demo 4C**, đi qua 13 cổng thưởng hoặc chọn hệ rồi vào **B
 
 - **Vồ mồi ×3** — Kharvex ngắm lại trước mỗi lần lướt tối đa 5 m. Vòng vàng chỉ điểm đáp. Nhát quét sau khi đáp phủ gần hết nửa vòng trước mặt, hãy vòng ra sau lưng. Mỗi nhát trúng để lại một Vết thương. Đợi hết nhịp thứ ba rồi mới quay lại.
 - **Thập Tự Trảm** — Đòn chí mạng, bắt buộc phải né. Kharvex tụ chữ X trong 1,1 giây (0,83 giây sau lột xác) rồi phóng theo làn tím rộng 5,6 m. Trúng đòn mất 60 HP, choáng 0,8 giây và nhận đủ ba Vết thương. Hướng đã khóa từ lúc bắt đầu tụ, hãy đi ngang ra khỏi làn ngay.
-- **Bổ dọc và Địa chấn** — Né cú bổ rồi rời hình quạt 135°. Ba vành lần lượt nứt ra xa. Nếu còn ở giữa hình quạt, lướt ngược vào phần đất vừa nứt. Trúng sóng bị chậm 30% trong 1 giây.
+- **Bổ dọc và Liệt địa trảm** — Né cú bổ, sau đó Kharvex nhắm lại vào bạn và nhát chém chạy thẳng theo mặt đất tối đa 13 m. Bước ngang khỏi làn đỏ rộng 2,7 m. Trúng đòn mất 26 HP, khựng và chậm 30% trong 1 giây. Vết nứt chỉ xoay được 60° so với cú bổ, nên đứng sau lưng là an toàn.
 - **Lao xuyên** — Tránh đường đỏ trước khi hai càng vụt qua. Cả đường lao đều nguy hiểm. Nếu boss bị chặn sát tường, nó vẫn chém tại chỗ trong vòng đỏ. Trúng đòn bị choáng 0,4 giây.
 - **Song liềm** — Hai nhát chém nặng tầm 2,82 m đổi bên rất nhanh, mỗi nhát quét rộng khoảng 155°. Trúng nhát đầu sẽ ngắt vận chiêu và làm bạn khựng khoảng 0,067 giây. Bạn vẫn có thể Dash né nhát thứ hai sau khi hết khựng. Hãy lách ra sau lưng hoặc lùi khỏi tầm quét.
 
 **Vết thương** cộng tối đa ba tầng trong 4 giây. Mỗi tầng rút 1 HP mỗi giây, xuyên Giáp nhưng không thể kết liễu bạn. Số tầng hiện cạnh thanh máu và thành vết chém đỏ trên người Keneji.
 
-Ở **70% HP**, Kharvex đổi thứ tự ra đòn. Tới **35% HP**, nó bỏ dở đòn đang tung, bung cánh và tăng tốc từ 7,5 lên 10,5 m/s. Sau ba cú vồ còn có chữ X. Sau Song liềm hoặc Địa chấn còn có Lao xuyên. Chờ dòng **Hở sườn** trước khi dồn sát thương. [Xem ảnh và nhịp đòn](docs/4c/kharvex/README.md).
+Ở **70% HP**, Kharvex đổi thứ tự ra đòn. Tới **35% HP**, nó bỏ dở đòn đang tung, bung cánh và tăng tốc từ 7,5 lên 10,5 m/s. Sau ba cú vồ còn có chữ X. Sau Song liềm hoặc Liệt địa trảm còn có Lao xuyên. Chờ dòng **Hở sườn** trước khi dồn sát thương. [Xem ảnh và nhịp đòn](docs/4c/kharvex/README.md).
 
 ### Né bẫy và đối phó với quái
 

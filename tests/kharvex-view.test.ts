@@ -60,13 +60,14 @@ test('4C · every strike draws its own trace and the marks follow a wounded play
   };
   const arc = { shape: 'arc', angle: 0, spread: 1, length: 3 } as const;
   const traces = { first: 'kharvex-slash', second: 'kharvex-slash', cleave: 'kharvex-cleave',
-    quake: 'kharvex-rupture', chop: 'kharvex-smash' } as const;
+    rift: 'kharvex-rift', bolt: 'kharvex-x-cut', chop: 'kharvex-smash' } as const;
   for (const [stage, name] of Object.entries(traces)) {
     b.impact = { stage: stage as keyof typeof traces, side: 1, start: b.position, facing: 0, age: .1,
-      area: stage === 'chop' ? { shape: 'lane', length: 3.9, width: 2.55, landing: false } : arc };
+      area: stage === 'chop' || stage === 'rift' || stage === 'bolt'
+        ? { shape: 'lane', length: 3.9, width: 2.55, landing: false } : arc };
     view.update!(b, state);
     for (const other of new Set(Object.values(traces))) assert.equal(shown(other), other === name, stage + ' ' + other);
-    assert.equal(shown('kharvex-rocks'), stage === 'chop' || stage === 'quake');
+    assert.equal(shown('kharvex-rocks'), stage === 'chop');
   }
   const status = view.root.getObjectByName('kharvex-status')!;
   assert.ok(!status.visible);
@@ -98,7 +99,7 @@ test('4C · Kharvex shows a moving X, cancels the lane at molt and unfolds two w
   view.update!(b, state);
   assert.ok(wings.every(w => !w.visible));
   assert.ok(x.visible && lane.visible);
-  assert.equal(x.position.z, 6);
+  assert.ok(Math.abs(x.position.z - 4.1) < 1e-8); // The front tips lie on the damage line at 6 m.
   b.phase = 3;
   b.stage = 'molt';
   b.area = undefined;
