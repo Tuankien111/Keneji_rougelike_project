@@ -16,27 +16,33 @@ Kharvex có cặp rìu đá đen, giáp nhiều lớp và các đường sáng x
 
 | Động tác | Tín hiệu |
 | --- | --- |
-| ![Cú quét khi đáp](cut.jpg) | **Vồ mồi** · Mỗi lần áp sát đều ngắm lại. Chỉ nhát quét khi đáp mới trừ máu. Đếm đủ ba lần. |
-| ![Chữ X](bolt.jpg) | **Kiếm khí chữ X** · Tránh làn tím. Hai lưỡi cong bay cùng nhau, gây sát thương một lần. |
-| ![Vết nứt và vành tiếp theo](ring.jpg) | **Địa chấn** · Vết nứt màu vàng đánh dấu phần đất vừa vỡ. Vành đỏ sẽ nổ tiếp. Ra khỏi hình quạt hoặc đi ngược chiều sóng. |
-| ![Lưỡi đỏ với vệt nhọn](rush.jpg) | **Lao xuyên** · Làn đỏ báo đường lao. Lưỡi đỏ và các tia kéo về sau đi cùng Kharvex. |
-| ![Vệt quét xanh trắng](normal.jpg) | **Song liềm** · Hai nhát đổi bên, mỗi nhát vươn 2,82 m. Trúng đòn sẽ ngắt vận chiêu và khựng 4 bước (0,067 giây). Vệt xanh là đòn vừa đánh. Vùng đỏ báo nhát kế tiếp. |
+| ![Cung vàng quét rộng khi đáp](cut.jpg) | **Vồ mồi** · Mỗi lần áp sát đều ngắm lại. Nhát quét khi đáp phủ gần nửa vòng trước mặt và để lại Vết thương. Đếm đủ ba lần. |
+| ![Tụ chữ X, sét chạy quanh thân](cross.jpg) | **Tụ Thập Tự Trảm** · Mảnh tím hút về hai càng, sét vàng bò quanh thân. Rời làn tím ngay, không chờ tới lúc phóng. |
+| ![Chữ X bay kín làn](bolt.jpg) | **Thập Tự Trảm** · X rộng 5,6 m. Trúng đòn mất 60 HP, choáng 0,8 giây và nhận ba Vết thương. |
+| ![Ba lưỡi đỏ bổ xuống, đá trồi hai bên](chop.jpg) | **Bổ dọc** · Ba lưỡi đỏ bổ từ trên xuống, đá vỡ trồi dọc hai mép. |
+| ![Vết nứt, đá trồi và vành tiếp theo](ring.jpg) | **Địa chấn** · Đá trồi đánh dấu phần đất vừa vỡ. Vành đỏ sẽ nổ tiếp. Trúng sóng bị chậm 30% trong 1 giây. |
+| ![Lưỡi đỏ với vệt nhọn](rush.jpg) | **Lao xuyên** · Làn đỏ báo đường lao. Trúng đòn bị choáng 0,4 giây, có bốn sao vàng trên đầu Keneji. |
+| ![Lưỡi băng xanh](normal.jpg) | **Song liềm** · Hai nhát đổi bên, mỗi nhát vươn 2,82 m. Trúng đòn sẽ ngắt vận chiêu và khựng 4 bước (0,067 giây). Vùng đỏ báo nhát kế tiếp. |
+
+Hiệu ứng dùng lại hình của các hệ: lưỡi cong của Galacier và Nature cho đòn chém, đá vỡ và bụi của Earth cho đòn bổ, sét của Thunder lúc tụ lực.
 
 Ảnh chụp từ cảnh Three.js của phòng 14 trên Chromium với camera cận cảnh dành cho kiểm tra. Kịch bản điều khiển bước mô phỏng, tăng HP Keneji, đặt lại vị trí và đưa HP boss xuống 1.800 để chụp lột xác. Camera và chỉ số này không áp dụng trong bản chơi.
 
 ## Kiểm chứng
 
-Bộ kiểm thử đạt 271/271. Kiểm tra kiểu và build đều đạt. Chromium và WebKit mô phỏng đạt các ca điều khiển cảm ứng, tạm dừng, xoay màn hình và vào hai phòng boss. Gói JavaScript 962,89 kB trước gzip, 296,57 kB sau gzip, còn cảnh báo kích thước của Vite.
+Bộ kiểm thử đạt 276/276. Kiểm tra kiểu và build đều đạt. Chromium và WebKit mô phỏng đạt các ca điều khiển cảm ứng, tạm dừng, xoay màn hình và vào hai phòng boss. Gói JavaScript 967,97 kB trước gzip, 298,88 kB sau gzip, còn cảnh báo kích thước của Vite.
 
-Mỗi hàng dưới đây là một lượt mô phỏng phòng 14 với 13 lần nhận thưởng không Rare, cùng hạt giống ngẫu nhiên và chiến thuật đi vòng đánh thường. Khi Dash sẵn sàng, kịch bản dùng nó để né nhát Song liềm thứ hai, làn chữ X và làn Lao xuyên. Aero có dùng thêm đòn phụ. Các phòng trước được đánh dấu hoàn tất, nên người chơi không bị mất máu trên đường tới boss.
+Mỗi hàng dưới đây gộp 8 lượt mô phỏng phòng 14 với 13 lần nhận thưởng không Rare. Kịch bản đi vòng đánh thường, đi ngang khỏi làn chữ X và Dash né nhát Song liềm thứ hai, Bổ dọc, Lao xuyên. Aero và Pyro còn Dash khi boss áp sát. Người chơi vào phòng với đầy máu.
 
-| Hệ | Thời gian mô phỏng | HP còn lại |
-| --- | ---: | ---: |
-| Aero | 65,7 giây | 23/75 |
-| Galacier | 44,0 giây | 59/175 |
-| Thunder | 29,3 giây | 57/125 |
-| Nature | 32,9 giây | 115/115 |
-| Earth | 33,0 giây | 200/200 |
-| Pyro | 61,4 giây | 58/100 |
+| Hệ | Thắng |
+| --- | ---: |
+| Aero | 4/8 |
+| Galacier | 5/8 |
+| Thunder | 4/8 |
+| Nature | 8/8 |
+| Earth | 8/8 |
+| Pyro | 6/8 |
 
-Cần thử trên điện thoại thật, kiểm tra độ dễ đọc khi chơi ở góc mặc định và đánh giá độ khó sau phòng 13. Đặc biệt nên thử Earth khi Giáp đã cạn và Aero khi còn ít HP. Một lượt mỗi hệ chưa đủ để kết luận cân bằng.
+Trước lần tăng độ rộng và sát thương này, kịch bản đơn giản hơn thắng 44/48. Boss giờ khó hơn rõ rệt, nhất là với Aero và Thunder. Bộ kiểm thử yêu cầu mỗi hệ thắng ít nhất một trong bốn hạt giống cố định.
+
+Cần thử trên điện thoại thật, kiểm tra độ dễ đọc khi chơi ở góc mặc định và đánh giá độ khó sau phòng 13. Đặc biệt nên thử Earth khi Giáp đã cạn và Aero khi còn ít HP. Tám lượt máy chơi mỗi hệ chưa đủ để kết luận cân bằng.

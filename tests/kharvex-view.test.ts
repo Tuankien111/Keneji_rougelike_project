@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import { Mesh, type BufferGeometry, type Material } from 'three';
 import { spawnKharvex, warningProgress } from '../src/game/kharvex';
 import { createSimulation } from '../src/game/simulation';
-import { getWarning } from '../src/view/combat-hud';
+import { getPlayer, playerModule } from '../src/modules/player';
+import { getWarning, playerStatus } from '../src/view/combat-hud';
 import { createKharvexView } from '../src/view/kharvex';
 
 test('4C · the dash countdown finishes at takeoff in both forms', () => {
@@ -44,6 +45,41 @@ test('4C · a cut in place leaves a fading blade without a second danger warning
   view.update!(b, state);
   assert.ok(warning.visible && blade.visible && getWarning(state));
   assert.equal(blade.material.opacity, 1);
+  view.dispose!();
+});
+
+test('4C · every strike draws its own trace and the marks follow a wounded player', () => {
+  const sim = createSimulation([playerModule.simulation!], false);
+  sim.reset();
+  const { state } = sim;
+  const b = spawnKharvex(state);
+  const view = createKharvexView();
+  const shown = (name: string) => {
+    const node = view.root.getObjectByName(name)!;
+    return node.visible && node.parent!.visible;
+  };
+  const arc = { shape: 'arc', angle: 0, spread: 1, length: 3 } as const;
+  const traces = { first: 'kharvex-slash', second: 'kharvex-slash', cleave: 'kharvex-cleave',
+    quake: 'kharvex-rupture', chop: 'kharvex-smash' } as const;
+  for (const [stage, name] of Object.entries(traces)) {
+    b.impact = { stage: stage as keyof typeof traces, side: 1, start: b.position, facing: 0, age: .1,
+      area: stage === 'chop' ? { shape: 'lane', length: 3.9, width: 2.55, landing: false } : arc };
+    view.update!(b, state);
+    for (const other of new Set(Object.values(traces))) assert.equal(shown(other), other === name, stage + ' ' + other);
+    assert.equal(shown('kharvex-rocks'), stage === 'chop' || stage === 'quake');
+  }
+  const status = view.root.getObjectByName('kharvex-status')!;
+  assert.ok(!status.visible);
+  const player = getPlayer(state)!;
+  player.position = { x: 3, z: 2 };
+  player.wound = { stacks: 2, untilTick: state.tick + 60, nextTick: state.tick + 60 };
+  player.stunnedUntilTick = state.tick + 9;
+  player.slowUntil = state.timeSeconds + 1;
+  view.update!(b, state);
+  assert.ok(status.visible);
+  assert.equal(status.position.x, 3 - b.position.x);
+  assert.equal(status.position.z, 2 - b.position.z);
+  assert.equal(playerStatus(player, state), 'Choáng · Vết thương ×2 · Chậm');
   view.dispose!();
 });
 

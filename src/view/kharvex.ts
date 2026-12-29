@@ -1,10 +1,13 @@
 import {
-  BufferGeometry, CircleGeometry, DoubleSide, Float32BufferAttribute, Group, Mesh,
-  MeshBasicMaterial, OctahedronGeometry, RingGeometry, type Material,
+  BufferGeometry, CircleGeometry, Color, DoubleSide, Float32BufferAttribute, Group, InstancedMesh, Mesh,
+  MeshBasicMaterial, Object3D, OctahedronGeometry, RingGeometry, type Material,
 } from 'three';
-import { impactLifetime, progress, warningProgress, type Footprint, type Kharvex } from '../game/kharvex';
+import { impactLifetime, progress, spreads, warningProgress, type Footprint, type Kharvex } from '../game/kharvex';
 import type { GroundPoint } from '../game/contracts';
-import { strokeBuilder } from './element-stroke';
+import { getPlayer } from '../modules/player';
+import { dustCurl, splitRock } from './earth-geometry';
+import { crescent, indicesPerStep, strokeBuilder } from './element-stroke';
+import { lightning } from './lightning';
 import { createKharvexBody } from './kharvex-body';
 import type { EntityView } from './entities';
 import { combatMotion } from './impact';
@@ -23,6 +26,45 @@ function glyph(parent: Group, name: string, shape: BufferGeometry) {
   mesh.renderOrder = 4;
   parent.add(mesh);
   return mesh;
+}
+
+// Pooled debris: one draw call per shape, with a colour for each piece.
+function swarm(parent: Group, name: string, shape: BufferGeometry, material: MeshBasicMaterial, capacity: number) {
+  const mesh = new InstancedMesh(shape, material, capacity);
+  mesh.name = name;
+  mesh.frustumCulled = false;
+  parent.add(mesh);
+  const item = new Object3D();
+  item.rotation.order = 'YXZ';
+  const color = new Color();
+  let used = 0;
+  return {
+    put(x: number, y: number, z: number, width: number, height: number, depth: number, yaw = 0, pitch = 0, tint = 0xffffff) {
+      if (used === capacity) return;
+      item.position.set(x, y, z);
+      item.scale.set(width, height, depth);
+      item.rotation.set(pitch, yaw, 0);
+      item.updateMatrix();
+      mesh.setMatrixAt(used, item.matrix);
+      mesh.setColorAt(used++, color.setHex(tint));
+    },
+    flush() {
+      mesh.count = used;
+      mesh.visible = used > 0;
+      used = 0;
+      mesh.instanceMatrix.needsUpdate = true;
+      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    },
+  };
+}
+
+const bladeSteps = 32;
+// Draw the cut from heel to tip, then erase it from the heel as Galacier's hook does.
+function swing(mesh: Mesh, age: number, still: boolean) {
+  const head = still ? 1 : Math.min(1, .25 + age*3);
+  const tail = still ? 0 : Math.max(0, (age-.38)/.62);
+  const first = Math.floor(bladeSteps*tail), last = Math.ceil(bladeSteps*head);
+  mesh.geometry.setDrawRange(first*indicesPerStep, Math.max(0, last-first)*indicesPerStep);
 }
 
 // Anchored effects keep the locked world-space heading if the boss turns or moves.
@@ -78,7 +120,7 @@ function warningLayer(root: Group) {
     };
   }
   const fill = strip(1), border = strip(2), clock = strip(3);
-  // A flying blade sweeps a capsule, including its rounded ends.
+  // The charge sweeps a capsule, including its rounded ends.
   const caps = [-1, 1].map(sign => {
     const cap = new Mesh(new CircleGeometry(1, 24, sign < 0 ? 0 : pi, pi), fill.mat);
     cap.rotation.x = -pi/2;
@@ -111,7 +153,7 @@ function warningLayer(root: Group) {
     clock.draw(a, Math.max(near, tick-.068), tick);
     for (let i=0; i<caps.length; i++) {
       const cap = caps[i];
-      cap.visible = cross || b.stage === 'rush';
+      cap.visible = b.stage === 'rush';
       if (cap.visible && a.shape === 'lane') {
         cap.scale.setScalar(a.width/2);
         cap.position.z = i ? end : near;
@@ -132,27 +174,6 @@ function warningLayer(root: Group) {
       rail.position.set(a.shape === 'lane' ? sign*a.width/2 : Math.sin(angle)*mid, .006, Math.cos(angle)*mid);
     }
   };
-}
-
-// One bright cutting edge, then thinner curved echoes break away from the heel.
-function slashShape() {
-  const stroke = strokeBuilder('ice');
-  for (const i of [0,1,2]) {
-    stroke.add(40, i ? .73 : 1, (t, edge) => {
-      const angle = (2*t-1)*(i ? .89 : 1.04) - i*.11;
-      const profile = Math.sin(pi*t)**.72;
-      const radius = 1 - profile*(i*.18 + (1-edge)*(i ? .07 : .31));
-      return [Math.sin(angle)*radius, .22 + .86*t + .23*profile - .1*i, Math.cos(angle)*radius];
-    });
-  }
-  for (let i=0; i<9; i++) {
-    stroke.add(7, .76, (t, edge) => {
-      const a = .93 - i*.158 - t*.42;
-      const r = .96 - (i%3)*.04 - .33*t - .04*edge*Math.sin(pi*t);
-      return [Math.sin(a)*r, .92 - i*.058 + .36*t, Math.cos(a)*r];
-    });
-  }
-  return stroke.finish();
 }
 
 function crossShape() {
@@ -199,16 +220,16 @@ function rushShape() {
 }
 
 // A single mesh holds the pressure ridge, branching cracks and flying rock splinters.
-// Its local unit radius corresponds to the outer edge of one 90° pulse.
+// Its local unit radius corresponds to the outer edge of one pulse.
 function ruptureShape() {
   const stroke = strokeBuilder('storm');
   stroke.add(40, 1, (t, edge, i) => {
-    const a = (t-.5)*pi/2, s = Math.sin(pi*t);
+    const a = (t-.5)*2*spreads.quake, s = Math.sin(pi*t);
     const r = 1 - (1-edge)*(.065+.095*(i%3===1 ? 1 : .2))*s;
     return [Math.sin(a)*r, .055 + .22*(1-edge)*s, Math.cos(a)*r];
   });
-  for (let i=0; i<11; i++) {
-    const a = (i-5)*.135;
+  for (let i=0; i<15; i++) {
+    const a = (i-7)*.155;
     const dx = Math.sin(a), dz = Math.cos(a);
     for (const fork of [-1,0,1]) {
       stroke.add(8, fork ? .71 : 1, (t, edge, j) => {
@@ -238,7 +259,28 @@ export function createKharvexView(): EntityView {
   const warning = warningLayer(root);
   const trace = new Group();
   root.add(trace);
-  const cut = glyph(trace, 'kharvex-slash', slashShape());
+  // Galacier's ice hook for the twin scythes, Nature's broad arc in gold for the landing sweep.
+  const cuts = {
+    slash: glyph(trace, 'kharvex-slash', crescent('ice', bladeSteps, -spreads.slash, spreads.slash, 1, .4, .3)),
+    cleave: glyph(trace, 'kharvex-cleave', crescent('storm', bladeSteps, -spreads.cleave, spreads.cleave, 1, .44, .16)),
+  };
+  // Three overhead blades fan slightly so the vertical cut also reads from the high camera.
+  const smash = new Group();
+  smash.name = 'kharvex-smash';
+  trace.add(smash);
+  const smashBlade = glyph(smash, 'kharvex-smash-blade', crescent('ember', bladeSteps, 2.25, .02, 1, .46));
+  smashBlade.rotation.z = pi/2;
+  for (const lean of [-.42, .42]) {
+    const side = new Mesh(smashBlade.geometry, smashBlade.material);
+    side.rotation.z = pi/2 + lean;
+    side.scale.setScalar(.86);
+    smash.add(side);
+  }
+  const rocks = swarm(trace, 'kharvex-rocks', splitRock(),
+    new MeshBasicMaterial({ vertexColors: true, side: DoubleSide }), 22);
+  const shards = swarm(trace, 'kharvex-shards', new OctahedronGeometry(), ink(0xffffff), 12);
+  const dustInk = new MeshBasicMaterial({ vertexColors: true, transparent: true, side: DoubleSide, depthWrite: false });
+  const dust = swarm(trace, 'kharvex-dust', dustCurl(), dustInk, 8);
   const quake = glyph(trace, 'kharvex-rupture', ruptureShape());
   const cross = glyph(root, 'kharvex-x-cut', crossShape());
   const rush = glyph(root, 'kharvex-blade-rush', rushShape());
@@ -246,14 +288,24 @@ export function createKharvexView(): EntityView {
   halo.rotation.x = -pi/2;
   halo.position.y = .12;
   root.add(halo);
-  const splinter = new OctahedronGeometry();
-  const shell = ink(0xffb842);
-  const chips = Array.from({length: 16}, (_, i) => {
-    const chip = new Mesh(splinter, shell);
-    chip.rotation.set(i*.8, i*2.4, i*1.5);
-    root.add(chip);
-    return chip;
+  const rushEdge = glyph(root, 'kharvex-rush-edge', crescent('ember', bladeSteps, -1.25, 1.25, 1, .5, .1));
+  const chips = swarm(root, 'kharvex-chips', new OctahedronGeometry(), ink(0xffffff, .95), 44);
+  const charge = lightning(root, 'electric-current');
+  // Status marks follow Keneji even while the boss moves elsewhere.
+  const status = new Group();
+  status.name = 'kharvex-status';
+  root.add(status);
+  const gash = crescent('ember', 12, -.8, .8, .62, .17);
+  const gashInk = new MeshBasicMaterial({ vertexColors: true, transparent: true, side: DoubleSide, depthWrite: false, depthTest: false });
+  const gashes = [0, 1, 2].map(i => {
+    const mark = new Mesh(gash, gashInk);
+    mark.rotation.set(0, i*2.1, 0);
+    mark.position.y = .55 + i*.34;
+    mark.renderOrder = 5;
+    status.add(mark);
+    return mark;
   });
+  const drops = swarm(status, 'kharvex-status-chips', new OctahedronGeometry(), ink(0xffffff), 12);
 
   return {
     root,
@@ -264,34 +316,95 @@ export function createKharvexView(): EntityView {
       warning(b, warningProgress(b));
 
       const hit = b.impact;
-      const cleave = hit && (hit.stage === 'cleave' || hit.stage === 'first' || hit.stage === 'second');
-      const rupture = hit?.stage === 'quake';
-      trace.visible = !!(cleave || rupture);
-      if (trace.visible && hit && hit.area.shape === 'arc') {
-        const a = hit.area, age = Math.min(1, hit.age / impactLifetime);
-        anchor(trace, b, hit.start, hit.facing + a.angle, .13);
-        cut.visible = !!cleave;
-        quake.visible = rupture;
-        if (cleave) {
-          cut.scale.set(hit.side * a.length * Math.sin(a.spread) / Math.sin(1.04), 1, a.length);
-          cut.rotation.y = still ? 0 : hit.side*(age-.28)*.43;
-          cut.material.opacity = fade(age*age);
-        } else {
+      const slash = !!hit && (hit.stage === 'first' || hit.stage === 'second');
+      const cleave = hit?.stage === 'cleave', rupture = hit?.stage === 'quake', chop = hit?.stage === 'chop';
+      trace.visible = slash || cleave || rupture || chop;
+      cuts.slash.visible = slash;
+      cuts.cleave.visible = cleave;
+      quake.visible = rupture;
+      smash.visible = chop;
+      if (trace.visible && hit) {
+        const a = hit.area, age = Math.min(1, hit.age / impactLifetime(hit.stage));
+        const rise = still ? .6 : Math.min(1, age*6, (1-age)*2.2);
+        dustInk.opacity = fade(age);
+        anchor(trace, b, hit.start, hit.facing + (a.shape === 'arc' ? a.angle : 0), .1);
+        if (slash || cleave) {
+          const blade = slash ? cuts.slash : cuts.cleave;
+          const spread = slash ? spreads.slash : spreads.cleave;
+          blade.scale.set(hit.side*a.length, 1.5, a.length);
+          blade.position.y = .62;
+          swing(blade, age, still);
+          for (let i=0; i<12 && !still; i++) {
+            const u = i/11, life = age*1.35 - u*.35;
+            if (life <= 0 || life >= 1) continue;
+            const angle = hit.side*(2*u-1)*spread, r = a.length*(.86 + .22*life);
+            const size = Math.sin(pi*life)*(.7 + i%3*.3);
+            shards.put(Math.sin(angle)*r, .8 + .5*u + .3*life*(i%4), Math.cos(angle)*r, .1*size, .1*size, .55*size,
+              angle + hit.side*1.1, 0, slash ? 0x9deaff : 0xffd45c);
+          }
+        } else if (chop) {
+          smash.scale.setScalar(a.length);
+          smash.position.y = 0;
+          swing(smashBlade, age, still);
+          // Earth's split rock erupts along both lips of the cut.
+          for (let i=0; i<12; i++) {
+            const side = i%2*2-1, z = a.length*(.2 + .78*Math.floor(i/2)/5);
+            const h = rise*(.65 + .5*Math.abs(Math.sin(i*2.7)));
+            rocks.put(side*(.5 + .35*Math.abs(Math.cos(i*3)))*(a.shape === 'lane' ? a.width/2 : 1), 0, z,
+              .38*rise, h, .34*rise, side*pi/2 + Math.sin(i)*.5);
+          }
+          for (let i=0; i<6; i++) {
+            const side = i%2*2-1;
+            dust.put(side*(.9 + age*1.1), .05, a.length*(.3 + i*.13), .8*rise, .9*rise, .8*rise, side*pi/2);
+          }
+        } else if (a.shape === 'arc') {
           quake.scale.set(a.length, still ? .3 : 1-age*.84, a.length);
           quake.material.opacity = fade(age*age);
+          const inner = a.inner ?? 0;
+          for (let i=0; i<22; i++) {
+            const angle = a.spread*((i+.5)/11 - 1)*.96;
+            const r = inner + (a.length-inner)*(.46 + .4*Math.abs(Math.sin(i*4.1)));
+            const size = .3 + .05*a.length*Math.abs(Math.cos(i*2.3));
+            rocks.put(Math.sin(angle)*r, 0, Math.cos(angle)*r, size*rise, rise*(.7 + .11*a.length)*(.6 + .4*Math.sin(i*7.7)**2),
+              size*rise, angle + .5*Math.sin(i*3.7));
+          }
+          for (let i=0; i<8; i++) {
+            const angle = a.spread*(i/3.5 - 1)*.9, r = a.length*(.84 + .1*age);
+            dust.put(Math.sin(angle)*r, .05, Math.cos(angle)*r, 1.1*rise, 1.2*rise, 1.1*rise, angle - pi/2);
+          }
         }
       }
+      shards.flush();
+      rocks.flush();
+      dust.flush();
 
       const width = b.area?.shape === 'lane' ? b.area.width : 0;
       cross.visible = b.stage === 'cross' || b.stage === 'bolt';
       if (cross.visible) {
         const firing = b.stage === 'bolt';
-        const size = firing ? 1 : .2 + .6*t;
-        cross.scale.set((width || 2.4)*.5*size, size, size);
+        // The X gathers above the axes, then opens to the full width of its lane.
+        const size = firing ? 1.7 : .5 + .8*t*t;
+        cross.scale.set(firing ? (width || 5.6)*.5 : size*1.25, size, size);
         cross.position.z = firing ? Math.hypot(b.end.x-b.start.x, b.end.z-b.start.z)*b.travel : 1.45;
-        cross.position.y = firing ? .07 : 1.25;
+        cross.position.y = firing ? .07 : 1.3 + .5*t;
         cross.material.opacity = firing ? 1 : .35+.6*t;
+        const { z } = cross.position;
+        for (let i=0; i<26 && !still; i++) {
+          if (firing) {
+            // Shards tear loose from both edges and mark the width that has just been cut.
+            const x = (i/12.5-1)*(width || 5.6)/2, back = (i*.618+state.timeSeconds*4)%1;
+            chips.put(x, .3 + .9*Math.abs(Math.sin(i*2.4)), z - .6 - back*2.6, .09, .1, .62*(1-back), 0, 0, i%3 ? 0xc668ff : 0xffe5ff);
+          } else {
+            const life = (i*.618 + state.timeSeconds*(1.1 + t))%1, angle = i*2.4 + life*1.5;
+            const r = (1-life)*(2.2 + 1.5*t), size = life*(.4 + .7*t);
+            chips.put(Math.sin(angle)*r, 1.6 + Math.sin(i*1.7)*1.3*(1-life), z + Math.cos(angle)*r,
+              .1*size, .1*size, .7*size, angle, 0, i%3 ? 0xb84dff : 0xffe5ff);
+          }
+        }
       }
+      // Thunder's current climbs around Kharvex for the last part of the charge.
+      if (b.stage === 'cross' && t > .35 && !still) charge.current(state.timeSeconds, 1.1 + .7*t);
+      else charge.root.visible = false;
       rush.visible = b.stage === 'rush' && b.travel > 0;
       if (rush.visible) {
         // A charge pinned against the wall is a single cut in place.
@@ -300,26 +413,48 @@ export function createKharvexView(): EntityView {
         rush.scale.set((width || 2.2)/2, 1.28, pinned ? .26 : trail);
         rush.position.set(0, pinned ? 1.05 : .36, pinned ? .78 : 1.82);
         rush.material.opacity = pinned ? fade(b.travel) : 1;
+        rushEdge.scale.set((width || 3.3)/2, 1.5, 1.5);
+        rushEdge.position.set(0, .7, pinned ? .2 : .9);
+        rushEdge.material.opacity = rush.material.opacity;
       }
+      rushEdge.visible = rush.visible;
 
       const molt = b.stage === 'molt';
       halo.visible = molt;
       if (molt) {
         halo.scale.setScalar(still ? 1.9 : 1.32 + 2.85*t*t);
         halo.material.opacity = .83*Math.sin(pi*t);
-        shell.opacity = Math.sin(pi*t);
+        for (let i=0; i<16 && !still; i++) {
+          const angle = i*2.4, r = 1.14 + (1.2 + i%3)*t, size = Math.sin(pi*t);
+          chips.put(r*Math.sin(angle), .1 + 1.7*(1-t) + Math.sin(t*pi)*(1+i%4*.5), r*Math.cos(angle),
+            .07*size, (.11+.16*(i%3))*size, .1*size, i*2.4, i*.8, 0xffb842);
+        }
       }
-      chips.forEach((chip,i) => {
-        chip.visible = molt && !still;
-        if (!chip.visible) return;
-        const angle = i*2.4, r = 1.14 + (1.2 + i%3)*t;
-        chip.position.set(r*Math.sin(angle), .1 + 1.7*(1-t) + Math.sin(t*pi)*(1+i%4*.5), r*Math.cos(angle));
-        chip.scale.set(.07,.11+.16*(i%3),.1);
-      });
+      chips.flush();
+
+      const player = getPlayer(state);
+      const stacks = player?.wound && state.tick < player.wound.untilTick ? player.wound.stacks : 0;
+      const stunned = !!player && state.tick < (player.stunnedUntilTick ?? 0);
+      status.visible = stacks > 0 || stunned;
+      if (status.visible && player) {
+        anchor(status, b, player.position, 0, 0);
+        gashInk.opacity = still ? .85 : .72 + .28*Math.sin(state.timeSeconds*7);
+        gashes.forEach((mark, i) => { mark.visible = i < stacks; });
+        for (let i=0; i<stacks*2 && !still; i++) {
+          const life = (state.timeSeconds*1.4 + i*.618)%1, angle = i*2.4;
+          drops.put(Math.sin(angle)*.5, 1.1*(1-life*life), Math.cos(angle)*.5, .05, .12, .05, angle, 0, 0xe0202b);
+        }
+        for (let i=0; i<4 && stunned; i++) {
+          const angle = i*pi/2 + (still ? 0 : state.timeSeconds*5);
+          drops.put(Math.sin(angle)*.55, 2.2, Math.cos(angle)*.55, .13, .16, .13, angle, 0, 0xffe05a);
+        }
+      }
+      drops.flush();
     },
     dispose() {
       const resources = new Set<BufferGeometry | Material>();
       root.traverse(child => {
+        if (child instanceof InstancedMesh) child.dispose();
         if (child instanceof Mesh) {
           resources.add(child.geometry);
           if (Array.isArray(child.material)) child.material.forEach(m => resources.add(m));

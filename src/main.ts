@@ -436,7 +436,7 @@ function initializeArena() {
         strikeLabel = phase && phase !== 'fighting' ? runIdleHammerHints[phase] : 'Tạm dừng';
       } else if (hammerState !== 'held') strikeLabel = hammerHints[hammerState];
       else if (isSpecialFlying(player, state.tick)) strikeLabel = 'Đang lao theo búa';
-      else if (state.tick < player.staggerUntilTick) strikeLabel = 'Khựng vì đòn nặng';
+      else if (state.tick < player.staggerUntilTick) strikeLabel = state.tick < (player.stunnedUntilTick ?? 0) ? 'Đang choáng' : 'Khựng vì đòn nặng';
       else if (!canUsePrimary(player, inputTick)) strikeLabel = 'Đang lướt';
       else if (strikeReady) strikeLabel = 'Chạm trái để đập';
       else if (melee) strikeLabel = strikeNames[melee.kind];

@@ -60,11 +60,13 @@ Các mốc tính theo bước mô phỏng 60 Hz trước khi làm chậm. Chỉ 
 
 | Đòn | Tầm và thời điểm | Sát thương |
 | --- | --- | --- |
-| Vồ mồi → Quét càng | Ba lần lấy lại hướng, lướt tối đa 5 m rồi quét 3,25 m. Đường lướt an toàn. | 10 mỗi nhát |
-| Kiếm khí chữ X | Khóa đường tím, phóng X cong nhẹ rộng 2,1 m đi tối đa 15 m trong 27 bước, còn 20 bước sau lột xác. | 14 một lần |
-| Bổ dọc → Địa chấn | Bổ trong dải 3,9 × 1,7 m. Ba vành hình quạt 90° có bán kính ngoài 3,9 / 6,5 / 9,1 m. Đứng yên trên mép chung chỉ nhận một đợt. Vừa bước vào vành mới vẫn nhận sát thương. | 18 khi bổ và 10 / 13 / 16 theo nhịp |
-| Lao xuyên | Làn đỏ rộng 2,2 m, dài tối đa 13 m. Đòn đi cùng thân boss. Sát biên, nếu không tiến được, Kharvex vẫn đánh tại chỗ trong bán kính 1,1 m. | 18 một lần |
-| Song liềm | Hai đòn nặng đổi bên trong tầm 2,82 m. Mỗi nhát 11 bước như Aero, rút còn 8 bước sau lột xác. Trúng đòn làm khựng 4 bước. | 8 mỗi nhát |
+| Vồ mồi → Quét càng | Ba lần lấy lại hướng, lướt tối đa 5 m rồi quét 3,25 m, góc 177°. Đường lướt an toàn. | 10 mỗi nhát, thêm 1 Vết thương |
+| Thập Tự Trảm | Khóa làn tím rồi tụ lực 66 bước, còn 50 bước sau lột xác. X rộng 5,6 m đi tối đa 15 m trong 27 bước, còn 20 bước sau lột xác. | 60 một lần, choáng 48 bước, thêm 3 Vết thương |
+| Bổ dọc → Địa chấn | Bổ trong dải 3,9 × 2,55 m. Ba vành hình quạt 135° có bán kính ngoài 3,9 / 6,5 / 9,1 m. Đứng yên trên mép chung chỉ nhận một đợt. Vừa bước vào vành mới vẫn nhận sát thương. | 18 khi bổ và 10 / 13 / 16 theo nhịp, chậm 30% trong 1 giây |
+| Lao xuyên | Làn đỏ rộng 3,3 m, dài tối đa 13 m. Đòn đi cùng thân boss. Sát biên, nếu không tiến được, Kharvex vẫn đánh tại chỗ trong bán kính 1,65 m. | 18 một lần, choáng 24 bước |
+| Song liềm | Hai đòn nặng đổi bên trong tầm 2,82 m, góc 155°. Mỗi nhát 11 bước như Aero, rút còn 8 bước sau lột xác. Trúng đòn làm khựng 4 bước. | 8 mỗi nhát |
+
+Vết thương cộng tối đa 3 tầng trong 240 bước, mỗi tầng rút 1 HP mỗi 60 bước, bỏ qua Giáp và luôn chừa lại 1 HP.
 
 ### Chuỗi đòn theo HP
 

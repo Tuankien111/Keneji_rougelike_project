@@ -232,9 +232,10 @@ function movePlayer(player: PlayerEntity, dt: number, tick: number, bounds = are
 
   const speed = dashing ? dashSpeed : player.primaryHeld ? specialConfig.windupSpeed : walkSpeed * (player.hero?.spd ?? 100) / 100;
   const webbed = !dashing && tick <= (player.webbedUntilTick ?? -1);
+  const lamed = !dashing && tick * stepSeconds < (player.slowUntil ?? 0);
   const quake = player.fighter?.quake;
   const mobility = !quake ? 1 : quake.index === 2 ? .5 : 0;
-  const distance = speed * dt * mobility * (dashing ? 1 : player.walkStrength) * (webbed ? silkSlow.speedMultiplier : 1);
+  const distance = speed * dt * mobility * (dashing ? 1 : player.walkStrength) * (webbed ? silkSlow.speedMultiplier : 1) * (lamed ? .7 : 1);
   const limitX = bounds.halfWidth - player.radius;
   const limitZ = bounds.halfDepth - player.radius;
   player.position = {
