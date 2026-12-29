@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { Mesh, type BufferGeometry, type Material } from 'three';
 import { spawnKharvex, warningProgress } from '../src/game/kharvex';
 import { createSimulation } from '../src/game/simulation';
+import { getWarning } from '../src/view/combat-hud';
 import { createKharvexView } from '../src/view/kharvex';
 
 test('4C · the dash countdown finishes at takeoff in both forms', () => {
@@ -21,6 +22,29 @@ test('4C · the dash countdown finishes at takeoff in both forms', () => {
       assert.equal(warningProgress(b), 1);
     }
   }
+});
+
+test('4C · a cut in place leaves a fading blade without a second danger warning', () => {
+  const { state } = createSimulation([], false);
+  const b = spawnKharvex(state);
+  const view = createKharvexView();
+  const warning = view.root.getObjectByName('kharvex-warning')!;
+  const blade = view.root.getObjectByName('kharvex-blade-rush') as Mesh<BufferGeometry, Material>;
+  b.stage = 'rush';
+  b.area = { shape: 'lane', length: 0, width: 2.2, landing: false };
+  view.update!(b, state);
+  assert.ok(warning.visible && !blade.visible && getWarning(state));
+  b.area = undefined;
+  b.travel = .5;
+  view.update!(b, state);
+  assert.ok(!warning.visible && blade.visible && !getWarning(state));
+  assert.ok(blade.material.opacity < 1);
+  b.end = { x: 0, z: 5 };
+  b.area = { shape: 'lane', length: 13, width: 2.2, landing: false };
+  view.update!(b, state);
+  assert.ok(warning.visible && blade.visible && getWarning(state));
+  assert.equal(blade.material.opacity, 1);
+  view.dispose!();
 });
 
 test('4C · Kharvex shows a moving X, cancels the lane at molt and unfolds two wings', () => {

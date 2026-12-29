@@ -1,6 +1,6 @@
 import { ensureCombatHealth, getCombatHealth, resolveAttackHit, type AttackHits } from './combat';
 import { districtConfig, simulationConfig } from './config';
-import type { GameContext, GameEntity, GameModule, GameState, GroundPoint, HitArea } from './contracts';
+import type { Attack, GameContext, GameEntity, GameModule, GameState, GroundPoint, HitArea } from './contracts';
 import { getObstacles, moveAgainstObstacles, pointAlong } from './obstacles';
 
 export const kharvexHp = 5600;
@@ -30,6 +30,7 @@ export type Footprint =
 
 type Phase = 1 | 2 | 3;
 type Index = 1 | 2 | 3;
+type Strike = Pick<Attack, 'damage' | 'impact' | 'staggerTicks'>;
 
 export interface Kharvex extends GameEntity {
   kind: 'boss';
@@ -52,6 +53,7 @@ const wingedTicks: Partial<Record<Move, number>> = {
 const walkSpeed = 7.5;
 const wingedWalkSpeed = 10.5;
 const meleeReach = 2.82;
+const normalSlash = { damage: 8, impact: 'heavy', staggerTicks: 4 } as const;
 const quakeRadii = [0, 3.9, 6.5, 9.1] as const;
 const quakeDamage = [0, 10, 13, 16] as const;
 export const impactLifetime = .23;
@@ -167,6 +169,7 @@ export function createKharvexSimulation(getPlayer: (state: GameState) => GameEnt
   let comboIndex = 0;
   let attackSerial = 0;
   let opened = false;
+  let previousQuakeContact: GameEntity | undefined;
 
   function begin(b: Kharvex, stage: Move, index: Index = 1) {
     b.stage = stage;
@@ -215,26 +218,28 @@ export function createKharvexSimulation(getPlayer: (state: GameState) => GameEnt
   }
 
   function startQuake(b: Kharvex, index: Index) {
+    if (index === 1) previousQuakeContact = undefined;
     begin(b, 'quake', index);
     b.area = { shape: 'arc', angle: 0, spread: Math.PI / 4, inner: quakeRadii[index - 1], length: quakeRadii[index] };
   }
 
-  function deal(b: Kharvex, player: GameEntity, context: GameContext, area: HitArea, damage: number, heavy: boolean) {
+  function deal(b: Kharvex, player: GameEntity, context: GameContext, area: HitArea, strike: Strike) {
+    const id = 'kharvex-' + attackSerial;
     resolveAttackHit({
-      id: 'kharvex-' + attackSerial, sourceId: b.id, targetId: player.id, area,
-      damage, impact: heavy ? 'heavy' : 'light',
+      ...strike, id, sourceId: b.id, targetId: player.id, area,
     }, player, strikeHits, context);
+    return strikeHits.get(id)?.has(player.id) ?? false;
   }
 
-  function strike(b: Kharvex, player: GameEntity, context: GameContext, damage: number, heavy = false) {
+  function strike(b: Kharvex, player: GameEntity, context: GameContext, attack: Strike) {
     const area = b.area;
-    if (!area) return;
+    if (!area) return false;
     b.impact = { stage: b.stage, side: b.side, area, facing: b.facing, start: b.start, age: 0 };
-    if (!inStrike(b, player)) return;
-    // Assign the shared edge to the earlier pulse, even when a player disk straddles it.
-    if (area.shape === 'arc' && area.inner &&
-        overlaps({ ...area, length: area.inner, inner: 0 }, b.start, b.facing, player)) return;
-    deal(b, player, context, { shape: 'circle', center: player.position, radius: 0 }, damage, heavy);
+    if (!inStrike(b, player)) return false;
+    // Only an actual contact on the previous pulse can claim the shared edge.
+    if (b.stage === 'quake' && previousQuakeContact === player && area.shape === 'arc' && area.inner &&
+        overlaps({ ...area, length: area.inner }, b.start, b.facing, player)) return false;
+    return deal(b, player, context, { shape: 'circle', center: player.position, radius: 0 }, attack);
   }
 
   function pounce(b: Kharvex, player: GameEntity, previous: number, state: GameState) {
@@ -255,9 +260,10 @@ export function createKharvexSimulation(getPlayer: (state: GameState) => GameEnt
   }
 
   function sweep(b: Kharvex, player: GameEntity, from: GroundPoint, to: GroundPoint, context: GameContext) {
-    if (b.area?.shape !== 'lane' || b.area.length <= 1e-6) return;
     const rush = b.stage === 'rush';
-    deal(b, player, context, { shape: 'capsule', from, to, radius: b.area.width / 2 }, rush ? 18 : 14, true);
+    if (b.area?.shape !== 'lane' || (!rush && b.area.length <= 1e-6)) return;
+    deal(b, player, context, { shape: 'capsule', from, to, radius: b.area.width / 2 },
+      { damage: rush ? 18 : 14, impact: 'heavy' });
   }
 
   function moveSweep(b: Kharvex, player: GameEntity, context: GameContext) {
@@ -269,6 +275,7 @@ export function createKharvexSimulation(getPlayer: (state: GameState) => GameEnt
     const to = pointAlong(b.start, b.end, b.travel);
     if (rush) b.position = to;
     sweep(b, player, from, to, context);
+    if (rush && b.area?.length === 0) b.area = undefined;
   }
 
   return {
@@ -278,6 +285,7 @@ export function createKharvexSimulation(getPlayer: (state: GameState) => GameEnt
       queue = [];
       comboIndex = attackSerial = 0;
       opened = false;
+      previousQuakeContact = undefined;
     },
     command(cmd, context) {
       if (cmd.type === 'attack-ended') hits.delete(cmd.attackId);
@@ -331,16 +339,16 @@ export function createKharvexSimulation(getPlayer: (state: GameState) => GameEnt
         case 'recover': case 'stuck': case 'molt': return begin(boss, 'hunt');
         case 'pounce': return melee(boss, 'cleave', boss.index);
         case 'cleave':
-          strike(boss, player, context, 10);
+          strike(boss, player, context, { damage: 10, impact: 'light' });
           if (boss.index === 3) return nextOpener(boss, player, state);
           boss.side = boss.side === 1 ? -1 : 1;
           return begin(boss, 'pounce', boss.index === 1 ? 2 : 3);
         case 'first':
-          strike(boss, player, context, 8);
+          strike(boss, player, context, normalSlash);
           boss.side = boss.side === 1 ? -1 : 1;
           return melee(boss, 'second');
         case 'second':
-          strike(boss, player, context, 8);
+          strike(boss, player, context, normalSlash);
           return nextOpener(boss, player, state);
         case 'cross':
           // The X first contacts at release, then carries that same hit history along its flight.
@@ -348,12 +356,16 @@ export function createKharvexSimulation(getPlayer: (state: GameState) => GameEnt
           boss.elapsed = 0;
           return sweep(boss, player, boss.start, boss.start, context);
         case 'chop':
-          strike(boss, player, context, 18, true);
+          strike(boss, player, context, { damage: 18, impact: 'heavy' });
           return startQuake(boss, 1);
-        case 'quake':
-          strike(boss, player, context, quakeDamage[boss.index]);
+        case 'quake': {
+          const area = boss.area;
+          const contact = strike(boss, player, context, { damage: quakeDamage[boss.index], impact: 'light' });
+          previousQuakeContact = contact && area?.shape === 'arc' &&
+            overlaps({ ...area, inner: area.length }, boss.start, boss.facing, player) ? player : undefined;
           if (boss.index === 3) return nextOpener(boss, player, state, 'stuck');
           return startQuake(boss, boss.index === 1 ? 2 : 3);
+        }
         case 'rush': case 'bolt': return nextOpener(boss, player, state);
       }
     },

@@ -110,8 +110,8 @@ Trong **Demo 4C**, đi qua 13 cổng thưởng hoặc chọn hệ rồi vào **B
 - **Vồ mồi ×3** — Kharvex ngắm lại trước mỗi lần lướt tối đa 5 m. Vòng vàng chỉ điểm đáp. Đi ngang qua vai nó để tránh nhát quét sau khi đáp. Đợi hết nhịp thứ ba rồi mới quay lại.
 - **Kiếm khí chữ X** — Ra khỏi làn tím ngay khi hai càng khép lại. Lưỡi X bay thẳng tối đa 15 m, giữ nguyên hướng đã ngắm.
 - **Bổ dọc và Địa chấn** — Né cú bổ rồi rời hình quạt 90°. Ba vành lần lượt nứt ra xa. Nếu còn ở giữa hình quạt, lướt ngược vào phần đất vừa nứt.
-- **Lao xuyên** — Tránh đường đỏ trước khi hai càng vụt qua. Cả đường lao đều nguy hiểm.
-- **Song liềm** — Hai nhát chém lam trắng đổi bên rất nhanh, tầm 2,82 m. Lách ra sau lưng hoặc lùi hẳn khỏi tầm quét.
+- **Lao xuyên** — Tránh đường đỏ trước khi hai càng vụt qua. Cả đường lao đều nguy hiểm. Nếu boss bị chặn sát tường, nó vẫn chém tại chỗ trong vòng đỏ.
+- **Song liềm** — Hai nhát chém nặng tầm 2,82 m đổi bên rất nhanh. Trúng nhát đầu sẽ ngắt vận chiêu và làm bạn khựng khoảng 0,067 giây. Bạn vẫn có thể Dash né nhát thứ hai sau khi hết khựng. Hãy lách ra sau lưng hoặc lùi khỏi tầm quét.
 
 Ở **70% HP**, Kharvex đổi thứ tự ra đòn. Tới **35% HP**, nó bỏ dở đòn đang tung, bung cánh và tăng tốc từ 7,5 lên 10,5 m/s. Sau ba cú vồ còn có chữ X. Sau Song liềm hoặc Địa chấn còn có Lao xuyên. Chờ dòng **Hở sườn** trước khi dồn sát thương. [Xem ảnh và nhịp đòn](docs/4c/kharvex/README.md).
 

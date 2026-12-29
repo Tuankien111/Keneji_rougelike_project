@@ -41,6 +41,8 @@ export interface Attack {
   readonly area: HitArea;
   readonly damage: number;
   readonly impact: 'light' | 'heavy';
+  /** Override the player's normal hit recovery for short heavy combos. */
+  readonly staggerTicks?: number;
   readonly delivery?: 'thrown-hammer' | 'feather' | 'tornado' | 'vine';
   readonly origin?: GroundPoint; // Fixed source of a traveling spell, even if the player moves.
   readonly lift?: number;
@@ -61,7 +63,7 @@ export type GameEvent =
   | { type: 'dash-started'; entityId: EntityId }
   | { type: 'dash-ended'; entityId: EntityId }
   | { type: 'hit'; attackId: string; sourceId: EntityId; targetId: EntityId; damage: number;
-      impact: Attack['impact']; stunSeconds: number }
+      impact: Attack['impact']; stunSeconds: number; staggerTicks?: number }
   | { type: 'entity-defeated'; entityId: EntityId };
 
 export interface GameContext {

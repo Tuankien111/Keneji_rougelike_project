@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { getCombatHealth } from '../src/game/combat';
 import { upgrades, type Playable } from '../src/game/elements';
-import { getKharvex, inStrike, kharvexHp, progress, type Kharvex, type Move } from '../src/game/kharvex';
+import { getKharvex, inStrike, kharvexHp, progress, warningProgress, type Kharvex, type Move } from '../src/game/kharvex';
 import { createRun } from '../src/game/run';
 import { createSimulation } from '../src/game/simulation';
 import { getPlayer } from '../src/modules/player';
@@ -65,6 +65,15 @@ for (const form of ['wind', 'ice', 'storm', 'grass', 'earth', 'fire'] as const) 
           sim.dispatch({ type: 'primary', phase: 'released', gesture: 'tap', aim });
         }
       }
+      const dodgeSlash = boss.stage === 'second' && player.staggerUntilTick === state.tick + 1;
+      const dodgeLane = (boss.stage === 'cross' || boss.stage === 'rush') && boss.travel === 0 && warningProgress(boss) >= .85;
+      if ((dodgeSlash || dodgeLane) && inStrike(boss, player) &&
+          player.staggerUntilTick <= state.tick + 1 && player.dash.readyTicks.some(ready => ready <= state.tick + 1)) {
+        const x = Math.sin(boss.facing), z = Math.cos(boss.facing);
+        const inward = player.position.x * z - player.position.z * x > 0 ? -1 : 1;
+        sim.dispatch({ type: 'move', direction: dodgeSlash ? { x: -x, z: -z } : { x: inward * z, z: -inward * x } });
+        sim.dispatch({ type: 'dash' });
+      }
       sim.step();
       seen.add(boss.stage);
     }
@@ -116,7 +125,7 @@ test('4C · bước 7,5 m/s và chém thường tầm 2,82 m sau đúng 11 tick'
   assert.equal(close.boss.stage, 'second');
   assert.equal(close.boss.side, -side);
   assert.equal(close.boss.facing, facing);
-  assert.ok(close.player.staggerUntilTick <= close.state.tick);
+  assert.equal(close.player.staggerUntilTick, close.state.tick + 4);
   close.player.position = local(close.boss, 2.82 + close.player.radius + .01);
   close.step(11);
   assert.equal(close.hp.hp, close.hp.maxHp - 8);
@@ -125,6 +134,59 @@ test('4C · bước 7,5 m/s và chém thường tầm 2,82 m sau đúng 11 tick'
   close.step(14);
   assert.equal(close.boss.impact, undefined);
 });
+
+test('4C · cả hai nhát Song liềm gây 8 HP và khựng đúng 4 tick', () => {
+  const { boss, player, hp, sim, state, step } = duel();
+  boss.position = { x: 0, z: -2.4 };
+  step(1);
+  sim.dispatch({ type: 'primary', phase: 'pressed', aim: boss.position });
+  step(10);
+  assert.equal(hp.hp, hp.maxHp);
+  assert.notEqual(player.primaryPressedTick, null);
+  step(1);
+  assert.equal(hp.hp, hp.maxHp - 8);
+  assert.equal(player.staggerUntilTick, state.tick + 4);
+  assert.equal(player.primaryPressedTick, null);
+
+  step(3);
+  sim.dispatch({ type: 'primary', phase: 'pressed', aim: boss.position });
+  step(7);
+  assert.notEqual(player.primaryPressedTick, null);
+  assert.equal(hp.hp, hp.maxHp - 8);
+  step(1);
+  assert.equal(hp.hp, hp.maxHp - 16);
+  assert.equal(player.staggerUntilTick, state.tick + 4);
+  assert.equal(player.primaryPressedTick, null);
+});
+
+for (const phase of [1, 3]) {
+  test('4C · Dash né nhát Song liềm thứ hai sau khi chịu nhát đầu ở pha ' + phase, () => {
+    const { boss, enemy, player, hp, sim, state, step } = duel();
+    if (phase === 1) boss.position = { x: 0, z: -2.4 };
+    else enemy.hp = 1960;
+    until(step, () => boss.stage === 'first');
+    assert.equal(boss.phase, phase);
+    player.position = local(boss, 2.4);
+    const before = hp.hp;
+    const slashTicks = phase === 1 ? 11 : 8;
+    step(slashTicks);
+    assert.equal(hp.hp, before - 8);
+    assert.equal(boss.stage, 'second');
+    const readyAt = state.tick + 4;
+    assert.equal(player.staggerUntilTick, readyAt);
+    player.dash.readyTicks[1] = readyAt + 85;
+    sim.dispatch({ type: 'move', direction: { x: -Math.sin(boss.facing), z: -Math.cos(boss.facing) } });
+    sim.dispatch({ type: 'dash' });
+    step(3);
+    assert.equal(player.dash.endTick, null);
+    sim.dispatch({ type: 'dash' });
+    step(1);
+    assert.equal(player.dash.lastStartTick, readyAt);
+    step(slashTicks - 4);
+    assert.equal(hp.hp, before - 8);
+    assert.equal(boss.impact?.stage, 'second');
+  });
+}
 
 test('4C · pha 3 áp sát ở 10,5 m/s sau khi lột xác', () => {
   const { boss, enemy, player, step } = duel();
@@ -265,6 +327,34 @@ test('4C · bổ dọc khóa hướng và địa chấn 90° đánh đúng ba v�
   assert.equal(boss.stage, 'hunt');
 });
 
+for (const { pulse, edge, from, direction, previousDamage, damage } of [
+  { pulse: 2, edge: 3.9, from: 5.4, direction: -1, previousDamage: 0, damage: 13 },
+  { pulse: 2, edge: 3.9, from: 3.05, direction: 1, previousDamage: 10, damage: 13 },
+  { pulse: 3, edge: 6.5, from: 7.95, direction: -1, previousDamage: 0, damage: 16 },
+]) {
+  test('4C · địa chấn nhịp ' + pulse + ' trúng người vừa bước từ ' + from + ' m vào mép trong', () => {
+    const fight = duel();
+    const { boss, player, hp, sim, step } = fight;
+    until(step, () => boss.stage === 'quake' && boss.index === pulse - 1);
+    player.position = local(boss, from);
+    assert.equal(inStrike(boss, player), previousDamage > 0);
+    const before = hp.hp;
+    exitStage(fight);
+    assert.equal(hp.hp, before - previousDamage);
+    assert.equal(boss.index, pulse);
+    sim.dispatch({ type: 'move', direction: { x: direction * Math.sin(boss.facing), z: direction * Math.cos(boss.facing) } });
+    step(14);
+    sim.dispatch({ type: 'move', direction: { x: 0, z: 0 } });
+    const distance = Math.hypot(player.position.x - boss.start.x, player.position.z - boss.start.z);
+    assert.ok(distance > edge && distance < edge + player.radius);
+    assert.ok(inStrike(boss, player));
+    step(10);
+    assert.equal(hp.hp, before - previousDamage);
+    step(1);
+    assert.equal(hp.hp, before - previousDamage - damage);
+  });
+}
+
 test('4C · làn lao không gây sát thương khi báo, chỉ đánh trúng một lần khi lướt', () => {
   const fight = duel();
   const { boss, enemy, player, hp, step } = fight;
@@ -351,6 +441,31 @@ test('4C · đường lao khóa hướng kể cả khi điểm cuối chạm bi�
   assert.deepEqual(boss.position, end);
   assert.equal(hp.hp, hp.maxHp);
 });
+
+for (const { z, damage } of [{ z: 0, damage: 18 }, { z: 2, damage: 0 }]) {
+  test('4C · lao xuyên từ ngay biên sàn, mục tiêu cách trục z ' + z + ' m', () => {
+    const fight = duel();
+    const { boss, player, enemy, state, hp, step } = fight;
+    enemy.hp = 3920;
+    boss.position = { x: state.bounds!.halfWidth - boss.radius, z: 0 };
+    player.position = { x: state.bounds!.halfWidth - player.radius, z };
+    step(1);
+    assert.equal(boss.stage, 'rush');
+    assert.equal(boss.area?.length, 0);
+    const start = boss.position;
+    step(25);
+    assert.equal(boss.travel, 0);
+    assert.equal(hp.hp, hp.maxHp);
+    step(1);
+    assert.equal(hp.hp, hp.maxHp - damage);
+    assert.ok(boss.travel > 0);
+    assert.equal(boss.area, undefined);
+    exitStage(fight);
+    assert.deepEqual(boss.position, start);
+    assert.equal(hp.hp, hp.maxHp - damage);
+    assert.equal(boss.stage, 'recover');
+  });
+}
 
 test('4C · mốc 70% đổi nhịp sau chuỗi, 35% ngắt đòn đang bay để lột xác một lần', () => {
   const fight = duel();
@@ -494,6 +609,7 @@ test('4C · Pyro đánh trúng cả hai đợt mưa tên khi boss hở sườn, 
   enemy.hp = .7 * kharvexHp + 5;
   step(23);
   assert.equal(boss.stage, 'recover');
+  step(player.staggerUntilTick - state.tick - 1);
   sim.dispatch({ type: 'secondary', aim: boss.position });
   step(26);
   assert.ok(enemy.hp < .7 * kharvexHp);

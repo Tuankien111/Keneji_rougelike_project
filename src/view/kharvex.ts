@@ -294,8 +294,12 @@ export function createKharvexView(): EntityView {
       }
       rush.visible = b.stage === 'rush' && b.travel > 0;
       if (rush.visible) {
-        rush.scale.set((width || 2.2)/2, 1.28, still ? .55 : Math.min(1, .4+b.travel*5));
-        rush.position.set(0, .36, 1.82);
+        // A charge pinned against the wall is a single cut in place.
+        const pinned = b.start.x === b.end.x && b.start.z === b.end.z;
+        const trail = still ? .55 : Math.min(1, .4+b.travel*5);
+        rush.scale.set((width || 2.2)/2, 1.28, pinned ? .26 : trail);
+        rush.position.set(0, pinned ? 1.05 : .36, pinned ? .78 : 1.82);
+        rush.material.opacity = pinned ? fade(b.travel) : 1;
       }
 
       const molt = b.stage === 'molt';

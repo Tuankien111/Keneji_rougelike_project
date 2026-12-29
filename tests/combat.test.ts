@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { getCombatHealth } from '../src/game/combat';
+import { ensureCombatHealth, getCombatHealth, resolveAttackHit } from '../src/game/combat';
 import { simulationConfig } from '../src/game/config';
 import type { GameCommand, GameEntity, GameEvent, GroundPoint } from '../src/game/contracts';
 import { getElectricField, getHammer } from '../src/game/hammer';
@@ -338,6 +338,40 @@ test('Mỗi chiều bay chỉ tính một lần trên Húc Giáp, lần lượt 
     [28, 14, 28, 14, 28, 8]);
   assert.equal(charger.phase.kind, 'defeated');
   assert.equal(game.player().energy, 70);
+});
+
+test('Đòn nặng ngắt giữ chiêu, khựng ngắn không rút ngắn đòn trước', () => {
+  const game = setup([playerModule, {
+    simulation: {
+      command(command, context) {
+        if (command.type !== 'attack') return;
+        resolveAttackHit(command.attack, required(getPlayer(context.state)), new Map(), context);
+      },
+    },
+  }]);
+  const player = game.player();
+  ensureCombatHealth(player, 100);
+  function hit(tick: number, impact: Hit['impact'], staggerTicks?: number) {
+    game.at(tick, { type: 'attack', attack: {
+      id: 'hit-' + tick, sourceId: 'enemy', damage: 1, impact, staggerTicks,
+      area: { shape: 'circle', center: player.position, radius: 1 },
+    } });
+  }
+
+  game.at(1, { type: 'primary', phase: 'pressed', aim: north });
+  hit(14, 'light', 4);
+  assert.equal(player.primaryHeld, true);
+  assert.equal(player.staggerUntilTick, 0);
+  hit(15, 'heavy', 4);
+  assert.equal(player.primaryHeld, false);
+  assert.equal(player.primaryPressedTick, null);
+  assert.equal(player.staggerUntilTick, 19);
+  hit(20, 'heavy');
+  assert.equal(player.staggerUntilTick, 40);
+  hit(21, 'heavy', 4);
+  assert.equal(player.staggerUntilTick, 40);
+  hit(41, 'heavy', NaN);
+  assert.equal(player.staggerUntilTick, 61);
 });
 
 test('Hai lượt Dash hồi riêng sau 90 tick và giữ khoảng cách tối thiểu giữa hai lần', () => {
