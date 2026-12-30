@@ -3,6 +3,7 @@ import { castHint } from './modules/casting';
 import { coveredWidth, misplacedToolbar } from './ui/phone-viewport';
 import { createSkillPad } from './ui/skill-pad';
 import { forms } from './game/elements';
+import type { Form } from './game/elements';
 import { mountTesting, mountWatch } from './ui/demo';
 import { capacity as wingCapacity, chargeSize, readyFeathers, windDashReady } from './modules/wind';
 import { Color, PCFShadowMap, Scene, WebGLRenderer } from 'three';
@@ -34,6 +35,7 @@ import { clearTestRoom, createRunCombat, createTraining, roomResources } from '.
 import { getShooter, hasShooterProjectiles, shooterEncounter, shooterEncounterObstacles } from './modules/shooter-encounter';
 import { createSpecialModule } from './modules/special';
 import { mountBossBar } from './ui/boss';
+import { acceptsInput } from './ui/page-focus';
 import { mountRunActions } from './ui/run-actions';
 import { mountRunHud, runOverlay, runStatusText } from './ui/run';
 import { buildAimIndicator, buildArena } from './view/arena';
@@ -266,7 +268,7 @@ function initializeArena() {
   const entityViews = createEntityViews(Object.assign({}, ...modules.map(({ views }) => views)));
   scene.add(entityViews.root);
 
-  const canPlay = () => !document.hidden && document.hasFocus();
+  const canPlay = () => acceptsInput(document);
   const simulation = createSimulation([impact.observer, ...modules.flatMap(({ simulation }) => simulation ?? [])],
     true);
   simulation.reset();
@@ -293,7 +295,16 @@ function initializeArena() {
     if (isTraining) run.begin();
     loadRunRoom();
     if (isTraining) startPlay();
-  }, isTraining && trainingName, expanded) : undefined;
+  }, isTraining && trainingName, expanded, {
+    current: isTraining ? 'training' : 'floor',
+    available: () => touchLayout,
+    leave(mode, form) {
+      const next = new URL(location.href);
+      next.searchParams.set('encounter', mode === 'training' ? 'training' : 'run4c');
+      next.searchParams.set('form', form);
+      location.assign(next.href);
+    },
+  }) : undefined;
   const testing = useWatch && run ? mountTesting((key, value) => {
     const player = getPlayer(state);
     const health = getCombatHealth(player);
@@ -973,6 +984,14 @@ function initializeArena() {
   syncTouchLayout();
   refreshPause(isRun);
   resize();
+  const carriedForm = query.get('form');
+  if (watch && carriedForm && Object.hasOwn(forms, carriedForm)) {
+    // Use the choice once so a reload opens the element dial again.
+    const clean = new URL(location.href);
+    clean.searchParams.delete('form');
+    history.replaceState(history.state, '', clean.href);
+    watch.start(carriedForm as Form);
+  }
   render();
 }
 

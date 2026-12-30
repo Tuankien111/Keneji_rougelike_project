@@ -3,6 +3,7 @@ import { upgrades } from '../game/elements';
 import { manaBonus, nextRoom, secondGate, thunderUpgrades } from '../game/run';
 import type { RunReward, RunRoom, RunSnapshot } from '../game/run';
 import { describeEnemies, roomLayout, roomName } from '../modules/run-rooms';
+import { acceptsInput } from '../ui/page-focus';
 import { Group, Matrix4, Mesh, Raycaster, Vector2, Vector3 } from 'three';
 import type { Camera, Material, Object3D } from 'three';
 import { buildRunFloor, buildRunGate } from './run-gate-scenery';
@@ -187,7 +188,7 @@ export function createRunGates({ viewport, onChoose, journey = false, randomized
   }
 
   function available(event: Event) {
-    return choiceId !== null && !committed && !layer.hidden && viewport.isConnected && !doc.hidden && doc.hasFocus() &&
+    return choiceId !== null && !committed && !layer.hidden && viewport.isConnected && acceptsInput(doc) &&
       event.timeStamp > shownAt && !event.defaultPrevented;
   }
 
@@ -376,7 +377,7 @@ export function createRunGates({ viewport, onChoose, journey = false, randomized
         if (choiceId !== null && next.snapshot?.route !== undefined) showPreview(next.snapshot);
         setVisible(choiceId !== null);
         clearInput();
-        if (choiceId !== null && doc.hasFocus() && !doc.hidden) heading.focus({ preventScroll: true });
+        if (choiceId !== null && acceptsInput(doc)) heading.focus({ preventScroll: true });
       }
       if (choiceId === null || committed) return;
       const { camera } = next;

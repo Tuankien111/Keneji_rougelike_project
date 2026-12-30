@@ -42,6 +42,7 @@ Gai Nhãn có thanh máu đỏ trên đầu ngay khi xuất hiện. Thanh máu l
 - Phòng thường 1–5 và 8–12 có **10–15 quái**, mở đầu 3–5 con. Cứ hạ đủ 3 con, vòng tím báo trước vị trí tiếp viện. Xem [quy tắc và ảnh](docs/4b/README.md#tiếp-viện-trong-phòng-thường).
 - **Phòng tập (#123)** mở từ trang gốc, `?encounter=training` hoặc đường dẫn cũ `?encounter=dodge`. Sân có một Húc Giáp và hai Gai Nhãn. **Thêm bot** để chọn một trong tám loại quái, Varkha, Kharvex hoặc hình nhân rồi nhập số lượng. **Dọn bot** xóa cả đạn và lượt hồi sinh. Nhấn `R` để chọn lại hệ và khôi phục đội hình ban đầu.
 - Kịch bản `scripts/test-practice-bots.cjs` chạy trên Chromium và WebKit với `PRACTICE_URL` trỏ tới trang game và `PLAYWRIGHT_PATH` trỏ tới Playwright. Kịch bản thử cả ba lối vào, thêm hai boss và hình nhân, dọn bot, tạm dừng và xác nhận Demo 4C không có bảng thêm bot.
+- Kịch bản `scripts/test-phone-pause.cjs` dùng cùng hai biến trên. Kịch bản giả lập bản ghim màn hình chính bị mất tiêu điểm, rồi thử tạm dừng, tiếp tục, đổi hệ và hộp chọn **Đấu tập** hoặc **Vào tầng 0** ở bốn cỡ màn hình.
 
 Khi [mở hoặc tải lại game #65](https://github.com/Tuankien111/Keneji_rougelike_project/issues/65), trang dùng nền tối ngay từ đầu. Nếu game mất hơn 250 ms để khởi động, biểu tượng và dòng “Đang tải Keneji…” sẽ hiện đến khi khung hình đầu tiên sẵn sàng.
 

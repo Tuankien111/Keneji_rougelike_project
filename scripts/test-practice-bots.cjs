@@ -17,6 +17,7 @@ async function check(browser, touch, mode) {
   assert.equal(await page.locator('#add-bot').isVisible(), false);
   await hit('[data-form="fire"]');
   await hit('#ready-form');
+  if (touch) await hit('[data-play="training"]');
   await page.locator('#add-bot').waitFor();
   await hit('#clear-bot');
   for (const kind of ['varkha', 'kharvex', 'target']) {

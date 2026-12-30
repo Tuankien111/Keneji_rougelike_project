@@ -192,6 +192,8 @@ async function phone(browser, engine) {
   await page.setViewportSize({ width: 844, height: 390 });
   await fits(page, ['.attune', '#ready-form']);
   await tap('#ready-form');
+  await fits(page, ['[data-play="training"]', '[data-play="floor"]', '#mode-choice-close']);
+  await tap('[data-play="floor"]');
   await fits(page, ['#resume', '.run-hud', '.combat-hud']);
   await tap('#resume');
   await fits(page, ['#field-pause', '.run-hud', '.combat-hud'], true);
@@ -300,6 +302,7 @@ async function iphoneGutter(browser) {
   assert.equal(layout.bodyImage, 'none');
   await page.locator('[data-form="fire"]').tap();
   await page.locator('#ready-form').tap();
+  await page.locator('[data-play="floor"]').tap();
   await page.locator('#resume').tap();
   await page.locator('#field-pause').tap();
   await page.locator('#resume').waitFor();
