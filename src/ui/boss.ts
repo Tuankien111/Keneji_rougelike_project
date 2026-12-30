@@ -115,11 +115,12 @@ export function mountBossBar(viewport: HTMLElement) {
       if (duel) {
         const { hp, maxHp } = getCombatHealth(duel)!;
         const [name] = moves[duel.stage];
+        const repeated = duel.stage === 'pounce' || duel.stage === 'cleave' || duel.stage === 'quake';
         const opening = duel.stage === 'stuck' || duel.stage === 'recover';
         hud.toggleAttribute('data-opening', opening);
         if (hud.dataset.phase !== String(duel.phase)) hud.dataset.phase = String(duel.phase);
-        write(phase, 'Pha ' + duel.phase + '/3');
-        write(action, opening ? name + ' · Phản công' : name);
+        write(phase, duel.stage === 'molt' ? 'Lột xác' : duel.phase === 3 ? 'Pha 3 · Đao Dực' : 'Pha ' + duel.phase + '/3');
+        write(action, opening ? name + ' · Phản công' : repeated ? name + ' ' + duel.index + '/3' : name);
         write(bossHp, 'Kharvex ' + Math.ceil(hp) + '/' + maxHp + ' HP');
         if (bossBar.value !== hp) bossBar.value = hp;
         return;

@@ -30,7 +30,7 @@ Từ giao lộ, người chơi thấy một chiến hạm hút nhựa sống qua
 | **11** | **Bãi tiếp vận · Kho nhựa cứng.** Các kiện hàng tạo hai lối vòng. | Liềm Gác chém hai nhát ngược chiều trên cùng một trục. Thử vòng ra sau để dành Dash cho lần bị ép sát kiện hàng. |
 | **12** | Trạm kéo. Móc hàng treo trên cao quét bóng qua sàn, chừa lối giữa. | Bọ Kèn non xòe một cánh trước khi bật ngang rồi móc. Đọc hướng cánh để đổi hướng chạy, tránh lùi vào góc. |
 | **13** | Cổng thang nâng · **Tinh anh Bọ Kèn**. Sàn tròn có vành đèn báo biên. | Né cặp chém, đổi hướng theo bước bật, chờ hai càng khép rồi né cú bổ trễ. Tập nhận ra dấu kết thúc chuỗi để phản công. |
-| **14** | Đỉnh tháp neo · **Boss cuối Kharvex**. Sân mở nhìn lên chiến hạm, mép sân dễ nhận biết. | Đọc chuỗi cận chiến đổi sườn, xen bước ngang và Dash. Dồn sát thương sau nhát bổ cuối. |
+| **14** | Đỉnh tháp neo · **Boss cuối Kharvex**. Sân mở nhìn lên chiến hạm, mép sân dễ nhận biết. | Đọc chuỗi cận chiến đổi sườn, xen bước ngang và Dash. Dồn sát thương khi hở sườn. |
 
 **Trạm và thưởng.** Thử giữ một trạm sau khi chọn thưởng phòng 6, hồi 30% HP tối đa một lần như hiện tại. Đo HP còn lại sau Varkha và trước Kharvex trước khi quyết định thêm trạm. Không đếm trạm là phòng chiến đấu. Kén phải vỡ hoặc nở hết, quái sinh ra phải bị hạ trước khi mở cổng. Dọn bẫy, đạn và vùng sát thương khi chuyển sang lựa chọn.
 
@@ -50,50 +50,44 @@ Dùng dáng và chuyển động để phân biệt ở góc nhìn thật. Kiể
 | Liềm Gác · mới | Hai càng cong dài ngắn khác nhau, chân bám sàn | Nhấc từng càng lần lượt, giữ trục thân suốt cặp chém như Song liềm. |
 | Bọ Kèn · dòng mới | Cánh hổ phách xòe lệch, bụng rỗng như loa. Bản tinh anh có hai càng dày. | Con non báo hướng bật bằng cánh. Tinh anh ghép bước bật với cặp chém và cú bổ trễ, bật tiếng khớp khi hai càng khép. |
 
-## Boss cuối phòng 14 · Kharvex, Đao Dực (tên tạm)
+## Boss cuối phòng 14 · Kharvex, Đao Dực
 
-**Hướng đã chốt là cận chiến tốc độ cao, buộc người chơi né liên tiếp.** Kharvex là bọ ngựa khổng lồ. Nó rạp mình, bật tới, chém bằng hai càng rồi đạp cánh đổi sườn. Câu hỏi người chơi phải trả lời sau mỗi nhát là nên bước sang đâu, có cần Dash ngay hay nên để dành cho cú bổ cuối.
-
-Đầu tam giác luôn quay về hướng sắp lao. Càng giơ lên báo bên sắp chém, cánh hổ phách xòe báo hướng bật ngang. Bóng chân và vệt lưỡi giúp đọc đòn khi tắt âm thanh. Kharvex săn đuổi bằng những cú nhảy ngắn và đòn hẹp đổi hướng. Đại tướng robot ở tầng 1 giữ đặc trưng quét kiếm rộng liên tiếp.
+[Thử nghiệm #111 và ảnh trong game](docs/4c/kharvex/README.md) · Đại tướng tầng 0 có 5.600 HP. Cặp càng rìu và giáp đen viền vàng báo hướng chém. Hai cánh hổ phách chỉ bung khi lột xác. Tốc độ đi trước và sau lột xác lần lượt là 7,5 và 10,5 m/s.
 
 ### Bộ đòn thử nghiệm
 
-Thời gian dưới đây tính từ lúc khóa hướng đến lúc chạm đòn ở tốc độ gốc. Giữ hướng đã khóa kể cả khi Keneji đổi hướng hoặc Dash. Vệt báo, tư thế và va chạm dùng cùng tiến độ khi bị làm chậm.
+Các mốc tính theo bước mô phỏng 60 Hz trước khi làm chậm. Chỉ số sát thương chưa tính giảm trừ.
 
-| Động tác | Tín hiệu và nhịp | Cách né hoặc phản công |
+| Đòn | Tầm và thời điểm | Sát thương |
 | --- | --- | --- |
-| **Vồ mồi** | Khuỵu cả hai chân, đầu hạ thấp. Khóa làn rộng 2,6 m trong 0,9 giây rồi lao tối đa 9 m. Chỉ cú chạm càng ở cuối đường gây sát thương nhẹ. | Bước ngang khỏi điểm đáp. Nếu ở ngoài tầm, boss phải chạy rút ngắn khoảng cách trước khi vồ. |
-| **Song liềm** | Một càng nhấc cao 0,6 giây rồi chém chéo. Càng đối diện lóe lên ngay sau nhát đầu, quét ngược sau 0,55 giây. Cả hai là đòn nhẹ trong tầm 3 m. | Đi vòng qua bên càng đang gập. Nhát sau đảo bên nhưng giữ nguyên trục thân, nên một bước vòng đúng hướng có thể tránh cả hai. |
-| **Đảo sườn** | Cánh xòe về một phía, boss bật ngang 3 m trong 0,35 giây và xoay mặt. Bước này không trừ HP. Sau khi đáp, boss khóa hướng trong 0,6 giây rồi dùng càng phía Keneji tung một nhát móc hẹp. | Đổi hướng di chuyển khi thấy cánh mở. Nếu lưng sát biên, đi về khoảng trống giữa sân. Boss phải bỏ bước đảo nếu đường đáp bị chặn. |
-| **Bổ dọc** | Hai càng khép trên đầu, giữ thêm một nhịp rồi bổ vào dải dài 4 m, rộng 1,8 m sau 0,85 giây. Đây là đòn nặng duy nhất và luôn kết thúc chuỗi. | Chờ hai càng khép rồi né ngang. Đánh sớm dễ hụt, còn né sớm trước khi khóa hướng có thể bị bắt lại. Sau cú bổ, càng kẹt xuống sàn 3,6 giây. |
+| Vồ mồi → Quét càng | Ba lần lấy lại hướng, lướt tối đa 5 m rồi quét 3,25 m. Đường lướt an toàn. | 10 mỗi nhát |
+| Kiếm khí chữ X | Khóa đường tím, phóng X cong nhẹ rộng 2,1 m đi tối đa 15 m trong 27 bước, còn 20 bước sau lột xác. | 14 một lần |
+| Bổ dọc → Địa chấn | Bổ trong dải 3,9 × 1,7 m. Ba vành hình quạt 90° có bán kính ngoài 3,9 / 6,5 / 9,1 m. Đứng yên trên mép chung chỉ nhận một đợt. Vừa bước vào vành mới vẫn nhận sát thương. | 18 khi bổ và 10 / 13 / 16 theo nhịp |
+| Lao xuyên | Làn đỏ rộng 2,2 m, dài tối đa 13 m. Đòn đi cùng thân boss. Sát biên, nếu không tiến được, Kharvex vẫn đánh tại chỗ trong bán kính 1,1 m. | 18 một lần |
+| Song liềm | Hai đòn nặng đổi bên trong tầm 2,82 m. Mỗi nhát 11 bước như Aero, rút còn 8 bước sau lột xác. Trúng đòn làm khựng 4 bước. | 8 mỗi nhát |
 
 ### Chuỗi đòn theo HP
 
-| Giai đoạn | Chuỗi mẫu | Bài học |
-| --- | --- | --- |
-| **Trên 70%** | Song liềm khi ở gần, Vồ mồi → Song liềm khi ở xa. Sau tối đa hai chuỗi ngắn, nối Bổ dọc vào chuỗi kế. | Tập né qua hông, nhận ra khi nào cả hai càng cùng nâng. |
-| **Trên 35% đến 70%** | Song liềm → Đảo sườn → Bổ dọc. Đổi bên mở đầu theo vị trí Keneji. | Phải chuyển hướng sau cặp chém. Giữ Dash cho đòn kết thúc nếu còn ở trong vùng bổ. |
-| **Từ 35% trở xuống** | Vồ mồi → Song liềm → Đảo sườn → Song liềm → Bổ dọc. Tối đa **7 nhát** nếu người chơi vẫn trong tầm. | Chuỗi dài hơn và ít khoảng nghỉ. Đọc hướng càng, kết hợp bước ngang với Dash rồi phản công khi hai càng mắc sàn. |
-
-**Nhịp phản công.** Sau chuỗi ngắn, boss hạ càng và nghỉ 1,4 giây. Sau Bổ dọc, khớp vai mở sáng trong 3,6 giây dù đòn trúng hay hụt. Nếu Keneji thoát khỏi tầm trước nhát kế, boss ngắt chuỗi và để lộ sườn 1,4 giây. Khi bắt đầu nhát bổ, nó luôn đánh hết đòn đã khóa. Không dịch chuyển tức thì, quay theo người chơi giữa nhát hay chen đòn mới khi vừa vượt ngưỡng HP. Chỉ chọn chuỗi kế tiếp theo khoảng cách, hướng và chuỗi vừa dùng.
-
-**Giới hạn sát thương.** Thử 8 HP cho mỗi nhát nhẹ và 20 HP cho đòn kết thúc. Mỗi nhát chỉ tính một lần. Cả chuỗi dài nhất gây tối đa 68 HP trước giảm trừ. Kiểm tra riêng hệ 75 HP. Các nhát nhẹ cho phép tiếp tục di chuyển và Dash, còn đòn nặng có thể gây khựng sau khi chuỗi đã kết thúc. Bản 4C dùng thử 5.600 HP sau khi đo thời gian hạ với 13 lần chọn thưởng.
+- Trên 70%, mở bằng Song liềm nếu ở gần hoặc ba lần Vồ mồi nếu ở xa. Kế tiếp là chữ X, Địa chấn và Lao xuyên.
+- Từ 70%, sau chuỗi đang đánh, đổi thứ tự sang Lao xuyên, Vồ mồi, Địa chấn, Song liềm và chữ X.
+- Từ 35%, ngắt ngay đòn đang dùng để lột xác trong 75 bước. Ba chuỗi mới là Vồ mồi ×3 → chữ X, Song liềm → Lao xuyên, Địa chấn → Lao xuyên.
+- Trước khi mọc cánh, Kharvex nghỉ 1,4 giây sau chuỗi thường và 2,6 giây khi kẹt càng sau Địa chấn. Sau khi mọc cánh, mỗi chuỗi kết thúc bằng 64 bước hở sườn.
 
 ### Sáu lối chơi đối đầu cùng một bộ chiêu
 
 | Hệ | Áp lực từ chuỗi cận chiến | Cách phản công cần thử |
 | --- | --- | --- |
 | Thunder | Lao theo búa quá sớm dễ đáp vào nhát quét ngược. | Ném búa lệch trục, vòng qua hông rồi thu hoặc lao tới khi boss vừa bổ. Thử cả khi còn 5 Mana, không đủ 35 Mana để lao. |
-| Galacier | Vận Băng vực giữa chuỗi dễ phải hủy để né. | Dùng dãy băng 13 m khi boss đổi sườn. Vận 3 giây ngay sau Bổ dọc, còn 0,6 giây dự phòng. Kiểm tra Băng vực làm chậm cả hoạt ảnh và nhịp trúng đòn. |
+| Galacier | Vận Băng vực giữa chuỗi dễ phải hủy để né. | Dùng dãy băng 13 m khi boss đổi sườn. Canh thời gian vận 3 giây từ trước lúc boss kẹt càng. Kiểm tra Băng vực làm chậm cả hoạt ảnh và nhịp trúng đòn. |
 | Pyro | Mưa tên cố định dễ hụt khi boss bật ngang. | Bắt đầu mưa tên khi boss hạ càng để trúng hai đợt ở giây 0,4 và 1,2. Xả vòng lửa sớm trước cú bổ, duy trì đốt qua mốc đổi chuỗi. |
-| Aero | Chạy men tường dễ bị ép góc sau Đảo sườn. | Cắt ngang điểm đáp, thu lông khi đổi hướng rồi bắn quạt gần lúc boss mắc càng. Lốc và thu lông vẫn không gây sát thương. |
+| Aero | Chạy men tường dễ bị ép góc sau Lao xuyên. | Cắt ngang điểm đáp, thu lông khi đổi hướng rồi bắn quạt gần lúc boss mắc càng. Lốc và thu lông vẫn không gây sát thương. |
 | Nature | Ở trong bán kính bão 5 m suốt chuỗi dễ trúng nhát móc. | Gieo hạt từ 10 m, kích bằng Strike rồi Dash vòng sang bên cánh gập để bão tiếp tục chạm boss. Giữ miễn kéo và trói của boss. |
 | Earth | Đi bộ chậm, dễ mất Giáp nếu cố đánh đủ combo khi boss sắp xoay. | Húc qua sườn để rời trục chém, hồi Giáp bằng Strike và dồn ba nhịp giậm khi boss mắc càng. Kharvex miễn đẩy và choáng. |
 
 ### Kiểm tra né chuỗi với hai Dash gốc
 
-- [Dash](src/modules/player.ts) kéo dài 0,2 giây, cách nhau ít nhất 0,5 giây, mỗi lượt hồi 1,5 giây. Hai nhát Song liềm cách nhau 0,55 giây, chỉ dài hơn thời gian chờ giữa hai Dash 0,05 giây. Phải có đường đi bộ tránh cả cặp từ phía hông.
-- Thử Earth ở 3,5 m/s. Với 0,9 giây báo Vồ mồi và 0,25 giây phản ứng, Earth có thể đi 2,275 m trên sân trống. Bề rộng cần thoát từ giữa làn là 1,75 m tính cả bán kính nhân vật 0,45 m. Thử lại khi sát tường hoặc bị chắn đường.
+- [Dash](src/modules/player.ts) kéo dài 0,2 giây, cách nhau ít nhất 0,5 giây, mỗi lượt hồi 1,5 giây. Hai nhát Song liềm chỉ cách nhau 11 bước hoặc 8 bước, đều ngắn hơn thời gian chờ giữa hai Dash. Phải có đường đi bộ tránh cả cặp từ phía hông.
+- Thử Earth ở 3,5 m/s. Khi né Lao xuyên, cần thoát 1,55 m tính cả bán kính nhân vật 0,45 m. Nếu đứng giữa làn khi khóa hướng, hãy dành Dash. Thử lại khi sát tường hoặc bị chắn đường.
 - Dựng lại từng chuỗi từ giữa sân, sát biên và trong góc, với hai Dash hoặc chỉ còn một lượt sẵn sàng. Ghi đường né thành công và các nhát trúng liên tiếp sau một sai lầm. Nếu bắt buộc dùng ba Dash liên tiếp hoặc không kịp thoát sau khi trúng nhát nhẹ, chỉnh góc quét, điểm đáp hoặc thời gian khóa hướng trước khi tăng sát thương.
 - Thắng được với cả sáu hệ khi không lấy Rare. Không yêu cầu F, Q hay Omega Special. Các mốc trên là giả thuyết để thử trong 4C.
 

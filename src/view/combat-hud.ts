@@ -80,8 +80,15 @@ export function getWarning(state: GameState, extra?: CombatWarning) {
     } else if (enemy.kind === 'boss') {
       const duel = getKharvex(state);
       if (!duel) candidate = getBossWarning(enemy as BossEntity);
-      else if (duel.area) candidate = { text: moves[duel.stage][0] + (duel.stage === 'pounce' ? ' · Rời điểm đáp'
-        : duel.stage === 'chop' ? ' · Né ngang' : ' · Né qua hông'), phase: 'locked' };
+      else if (duel.stage === 'molt') candidate = { text: 'Mọc cánh · Sắp tăng tốc', phase: 'preparing' };
+      else if (duel.area) {
+        const stage = duel.stage;
+        const hint = stage === 'quake' ? 'Ra khỏi hình quạt'
+          : stage === 'chop' ? 'Né cú bổ'
+          : stage === 'rush' || stage === 'bolt' || stage === 'cross' ? 'Né ngang'
+          : stage === 'pounce' ? 'Rời điểm đáp' : 'Lách qua hông';
+        candidate = { text: moves[stage][0] + ' · ' + hint, phase: duel.travel > 0 ? 'active' : 'locked' };
+      }
     }
     if (candidate && (!warning || warningPriority[candidate.phase] > warningPriority[warning.phase])) warning = candidate;
   }

@@ -2,6 +2,8 @@
 
 [Thiết kế Phase 4](../../PHASE-04.md) · [Cách chơi](../../HUONG-DAN-CHOI.md) · [Công việc #87](https://github.com/Tuankien111/Keneji_rougelike_project/issues/87)
 
+> Ảnh và số đo dưới đây thuộc bản gốc #87. Xem [tạo hình, năm đòn và các chuỗi sau lột xác](kharvex/README.md) của bản #111.
+
 ## Kế hoạch và phạm vi
 
 1. Thay đội hình tạm ở phòng 14 bằng một trận đơn trên thang nâng 34 × 26 m. Giữ Varkha ở phòng 7 và 13 lần chọn thưởng. Các phòng 8–13 sẽ hoàn thiện ở 4D.

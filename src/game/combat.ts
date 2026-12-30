@@ -91,6 +91,10 @@ export function resolveAttackHit(attack: Attack, target: GameEntity, hits: Attac
     type: 'hit', attackId: attack.id, sourceId: attack.sourceId, targetId: target.id,
     damage, impact: armor > 0 && (source?.kind === 'rift' || source?.kind === 'charger' || source?.kind === 'shooter') ? 'light' : attack.impact, stunSeconds,
   };
+  if (hit.impact === 'heavy' && attack.staggerTicks !== undefined &&
+      Number.isSafeInteger(attack.staggerTicks) && attack.staggerTicks > 0) {
+    hit.staggerTicks = attack.staggerTicks;
+  }
   context.emit(hit);
   if (health.hp === 0) context.emit({ type: 'entity-defeated', entityId: target.id });
   return hit;

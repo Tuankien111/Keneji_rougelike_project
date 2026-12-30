@@ -1,173 +1,291 @@
 import { ensureCombatHealth, getCombatHealth, resolveAttackHit, type AttackHits } from './combat';
-import type { GameContext, GameEntity, GameModule, GameState, GroundPoint } from './contracts';
-import { districtConfig } from './config';
-import { firstObstacleContact, getObstacles, pointAlong } from './obstacles';
+import { districtConfig, simulationConfig } from './config';
+import type { Attack, GameContext, GameEntity, GameModule, GameState, GroundPoint, HitArea } from './contracts';
+import { getObstacles, moveAgainstObstacles, pointAlong } from './obstacles';
 
 export const kharvexHp = 5600;
 export const kharvexId = 'kharvex';
+const seconds = (ticks: number) => ticks * simulationConfig.stepSeconds;
+
 export const moves = {
-  hunt: ['Áp sát', 0], pounce: ['Vồ mồi', .9], first: ['Song liềm I', .6], second: ['Song liềm II', .55],
-  side: ['Đảo sườn', .35], hook: ['Móc sườn', .6], chop: ['Bổ dọc', .85],
-  recover: ['Hở sườn', 1.4], stuck: ['Kẹt càng', 3.6],
+  hunt: ['Áp sát', 0],
+  first: ['Song liềm I', seconds(11)],
+  second: ['Song liềm II', seconds(11)],
+  pounce: ['Vồ mồi', seconds(43)],
+  cleave: ['Quét càng', seconds(16)],
+  cross: ['Tụ lưỡi chữ X', seconds(33)],
+  bolt: ['Kiếm khí chữ X', seconds(27)],
+  chop: ['Bổ dọc', seconds(40)],
+  quake: ['Địa chấn', seconds(25)],
+  rush: ['Lao xuyên', seconds(43)],
+  molt: ['Lột xác', seconds(75)],
+  recover: ['Hở sườn', seconds(84)],
+  stuck: ['Kẹt càng', seconds(156)],
 } as const;
-type Move = keyof typeof moves;
+
+export type Move = keyof typeof moves;
 export type Footprint =
   | { shape: 'lane'; length: number; width: number; landing: boolean }
-  | { shape: 'arc'; length: number; angle: number; spread: number };
+  | { shape: 'arc'; length: number; angle: number; spread: number; inner?: number };
+
+type Phase = 1 | 2 | 3;
+type Index = 1 | 2 | 3;
+type Strike = Pick<Attack, 'damage' | 'impact' | 'staggerTicks'>;
 
 export interface Kharvex extends GameEntity {
   kind: 'boss';
   stage: Move;
-  phase: number;
+  phase: Phase;
   elapsed: number;
-  side: number;
+  side: -1 | 1;
+  index: Index;
+  travel: number;
   start: GroundPoint;
   end: GroundPoint;
   area?: Footprint;
-  impact?: { area: Footprint; start: GroundPoint; facing: number; age: number };
+  impact?: { stage: Move; side: number; area: Footprint; start: GroundPoint; facing: number; age: number };
 }
+
+const wingedTicks: Partial<Record<Move, number>> = {
+  first: 8, second: 8, pounce: 34, cleave: 12, cross: 26, bolt: 20, chop: 31,
+  quake: 22, rush: 34, recover: 64, stuck: 111,
+};
+const walkSpeed = 7.5;
+const wingedWalkSpeed = 10.5;
+const meleeReach = 2.82;
+const normalSlash = { damage: 8, impact: 'heavy', staggerTicks: 4 } as const;
+const quakeRadii = [0, 3.9, 6.5, 9.1] as const;
+const quakeDamage = [0, 10, 13, 16] as const;
+export const impactLifetime = .23;
+const sidestepTime = (b: Kharvex) => seconds(b.phase === 3 ? 5 : 6);
+const launchTime = (b: Kharvex) => seconds(b.phase === 3 ? 20 : 25);
+const timeTolerance = 1e-8;
+
+type Opener = 'first' | 'pounce' | 'cross' | 'chop' | 'rush';
+const combos: Record<Phase, readonly (readonly Opener[])[]> = {
+  1: [['first'], ['pounce'], ['cross'], ['chop'], ['rush']],
+  2: [['rush'], ['pounce'], ['chop'], ['first'], ['cross']],
+  3: [['pounce', 'cross'], ['first', 'rush'], ['chop', 'rush']],
+};
+const engageRange: Record<Opener, number> = { first: meleeReach, pounce: 7.6, cross: 13, chop: 5.8, rush: 11 };
 
 export function getKharvex(state: GameState) {
   return state.entities.get(kharvexId) as Kharvex | undefined;
-}
-
-function phaseOf(percent: number) {
-  return percent <= 35 ? 3 : percent <= 70 ? 2 : 1;
 }
 
 export function spawnKharvex(state: GameState) {
   const position = { x: 0, z: -8 };
   const boss: Kharvex = {
     kind: 'boss', id: kharvexId, position, start: position, end: position, radius: 1.08,
-    facing: 0, stage: 'hunt', phase: 1, elapsed: 0, side: 1,
+    facing: 0, stage: 'hunt', phase: 1, elapsed: 0, side: 1, index: 1, travel: 0,
   };
   ensureCombatHealth(boss, kharvexHp);
   state.entities.set(boss.id, boss);
   return boss;
 }
 
+function duration(boss: Kharvex) {
+  const ticks = boss.phase === 3 ? wingedTicks[boss.stage] : undefined;
+  return ticks === undefined ? moves[boss.stage][1] : seconds(ticks);
+}
+
+const clamp = (t: number) => Math.max(0, Math.min(1, t));
+
 export function progress(boss: Kharvex) {
-  return Math.min(1, boss.elapsed / (moves[boss.stage][1] || 1));
+  const total = duration(boss);
+  return total > 0 ? clamp(boss.elapsed / total) : 0;
 }
 
 const distance = (a: GroundPoint, b: GroundPoint) => Math.hypot(a.x - b.x, a.z - b.z);
+
+// The lane countdown ends at launch, before the travel animation finishes.
+export function warningProgress(b: Kharvex) {
+  if (b.stage === 'bolt') return 1;
+  if (b.stage !== 'pounce' && b.stage !== 'rush') return progress(b);
+  const start = b.stage === 'pounce' ? sidestepTime(b) : 0;
+  return clamp((b.elapsed - start) / (launchTime(b) - start));
+}
+
 function offset(p: GroundPoint, angle: number, length: number) {
   return { x: p.x + Math.sin(angle) * length, z: p.z + Math.cos(angle) * length };
 }
 
-function inside(p: GroundPoint, r: number) {
-  const { halfWidth, halfDepth } = districtConfig;
-  return { x: Math.max(r - halfWidth, Math.min(halfWidth - r, p.x)), z: Math.max(r - halfDepth, Math.min(halfDepth - r, p.z)) };
+function aimAt(boss: Kharvex, target: GroundPoint) {
+  const { x, z } = boss.position;
+  return x === target.x && z === target.z ? boss.facing : Math.atan2(target.x - x, target.z - z);
 }
 
-// Test the player disk against the exact footprint drawn on the deck.
-export function inStrike(boss: Kharvex, player: GameEntity) {
-  const a = boss.area;
-  if (!a) return false;
-  if (a.shape === 'lane' && a.landing) return distance(boss.end, player.position) <= a.width / 2 + player.radius;
-  const dx = player.position.x - boss.start.x, dz = player.position.z - boss.start.z;
-  const angle = boss.facing + (a.shape === 'arc' ? a.angle : 0);
+function walk(boss: Kharvex, angle: number, dt: number, state: GameState) {
+  const slow = state.timeSeconds < (boss.slowUntil ?? 0) ? .73 : 1;
+  const speed = boss.phase === 3 ? wingedWalkSpeed : walkSpeed;
+  const { halfWidth, halfDepth } = state.bounds ?? districtConfig;
+  const p = offset(boss.position, angle, dt * speed * slow);
+  const r = boss.radius;
+  const end = { x: Math.max(r - halfWidth, Math.min(halfWidth - r, p.x)),
+    z: Math.max(r - halfDepth, Math.min(halfDepth - r, p.z)) };
+  boss.position = moveAgainstObstacles(boss.position, end, r, getObstacles(state));
+}
+
+function setLane(b: Kharvex, state: GameState, range: number, width: number, landing: boolean, solid: boolean) {
+  const { halfWidth, halfDepth } = state.bounds ?? districtConfig;
+  const margin = solid ? b.radius : 0;
+  const rayLimit = (coordinate: number, direction: number, halfExtent: number) => {
+    if (Math.abs(direction) < 1e-9) return Infinity;
+    return ((halfExtent - margin) * Math.sign(direction) - coordinate) / direction;
+  };
+  // Clip along the locked ray so the travel, warning and hurtbox stay on the same axis.
+  const length = Math.max(0, Math.min(range,
+    rayLimit(b.start.x, Math.sin(b.facing), halfWidth), rayLimit(b.start.z, Math.cos(b.facing), halfDepth)));
+  const end = offset(b.start, b.facing, length);
+  b.end = solid ? moveAgainstObstacles(b.start, end, b.radius, getObstacles(state)) : end;
+  b.area = { shape: 'lane', length: distance(b.start, b.end), width, landing };
+}
+
+function overlaps(area: Footprint, start: GroundPoint, facing: number, player: GameEntity) {
+  const dx = player.position.x - start.x, dz = player.position.z - start.z;
+  const angle = facing + (area.shape === 'arc' ? area.angle : 0);
   const x = Math.abs(dx * Math.cos(angle) - dz * Math.sin(angle));
   const z = dz * Math.cos(angle) + dx * Math.sin(angle);
-  if (a.shape === 'lane') {
-    return Math.hypot(Math.max(0, x - a.width / 2), Math.max(0, -z, z - a.length)) <= player.radius;
+  if (area.shape === 'lane') {
+    return !area.landing &&
+      Math.hypot(Math.max(0, x - area.width / 2), Math.max(0, -z, z - area.length)) <= player.radius;
   }
-  const delta = Math.max(0, Math.atan2(x, z) - a.spread);
+  // Project onto the nearest ray of the sector and clamp onto its radial interval.
+  const delta = Math.max(0, Math.atan2(x, z) - area.spread);
   const d = Math.hypot(x, z);
-  const nearest = Math.max(0, Math.min(a.length, d * Math.cos(delta)));
-  return Math.hypot(d * Math.sin(delta), d * Math.cos(delta) - nearest) <= player.radius;
+  const along = d * Math.cos(delta);
+  const nearest = Math.max(area.inner ?? 0, Math.min(area.length, along));
+  return Math.hypot(d * Math.sin(delta), along - nearest) <= player.radius;
+}
+
+export function inStrike(boss: Kharvex, player: GameEntity) {
+  return !!boss.area && overlaps(boss.area, boss.start, boss.facing, player);
 }
 
 export function createKharvexSimulation(getPlayer: (state: GameState) => GameEntity | undefined): GameModule {
   const hits: AttackHits = new Map();
-  let queue: Move[] = [];
-  let short = 0;
-  let opener = -1;
+  const strikeHits: AttackHits = new Map();
+  let queue: Opener[] = [];
+  let comboIndex = 0;
+  let attackSerial = 0;
+  let opened = false;
+  let previousQuakeContact: GameEntity | undefined;
 
-  function begin(b: Kharvex, move: Move) {
-    b.stage = move;
-    b.elapsed = 0;
+  function begin(b: Kharvex, stage: Move, index: Index = 1) {
+    b.stage = stage;
+    b.elapsed = b.travel = 0;
+    b.index = index;
     b.area = undefined;
     b.start = b.end = b.position;
+    attackSerial++;
+    strikeHits.clear();
   }
 
-  function advance(b: Kharvex, player: GameEntity, state: GameState): void {
-    const move = queue.shift();
-    const target = player.position;
-    const d = distance(b.position, target);
-    const aim = Math.atan2(target.x - b.position.x, target.z - b.position.z);
-    if (!move || (move === 'first' || move === 'second' || move === 'hook' || move === 'chop')
-        && d > (move === 'chop' ? 4 : move === 'hook' ? 3.6 : 3) + player.radius) {
-      queue = [];
-      return begin(b, 'recover');
-    }
-    begin(b, move);
-    if (move === 'side') {
-      const lateral = Math.sin(aim - b.facing);
-      b.side = Math.abs(lateral) > .05 ? Math.sign(lateral) : -opener;
-      const end = offset(b.position, b.facing + b.side * Math.PI / 2, 3);
-      if (distance(end, inside(end, b.radius)) > 1e-6 || firstObstacleContact(b.position, end, b.radius, getObstacles(state))) {
-        queue.shift(); // No airborne turn, so skip its hook too.
-        return advance(b, player, state);
-      }
-      b.end = end;
-      return;
-    }
-    if (move !== 'second') b.facing = aim;
-    if (move === 'pounce') {
-      b.end = inside(offset(b.position, aim, Math.max(0, d - 1.1)), b.radius);
-      if (distance(b.start, b.end) > 1e-6) b.facing = Math.atan2(b.end.x - b.start.x, b.end.z - b.start.z);
-      b.area = { shape: 'lane', length: distance(b.start, b.end), width: 2.6, landing: true };
-    } else if (move === 'chop') {
-      b.area = { shape: 'lane', length: 4, width: 1.8, landing: false };
-    } else {
-      b.side = move === 'hook' || move === 'second' ? -b.side : opener;
-      b.area = move === 'hook'
-        ? { shape: 'arc', angle: 0, spread: .43, length: 3.6 }
-        : { shape: 'arc', angle: .52 * b.side, spread: .92, length: 3 };
+  function melee(b: Kharvex, stage: 'first' | 'second' | 'cleave', index: Index = 1) {
+    begin(b, stage, index);
+    b.area = stage === 'cleave'
+      ? { shape: 'arc', angle: 0, spread: 1.03, length: 3.25 }
+      : { shape: 'arc', angle: .42 * b.side, spread: .9, length: meleeReach };
+  }
+
+  function nextOpener(b: Kharvex, player: GameEntity, state: GameState, fallback: 'recover' | 'stuck' = 'recover') {
+    const opener = queue.shift();
+    if (!opener) return begin(b, fallback);
+    b.facing = aimAt(b, player.position);
+    b.side = b.side === 1 ? -1 : 1;
+    if (opener === 'first') return melee(b, 'first');
+    begin(b, opener);
+    switch (opener) {
+      case 'cross': setLane(b, state, 15, 2.1, false, false); break;
+      case 'chop': b.area = { shape: 'lane', length: 3.9, width: 1.7, landing: false }; break;
+      case 'rush': setLane(b, state, 13, 2.2, false, true); break;
     }
   }
 
   function hunt(b: Kharvex, player: GameEntity, dt: number, state: GameState) {
-    const health = getCombatHealth(b)!;
-    b.phase = phaseOf(100 * health.hp / health.maxHp);
     const d = distance(b.position, player.position);
-    const angle = Math.atan2(player.position.x - b.position.x, player.position.z - b.position.z);
-    const lateral = Math.sin(angle - b.facing);
-    b.facing = angle;
-    if (d > (b.phase === 2 ? 2.85 : 9)) {
-      const slow = state.timeSeconds < (b.slowUntil ?? 0) ? .73 : 1;
-      b.position = inside(offset(b.position, angle, dt * 8.4 * slow), b.radius);
+    b.facing = aimAt(b, player.position);
+    const rotation = combos[b.phase];
+    const combo = rotation[comboIndex];
+    if (d > engageRange[combo[0]]) {
+      walk(b, b.facing, dt, state);
+      b.start = b.end = b.position;
       return;
     }
-    opener = Math.abs(lateral) > .12 ? Math.sign(lateral) : -opener;
-    queue = ['first', 'second'];
-    if (b.phase === 3 || b.phase === 1 && d > 3) queue.unshift('pounce');
-    if (b.phase >= 2) queue.push('side', 'hook');
-    if (b.phase === 3) queue.push('first', 'second');
-    if (b.phase > 1 || short >= 2) queue.push('chop');
-    else short++;
-    advance(b, player, state);
+    comboIndex = (comboIndex + 1) % rotation.length;
+    queue = [...combo];
+    nextOpener(b, player, state);
   }
 
-  function strike(b: Kharvex, player: GameEntity, context: GameContext) {
-    if (!b.area) return;
-    b.impact = { area: b.area, facing: b.facing, start: b.start, age: 0 };
-    if (!inStrike(b, player)) return;
-    const heavy = b.stage === 'chop';
+  function startQuake(b: Kharvex, index: Index) {
+    if (index === 1) previousQuakeContact = undefined;
+    begin(b, 'quake', index);
+    b.area = { shape: 'arc', angle: 0, spread: Math.PI / 4, inner: quakeRadii[index - 1], length: quakeRadii[index] };
+  }
+
+  function deal(b: Kharvex, player: GameEntity, context: GameContext, area: HitArea, strike: Strike) {
+    const id = 'kharvex-' + attackSerial;
     resolveAttackHit({
-      id: 'kharvex-' + context.state.tick, sourceId: b.id, targetId: player.id,
-      area: { shape: 'circle', center: b.start, radius: b.area.length + 1.3 },
-      damage: heavy ? 20 : 8, impact: heavy ? 'heavy' : 'light',
-    }, player, new Map(), context);
+      ...strike, id, sourceId: b.id, targetId: player.id, area,
+    }, player, strikeHits, context);
+    return strikeHits.get(id)?.has(player.id) ?? false;
+  }
+
+  function strike(b: Kharvex, player: GameEntity, context: GameContext, attack: Strike) {
+    const area = b.area;
+    if (!area) return false;
+    b.impact = { stage: b.stage, side: b.side, area, facing: b.facing, start: b.start, age: 0 };
+    if (!inStrike(b, player)) return false;
+    // Only an actual contact on the previous pulse can claim the shared edge.
+    if (b.stage === 'quake' && previousQuakeContact === player && area.shape === 'arc' && area.inner &&
+        overlaps({ ...area, length: area.inner }, b.start, b.facing, player)) return false;
+    return deal(b, player, context, { shape: 'circle', center: player.position, radius: 0 }, attack);
+  }
+
+  function pounce(b: Kharvex, player: GameEntity, previous: number, state: GameState) {
+    const setup = sidestepTime(b);
+    const launch = launchTime(b);
+    if (!b.area) {
+      const aim = aimAt(b, player.position);
+      const repositionTime = Math.min(b.elapsed, setup) - Math.min(previous, setup);
+      walk(b, aim + b.side * Math.PI / 2, repositionTime, state);
+      b.start = b.end = b.position;
+      b.facing = aimAt(b, player.position);
+      if (b.elapsed < setup - timeTolerance) return;
+      const range = Math.max(0, distance(b.position, player.position) - 1.05);
+      setLane(b, state, Math.min(5, range), 2.6, true, true);
+    }
+    b.travel = clamp((b.elapsed - launch) / (duration(b) - launch));
+    b.position = pointAlong(b.start, b.end, b.travel);
+  }
+
+  function sweep(b: Kharvex, player: GameEntity, from: GroundPoint, to: GroundPoint, context: GameContext) {
+    const rush = b.stage === 'rush';
+    if (b.area?.shape !== 'lane' || (!rush && b.area.length <= 1e-6)) return;
+    deal(b, player, context, { shape: 'capsule', from, to, radius: b.area.width / 2 },
+      { damage: rush ? 18 : 14, impact: 'heavy' });
+  }
+
+  function moveSweep(b: Kharvex, player: GameEntity, context: GameContext) {
+    const rush = b.stage === 'rush';
+    const launch = rush ? launchTime(b) : 0;
+    if (b.elapsed <= launch + timeTolerance) return;
+    const from = pointAlong(b.start, b.end, b.travel);
+    b.travel = clamp((b.elapsed - launch) / (duration(b) - launch));
+    const to = pointAlong(b.start, b.end, b.travel);
+    if (rush) b.position = to;
+    sweep(b, player, from, to, context);
+    if (rush && b.area?.length === 0) b.area = undefined;
   }
 
   return {
     reset() {
-      queue = [];
-      short = 0;
-      opener = -1;
       hits.clear();
+      strikeHits.clear();
+      queue = [];
+      comboIndex = attackSerial = 0;
+      opened = false;
+      previousQuakeContact = undefined;
     },
     command(cmd, context) {
       if (cmd.type === 'attack-ended') hits.delete(cmd.attackId);
@@ -179,28 +297,77 @@ export function createKharvexSimulation(getPlayer: (state: GameState) => GameEnt
     step(dt, context) {
       const { state } = context;
       const boss = getKharvex(state);
-      if (!boss || !getCombatHealth(boss)?.hp) return;
+      const health = getCombatHealth(boss);
       const player = getPlayer(state);
-      if (!player) return;
+      if (!boss || !health?.hp || !player || getCombatHealth(player)?.hp === 0) return;
+
       const delta = dt * (1 - (state.frost?.slow ?? 0));
+      const hpPercent = 100 * health.hp / health.maxHp;
       if (boss.impact) {
         boss.impact.age += delta;
-        if (boss.impact.age >= .19) boss.impact = undefined;
+        if (boss.impact.age >= impactLifetime) boss.impact = undefined;
       }
-      if (boss.stage === 'hunt') return hunt(boss, player, delta, state);
-      boss.elapsed += delta;
-      const t = progress(boss);
-      if (boss.stage === 'side' || boss.stage === 'pounce') {
-        boss.position = pointAlong(boss.start, boss.end, boss.stage === 'side' ? t : Math.max(0, 5 * t - 4));
+      if (boss.phase < 3 && hpPercent <= 35) {
+        boss.phase = 3;
+        boss.impact = undefined;
+        comboIndex = 0;
+        opened = true;
+        queue = [];
+        return begin(boss, 'molt');
       }
-      if (t < 1 - 1e-8) return;
-      if (boss.stage === 'recover' || boss.stage === 'stuck') return begin(boss, 'hunt');
-      strike(boss, player, context);
-      if (boss.stage === 'chop') {
-        short = 0;
-        return begin(boss, 'stuck');
+      if (boss.phase === 1 && hpPercent <= 70 &&
+          (boss.stage === 'hunt' || boss.stage === 'recover' || boss.stage === 'stuck')) {
+        boss.phase = 2;
+        comboIndex = 0;
+        opened = true;
       }
-      advance(boss, player, state);
+      if (boss.stage === 'hunt') {
+        if (!opened) {
+          comboIndex = distance(boss.position, player.position) > meleeReach ? 1 : 0;
+          opened = true;
+        }
+        return hunt(boss, player, delta, state);
+      }
+      const previous = boss.elapsed;
+      const end = duration(boss);
+      boss.elapsed = previous + delta >= end - timeTolerance ? end : previous + delta;
+      if (boss.stage === 'pounce') pounce(boss, player, previous, state);
+      if (boss.stage === 'rush' || boss.stage === 'bolt') moveSweep(boss, player, context);
+      if (boss.elapsed < end) return;
+
+      switch (boss.stage) {
+        case 'recover': case 'stuck': case 'molt': return begin(boss, 'hunt');
+        case 'pounce': return melee(boss, 'cleave', boss.index);
+        case 'cleave':
+          strike(boss, player, context, { damage: 10, impact: 'light' });
+          if (boss.index === 3) return nextOpener(boss, player, state);
+          boss.side = boss.side === 1 ? -1 : 1;
+          return begin(boss, 'pounce', boss.index === 1 ? 2 : 3);
+        case 'first':
+          strike(boss, player, context, normalSlash);
+          boss.side = boss.side === 1 ? -1 : 1;
+          return melee(boss, 'second');
+        case 'second':
+          strike(boss, player, context, normalSlash);
+          return nextOpener(boss, player, state);
+        case 'cross':
+          // The X first contacts at release, then carries that same hit history along its flight.
+          boss.stage = 'bolt';
+          boss.elapsed = 0;
+          return sweep(boss, player, boss.start, boss.start, context);
+        case 'chop':
+          strike(boss, player, context, { damage: 18, impact: 'heavy' });
+          return startQuake(boss, 1);
+        case 'quake': {
+          const area = boss.area;
+          const contact = strike(boss, player, context, { damage: quakeDamage[boss.index], impact: 'light' });
+          previousQuakeContact = contact && area?.shape === 'arc' &&
+            overlaps({ ...area, inner: area.length }, boss.start, boss.facing, player) ? player : undefined;
+          if (boss.index === 3) return nextOpener(boss, player, state, 'stuck');
+          return startQuake(boss, boss.index === 1 ? 2 : 3);
+        }
+        case 'rush': case 'bolt': return nextOpener(boss, player, state);
+      }
     },
   };
 }

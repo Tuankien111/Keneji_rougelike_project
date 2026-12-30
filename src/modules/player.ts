@@ -323,7 +323,7 @@ export function createPlayerModule(): ArenaModule {
           }
         } else if (player && event.type === 'hit' && event.targetId === player.id &&
             event.impact === 'heavy' && player.damageTakenMultiplier === 1) {
-          player.staggerUntilTick = state.tick + staggerTicks;
+          player.staggerUntilTick = Math.max(player.staggerUntilTick, state.tick + (event.staggerTicks ?? staggerTicks));
           clearPrimary(player);
           controls?.cancelPrimary();
         }
