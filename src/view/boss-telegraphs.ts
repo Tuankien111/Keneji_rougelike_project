@@ -1,6 +1,6 @@
 import { Color, GreaterDepth, Group, Mesh, PlaneGeometry, ShaderMaterial, Vector2 } from 'three';
 import { arenaConfig } from '../game/config';
-import type { BossTelegraph } from '../game/boss';
+import type { BossPhase, BossTelegraph } from '../game/boss';
 
 const vertex = /* glsl */ `
   varying vec2 worldXZ;
@@ -20,6 +20,7 @@ const fragment = /* glsl */ `
   uniform float innerRadius;
   uniform vec3 tint;
   uniform float progress;
+  uniform float clock;
   uniform bool isActive;
   uniform bool interruptible;
   uniform bool sweep;
@@ -52,8 +53,8 @@ const fragment = /* glsl */ `
     } else if (motif == 3) {
       vec2 dir = line * inversesqrt(max(lengthSquared, 0.00001));
       float crossLine = dot(local, vec2(-dir.y, dir.x));
-      float weave = 0.36 * sin(dot(local, dir) * 4.6);
-      detail = isActive ? 1.0 : 1.0 - smoothstep(0.032, 0.084, abs(abs(crossLine) - abs(weave)));
+      float bead = length(vec2(fract(dot(local, dir) - clock * 1.8) - .5, crossLine));
+      detail = isActive ? 1.0 : 1.0 - smoothstep(.09, .17, bead);
     } else if (motif == 1) {
       // A shrinking interior ring gives each floor marker its own deadline.
       float fuse = dist - mix(radius * 0.87, radius * 0.18, progress);
@@ -61,32 +62,39 @@ const fragment = /* glsl */ `
       detail = max(detail, (1.0 - smoothstep(0.03, 0.075, min(abs(local.x), abs(local.y)))) *
         (1.0 - step(radius * 0.25, dist)));
     } else if (sweep) {
-      // Spokes identify the full future sweep while leaving the center impact distinct.
       float angle = atan(local.y, local.x);
-      detail = step(0.79, cos(angle * 20.0)) * 0.55;
+      float pulse = fract((dist - innerRadius) / (radius - innerRadius) - progress);
+      detail = (1.0 - smoothstep(.01,.034,abs(pulse-.5))) * .56;
+      detail += step(.88, cos(angle * 16.0)) * .25;
     } else if (motif == 2 && innerRadius <= 0.0) {
       detail = 1.0 - smoothstep(0.05, 0.13, abs(dist - mix(radius * 0.88, radius * 0.15, progress)));
     }
 
     if (interruptible) rim *= mix(0.39, 1.0, step(0.0, sin((worldXZ.x + worldXZ.y) * 9.0)));
-    float fill = sweep ? 0.12 : 0.22 + progress * 0.22;
-    float opacity = isActive ? 0.82 : max(fill, max(rim * 0.94, detail * 0.72));
+    float fill = sweep ? .09 : .15 + progress * .23;
+    float opacity = max(fill, max(rim * .96, detail * .86));
+    vec3 color = mix(tint * .35, tint, max(rim, detail));
+    if (isActive) {
+      // Broken, bubbling filaments stay inside the actual annulus, including its safe interior.
+      float a = atan(local.y, local.x + .00001);
+      float wave = sin(15.0*a + clock*4.0) + .48*sin(27.0*a - clock*6.0);
+      float depth = innerRadius > 0.0 ? (dist-innerRadius)/max(.01,radius-innerRadius) : dist/radius;
+      float vein = abs(depth - .58 - wave*.19);
+      float filament = 1.0 - smoothstep(.035,.18,vein);
+      float fizz = smoothstep(.78,.99,cos(27.0*a + 5.0*depth - clock*5.0));
+      detail = max(filament, fizz);
+      opacity = .5 + .49 * max(rim,detail);
+      color = mix(tint*.38, tint*1.6, max(detail,rim));
+      color = mix(color,vec3(1.0), filament * .4);
+    }
     if (behindModel) opacity = max(rim * 0.68, detail * 0.28);
-    vec3 color = mix(tint, vec3(1.0, 0.92, 0.79), isActive ? 0.69 : max(rim, detail) * 0.26);
     gl_FragColor = vec4(color, opacity * coverage);
     #include <colorspace_fragment>
   }
 `;
 
-const colors = {
-  web: new Color(0x9af6ff),
-  charge: new Color(0xff4945),
-  fissures: new Color(0xf94ac7),
-  quake: new Color(0xffb547),
-  interruptible: new Color(0x66f5df),
-  echo: new Color(0xff7636),
-};
-const motifs = { web: 3, charge: 0, fissures: 1, quake: 2 } as const;
+const colors = [new Color(0xb4ff19), new Color(0xcd56ff)];
+const motifs = { acid: 3, charge: 0, fissures: 1, quake: 2 } as const;
 
 export function createBossTelegraphView() {
   const root = new Group();
@@ -103,7 +111,7 @@ export function createBossTelegraphView() {
         arenaLimit: { value: new Vector2(arenaConfig.halfWidth, arenaConfig.halfDepth) },
         from: { value: new Vector2() }, to: { value: new Vector2() },
         radius: { value: 0 }, innerRadius: { value: 0 }, tint: { value: new Color() },
-        progress: { value: 0 }, isActive: { value: false }, interruptible: { value: false },
+        progress: { value: 0 }, clock: { value: 0 }, isActive: { value: false }, interruptible: { value: false },
         sweep: { value: false }, motif: { value: 0 }, behindModel: { value: false },
       },
     });
@@ -121,7 +129,7 @@ export function createBossTelegraphView() {
 
   return {
     root,
-    update(zones: readonly BossTelegraph[], now: number) {
+    update(zones: readonly BossTelegraph[], now: number, phase: BossPhase = 1, still = false) {
       while (pool.length < zones.length) pool.push(makeMesh());
       for (const [index, { floor, outline }] of pool.entries()) {
         const zone = zones[index];
@@ -139,7 +147,8 @@ export function createBossTelegraphView() {
         uniforms.to.value.set(to.x, to.z);
         uniforms.radius.value = area.radius;
         uniforms.innerRadius.value = area.shape === 'annulus' ? area.innerRadius : 0;
-        uniforms.tint.value.copy(interruptible ? colors.interruptible : echo ? colors.echo : colors[zone.attack]);
+        uniforms.tint.value.copy(colors[phase - 1]);
+        uniforms.clock.value = still ? 0 : now;
         uniforms.progress.value = Math.max(0, Math.min(1, (now - zone.startsAt) /
           Math.max(0.001, zone.resolvesAt - zone.startsAt)));
         uniforms.isActive.value = active;

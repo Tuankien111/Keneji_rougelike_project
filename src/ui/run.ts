@@ -163,7 +163,7 @@ export function mountRunHud(stage: HTMLElement, journey = false, expanded = fals
           const spec = roomSpec(snapshot);
           tipTitle.textContent = spec?.scene ?? (hasVarkha(snapshot) ? 'Hạ Varkha' : hasSupply(snapshot) ? 'Mở trạm tiếp tế' : 'Nâng cấp sau mỗi phòng');
           if (spec) tip.textContent = spec.tip;
-          else if (hasVarkha(snapshot)) tip.textContent = 'Né liên tiếp 2–3 sóng vàng. Khi Varkha ngủ đông, phá 3 trứng trong 5 giây.';
+          else if (hasVarkha(snapshot)) tip.textContent = 'Né liên tiếp 2–3 vòng độc. Khi Varkha ngủ đông, phá 3 trứng trong 5 giây.';
           else if (hasSupply(snapshot)) tip.textContent = 'Hạ cả Hộ Vệ và quái đi cùng. Trạm hồi tối đa 30% máu trước trận Varkha.';
           else tip.innerHTML = gateHelp;
         }

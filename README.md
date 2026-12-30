@@ -12,6 +12,10 @@ Game hành động roguelite 3D trên trình duyệt. Keneji chọn nguyên tố
 
 **[Demo 4C · Tầng 0](docs/4c/README.md)** có 14 trận và một trạm tiếp tế sau phòng 6. Bảy phòng đầu dẫn từ Phố vỡ đến Ga phủ tơ, nơi Varkha canh lối vào Vườn ươm. Phòng 8–13 giữ bố cục thử đến 4D. Ở phòng 14, [Kharvex, Đao Dực](docs/4c/kharvex/README.md) canh thang nâng. Boss lướt chém ba lần, phóng chữ X và mọc cánh khi còn 35% HP. [Kế hoạch Phase 4](PHASE-04.md) · [Checklist](CHECKLIST-PHASE.md).
 
+[Quái tầng 0](docs/4c/insect-concepts/README.md) · Xem tám mô hình 3D, hiệu ứng chiêu và ảnh chụp bốn phòng trong Demo 4C.
+
+[Varkha · Phòng 7](docs/4c/varkha/README.md) · Xem ảnh hai pha, cách né axit và quy tắc cộng dồn độc.
+
 ## [Hai chế độ chơi](HUONG-DAN-CHOI.md)
 
 [Điều khiển trên điện thoại](HUONG-DAN-CHOI.md#điều-khiển-trên-điện-thoại) · Kéo L để di chuyển, dùng R1 để đánh, R2 để tung chiêu đặc biệt và R3 để lướt. Bạn có thể dùng hai ngón cùng lúc trên sân hoặc HUD mà trang không phóng to. Xoay ngang để chơi sát viền hoặc xoay dọc để cuộn tới bảng test, chọn phòng và chỉnh camera.

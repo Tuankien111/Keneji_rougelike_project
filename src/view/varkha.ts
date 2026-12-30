@@ -17,8 +17,8 @@ const sides = [-1, 1];
 const footRows = [1.09, 0.03, -1.37];
 const up = new Vector3(0, 1, 0);
 const zero: Point = [0, 0, 0];
-const ember = new Color(0xff532b);
-const rupture = new Color(0xff326d);
+const venom = new Color(0x9bf51b);
+const rupture = new Color(0xc742ff);
 const opening = new Color(0x58ffe3);
 const shock = new Color(electricStatusColor);
 const bruised = new Color(0xff7047);
@@ -73,10 +73,10 @@ export function createVarkhaView(): EntityView {
   const crest = material(0xa17b63, 0.27);
   const carmine = material(0x743042, 0.13);
   const bone = material(0xe5b776, 0.31);
-  const seam = material(0xd55a35, 0.05, 0xff4929);
-  const iris = material(0xff9250, 0.05, 0xff451c);
-  const coreSurface = material(0xdf3957, 0.12, 0xff326d);
-  const coreHeart = material(0xffdbac, 0.04, 0xff554e);
+  const seam = material(0x344328, 0.05);
+  const iris = material(0x687747, 0.05);
+  const coreSurface = material(0x49522e, 0.12);
+  const coreHeart = material(0xd0dfa2, 0.04);
 
   const stone = geometry(new IcosahedronGeometry(1, 0));
   const organ = geometry(new IcosahedronGeometry(1, 1));
@@ -453,12 +453,12 @@ export function createVarkhaView(): EntityView {
       crouch = -0.14 * chop;
       spread = 0.19 * chop;
     }
-    const silkDraw = pose.attack === 'web' && windup ? progress : 0;
-    abdomen.scale.set(1 + silkDraw * .22, 1 - silkDraw * .12, 1 - silkDraw * .36);
-    abdomen.position.y = silkDraw * .26;
-    if (silkDraw) {
-      crouch = silkDraw * .24;
-      spread = silkDraw * .52;
+    const acidDraw = pose.attack === 'acid' && windup ? progress : 0;
+    abdomen.scale.set(1 + acidDraw * .22, 1 - acidDraw * .12, 1 - acidDraw * .36);
+    abdomen.position.y = acidDraw * .26;
+    if (acidDraw) {
+      crouch = acidDraw * .24;
+      spread = acidDraw * .52;
     }
     body.position.y = crouch - death * 0.74 - (breaking ? Math.sin(progress * Math.PI) * 0.29 : 0)
       - Math.abs(recoil) * 0.16 + (collapse || still ? 0 : Math.sin(now * (pose.moving ? 15 : 4)) * 0.033);
@@ -471,7 +471,7 @@ export function createVarkhaView(): EntityView {
     core.rotation.y = still ? 0 : Math.sin(now * 2.7) * 0.26;
     core.scale.setScalar(0.58 + crack * (0.43 + pulse * 0.07) + (pose.exposedCore ? 0.27 : 0));
     core.position.y = crack * 0.15 + (pose.exposedCore ? 0.13 : 0);
-    const hue = pose.exposedCore ? opening : broken ? rupture : ember;
+    const hue = pose.exposedCore ? opening : broken ? rupture : venom;
     coreSurface.emissive.copy(hue);
     coreHeart.emissive.copy(hue);
     coreSurface.emissiveIntensity = 0.27 + crack * (0.17 + pulse * 0.28) + (pose.exposedCore ? 0.24 : 0);

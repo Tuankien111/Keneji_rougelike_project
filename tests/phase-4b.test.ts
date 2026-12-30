@@ -70,34 +70,62 @@ for (const x of [-5.5, 5.5]) {
   });
 }
 
-test('4B · Varkha khóa hướng sau 90 tick ở xa, báo 51 tick, dính tơ không mất HP và vẫn Dash được', () => {
+test('Varkha · axit khóa hướng sau 90 tick, báo 47 tick, chỉ gây chậm và độc, Dash không tẩy độc', () => {
   const { state, player, sim, step } = start(7);
   const boss = getBoss(state)!;
   player.position = { x: 12, z: 9 };
   step(89);
-  assert.notEqual(boss.pose.attack, 'web');
+  assert.notEqual(boss.pose.attack, 'acid');
   step(1);
-  assert.equal(boss.pose.attack, 'web');
+  assert.equal(boss.pose.attack, 'acid');
   assert.equal(boss.telegraphs[0].state, 'warning');
-  step(50);
+  step(46);
   assert.equal(boss.pose.stage, 'locked');
   step(1);
   assert.equal(boss.telegraphs[0].state, 'active');
-  step(30);
+  for (let i = 0; i < 35 && !boss.poison; i++) step(1);
   assert.ok(player.webbedUntilTick! > state.tick);
+  assert.equal(boss.poison?.stacks, 1);
+  assert.ok(boss.acidSplash);
   const health = getCombatHealth(player)!;
   assert.equal(health.hp, health.maxHp);
   sim.dispatch({ type: 'move', direction: { x: -1, z: 0 } });
   sim.dispatch({ type: 'dash' });
   step(1);
   assert.equal(player.damageTakenMultiplier, 0);
+  step(10);
+  assert.equal(health.hp, health.maxHp);
+  step(1);
+  assert.equal(player.damageTakenMultiplier, 0);
+  assert.equal(health.hp, health.maxHp - 1);
+  step(48);
+  assert.equal(health.hp, health.maxHp - 5);
+  assert.equal(boss.poison, undefined);
   for (let i = 0; i < 300; i++) {
     step(1);
-    assert.ok(!boss.telegraphs.some(t => t.attack === 'web' && t.id !== 'web-1'));
+    assert.ok(!boss.telegraphs.some(t => t.attack === 'acid' && t.id !== 'acid-1'));
   }
 });
 
-test('4B · bước ngang sau khi khóa hướng né được tơ, vào gần ngắt bộ đếm', () => {
+test('Varkha · Galacier vận chiêu vẫn mất đúng 5 HP sau một lần dính axit', () => {
+  const { state, player, sim, step } = start(7, 'ice');
+  const boss = getBoss(state)!;
+  player.position = { x: 12, z: 9 };
+  step(90);
+  assert.equal(boss.pose.attack, 'acid');
+  sim.dispatch({ type: 'primary', phase: 'pressed', aim: boss.position });
+  for (let i = 0; i < 90 && !boss.poison; i++) step(1);
+  assert.equal(boss.poison?.stacks, 1);
+  const health = getCombatHealth(player)!;
+  for (let pulse = 1; pulse <= 5; pulse++) {
+    step(12);
+    assert.equal(player.damageTakenMultiplier, .5);
+    assert.equal(health.hp, health.maxHp - pulse);
+  }
+  assert.equal(boss.poison, undefined);
+});
+
+test('Varkha · bước ngang né axit, vào gần ngắt bộ đếm', () => {
   const { state, player, step } = start(7);
   const boss = getBoss(state)!;
   player.position = { x: -12, z: 9 };
@@ -106,12 +134,13 @@ test('4B · bước ngang sau khi khóa hướng né được tơ, vào gần ng
   step(1);
   player.position = { x: 12, z: 9 };
   step(89);
-  assert.notEqual(boss.pose.attack, 'web');
+  assert.notEqual(boss.pose.attack, 'acid');
   step(1);
-  assert.equal(boss.pose.attack, 'web');
+  assert.equal(boss.pose.attack, 'acid');
   player.position = { x: 5, z: 9 };
   step(90);
   assert.equal(player.webbedUntilTick, undefined);
+  assert.equal(boss.poison, undefined);
 });
 
 for (const form of ['wind', 'ice', 'storm', 'grass', 'earth', 'fire'] as const) {
@@ -203,7 +232,7 @@ for (const form of ['wind', 'ice', 'storm', 'grass', 'earth', 'fire'] as const) 
         const boss = getBoss(state)!;
         player.position = { x: 12, z: 9 };
         step(91);
-        assert.equal(boss.pose.attack, 'web');
+        assert.equal(boss.pose.attack, 'acid');
         hit(boss.position, 2);
         const hp = getCombatHealth(boss)!;
         const eggs = () => [...state.entities.values()].filter(e => e.kind === 'egg');
