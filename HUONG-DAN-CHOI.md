@@ -8,7 +8,7 @@
 - Có thể góp ý theo mẫu “Phòng 1, hệ Lửa, ô vừa. Tăng tương phản giữa áo và nền, giảm quầng sáng để thấy đường húc rõ hơn.”
 
 
-**Chọn Demo 4C để vượt ải hoặc Phòng tập để thử kỹ năng của sáu hệ.** Đổi chế độ, tải lại trang hoặc đóng game sẽ kết thúc lượt hiện tại.
+**Chọn Demo 4C để vượt ải, Phòng tập để thử kỹ năng trên bia hoặc Phòng né chiêu để tập né quái.** Đổi chế độ, tải lại trang hoặc đóng game sẽ kết thúc lượt hiện tại.
 
 Xem [README](README.md) để biết cách mở game và tiến độ của từng phần.
 
@@ -16,6 +16,11 @@ Xem [README](README.md) để biết cách mở game và tiến độ của từ
 | --- | --- |
 | Demo 4C · Tầng 0 | `http://localhost:5173/?encounter=run4c` |
 | Phòng tập | `http://localhost:5173/?encounter=training` hoặc trang gốc |
+| Phòng né chiêu | `http://localhost:5173/?encounter=dodge` |
+
+Trong **Phòng né chiêu**, chọn hệ rồi nhấn **Sẵn sàng**. Tập né Húc Giáp, Gai Nhãn, Liềm Gác, Phóng Mìn và Bào Tử. Quái đã hạ có thể trở lại sau 2 giây nếu có chỗ trống. Khi còn 1 HP, Keneji hồi đầy sau 1 giây. Nhấn `R` để chọn lại hệ.
+
+Để thêm biểu tượng Thunder vào màn hình chính, mở game trong Safari trên iPhone hoặc Chrome trên Android rồi chọn **Thêm vào màn hình chính** trong menu chia sẻ hoặc menu trình duyệt. Biểu tượng mở trang gốc của game. Vẫn cần truy cập được máy chủ để tải game.
 
 Các liên kết cũ `?encounter=run3a`, `?encounter=boss` và `?encounter=run2b` mở Demo 3A từ đồng hồ. Các trận thử 1B và hành trình 2A vẫn truy cập được bằng địa chỉ cũ.
 
