@@ -1,5 +1,13 @@
 # Keneji
 
+## Nhánh thử đồ họa Pixel · #115
+
+Mở **Demo 4C** để chơi với Keneji dạng sprite tám hướng trên sân đá. Trong **Đồ họa**, đổi cỡ điểm ảnh ngay giữa trận hoặc chọn **Xem 3D gốc** để mở một lượt riêng ở tab mới. [Ảnh so sánh và hướng dẫn thử](docs/pixel/README.md) · [Từ điển 34 thuật ngữ](docs/pixel/TU-DIEN.md).
+
+![Phố vỡ với Keneji hệ Lửa trong bản Pixel](docs/pixel/pixel.png)
+
+## Bản chơi thử
+
 Game hành động roguelite 3D trên trình duyệt. Keneji chọn nguyên tố trên đồng hồ, vượt phòng và nhận nâng cấp trong từng lượt chơi.
 
 **[Demo 4C · Tầng 0](docs/4c/README.md)** có 14 trận và một trạm tiếp tế sau phòng 6. Bảy phòng đầu dẫn từ Phố vỡ đến Ga phủ tơ, nơi Varkha canh lối vào Vườn ươm. Phòng 8–13 giữ bố cục thử đến 4D. Ở phòng 14, [Kharvex, Đao Dực](docs/4c/kharvex/README.md) canh thang nâng. Boss lướt chém ba lần, phóng chữ X và mọc cánh khi còn 35% HP. [Kế hoạch Phase 4](PHASE-04.md) · [Checklist](CHECKLIST-PHASE.md).

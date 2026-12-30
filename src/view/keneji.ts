@@ -93,7 +93,7 @@ export function createMjolnir() {
   };
 }
 
-export function createKeneji(previewGrip?: Vector3) {
+export function createKeneji(previewGrip?: Vector3, pixelBody = false) {
   const root = new Group();
   const torso = new Group();
   const hammer = createMjolnir();
@@ -258,10 +258,12 @@ export function createKeneji(previewGrip?: Vector3) {
   });
 
   // This grip belongs only to the held model, never to a thrown hammer.
-  const grip = plate(hammer.root, [0.158,0.151,0.16], [0,-0.78,0.014], boot);
-  grip.rotation.y = 0.14;
-  for (const y of [-0.84,-0.79,-0.74]) {
-    box(hammer.root, [0.141,0.036,0.043], [0,y,0.112], panel);
+  if (!pixelBody) {
+    const grip = plate(hammer.root, [0.158,0.151,0.16], [0,-0.78,0.014], boot);
+    grip.rotation.y = 0.14;
+    for (const y of [-0.84,-0.79,-0.74]) {
+      box(hammer.root, [0.141,0.036,0.043], [0,y,0.112], panel);
+    }
   }
 
   const nature = sylvaris(part);
@@ -276,6 +278,11 @@ export function createKeneji(previewGrip?: Vector3) {
   const elbow = new Vector3();
   const hand = new Vector3();
   const limb = new Vector3();
+  const hands = pixelBody ? [new Vector3(), new Vector3()] as const : undefined;
+  if (pixelBody) {
+    root.remove(torso, ...legs);
+    for (const { sleeve, bracer, joint } of arms) root.remove(sleeve, bracer, joint);
+  }
 
   function placeLimb(segment: Group, from: Vector3, to: Vector3) {
     limb.subVectors(to, from);
@@ -287,6 +294,7 @@ export function createKeneji(previewGrip?: Vector3) {
 
   return {
     root,
+    hands,
     vineGrip: nature.whip,
     setHurt(fade: number) {
       armor.emissiveIntensity = fade * 0.78;
@@ -423,6 +431,10 @@ export function createKeneji(previewGrip?: Vector3) {
         if (watch && side > 0) hand.lerp(limb.set(0.02, 1.19, 0.55), watch);
         if (watch && side > 0 && hasHammer) hammer.root.position.copy(hand).addScaledVector(hammerAxis, 0.78);
         if (staff.visible && side > 0) staff.position.copy(hand);
+        if (hands) {
+          hands[side < 0 ? 0 : 1].copy(hand);
+          continue;
+        }
         elbow.copy(shoulder).lerp(hand, 0.52).add(limb.set(side * 0.13, -0.11, -0.13));
         joint.position.copy(elbow);
         placeLimb(sleeve, shoulder, elbow);

@@ -6,6 +6,7 @@ import {
   Shape, ShapeGeometry, Vector3,
 } from 'three';
 import type { SpecialLanding } from '../game/special';
+import { getHammer } from '../game/hammer';
 import type { HitArea } from '../game/contracts';
 import type { ActiveMelee } from '../modules/attacks';
 import type { PlayerEntity } from '../modules/player';
@@ -14,6 +15,9 @@ import { combatMotion, playerHurt } from './impact';
 import { lightning, thunderGold } from './lightning';
 import { createKeneji } from './keneji';
 import { createSpecialPlayerEffects } from './special';
+import { pixelArt } from './art-mode';
+import { createPixelHero } from './pixel-hero';
+import type { PixelHeroAction } from './pixel-hero';
 
 type Pose = [x: number, y: number, z: number, yaw: number, lean: number, drop: number];
 
@@ -84,7 +88,8 @@ function meleeShape(area: HitArea) {
 export function createPlayerView(player: PlayerEntity): EntityView {
   const root = new Group();
   const stance = new Group();
-  const keneji = createKeneji();
+  const keneji = createKeneji(undefined, pixelArt);
+  const pixelHero = keneji.hands && createPixelHero(keneji.root, keneji.hands);
   const wings = player.wing ? createWings() : undefined;
   if (wings) root.add(wings.root);
   const effects = player.fighter ? fighterEffects(player.fighter.nature, keneji.vineGrip) : undefined;
@@ -95,6 +100,10 @@ export function createPlayerView(player: PlayerEntity): EntityView {
   const special = createSpecialPlayerEffects();
   root.add(stance, trail, special.root);
   stance.add(keneji.root);
+  if (pixelHero) {
+    root.add(pixelHero.root);
+    stance.add(pixelHero.body);
+  }
 
   const gold = new MeshBasicMaterial({ color: 0xffe6ae });
   const dashInk = new MeshBasicMaterial({ color: 0x61ffda, transparent: true, opacity: 0.72, depthWrite: false });
@@ -113,7 +122,7 @@ export function createPlayerView(player: PlayerEntity): EntityView {
     return mesh;
   }
 
-  ring(stance, 0.57, 0.035, gold);
+  if (!pixelHero) ring(stance, 0.57, 0.035, gold);
   const arrowShape = new Shape();
   arrowShape.moveTo(-0.14, -0.53);
   arrowShape.lineTo(0.14, -0.53);
@@ -157,10 +166,11 @@ export function createPlayerView(player: PlayerEntity): EntityView {
     update(_entity, state) {
       const dashing = player.damageTakenMultiplier === 0;
       const flying = !!player.specialFlight && state.tick < player.specialFlight.landingTick;
-      stance.visible = !flying;
+      stance.visible = !flying || !!pixelHero;
       const staggered = state.tick < player.staggerUntilTick;
       const still = combatMotion?.matches ?? false;
-      keneji.setHurt(playerHurt(player, state.timeSeconds)?.fade ?? 0);
+      const hurt = playerHurt(player, state.timeSeconds)?.fade ?? 0;
+      keneji.setHurt(hurt);
       spells?.update(player, state);
       special.update(player, state);
       dashRing.visible = dashing;
@@ -184,7 +194,7 @@ export function createPlayerView(player: PlayerEntity): EntityView {
       const moving = player.movement.x !== 0 || player.movement.z !== 0;
       const stride = dashing || flying ? 0.85 : moving && !melee && !staggered
         ? Math.sin(state.timeSeconds * (player.primaryHeld ? 8 : 14)) : 0;
-      if (hasHammer && !flying && !dashing && !melee && !still) {
+      if (hasHammer && !flying && !dashing && !melee && (!still || pixelHero)) {
         for (const effect of state.entities.values()) {
           if (effect.kind !== 'special-landing') continue;
           const age = state.timeSeconds - (effect as SpecialLanding).createdAt;
@@ -228,9 +238,54 @@ export function createPlayerView(player: PlayerEntity): EntityView {
         stance.rotation.y = facing - player.facing + (state.tick - start) * Math.PI / 15;
       } else if (fighter?.pose && !dashing) stance.rotation.y = fighter.pose.facing - player.facing;
       if (hook && !dashing) stance.rotation.y = hook.facing - player.facing;
+      const charging = player.caster?.pressed != null ||
+        (fighter?.nature && fighter.pressed != null && state.tick - fighter.pressed >= 10);
       keneji.pose(head, pose[3], pose[4], pose[5], still || wings ? 0 : stride, hasHammer && !flying, 0,
-        player.hero?.form, player.caster?.pose, state.tick, player.caster?.pressed != null ||
-          (fighter?.nature && fighter.pressed != null && state.tick - fighter.pressed >= 10), !!state.frost, hook, fighter, player.armor === 0);
+        player.hero?.form, player.caster?.pose, state.tick, charging, !!state.frost, hook, fighter, player.armor === 0);
+
+      if (pixelHero) {
+        const form = player.hero?.form;
+        const cast = player.caster?.pose;
+        const flourish = fighter?.pose;
+        const thrown = getHammer(state);
+        let action: PixelHeroAction = 'ready';
+        if (flying) action = 'flight';
+        else if (dashing || flourish?.move === 'rush') action = 'dash';
+        else if (staggered) action = 'hurt';
+        else if (melee) {
+          const elapsed = state.tick - melee.startTick;
+          action = elapsed < melee.profile.impactTick ? 'windup'
+            : melee.kind === 3 || melee.kind === 'dash-strike' ? 'slam' : 'strike';
+        } else if (flourish) {
+          const windup = state.tick - flourish.start < flourish.duration * 0.26;
+          if (flourish.move === 'quake') action = keneji.root.position.y > 0.12 ? 'flight' : 'land';
+          else if (flourish.move === 'guard') action = 'guard';
+          else if (windup) action = 'windup';
+          else action = flourish.move === 'slam' || flourish.move === 'shatter' ? 'slam' : 'strike';
+        } else if (hook) action = 'strike';
+        else if (cast && state.tick - cast.start < 21) {
+          action = state.tick - cast.start < 5 ? 'windup' : cast.type === 'slam' ? 'slam' : 'strike';
+        } else if (player.primaryHeld) action = 'windup';
+        else if (charging || fighter?.pressed != null || player.wing?.pressed != null) action = 'guard';
+        else if (thrown?.phase === 'outbound' && state.timeSeconds - thrown.phaseStartedAt < 0.18) action = 'strike';
+        else if (player.wing && (state.tick - player.wing.flap < 12 || state.tick < player.wing.nextShot)) action = 'strike';
+        else if (pose[5] > 0.06) action = 'land';
+
+        const walks = action === 'ready' || action === 'guard' || (action === 'windup' && player.primaryHeld);
+        pixelHero.update({
+          form,
+          frost: !!state.frost,
+          broken: form === 'earth' && player.armor === 0,
+          action,
+          gait: still || !moving || !walks ? 0 :
+            Math.floor(state.timeSeconds * (player.primaryHeld ? 10 : 18)) % 8,
+          movementYaw: Math.atan2(player.movement.x, player.movement.z),
+          hurt: Math.ceil(hurt * 3),
+          gripMask: form === 'earth' || form === 'ice' ? 3 :
+            (hasHammer && !flying) || form === 'grass' || form === 'fire' ? 2 : 0,
+          lift: keneji.root.position.y + (flying ? 0.45 : 0),
+        });
+      }
       effects?.update(player, state);
     },
     dispose() {
@@ -238,6 +293,7 @@ export function createPlayerView(player: PlayerEntity): EntityView {
       spells?.dispose();
       wings?.dispose();
       keneji.dispose();
+      pixelHero?.dispose();
       special.dispose();
       smash?.dispose();
       for (const geometry of geometries) geometry.dispose();

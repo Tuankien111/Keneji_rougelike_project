@@ -100,7 +100,7 @@ export function mountWatch(viewport: HTMLElement, transform: (form: Playable) =>
   open();
   return {
     open, get active() { return !layer.hidden; },
-    draw(renderer: WebGLRenderer) {
+    draw(renderer: Pick<WebGLRenderer, 'domElement' | 'render'>) {
       const time = performance.now() / 1000;
       const elapsed = time - since / 1000;
       draw(renderer, selected, reduced.matches ? 1 : elapsed, reduced.matches ? 0 : time);

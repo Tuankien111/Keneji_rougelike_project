@@ -5,6 +5,8 @@ import {
 } from 'three';
 import type { Camera, Matrix4, Scene } from 'three';
 import { arenaConfig } from '../game/config';
+import { pixelArt } from './art-mode';
+import { createPixelFloor } from './pixel-floor';
 
 type Point = readonly [number, number];
 type XYZ = readonly [number, number, number];
@@ -207,10 +209,12 @@ export function buildVarkhaArena(scene: Scene, shadowSize: 1024 | 2048 = 2048, w
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
     return seed / 4294967296;
   }
-  const outerRoad = new Mesh(new PlaneGeometry(170, 170), new MeshBasicMaterial({ color: 0x293132 }));
+  const outerRoad = new Mesh(new PlaneGeometry(170, 170), new MeshBasicMaterial({ color: pixelArt ? 0x26343a : 0x293132 }));
   outerRoad.rotation.x = -Math.PI / 2;
   outerRoad.position.y = -0.25;
-  root.add(outerRoad, buildStreet(halfWidth, halfDepth, random));
+  root.add(outerRoad, pixelArt
+    ? createPixelFloor(halfWidth * 2, halfDepth * 2, 'varkha').mesh
+    : buildStreet(halfWidth, halfDepth, random));
 
   const box = new BoxGeometry(1, 1, 1);
   const chip = new IcosahedronGeometry(1, 0);

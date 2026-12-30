@@ -40,7 +40,7 @@ export function attunementScene() {
   const rimDisc = ring(1.01, 0.042, muted);
   const pulse = ring(0.91, 0.025);
   const head = new Vector3(0.863, 1.704, 0.572);
-  return (renderer: WebGLRenderer, form: Playable | undefined, elapsed: number, t: number) => {
+  return (renderer: Pick<WebGLRenderer, 'domElement' | 'render'>, form: Playable | undefined, elapsed: number, t: number) => {
     const { clientWidth, clientHeight } = renderer.domElement;
     const half = 1.76 * Math.max(1, 1.64 * clientHeight / clientWidth);
     camera.top = half;

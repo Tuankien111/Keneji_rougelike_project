@@ -1,5 +1,13 @@
 # Hướng dẫn chơi Keneji
 
+### Thử hình ảnh Pixel
+
+- Chọn **Demo 4C → một hệ → Sẵn sàng**, rồi bắt đầu phòng 1. Để thử hiệu ứng nhiều lần, chọn **Phòng tập**.
+- Trong **Đồ họa**, thử đổi **Cỡ điểm ảnh** ngay khi đang tạm dừng. **Lớn** cho ô màu to, **Nhỏ** giữ nhiều chi tiết hơn. Trên điện thoại, xoay dọc để thấy bảng chỉnh. Khi xoay ngang, game dành màn hình cho trận đánh.
+- **Xem 3D gốc** mở chế độ hiện tại ở một tab mới, bắt đầu lượt riêng. Quay lại tab cũ để tiếp tục trận Pixel. **Từ điển đồ họa** mở trang có thể bật tắt bốn hiệu ứng minh họa.
+- Có thể góp ý theo mẫu “Phòng 1, hệ Lửa, ô vừa. Tăng tương phản giữa áo và nền, giảm quầng sáng để thấy đường húc rõ hơn.”
+
+
 **Chọn Demo 4C để vượt ải hoặc Phòng tập để thử kỹ năng của sáu hệ.** Đổi chế độ, tải lại trang hoặc đóng game sẽ kết thúc lượt hiện tại.
 
 Xem [README](README.md) để biết cách mở game và tiến độ của từng phần.

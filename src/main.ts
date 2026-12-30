@@ -6,7 +6,10 @@ import { mountTesting, mountWatch } from './ui/demo';
 import { capacity as wingCapacity, chargeSize, readyFeathers, windDashReady } from './modules/wind';
 import { Color, PCFShadowMap, Scene, WebGLRenderer } from 'three';
 import { getCombatHealth } from './game/combat';
-import { arenaConfig, cameraControls, defaultCamera, phoneCamera, simulationConfig } from './game/config';
+import { pixelArt, pixelCamera } from './view/art-mode';
+import { createPixelRenderer } from './view/pixel-renderer';
+import { buildPixelRim } from './view/pixel-rim';
+import { arenaConfig, districtConfig, cameraControls, defaultCamera, phoneCamera, simulationConfig } from './game/config';
 import type { CameraSettings } from './game/config';
 import type { GameEntity, GroundPoint } from './game/contracts';
 import { mountStageGestures, nearestTarget } from './modules/touch-input';
@@ -114,6 +117,19 @@ groundSize.textContent = `Mặt sân ${arenaConfig.halfWidth * 2} × ${arenaConf
 energyBar.max = specialConfig.maxEnergy;
 
 const modeLinks = [...document.querySelectorAll<HTMLAnchorElement>('[data-mode]')];
+const artLink = document.querySelector<HTMLAnchorElement>('#compare-art')!;
+const alt = new URL(location.href);
+alt.searchParams.set('art', pixelArt ? 'classic' : 'pixel');
+artLink.href = alt.href;
+artLink.textContent = pixelArt ? 'Xem 3D gốc ↗' : 'Xem Pixel ↗';
+document.documentElement.dataset.art = pixelArt ? 'pixel' : 'classic';
+if (!pixelArt) {
+  for (const a of document.querySelectorAll<HTMLAnchorElement>('a[data-mode]')) {
+    const path = new URL(a.href);
+    path.searchParams.set('art', 'classic');
+    a.href = path.href;
+  }
+}
 const currentMode = modeLinks.find((link) => link.dataset.mode === (isTraining ? 'training' : isJourney ? 'run4c' : encounterName));
 currentMode?.setAttribute('aria-current', 'page');
 
@@ -191,7 +207,7 @@ function initializeArena() {
   const runHud = run && !isTraining ? mountRunHud(viewport.closest<HTMLElement>('.stage')!, isJourney, expanded) : undefined;
   let renderer: WebGLRenderer;
   try {
-    renderer = new WebGLRenderer({ canvas, antialias: true });
+    renderer = new WebGLRenderer({ canvas, antialias: !pixelArt });
   } catch (error) {
     console.error('Không thể khởi tạo WebGL 2.', error);
     status.textContent = 'Sân không khả dụng';
@@ -206,11 +222,15 @@ function initializeArena() {
 
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  renderer.setPixelRatio(pixelArt ? 1 : Math.min(window.devicePixelRatio || 1, 1.75));
+  const pixels = pixelArt ? createPixelRenderer(renderer) : undefined;
+  const display = pixels ?? renderer;
+  const resolution = document.querySelector<HTMLSelectElement>('#pixel-resolution')!;
 
   const scene = new Scene();
   scene.background = new Color(0x10181a);
   buildArena(scene, isJourney);
+  const rim = pixelArt ? buildPixelRim(scene, isJourney ? districtConfig : arenaConfig) : undefined;
   const district = isJourney ? buildDistrict(scene) : undefined;
   const aimMarker = buildAimIndicator();
   scene.add(aimMarker);
@@ -230,6 +250,7 @@ function initializeArena() {
   }) : undefined;
   const bossHud = isJourney ? mountBossBar(viewport) : undefined;
   if (isJourney) bossHud!.element.hidden = true;
+  let bossRim: ReturnType<typeof buildPixelRim> | undefined;
   let finalArena: { scene: Scene; arena: ReturnType<typeof buildVarkhaArena> } | undefined;
   if (runGates) scene.add(runGates.root);
   const modules = training ?? runCombat?.modules ?? (arena ? [playerModule, arena.modules.obstacles, attacksModule, hammerModule, createSpecialModule(),
@@ -279,7 +300,9 @@ function initializeArena() {
     const player = getPlayer(state);
     if (player && run.jumpToRoom(room, getCombatHealth(player)?.hp, roomResources(state))) loadRunRoom();
   } : undefined) : undefined;
-  const settings = { ...defaultCamera };
+  const initialCamera = pixelArt ? pixelCamera : defaultCamera;
+  const settings = { ...initialCamera };
+  arenaCamera.configure(settings);
   let pointer: { x: number; y: number } | null = null;
   const pad = document.querySelector<HTMLElement>('#touch-pad')!;
   const skillPad = createSkillPad(pad);
@@ -326,13 +349,14 @@ function initializeArena() {
     const { width, height } = viewport.getBoundingClientRect();
     if (width < 1 || height < 1) return;
     renderer.setSize(width, height, false);
+    pixels?.resize(width, height, Number(resolution.value));
     arenaCamera.resize(width, height);
     refreshAim();
   }
 
   function render() {
     if (watch?.active) {
-      watch.draw(renderer);
+      watch.draw(display);
       return;
     }
     // Gate highlights and animation still need frames while combat is frozen.
@@ -365,6 +389,7 @@ function initializeArena() {
         if (!finalArena) {
           const stage = new Scene();
           finalArena = { scene: stage, arena: buildVarkhaArena(stage, query.get('bong') === 'nhe' ? 1024 : 2048, expanded) };
+          if (pixelArt) bossRim = buildPixelRim(stage, arenaConfig);
           stage.add(runCombat.boss.telegraphs);
         }
         activeScene = finalArena.scene;
@@ -474,7 +499,8 @@ function initializeArena() {
     if (entityViews.root.parent !== activeScene) activeScene.add(entityViews.root, aimMarker, impact.root);
     const arenaView = activeScene === scene ? undefined : finalArena?.arena;
     arenaView?.update(combatMotion?.matches ? 0 : state.timeSeconds, arenaCamera.camera);
-    renderer.render(activeScene, arenaCamera.camera);
+    (activeScene === scene ? rim : bossRim)?.update(arenaCamera.camera, combatMotion?.matches ? 0 : state.timeSeconds);
+    display.render(activeScene, arenaCamera.camera);
     needsRender = false;
   }
 
@@ -824,6 +850,7 @@ function initializeArena() {
     sliders.append(row);
   }
 
+  resolution.addEventListener('change', resize);
   const loop = startFrameLoop(simulation, render);
   combatMotion?.addEventListener('change', () => { needsRender = true; });
   canvas.addEventListener('pointermove', trackPointer);
@@ -860,7 +887,7 @@ function initializeArena() {
   replayWave.addEventListener('click', replayArenaWave);
   restartRoom.addEventListener('click', resetArena);
   cameraReset.addEventListener('click', () => {
-    Object.assign(settings, defaultCamera);
+    Object.assign(settings, initialCamera);
     for (const sync of syncCameraSliders) sync();
     configureCamera();
   });

@@ -224,6 +224,15 @@ button:focus-visible, input:focus-visible, canvas:focus-visible {
 .modes a { color: var(--muted); text-underline-offset: 3px; }
 .modes a:hover { color: #ffe1c5; }
 .modes a[aria-current='page'] { color: var(--gold); font-weight: 600; text-decoration: none; }
+.art-panel { display: grid; gap: 9px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); font-size: .85rem; }
+.art-panel a { color: var(--mint); text-underline-offset: 3px; }
+.art-panel a:hover { color: var(--gold); }
+.art-panel label { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.art-panel select { padding: 5px 8px; background: #0d1420; border: 1px solid #53607a; color: var(--gold); font: inherit; }
+[data-art='classic'] .art-panel label { display: none; }
+:root[data-art='pixel'] { --surface: #181f30; --line: #36415a; --gold: #ffd088; --mint: #8fe7d1; }
+[data-art='pixel'] body { background: radial-gradient(ellipse at 36% 0%, #27334b, #101422 65%); }
+[data-art='pixel'] .art-panel h2::after { content: 'PIXEL'; display: inline-block; margin-left: 8px; color: var(--gold); letter-spacing: 1px; font: 700 .72rem monospace; }
 .camera-panel { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
 .text-button {
   padding: 0;

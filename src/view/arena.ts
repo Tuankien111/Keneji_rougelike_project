@@ -4,6 +4,8 @@ import {
 } from 'three';
 import type { Material, Scene } from 'three';
 import { arenaConfig, districtConfig } from '../game/config';
+import { pixelArt } from './art-mode';
+import { createPixelFloor } from './pixel-floor';
 
 function seededRandom() {
   let seed = 129733;
@@ -88,11 +90,10 @@ export function buildArena(scene: Scene, district = false) {
   scene.add(structure);
   scene.fog = new Fog(0x10181a, 37, 72);
 
-  const asphalt = new MeshStandardMaterial({ map: makeAsphalt(width, depth), roughness: 0.98 });
-  const street = new MeshStandardMaterial({ color: 0x283133, roughness: 1 });
-  const curb = new MeshStandardMaterial({ color: 0x77817b, roughness: 0.94 });
-  const concrete = new MeshStandardMaterial({ color: 0x666e65, roughness: 0.94 });
-  const pale = new MeshStandardMaterial({ color: 0x8d8c77, roughness: 0.98 });
+  const street = new MeshStandardMaterial({ color: pixelArt ? 0x263237 : 0x283133, roughness: 1 });
+  const curb = new MeshStandardMaterial({ color: pixelArt ? 0x4c5e64 : 0x77817b, roughness: 0.94 });
+  const concrete = new MeshStandardMaterial({ color: pixelArt ? 0x536166 : 0x666e65, roughness: 0.94 });
+  const pale = new MeshStandardMaterial({ color: pixelArt ? 0x747d74 : 0x8d8c77, roughness: 0.98 });
   const brick = new MeshStandardMaterial({ color: 0x675047, roughness: 1 });
   const steel = new MeshStandardMaterial({ color: 0x3c5557, metalness: 0.34, roughness: 0.72 });
   const rust = new MeshStandardMaterial({ color: 0x99704e, roughness: 0.9 });
@@ -116,28 +117,33 @@ export function buildArena(scene: Scene, district = false) {
 
   box([width + 0.68, 0.16, depth + 0.68], [0, -0.18, 0], curb);
   box([width, 0.16, depth], [0, -0.085, 0], concrete);
-  const ground = new Mesh(new PlaneGeometry(width, depth), asphalt);
-  ground.rotation.x = -Math.PI / 2;
-  ground.receiveShadow = true;
-  structure.add(ground);
+  if (pixelArt) {
+    if (!district) structure.add(createPixelFloor(width, depth, 'court').mesh);
+  } else {
+    const asphalt = new MeshStandardMaterial({ map: makeAsphalt(width, depth), roughness: 0.98 });
+    const ground = new Mesh(new PlaneGeometry(width, depth), asphalt);
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    structure.add(ground);
 
-  const spawnPad = new Mesh(new RingGeometry(0.96, 1.005, 64), paint);
-  spawnPad.rotation.x = -Math.PI / 2;
-  spawnPad.position.set(spawn.x, 0.007, spawn.z);
-  structure.add(spawnPad);
-  for (const side of [-1, 1]) {
-    for (const x of [-halfWidth + 1.05, halfWidth - 1.05]) {
-      const z = side * (halfDepth - 0.74);
-      for (let index = 0; index < 4; index += 1) {
-        const line = box([0.084, 0.006, 0.64], [x + (index - 1.5) * 0.2, 0.009, z], stripes);
-        line.rotation.y = -Math.PI / 4;
+    const spawnPad = new Mesh(new RingGeometry(0.96, 1.005, 64), paint);
+    spawnPad.rotation.x = -Math.PI / 2;
+    spawnPad.position.set(spawn.x, 0.007, spawn.z);
+    structure.add(spawnPad);
+    for (const side of [-1, 1]) {
+      for (const x of [-halfWidth + 1.05, halfWidth - 1.05]) {
+        const z = side * (halfDepth - 0.74);
+        for (let index = 0; index < 4; index += 1) {
+          const line = box([0.084, 0.006, 0.64], [x + (index - 1.5) * 0.2, 0.009, z], stripes);
+          line.rotation.y = -Math.PI / 4;
+        }
       }
-    }
-    for (const x of [-10.8, -5.4, 0, 5.4, 10.8]) {
-      box([1.65, 0.012, 0.075], [x, -0.297, side * (halfDepth + 2.1)], paint);
-    }
-    for (const z of [-6.9, 0, 6.9]) {
-      box([0.075, 0.012, 1.52], [side * (halfWidth + 2.05), -0.297, z], paint);
+      for (const x of [-10.8, -5.4, 0, 5.4, 10.8]) {
+        box([1.65, 0.012, 0.075], [x, -0.297, side * (halfDepth + 2.1)], paint);
+      }
+      for (const z of [-6.9, 0, 6.9]) {
+        box([0.075, 0.012, 1.52], [side * (halfWidth + 2.05), -0.297, z], paint);
+      }
     }
   }
 
