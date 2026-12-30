@@ -17,9 +17,9 @@
       #startup > * { animation: show-startup 150ms ease-out 250ms backwards; }
       @keyframes show-startup { from { opacity: 0; } }
       @media (prefers-reduced-motion: reduce) { #startup > * { animation-duration: 0s; } }
-    </style>
-    <script type="module" crossorigin src="./assets/index-Bi7H0ZNT.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BmUneJNw.css">
+    </style>
+    <script type="module" crossorigin src="./assets/index-CiflgDMh.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Cb4XUFFe.css">
   </head>
   <body>
     <div id="startup" role="status">
@@ -172,6 +172,20 @@
             <a class="mode-run" data-mode="run4c" href="./?encounter=run4c">Demo 4C · Tầng 0</a>
             <a class="mode-run" data-mode="training" href="./?encounter=training">Phòng tập</a>
           </nav>
+          <section class="art-panel" aria-label="Đồ họa thử nghiệm">
+            <div class="panel-heading">
+              <h2>Đồ họa</h2>
+              <a id="compare-art" target="_blank" rel="noopener">So sánh ↗</a>
+            </div>
+            <label>Cỡ điểm ảnh
+              <select id="pixel-resolution">
+                <option value="192">Lớn</option>
+                <option value="288" selected>Vừa</option>
+                <option value="384">Nhỏ</option>
+              </select>
+            </label>
+            <a href="./tu-dien.html" target="_blank" rel="noopener">Từ điển đồ họa ↗</a>
+          </section>
           <section class="camera-panel" aria-labelledby="camera-heading">
             <div class="panel-heading">
               <h2 id="camera-heading">Camera</h2>

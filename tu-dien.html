@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%232c251e' stroke='%23d8955d' d='M16 1 31 16 16 31 1 16Z'/%3E%3Cpath fill='%23ffc484' d='M16 8h6l-6 7h5L10 25l4-8h-4Z'/%3E%3C/svg%3E">
+<title>Từ điển đồ họa · Keneji</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--sun:#ffce86;--mint:#8bedd7;--edge:#35415c}
+body{margin:0 auto;padding:30px 5% 80px;max-width:1280px;background:#101421;color:#f1f5ff;font:16px/1.55 system-ui,sans-serif}
+header,.row,nav,.tools{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header,.row{justify-content:space-between}
+a,b{color:var(--mint)}
+b{letter-spacing:.18em;font:700 14px monospace}
+h1{font-size:clamp(2rem,5vw,3.5rem);letter-spacing:-.04em;margin:28px 0 0;line-height:1.2}
+p{margin:.6em 0 1.25em;color:#c8d0e4}
+figure{display:grid;grid-template-columns:1.25fr 1fr;align-items:center;margin:24px 0 36px;background:#1c2336;border:1px solid var(--edge);gap:18px}
+canvas{width:100%;image-rendering:pixelated}
+figcaption{padding:16px}
+h2,h3{margin:0}
+button,input{font:inherit;font-size:14px;border:1px solid #465370;background:#1a2034;color:inherit;padding:9px 12px;border-radius:5px}
+button{cursor:pointer}
+button[aria-pressed=true]{color:#122630;background:var(--mint);border-color:var(--mint);font-weight:600}
+button:hover{border-color:var(--sun)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun)}
+input{width:min(100%,320px);font-size:16px}
+nav{margin:16px 0 24px}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:14px}
+article{padding:20px;background:#181f31;border:1px solid var(--edge);display:flex;flex-direction:column}
+article[hidden]{display:none}
+h3{color:var(--sun);font-size:1.26rem}
+small{color:var(--mint);font-size:14px}
+q{border-top:1px solid var(--edge);padding-top:12px;margin-top:auto;color:#dae4ff;font-size:.94rem;quotes:"“" "”"}
+#count{color:var(--mint);font:14px monospace}
+@media(max-width:850px){figure{grid-template-columns:1fr;gap:0}}
+</style>
+<header><b>KENEJI &nbsp; / &nbsp; 01 &nbsp; ✦ &nbsp; PIXEL</b><a href="./?encounter=run4c">Mở game ↗</a></header>
+<h1>Từ điển đồ họa</h1>
+<p>Thử đổi một chi tiết, rồi nhìn xem điều gì xảy ra với người hùng bên cổng đá.</p>
+<figure>
+<canvas width="180" height="90" role="img" aria-label="Minh họa người hùng áo đỏ giữa hai ngọn đuốc trên sân đá"></canvas>
+<figcaption><h2>Phòng thử ánh sáng</h2>
+<p>Chạm từng nút để so sánh. Chỉ hình minh họa bên cạnh thay đổi.</p>
+<div class="tools"></div><p id="tip" aria-live="polite">Nhìn mép bóng dưới chân, viền áo và ánh lửa.</p></figcaption>
+</figure>
+<div class="row"><h2>Tra từ <span id="count" aria-live="polite"></span></h2><input aria-label="Tìm thuật ngữ" type="search" placeholder="Tìm bóng, roughness, sprite…"></div>
+<nav aria-label="Nhóm từ"></nav>
+<main></main><p id="empty" hidden>Chưa tìm thấy từ này. Thử tìm từ ngắn hơn hoặc chọn Tất cả.</p>
+<script>
+const groups=[
+  [
+    "Điểm ảnh",
+    [
+      [
+        "Pixel",
+        "Điểm ảnh",
+        "Một ô màu bé xíu trên màn hình. Nhiều ô đứng cạnh nhau tạo thành hình.",
+        "Cho ô màu to hơn một chút, giống trò chơi máy cũ."
+      ],
+      [
+        "Pixel art",
+        "Vẽ bằng ô màu",
+        "Người vẽ đặt từng cụm ô có chủ ý. Ba ô sáng cũng có thể làm lưỡi rìu trông sắc.",
+        "Giữ mũi rìu sắc và rõ khi thu nhỏ."
+      ],
+      [
+        "Sprite",
+        "Hình nhân vật phẳng",
+        "Như một người giấy dựng trên bàn cờ. Đổi hình liên tục sẽ khiến người giấy trông như đang chạy.",
+        "Cho khăn của Keneji bay về sau khi chạy."
+      ],
+      [
+        "Sprite sheet",
+        "Tờ hình chuyển động",
+        "Nhiều tư thế của nhân vật nằm trên cùng một tấm ảnh, giống từng trang của cuốn sổ lật.",
+        "Thêm một tư thế lấy đà trước khi vung búa."
+      ],
+      [
+        "Tile & tileset",
+        "Ô lát và bộ ô lát",
+        "Một ô có thể là viên đá hoặc bụi cỏ. Cả hộp các mẫu ô ấy gọi là tileset.",
+        "Thêm đá nứt và đá mọc rêu vào bộ ô lát."
+      ],
+      [
+        "Tilemap",
+        "Sơ đồ lát nền",
+        "Giống sơ đồ xếp gạch, nó ghi chỗ nào đặt ô đá, chỗ nào đặt ô cỏ.",
+        "Để lối đi bằng đá ở giữa, cỏ mọc sát tường."
+      ],
+      [
+        "Pixel density",
+        "Mật độ điểm ảnh",
+        "Cùng một chiếc búa, vẽ bằng 32 ô ngang sẽ có chỗ cho nhiều chi tiết hơn vẽ bằng 12 ô.",
+        "Cho quái và người có cỡ ô màu giống nhau."
+      ],
+      [
+        "Nearest neighbor",
+        "Phóng to giữ cạnh vuông",
+        "Khi phóng to, mỗi ô lấy đúng màu của ô gốc gần nhất. Ô đỏ và ô xanh vẫn tách rõ.",
+        "Giữ cạnh vuông, đừng làm nhòe viền áo."
+      ],
+      [
+        "Anti-aliasing",
+        "Khử răng cưa",
+        "Pha màu ở mép đường chéo để các bậc thang bớt lộ. Dùng mạnh dễ làm mờ hình pixel.",
+        "Giữ chữ mượt nhưng cho lưỡi rìu có bậc pixel rõ."
+      ],
+      [
+        "Dithering",
+        "Đan chấm màu",
+        "Xếp chấm sáng và tối xen nhau như bàn cờ để nhìn từ xa thấy một màu ở giữa.",
+        "Đan vài chấm xanh vào phần rêu chuyển sang đá."
+      ]
+    ]
+  ],
+  [
+    "Màu và hình",
+    [
+      [
+        "Palette",
+        "Bảng màu",
+        "Hộp bút màu mà họa sĩ chọn riêng cho cả cảnh. Ít màu giúp các vật trông cùng một thế giới.",
+        "Dùng xanh tím cho nền và vàng cam cho đuốc."
+      ],
+      [
+        "Contrast",
+        "Độ tương phản",
+        "Màu hoặc độ sáng càng khác nhau thì vật càng dễ tách khỏi nền.",
+        "Cho người sáng hơn mặt sàn để dễ thấy lúc giao tranh."
+      ],
+      [
+        "Saturation",
+        "Độ rực màu",
+        "Màu đỏ tươi có độ rực cao. Pha xám vào thì màu dịu dần.",
+        "Giảm độ rực của cây, giữ phép lửa thật rực."
+      ],
+      [
+        "Silhouette",
+        "Hình bóng",
+        "Nếu tô đen cả nhân vật, đường bao còn lại giúp ta nhận ra đó là ai.",
+        "Cho hai rìu của Kharvex tách khỏi thân để nhìn bóng vẫn nhận ra."
+      ],
+      [
+        "Outline",
+        "Viền nét",
+        "Đường màu ôm sát mép hình, giống nét bút quanh hình dán.",
+        "Thêm một ô viền tím đậm quanh áo choàng."
+      ],
+      [
+        "Shading",
+        "Tô sáng tối",
+        "Đặt mảng sáng ở phía hứng sáng và mảng tối ở phía khuất để vật trông có khối.",
+        "Chia giáp thành ba mức sáng, vừa và tối."
+      ],
+      [
+        "Top-down",
+        "Nhìn từ trên",
+        "Camera như con chim nhìn xuống sân. Nhìn hơi nghiêng thì còn thấy mặt và thân người.",
+        "Hạ góc nhìn một chút để thấy rõ mặt Keneji."
+      ],
+      [
+        "Orthographic camera",
+        "Camera trực giao",
+        "Giống nhìn bản vẽ. Hai chiếc thùng giống nhau cách máy quay khác nhau vẫn hiện to bằng nhau.",
+        "Giữ quái ở cuối sân to bằng quái ở đầu sân."
+      ],
+      [
+        "2.5D",
+        "Pha hình phẳng với không gian có chiều sâu",
+        "Ví dụ một người giấy chạy giữa tường và cột 3D. Đi sau cột thì người bị che.",
+        "Giữ sân xoay được và cho nhân vật trông như tranh pixel."
+      ]
+    ]
+  ],
+  [
+    "Chất liệu và ánh sáng",
+    [
+      [
+        "Material",
+        "Chất liệu",
+        "Bộ quy tắc cho ánh sáng biết vật trông như sắt, vải hay đá.",
+        "Cho cán búa giống gỗ khô, đầu búa giống thép."
+      ],
+      [
+        "Texture",
+        "Ảnh bề mặt",
+        "Như tờ giấy có hoa văn bọc quanh hộp. Nó có thể mang màu gạch, vết xước hay dữ liệu khác.",
+        "Thêm vân đá và vài chỗ sứt trên sàn."
+      ],
+      [
+        "Roughness map",
+        "Bản đồ độ nhám",
+        "Hãy tưởng tượng một tấm hình xám phủ lên giáp. Trong Three.js, chỗ trắng nhám nên vệt sáng loang rộng, chỗ đen nhẵn nên phản chiếu rõ hơn.",
+        "Cho lưỡi rìu bóng còn phần rỉ sét nhám."
+      ],
+      [
+        "Normal map",
+        "Bản đồ hướng bề mặt",
+        "Như vẽ những mũi tên bé xíu bảo ánh sáng nghiêng sang đâu. Sàn trông gồ ghề dù mặt sàn vẫn phẳng.",
+        "Cho vết nứt bắt sáng như có gờ."
+      ],
+      [
+        "Metalness",
+        "Độ kim loại",
+        "Cho máy biết chỗ nào phản chiếu như kim loại và chỗ nào giống gỗ hoặc nhựa. Kim loại vẫn có thể nhám.",
+        "Cho đinh tán bằng đồng và dây đeo bằng da."
+      ],
+      [
+        "HDRI sky",
+        "Bầu trời chứa thông tin ánh sáng",
+        "Như ảnh toàn cảnh 360° giữ được cả vùng rất sáng lẫn vùng rất tối. Có thể dùng làm phông trời, chiếu sáng cảnh hoặc cho giáp phản chiếu bầu trời.",
+        "Để giáp phản chiếu bầu trời chiều màu cam."
+      ],
+      [
+        "Soft shadows",
+        "Bóng đổ mềm",
+        "Nhìn bóng tay dưới đèn to. Càng đưa tay xa mặt bàn, mép bóng thường càng nhòe.",
+        "Giữ bóng rõ ở bàn chân rồi mềm dần ra ngoài."
+      ],
+      [
+        "Ambient occlusion",
+        "Bóng ở góc khuất",
+        "Góc phòng và khe gạch thường tối hơn vì ít ánh sáng xung quanh lọt vào.",
+        "Làm tối nhẹ khe tường để tường có vẻ chạm đất."
+      ],
+      [
+        "Rim light",
+        "Ánh sáng viền",
+        "Đèn sau lưng làm một bên tóc và vai sáng lên, giúp nhân vật nổi trên nền tối.",
+        "Viền vai Keneji bằng ánh xanh từ cổng."
+      ]
+    ]
+  ],
+  [
+    "Chiến đấu",
+    [
+      [
+        "VFX",
+        "Hiệu ứng hình ảnh",
+        "Những thứ mắt thấy khi có hành động, như bụi, tia lửa và sóng xung kích.",
+        "Thêm bụi đá khi búa đập xuống."
+      ],
+      [
+        "Telegraph",
+        "Dấu báo chiêu",
+        "Tín hiệu cho biết sắp có đòn đánh, như một vệt đỏ báo đường lao.",
+        "Cho vệt đỏ hiện sớm hơn để kịp né."
+      ],
+      [
+        "Bloom",
+        "Quầng sáng",
+        "Vùng rất sáng trông như tỏa ánh ra các ô xung quanh. Quầng quá lớn dễ che quái.",
+        "Cho lõi lửa sáng nhưng thu nhỏ quầng cam."
+      ],
+      [
+        "Trail",
+        "Vệt kéo đuôi",
+        "Dấu còn lại vài khoảnh khắc sau vật di chuyển nhanh, giống đuôi sao băng.",
+        "Cho búa để lại vệt điện ngắn khi bay về."
+      ],
+      [
+        "Hit flash",
+        "Chớp khi trúng",
+        "Nhân vật lóe màu thật nhanh để báo là đòn vừa đánh trúng.",
+        "Cho quái lóe trắng một nhịp khi trúng búa."
+      ],
+      [
+        "Particles",
+        "Hạt hiệu ứng",
+        "Nhiều đốm nhỏ chuyển động cùng nhau để tạo mưa, tro hay tia lửa.",
+        "Giảm số tia lửa để còn thấy vùng cần né."
+      ]
+    ]
+  ]
+];
+const get=s=>document.querySelector(s);
+const simple=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d');
+let category='Tất cả';
+const cards=[];
+for(const [group,terms] of groups) for(const [name,vn,meaning,say] of terms){
+  const card=document.createElement('article');
+  for(const [tag,copy] of [['h3',name],['small',vn],['p',meaning],['q',say]]){
+    const node=document.createElement(tag);
+    node.textContent=copy;
+    card.append(node);
+  }
+  get('main').append(card);
+  cards.push({group,card,search:simple(card.textContent)});
+}
+function filter(){
+  const s=simple(get('input').value.trim());
+  let n=0;
+  for(const {group,card,search} of cards){
+    card.hidden=(category!=='Tất cả'&&category!==group)||!search.includes(s);
+    if(!card.hidden)n++;
+  }
+  get('#count').textContent=n+' / '+cards.length;
+  get('#empty').hidden=n!==0;
+  for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',b.textContent===category);
+}
+for(const name of ['Tất cả',...groups.map(g=>g[0])]){
+  const b=document.createElement('button');
+  b.textContent=name;
+  b.onclick=()=>{category=name;filter()};
+  get('nav').append(b);
+}
+get('input').oninput=filter;
+filter();
+
+const c=get('canvas').getContext('2d');
+const flags=[true,true,true,false];
+const rect=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)};
+function halo(x,y,w,h,color){
+  c.save();
+  c.translate(x,y);
+  c.scale(w,h);
+  const grad=c.createRadialGradient(0,0,0,0,0,1);
+  grad.addColorStop(0,color);
+  grad.addColorStop(1,color.slice(0,7)+'00');
+  rect(-1,-1,2,2,grad);
+  c.restore();
+}
+function draw(){
+  const [outline,soft,glow,rim]=flags;
+  rect(0,0,180,90,'#111528');
+  let seed=31;
+  const rand=n=>Math.floor((seed=seed*16807%2147483647)/2147483647*n);
+  for(let j=0;j<10;j++)for(let i=-1;i<10;i++){
+    const x=i*20+(j%2)*10,y=j*10;
+    rect(x,y,19,9,j<3?'#2c2e46':['#41415a','#373c54','#3c4057'][rand(3)]);
+    rect(x+1,y,17,1,j<3?'#41405a':'#50536b');
+    rect(x+rand(14),y+rand(6)+2,rand(4)+1,1,'#313548');
+    if(rand(4)===0)rect(x,y,2+rand(4),2,'#263945');
+  }
+  for(let i=0;i<7;i++)rect(66+i*2,18-i*2,48-i*4,13+i*2,i%2?'#565571':'#181c35');
+  rect(73,15,34,16,'#16182e');
+  for(const x of [32,148]){
+    rect(x-8,0,16,35,'#1b1c34');
+    for(let j=0;j<4;j++)rect(x-7,j*9,14,8,'#47425b');
+    rect(x-11,33,22,5,'#222139');
+    rect(x-9,32,18,3,'#655d6c');
+    rect(x-2,22,4,10,'#181425');
+    rect(x-5,20,10,4,'#101020');
+    rect(x-4,20,8,1,'#ffc168');
+    if(glow)halo(x,15,34,32,'#ff662bdd');
+    for(let k=0;k<5;k++)rect(x-5+k,15-k*2,k===0?10:10-2*k,5+2*k,'#ff7134');
+    rect(x-3,14,6,6,'#ffc044');
+    rect(x-1,12,3,8,'#fff4ae');
+    rect(x-5,8,1,2,'#ffab44');
+    rect(x+4,5,1,1,'#ffe483');
+  }
+  if(soft)halo(96,69,31,9,'#100e24f5');
+  else for(let j=-5;j<=5;j++){
+    const w=Math.round(Math.sqrt(1-j*j/30)*23);
+    rect(96-w,69+j,w*2,1,'#100e24c9');
+  }
+  const hero=['     aaaff       ','   aaabbba       ','  abbcccbaa      ','  abnnnnnba      ','  annynynna    s ','   anwwnna    ss ','    abbbbb   sh  ','   abbbydaa sh   ','  ababgggansh    ',' abbagyyggs      ',' abbadggagd      ','abbanda nda      ','aaannd   nd      ','   nnn   nnn     '];
+  const colors={a:'#8c2645',b:'#e44442',c:'#ff8252',n:'#201932',y:'#ffce69',w:'#f09a69',g:'#606086',d:'#413454',s:'#ffedc0',h:'#90c2e0',f:'#ffb356'};
+  hero.forEach((row,j)=>[...row].forEach((v,i)=>{
+    if(outline&&v!==' ')rect(73+i*3,27+j*3,5,5,'#0c0c23');
+  }));
+  hero.forEach((row,j)=>[...row].forEach((v,i)=>{
+    if(v===' ')return;
+    rect(74+i*3,28+j*3,3,3,colors[v]);
+    if(rim&&(row[i-1]||' ')===' ')rect(74+i*3,28+j*3,2,3,'#92fff5');
+  }));
+}
+for(const [i,[name,tip]] of [
+  ['Viền nét','Outline ôm cả hình người. Hãy nhìn chỗ áo đỏ chạm nền đá.'],
+  ['Bóng mềm','Soft shadows làm mép bóng dưới chân nhòe dần.'],
+  ['Quầng sáng','Bloom làm ánh lửa lan sang mấy viên gạch cạnh đuốc.'],
+  ['Ánh sáng viền','Rim light chỉ chạy trên mép hứng sáng, ở đây là phía trái.']
+].entries()){
+  const b=document.createElement('button');
+  b.textContent=name;
+  b.setAttribute('aria-pressed',flags[i]);
+  b.onclick=()=>{flags[i]=!flags[i];b.setAttribute('aria-pressed',flags[i]);get('#tip').textContent=tip;draw()};
+  get('.tools').append(b);
+}
+draw();
+</script>
+</html>
