@@ -125,11 +125,11 @@ export function createCombatHud(hud: HTMLElement) {
       const hpText = `${Math.ceil(hp)}/${max} HP`;
       if (hpReadout.value !== hpText) hpReadout.value = hpText;
       const hurt = playerHurt(player, state.timeSeconds);
-      const damage = hurt?.damage ? `−${damageFormat.format(hurt.damage)} HP` : playerStatus(player, state);
+      const damage = player.refillTick !== undefined ? 'Đòn chí tử · Sắp hồi đầy' : hurt?.damage ? `−${damageFormat.format(hurt.damage)} HP` : playerStatus(player, state);
       if (hurtReadout.value !== damage) hurtReadout.value = damage;
       hpPanel.toggleAttribute('data-hurt', !!hurt);
       const warning = getWarning(state, extraWarning);
-      const label = player.training
+      const label = player.training && player.minHp === undefined
         ? (player.wing ? 'Chuột phải để thu lông' : player.armor !== undefined ? 'Đánh trúng để hồi Giáp' : 'Mana đầy sau mỗi chiêu')
         : warning?.text ?? 'Chưa có đòn báo trước';
       const text = player.wing || player.fighter || player.hero?.form === 'fire' ? label.replace('Có thể ngắt', 'Né ngay') : label;

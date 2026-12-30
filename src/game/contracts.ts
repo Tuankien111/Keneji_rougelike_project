@@ -11,6 +11,8 @@ export interface GameEntity {
   facing: number;
   launch?: { start: number; duration: number };
   armor?: number;
+  /** Attacks cannot take HP below this floor. Used by the dodge training room. */
+  minHp?: number;
   rootedUntil?: number;
   webbedUntilTick?: number;
   stunnedUntilTick?: number;

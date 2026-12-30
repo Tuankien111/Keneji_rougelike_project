@@ -353,7 +353,7 @@ async function playTouch(page, url) {
 async function playTraining(page, url) {
   await page.goto(url + '?encounter=boss');
   await textIs(page, '#status', 'Chọn hệ');
-  assert.deepEqual(await page.locator('.modes a').evaluateAll(links => links.map(a => a.dataset.mode)), ['run4c', 'training']);
+  assert.deepEqual(await page.locator('.modes a').evaluateAll(links => links.map(a => a.dataset.mode)), ['run4c', 'training', 'dodge']);
   assert.equal(await page.locator('.modes [aria-current=page]').getAttribute('data-mode'), 'run4c');
   await page.locator('.modes a[data-mode=training]').click();
   await textIs(page, '#arena-mode', 'Phòng tập');
@@ -372,6 +372,16 @@ async function playTraining(page, url) {
     await page.keyboard.press('r');
     await textIs(page, '#status', 'Chọn hệ');
   }
+  await page.locator('.modes a[data-mode=dodge]').click();
+  await textIs(page, '#arena-mode', 'Phòng né chiêu');
+  await page.locator('.sector[data-form=storm]').click();
+  await page.locator('#ready-form').click();
+  await textIs(page, '#status', 'Đang tập');
+  const { kinds } = await page.evaluate(() => window.runTest.snapshot());
+  assert.equal(kinds.filter(kind => ['charger', 'shooter', 'rift'].includes(kind)).length, 5);
+  assert.equal(kinds.includes('target'), false);
+  assert.equal(await page.locator('#dodge-tip').isVisible(), true);
+  assert.equal(await page.locator('#training-tip').isVisible(), false);
 }
 
 async function playFloor(page, url, fullRoute) {

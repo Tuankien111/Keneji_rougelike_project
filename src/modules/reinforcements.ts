@@ -20,7 +20,7 @@ export interface Summon extends GameEntity {
   readyAt: number;
 }
 
-type Slot = {
+export type Slot = {
   id: string;
   kind: 'shooter' | 'charger' | RiftSpawn['species'];
   position: GroundPoint;
@@ -45,7 +45,7 @@ function roster(layout: RoomLayout, total: number): Slot[] {
   });
 }
 
-function spawn(state: GameState, slot: Slot, position: GroundPoint, delay: number) {
+export function spawnEnemy(state: GameState, slot: Slot, position: GroundPoint, delay: number) {
   const { id, kind } = slot;
   const target = getPlayer(state)!.position;
   const facing = Math.atan2(target.x - position.x, target.z - position.z);
@@ -62,7 +62,7 @@ function spawn(state: GameState, slot: Slot, position: GroundPoint, delay: numbe
 }
 
 // The footprint covers the largest normal enemy. Check again at arrival in case Earth built a wall.
-function clearAt(state: GameState, position: GroundPoint, walls: readonly ObstacleEntity[], minDistance: number, self?: Summon) {
+export function clearAt(state: GameState, position: GroundPoint, walls: readonly ObstacleEntity[], minDistance: number, self?: Summon) {
   if (firstObstacleContact(position, position, 1, walls)) return false;
   for (const entity of state.entities.values()) {
     if (entity === self) continue;
@@ -98,7 +98,7 @@ export function createReinforcements(state: GameState, layout: RoomLayout, enemi
   while (queued < opening) {
     const slot = slots[queued];
     const position = queued < authored ? slot.position : choosePoint(state, layout.obstacles, random);
-    enemies.push(spawn(state, slot, position, slot.delay));
+    enemies.push(spawnEnemy(state, slot, position, slot.delay));
     queued++;
   }
   return {
@@ -141,7 +141,7 @@ export function createReinforcements(state: GameState, layout: RoomLayout, enemi
         }
         pending.delete(marker);
         state.entities.delete(marker.id);
-        enemies.push(spawn(state, slot, marker.position, .55));
+        enemies.push(spawnEnemy(state, slot, marker.position, .55));
       }
     },
   };

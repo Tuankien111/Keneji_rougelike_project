@@ -79,6 +79,8 @@ const isArena = encounterName === 'arena';
 const expanded = encounterName === 'run4c' || encounterName === 'run4b' || encounterName === 'run4a';
 const isJourney = expanded || encounterName === 'run3a';
 const isTraining = !isJourney && !isArena && !isChargerEncounter && !isShooterEncounter && encounterName !== 'run';
+const isDodge = isTraining && encounterName === 'dodge';
+const trainingName = isDodge ? 'Phòng né chiêu' : 'Phòng tập';
 const useWatch = isJourney || isTraining;
 const isRun = encounterName === 'run' || useWatch;
 const chargerPhases = {
@@ -92,7 +94,12 @@ const shooterPhases = {
 
 if (isTraining) {
   document.querySelector<HTMLElement>('#reset-label')!.textContent = 'Đổi hệ';
-  document.querySelector<HTMLElement>('#warning-heading')!.textContent = 'Phòng tập';
+  if (isDodge) {
+    document.title = 'Keneji · ' + trainingName;
+    document.querySelector<HTMLElement>('#arena-mode')!.textContent = trainingName;
+    document.querySelector<HTMLElement>('.stage')!.setAttribute('aria-label', trainingName + ' 3D');
+    document.querySelector<HTMLElement>('#training-tip')!.hidden = true;
+  } else document.querySelector<HTMLElement>('#warning-heading')!.textContent = trainingName;
   document.querySelector<HTMLElement>('.stage')!.dataset.mode = 'run';
 } else if (isChargerEncounter) {
   document.title = 'Keneji · Húc Giáp';
@@ -130,7 +137,7 @@ if (!pixelArt) {
     a.href = path.href;
   }
 }
-const currentMode = modeLinks.find((link) => link.dataset.mode === (isTraining ? 'training' : isJourney ? 'run4c' : encounterName));
+const currentMode = modeLinks.find((link) => link.dataset.mode === (isDodge ? 'dodge' : isTraining ? 'training' : isJourney ? 'run4c' : encounterName));
 currentMode?.setAttribute('aria-current', 'page');
 
 const strikeNames = { 1: '1 · Quét ngang', 2: '2 · Quét ngược', 3: '3 · Bổ thẳng', 'dash-strike': 'Dash Strike · Đập choáng' };
@@ -239,7 +246,7 @@ function initializeArena() {
   const combatHud = createCombatHud(document.querySelector<HTMLElement>('.combat-hud')!);
   scene.add(impact.root);
   const arena = isArena ? createArena(parseArenaWave(query.get('wave'))) : undefined;
-  const training = run && isTraining ? createTraining(run.status) : undefined;
+  const training = run && isTraining ? createTraining(run.status, isDodge) : undefined;
   const runCombat = run && !isTraining ? createRunCombat(run.status) : undefined;
   const runGates = run && !isTraining ? createRunGates({
     viewport, randomized: isJourney,
@@ -272,7 +279,7 @@ function initializeArena() {
     if (isTraining) run.begin();
     loadRunRoom();
     if (isTraining) startPlay();
-  }, isTraining, expanded) : undefined;
+  }, isTraining && trainingName, expanded) : undefined;
   const testing = useWatch && run ? mountTesting((key, value) => {
     const player = getPlayer(state);
     const health = getCombatHealth(player);
@@ -299,7 +306,7 @@ function initializeArena() {
   }, expanded ? room => {
     const player = getPlayer(state);
     if (player && run.jumpToRoom(room, getCombatHealth(player)?.hp, roomResources(state))) loadRunRoom();
-  } : undefined) : undefined;
+  } : undefined, isDodge ? '#dodge-tip' : undefined) : undefined;
   const initialCamera = pixelArt ? pixelCamera : defaultCamera;
   const settings = { ...initialCamera };
   arenaCamera.configure(settings);

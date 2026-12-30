@@ -82,7 +82,7 @@ export function resolveAttackHit(attack: Attack, target: GameEntity, hits: Attac
     target.armor = armor - absorbed;
     incoming -= absorbed;
   }
-  const damage = Math.min(health.hp, incoming);
+  const damage = Math.min(Math.max(0, health.hp - (target.minHp ?? 0)), incoming);
   health.hp -= damage;
   if (attack.lift && stunSeconds > 0 && health.hp > 0 && target.kind !== 'egg' && target.kind !== 'boss') {
     target.launch = { start: context.state.timeSeconds, duration: attack.lift };

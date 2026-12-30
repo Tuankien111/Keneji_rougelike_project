@@ -32,6 +32,7 @@ export interface PlayerEntity extends GameEntity {
   readonly hammerState: 'held' | HammerPhase;
   hero?: Hero;
   training?: boolean;
+  refillTick?: number; // Full heal due after a lethal hit in the dodge training room.
   fighter?: Fighter;
   wing?: Wing;
   caster?: Caster;

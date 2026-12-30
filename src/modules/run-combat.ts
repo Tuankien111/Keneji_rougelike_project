@@ -27,6 +27,7 @@ import { createPlayerModule, enterPlayerRoom, getPlayer, upgradePlayerDash } fro
 import { hasShooterProjectiles } from './shooter-encounter';
 import { createSpecialModule } from './special';
 import { targetsModule } from './targets';
+import { createSparring, sparringCharger } from './sparring';
 
 type RunLoadout = Omit<RunSnapshot, 'phase' | 'choiceId'> & { phase?: RunSnapshot['phase'] };
 
@@ -87,7 +88,7 @@ function heroSkills(): ArenaModule[] {
     { simulation: casting }, createSpecialModule()];
 }
 
-export function createTraining(getLoadout: () => RunLoadout): ArenaModule[] {
+export function createTraining(getLoadout: () => RunLoadout, dodge = false): ArenaModule[] {
   const entry: ArenaModule = {
     simulation: {
       reset({ state }) {
@@ -96,7 +97,16 @@ export function createTraining(getLoadout: () => RunLoadout): ArenaModule[] {
       },
     },
   };
-  return [createPlayerModule(), entry, ...heroSkills(), targetsModule];
+  if (!dodge) return [createPlayerModule(), entry, ...heroSkills(), targetsModule];
+  return [
+    createPlayerModule(), entry, createObstaclesModule(() => []), ...heroSkills(),
+    createRiftModule(), createChargerModule([sparringCharger], { spawnOnReset: false }),
+    {
+      simulation: createShooterSimulation(getPlayer),
+      views: { shooter: createShooterView, projectile: createShooterProjectileView },
+    },
+    createSparring(),
+  ];
 }
 
 // Use the combat receivers so that deaths, the boss result and the rewards still
