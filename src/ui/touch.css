@@ -172,8 +172,18 @@
 /* Everything visible is fixed, so the page needs its own height for iPhone browsers to paint behind the toolbars. */
 [data-phone-landscape] body { min-height: 100vh; min-height: 100lvh; }
 /* Chrome for iPhone only paints below its reported height when the page itself is that tall. */
-:root[data-phone-landscape][data-toolbar-strip] { overflow: visible; touch-action: none; }
-[data-phone-landscape][data-toolbar-strip] body { min-height: var(--game-height); overflow: visible; }
+:root[data-phone-landscape][data-toolbar-strip] {
+  --field-edge: #10181a;
+  background: var(--field-edge);
+  overflow: visible;
+  touch-action: none;
+}
+[data-phone-landscape][data-toolbar-strip] body {
+  /* Give WebKit an opaque under-page color instead of the transparent gradient. */
+  background: var(--field-edge);
+  min-height: var(--game-height);
+  overflow: visible;
+}
 [data-phone-landscape] .shell {
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
@@ -188,7 +198,13 @@
   overflow: hidden;
   background: #10181a;
 }
-[data-phone-landscape][data-toolbar-strip] .shell { position: absolute; padding-bottom: 20px; }
+[data-phone-landscape][data-toolbar-strip] .shell {
+  position: absolute;
+  padding-bottom: 20px;
+  background: var(--field-edge);
+  /* Paint into any exposed left inset without moving the canvas or adding scroll width. */
+  box-shadow: -12vw 0 var(--field-edge);
+}
 [data-phone-landscape] :is(.topbar, .panel, .stage-footer) { display: none; }
 [data-phone-landscape] .stage:has(.overlay:is([data-phase='rest'], [data-phase='victory'], [data-phase='defeat']):not([hidden]))
   > :is(.combat-hud, .boss-hud) { display: none; }

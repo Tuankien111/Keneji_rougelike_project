@@ -14,6 +14,8 @@ Trong **Đồ họa**, đổi cỡ điểm ảnh ngay giữa trận hoặc chọ
 
 ## Bản chơi thử
 
+**Chrome trên iPhone (#121)** · Ở chế độ ngang có thanh công cụ bên phải, game dùng nền tối liền mạch tới mép trái trong vùng trình duyệt cho phép vẽ. Kiểm tra bằng `scripts/test-mobile-landscape.cjs` với `VITE_MOBILE_URL` trỏ tới Vite và `PLAYWRIGHT_PATH` trỏ tới Playwright. Ca 808 × 284 kiểm tra khung 784 × 352, thao tác chạm và xoay dọc. Cần iPhone thật để kiểm tra phần viền do Chrome vẽ bên ngoài trang.
+
 **Đưa game ra màn hình chính:** trên iPhone, mở game bằng Safari → **Chia sẻ** → **Thêm vào MH chính**. Trên Android, mở bằng Chrome → menu ⋮ → **Thêm vào màn hình chính**. Icon được vẽ từ chân dung Thunder trong game; chạy `npx tsx scripts/tao-icon.mts` để tạo lại.
 
 Game hành động roguelite 3D trên trình duyệt. Keneji chọn nguyên tố trên đồng hồ, vượt phòng và nhận nâng cấp trong từng lượt chơi.
