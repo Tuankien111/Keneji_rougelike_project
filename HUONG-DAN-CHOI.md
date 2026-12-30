@@ -109,7 +109,7 @@ Các link cũ `?encounter=run4a` và `?encounter=run4b` mở cùng Demo 4C. [Xem
 | 4 · Sân ga | Đèn sáng dọc ray báo trước một giây. Khi điện chạy, đi vòng đầu ray hoặc Dash qua. |
 | 5 · Phòng điều độ | Tơ cản Húc Giáp. Đi xuyên dây làm giảm 25% tốc chạy đến 1,5 giây sau khi rời tơ. Dash xuyên hoặc dùng Strike đánh một ổ vàng để gỡ dây đó. |
 | 6 · Chốt Khe Nứt | Dụ Hộ Vệ ra khỏi toa tàu. Đứng trong tâm an toàn hoặc ngoài vành gai. Chọn cổng để đến trạm tiếp tế. |
-| 7 · Varkha | Đứng xa hơn 8 m liên tục 1,5 giây khiến Varkha nhắm bắn tơ khi rảnh. Lách ngang vạch xanh nhạt trong 0,85 giây. Trúng tơ giảm 25% tốc chạy trong 1,5 giây, vẫn Dash được. |
+| 7 · Varkha | Đứng xa hơn 8 m liên tục 1,5 giây khiến Varkha nhắm phun axit khi rảnh. Lách ngang vạch ngắm trong khoảng 0,77 giây. Trúng axit gây độc và giảm 25% tốc chạy trong 1,5 giây. Vẫn Dash được. |
 
 ### Phòng 14 · Kharvex, Đao Dực
 
@@ -137,7 +137,7 @@ Các phòng ngoài sân Varkha rộng 34 × 26 m. Khi đĩa gai dưới chân s�
 | Liềm Tốc | Chúng áp sát lệch nhịp. Rời vòng cam hoặc dùng Dash Strike ngắt cú chém. |
 | Bào Tử | Vòng tím khóa tại vị trí cũ trong một giây. Chạy ra ngoài kể cả khi đang nấp sau tường. |
 | Hộ Vệ Khe Nứt | Ngắt dấu cam hoặc đổi hướng để tránh đòn đón đầu. Né cú dậm khi đứng gần. Với vành gai đỏ, chạy vào tâm trống hoặc ra hẳn ngoài vòng. Khi Hộ Vệ còn nửa máu, để ý dấu thứ hai. Phản công khi giáp chuyển xanh. Hạ cả quái đi cùng để mở trạm. |
-| Varkha | Né ngang vệt húc đỏ, rời các vòng tím, Dash qua mép sóng vàng. Đánh vào lõi khi nó mở. Ở 50% HP, phá ba trứng trong 5 giây. Sau đó chú ý vụ nổ trễ cuối cú húc. |
+| Varkha | Né ngang vệt húc, rời vòng nứt và Dash xuyên mép sóng độc. Đánh vào lõi khi nó mở. Ở 50% HP, phá ba trứng trong 5 giây. Sau đó chú ý vụ nổ trễ cuối cú húc. |
 
 **Điện** · Mỗi địch mất máu trực tiếp do búa đều bị sét vàng đánh xuống. Bấm phải để ném búa, tạo bãi điện viền vàng. Giữ trái rồi thả để hóa sét lao theo búa. Khi đáp, Keneji hiện lại và các nhánh điện bật lên quanh điểm đáp. Địch bị nhiễm điện có thêm các dòng điện vàng chạy quanh thân trong 2 giây.
 
@@ -167,18 +167,28 @@ Nhấn `R`, **Lượt mới** hoặc **Chơi lại từ đầu** ở màn kết 
 
 ## Trận Varkha, Mẫu Chúa Khe Nứt
 
-Sau phòng 6 và trạm tiếp tế, vào Giao lộ Khe Nứt cùng hệ và các nâng cấp đã chọn. Thanh phía trên sân hiện tên, đòn đang ra, HP và pha của Varkha. Vạch giữa thanh đánh dấu mốc ngủ đông ở 825/1.650 HP. Máu Keneji nằm ở ô **Máu Keneji** dưới sân. Ô **Báo đòn** chuyển vàng khi Varkha lấy đà húc còn ngắt được và đỏ khi hướng húc đã khóa, vết nứt, sóng chấn động hoặc vòng nổ trễ sắp tới.
+[Ảnh chiêu thức của Varkha](docs/4c/varkha/varkha.png) · Độc có màu xanh lá ở pha 1 và tím ở pha 2. Khi đầu lâu hiện trên đầu Keneji, xem số cộng dồn và thời gian còn lại trên thanh boss.
+
+| Cộng dồn độc | Thời gian tính từ đòn trúng mới nhất | HP mất mỗi 0,2 giây |
+| --- | --- | --- |
+| 1 | 1 giây | 1 |
+| 2 | 2 giây | 1 |
+| 3 | 3 giây | 2 |
+
+Mỗi đòn trúng của Varkha thêm một cộng dồn. Khi đã đủ ba, đòn trúng tiếp theo làm mới thời gian về 3 giây. Nhịp mất máu tiếp tục đều. Hết thời gian, cả ba mức đều mất. Dash né được đòn đầu nhưng không tẩy độc đã dính. Độc trừ thẳng HP, xuyên Giáp Earth và giảm sát thương khi Galacier vận chiêu. Vũng axit sau va chạm chỉ là hiệu ứng.
+
+Sau phòng 6 và trạm tiếp tế, vào Ga phủ tơ cùng hệ và các nâng cấp đã chọn. Thanh phía trên sân hiện tên, đòn đang ra, HP và pha của Varkha. Vạch giữa thanh đánh dấu mốc ngủ đông ở 825/1.650 HP. Máu Keneji nằm ở ô **Máu Keneji** dưới sân. Ô **Báo đòn** chuyển vàng khi Varkha lấy đà húc còn ngắt được và đỏ khi hướng húc đã khóa, vết nứt, sóng chấn động hoặc vòng nổ trễ sắp tới.
 
 | Dấu hiệu | Cách xử lý |
 | --- | --- |
-| Dải mũi tên húc xanh, viền đứt nét | Varkha đang lấy đà. Ngắt bằng Dash Strike, vùng mạnh của cú lao hoặc lần chạm đầu vào bãi điện mới. Sau khi dải chuyển đỏ, hướng đã khóa và nó tiếp tục tấn công khi trúng đòn choáng. |
-| Dải húc đỏ | Chạy sang một bên vệt hoặc Dash qua. Ở pha 2, rời vòng cam ở điểm Varkha dừng trước khi vòng trong co hết. Cú nổ tính sát thương riêng. |
-| Các vòng nứt tím | Tiếp tục chạy ngang qua từng dấu. Tâm mỗi vòng cố định ngay khi xuất hiện. Pha 1 có năm vòng, pha 2 có bảy vòng ra nhanh hơn. |
-| Vòng bổ và vành sóng vàng | Có hai đợt ở pha 1 và ba đợt ở pha 2, lan tới 10,5 m. Đứng ngoài vành ngoài, hoặc đợi vòng bổ ở tâm tắt rồi Dash xuyên mép sóng đang lan. Khi vệt tắt và lõi xanh lộ ra, áp sát đánh combo. |
+| Dải húc có viền đứt nét | Varkha đang lấy đà. Ngắt bằng Dash Strike, vùng mạnh của cú lao hoặc lần chạm đầu vào bãi điện mới. Khi viền chuyển liền nét, hướng đã khóa và nó tiếp tục tấn công khi trúng đòn choáng. |
+| Dải húc đã khóa hướng | Chạy sang một bên vệt hoặc Dash qua. Ở pha 2, rời vòng tím ở điểm Varkha dừng trước khi vòng trong co hết. Cú nổ tính sát thương riêng. |
+| Các vòng nứt độc | Tiếp tục chạy ngang qua từng dấu. Tâm mỗi vòng cố định ngay khi xuất hiện. Pha 1 có năm vòng, pha 2 có bảy vòng ra nhanh hơn. |
+| Vòng bổ và vành sóng độc | Có hai đợt ở pha 1 và ba đợt ở pha 2, lan tới 10,5 m. Đứng ngoài vành ngoài, hoặc đợi vòng bổ ở tâm tắt rồi Dash xuyên mép sóng đang lan. Khi vệt tắt và lõi xanh lộ ra, áp sát đánh combo. |
 
 - **Ngủ đông** xảy ra một lần ở 825 HP. Varkha miễn sát thương đủ 5 giây, kể cả khi trứng đã vỡ hết. Mỗi trứng có 100 HP. Lúc Varkha tỉnh dậy và mất giáp, mỗi trứng còn sống nở thành một quái thường ngẫu nhiên. Nút **Dọn quái** bỏ qua cơ chế này để thử kết quả ngay.
 - Varkha ép hai lưỡi hái về trước khi húc, gõ từng bên theo các vòng nứt và giương cả hai trước cú bổ. Dùng viền vùng báo để chọn hướng né. Vạch vàng mảnh quanh giao lộ đánh dấu mép sân. Phế tích và khe nứt xanh nằm ngoài vạch. Cảnh rìa có thể hạ xuống khi xoay hoặc hạ camera để giữ rõ Keneji và vùng báo.
-- Lõi hồng lộ ra khi giáp vỡ ở pha 2. Phản công khi lõi chuyển xanh sau sóng. Giáp giảm sát thương búa bay, còn lõi mở nhận thêm sát thương từ cả búa bay lẫn đánh thường. Varkha nhận tối đa hai lần sát thương búa bay liên tiếp, đủ cho cả lượt đi và về, rồi hồi một lần mỗi 0,32 giây mô phỏng. Ném và thu vẫn thực hiện được khi đã hết hạn mức, nhưng lần chạm dư không trừ máu. Trận mới bắt đầu với đủ hai lần.
+- Lõi tím lộ ra khi giáp vỡ ở pha 2. Phản công khi lõi chuyển xanh sau sóng. Giáp giảm sát thương búa bay, còn lõi mở nhận thêm sát thương từ cả búa bay lẫn đánh thường. Varkha nhận tối đa hai lần sát thương búa bay liên tiếp, đủ cho cả lượt đi và về, rồi hồi một lần mỗi 0,32 giây mô phỏng. Ném và thu vẫn thực hiện được khi đã hết hạn mức, nhưng lần chạm dư không trừ máu. Trận mới bắt đầu với đủ hai lần.
 - Bãi điện có một lần tác động trên mỗi mục tiêu và có thể làm chậm Varkha khi áp sát. Bãi chạm đúng lúc hướng húc đã khóa sẽ không gây choáng. Cú lao trúng vẫn gây nhiễm điện.
 - Mỗi cú lao của Thunder tốn 35 Mana. Năng lượng giữ nguyên khi vỡ giáp. Hãy dùng đánh thường, Dash, Dash Strike, ném và thu trong phần còn lại của trận. Nếu HUD nhắc **Rê chuột lên sân để chọn điểm đáp**, rê chuột vào mặt sân và cách vị trí Keneji rồi mới thả. Nếu HUD báo **Vật cản chặn đường lao · Đổi hướng**, hãy đổi hướng ngắm. Thả lúc vòng đáp ẩn giữ nguyên năng lượng.
 - Nhấn `Esc` để tạm dừng hoặc tiếp tục. Nhấn `R` để bỏ lượt và về đồng hồ.

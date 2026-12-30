@@ -9,10 +9,10 @@ export function shieldedBoss(): EntityView {
   const view = createVarkhaView();
   const shield = new Group();
   const shell = new Mesh(new IcosahedronGeometry(2.16, 2),
-    new MeshBasicMaterial({ color: 0x69eeff, transparent: true, opacity: 0.22, depthWrite: false }));
+    new MeshBasicMaterial({ color: 0x9e46ed, transparent: true, opacity: 0.22, depthWrite: false }));
   const cage = new Mesh(new IcosahedronGeometry(2.18, 1),
-    new MeshBasicMaterial({ color: 0x92f3ff, wireframe: true, transparent: true, opacity: 0.55 }));
-  const band = new Mesh(new TorusGeometry(2.14, 0.04, 6, 48), new MeshBasicMaterial({ color: 0xc2ffff }));
+    new MeshBasicMaterial({ color: 0xdba1ff, wireframe: true, transparent: true, opacity: 0.55 }));
+  const band = new Mesh(new TorusGeometry(2.14, 0.04, 6, 48), new MeshBasicMaterial({ color: 0xf9d3ff }));
   band.rotation.x = Math.PI / 2;
   shield.add(shell, cage, band);
   shield.position.y = 1.05;

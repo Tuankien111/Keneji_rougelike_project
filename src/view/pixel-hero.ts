@@ -27,51 +27,51 @@ const stride = [0, 2, 4, 2, 0, -2, -4, -2];
 // Upper-case hair pixels are reflected light. Lower-case pixels shape the fringe and nape.
 const heads = [
   [
-    '.......B.B.....',
-    '....b.BBCB.....',
-    '...bBCCCBBCb...',
-    '..bBCCBBBBBCb..',
-    '.aBCBBbBCBbCba.',
-    '.aBBbbaBBbbaBa.',
-    '.aBbasabbasBba.',
-    '..asTTTTTTTsa..',
-    '..sToeTTTeoTs..',
-    '...stTTuTTts...',
-    '...sstTTtss....',
-    '.....stts......',
+    '....B..C..B....',
+    '..b.BCBCBBC.b..',
+    '..bBCCCCBCBBb..',
+    '.bBCCCBCCBBBbb.',
+    '.aBCCBBCBBBBba.',
+    'baBCBbBCBbBBbab',
+    '.aBBbaBBbabBba.',
+    '..abasTbasTaba.',
+    '..asooTTTooTs..',
+    '...seoTTTeos...',
+    '...sTTTuTTts...',
+    '.....sTTts.....',
   ], [
-    '.....B..B......',
-    '...bBBBCCB.....',
-    '..bBCCCBBCb....',
-    '.bBCCBBBBBCb...',
-    '.aBBbBCBBbBBb..',
-    '.aBbbaBBbBaab..',
-    '.aBbsabbbasBa..',
-    '..absttTTTTTa..',
-    '..asttTTeoTTs..',
-    '...ssttTTuTTs..',
-    '....ssstTTts...',
-    '......ssts.....',
+    '...B..C..B.....',
+    '.b.BBCCBCB.b...',
+    '..bBCCCCBBBb...',
+    '.bBCCCBBCBBbb..',
+    'b.BCCBBCBBBBba.',
+    '.aBCBbBCBbBBba.',
+    'b.BBbaBBbabBba.',
+    '.aabbasTbTsTb..',
+    '..aabtTooTTos..',
+    '...astTeoTTe...',
+    '....sstTTTTu...',
+    '......stTTs....',
   ], [
-    '......B.B......',
-    '...b.BBCB......',
-    '..bBBCCBBb.....',
-    '.bBCCBBBCBb....',
-    '.aBBCBBbBBab...',
-    '.aBBbBBbBbab...',
-    '..aBbbabbaaTs..',
-    '..aabbasTTeoTs.',
-    '...abastTTTTuTs',
-    '...aasstTTTts..',
+    '....B..C.B.....',
+    '.b.BBCCBCB.....',
+    '..bBCCCBBBBb...',
+    'b.BCCCBBCBBBb..',
+    '.aBCCBBCBBbBba.',
+    'b.BCBbBCBbBBb..',
+    '..aBBbaBBbabs..',
+    '.aabbasbTTooT..',
+    '...abastTTeoTs.',
+    '...aasstTTTTu..',
     '.....sstTTts...',
     '.......stts....',
   ], [
-    '.....B.BB......',
-    '...b.BBCB......',
-    '..bBBCCBBb.....',
-    '.bBCCBBBCBb....',
-    '.aBCBBbBBBbB...',
-    '.aBBbBBbbBCBb..',
+    '....B..C.B.....',
+    '.b.BBCCBCB.b...',
+    '..bBCCCBBBBb...',
+    'b.BCCCBBCBBBb..',
+    '.aBCCBBCBBbBba.',
+    'b.BCBbBCBbBBb..',
     '..aBbbabBBbaB..',
     '..aBBbabbbbaTs.',
     '...abBbaBbaTts.',
@@ -79,12 +79,12 @@ const heads = [
     '.....aababss...',
     '.......aas.....',
   ], [
-    '.....B..B......',
-    '....BBCBBB.b...',
-    '...bBCCCBBCb...',
-    '..bBCCBBBBBCb..',
-    '.aBCBBbBCBbBba.',
-    '.aBBbBBbBBbBBa.',
+    '....B..C..B....',
+    '..b.BCBCBBC.b..',
+    '..bBCCCCBCBBb..',
+    '.bBCCCBCCBBBbb.',
+    '.aBCCBBCBBBBba.',
+    'baBCBbBCBbBBbab',
     '.aBbbabBBbabb..',
     '..aBBbabBBbba..',
     '..abBbabaBba...',
@@ -121,34 +121,34 @@ const tunics = [
     '..ppppPPppp..',
   ], [
     '..rRHHHHHRr..',
-    '.jGrRRHRRrGj.',
-    'jGgRrRHRRrGGg',
-    'gggHrRHRrHggg',
-    '.prHrRHHrHRp.',
-    '.prHrRHRrHRp.',
-    '..rHHRRRrHR..',
-    '..rHRRrRHRR..',
-    '..rHRRrRHRr..',
-    '..rHRrRRHRr..',
-    '..rrRrRRRrr..',
+    '.jGrRRRRRrGj.',
+    'jGGGrRHRrGGGg',
+    'gGGGgRHRgGGGg',
+    '.gGGgRHrgGGg.',
+    '.gGGgRrGgGGg.',
+    '..gGGrRggGg..',
+    '..oopppppoo..',
+    '..gGjGgGjGg..',
+    '..gGjGgGjGg..',
+    '..gGGGgGGGg..',
   ],
 ];
 
 const colors = {
-  o: 0x151724, p: 0x27304a, P: 0x475374, k: 0x202339, K: 0x52607e,
-  a: 0x4f4965, b: 0xa092b2, B: 0xd7c9df, C: 0xfff1e6,
+  o: 0x151724, p: 0x27304a, P: 0x475374, k: 0x452b2e, K: 0xab7650, l: 0x74493b,
+  a: 0x666b94, b: 0xb3bedd, B: 0xe6ebf8, C: 0xffffff,
   s: 0x905567, t: 0xcb856f, T: 0xeeb28a, u: 0xffd8a5, e: 0xaff8eb,
 };
 
 // Armor (shadow, base, light, emblem) and scarf (shadow, base, light).
 const outfits: Record<Outfit, readonly number[]> = {
-  base:  [0x904065, 0xcc5b87, 0xf493a1, 0xffdea6, 0x421c44, 0x962b54, 0xe45471],
-  grass: [0x205340, 0x388d50, 0x89c758, 0xf9ef94, 0x154239, 0x288065, 0x77d698],
-  earth: [0x673c36, 0xaa6546, 0xdd9758, 0xffdf8c, 0x592c39, 0x9e4744, 0xd77655],
-  wind:  [0x215768, 0x359b98, 0x73dac1, 0xd4fff1, 0x263d64, 0x386da0, 0x75c9da],
-  storm: [0x9b4c39, 0xe39c3f, 0xffd46b, 0xfff6ce, 0x572139, 0x9f384f, 0xf27064],
-  ice:   [0x334a89, 0x577dd0, 0x8fcaff, 0xe6ffff, 0x443060, 0x77539a, 0xab8cd7],
-  fire:  [0x9b323e, 0xde513c, 0xff9651, 0xffec9f, 0x622442, 0xa63246, 0xf96a4e],
+  base:  [0x28345d, 0x3f5689, 0x6785b4, 0xdca650, 0x5c1a37, 0x9c2b45, 0xd64a50],
+  grass: [0x1d573a, 0x3b8644, 0x78b753, 0xe5f07a, 0x4a3423, 0x7d5a30, 0xb88c45],
+  earth: [0x5a3533, 0x8f593d, 0xc28a54, 0xffca62, 0x552426, 0x8f3d30, 0xc7643f],
+  wind:  [0x1a5c69, 0x32958f, 0x6dcfba, 0xd4fff1, 0x31578a, 0x5b92c4, 0xa4d6ec],
+  storm: [0x3b305f, 0x5d4e8b, 0x8f7ebd, 0xf2bd3c, 0x8a4a1c, 0xd08a22, 0xffc83d],
+  ice:   [0x314990, 0x507bc5, 0x87baeb, 0xe6ffff, 0x6d7fb0, 0xa9bfe0, 0xdcecfb],
+  fire:  [0x721c34, 0xb23437, 0xe2603f, 0xffd36a, 0x7a2a1f, 0xd2571f, 0xff9a2e],
   frost: [0x387dba, 0x77badf, 0xb5f2ff, 0xffffff, 0x355b94, 0x5088c5, 0x9befff],
 };
 
@@ -161,7 +161,7 @@ function blend(from: number, to: number, amount: number) {
   return rgb;
 }
 
-function texture(bytes: Uint8Array, w: number, h: number) {
+export function texture(bytes: Uint8Array, w: number, h: number) {
   const map = new DataTexture(bytes, w, h);
   map.colorSpace = SRGBColorSpace;
   map.magFilter = map.minFilter = NearestFilter;
@@ -172,7 +172,7 @@ function texture(bytes: Uint8Array, w: number, h: number) {
   return map;
 }
 
-function contactShadow() {
+export function contactShadow() {
   const rows = [8, 12, 16, 18, 18, 16, 12, 8];
   const size = 20;
   const bytes = new Uint8Array(size * rows.length * 4);
@@ -281,6 +281,58 @@ export function createPixelHero(rig: Object3D, hands: readonly [Vector3, Vector3
     }
   }
 
+  // Small silhouettes from the selection portrait: flame, windswept tail, leafy twig, icicles, headband and bolts.
+  function haircut(form: Form | undefined, x: number, neck: number, back: boolean, profile: boolean, sway: number, front: boolean) {
+    const top = neck - 12;
+    function strand(points: readonly (readonly [number, number])[], color: string) {
+      for (const [dx, dy] of points) dot(x + dx, top + dy, color);
+    }
+    if (front) {
+      // Tapered spikes with colored tips read clearly after the low-resolution pass.
+      if (form === 'fire' || form === 'storm') {
+        for (const [tip, height, slant] of [[-6, 0, -1], [-2, -1, 0], [2, -2, 0], [6, 0, 1]] as const) {
+          for (let y = height + 1; y < 4; y++) fill(x + tip - (y > height + 1 ? 1 : 0) - (slant > 0 ? 1 : 0), top + y, y > height + 1 ? 3 : 2, 1, 'B');
+          dot(x + tip + slant, top + height, 'H');
+          dot(x + tip, top + height + 1, form === 'fire' ? 'R' : 'H');
+        }
+      }
+      if (form === 'storm') {
+        strand([[-8, 5], [-7, 5], [-7, 6], [8, 5], [7, 5], [7, 6]], 'B');
+        if (!back) strand([[1, 1], [1, 2], [0, 3], [1, 3], [0, 4]], 'H');
+      }
+      if (form === 'earth') {
+        fill(x - 6, top + 5, 13, 2, 'R');
+        fill(x - 5, top + 5, 6, 1, 'H');
+        if (!back) fill(x + 1, top + 5, 2, 2, 'J');
+        else { fill(x - 1, top + 7, 1, 4, 'R'); fill(x + 1, top + 7, 1, 3, 'r'); }
+      }
+      if (form === 'grass') {
+        strand([[-8, 2], [-7, 2], [-7, 3], [-6, 3], [-6, 1], [-6, 0]], 'j');
+        strand([[-7, 1], [-8, 3], [-5, 4]], 'G');
+      }
+      if (form === 'ice' && !back) strand([[2, 3], [2, 4], [3, 5], [3, 6], [3, 7]], 'j');
+      return;
+    }
+    if (form === 'ice') {
+      // Three icicles point away from the face.
+      for (const [y, reach] of [[2, 9], [5, 11], [8, 9]] as const) {
+        fill(x - reach + 1, top + y, reach - 5, 2, 'B');
+        fill(x - reach, top + y, 2, 1, 'j');
+        if (back && !profile) {
+          fill(x + 5, top + y, reach - 6, 2, 'B');
+          dot(x + reach - 1, top + y, 'j');
+        }
+      }
+    }
+    if (form === 'wind') {
+      for (let i = 0; i < 7; i++) {
+        const y = top + 6 + Math.round(i * 0.4) + (i > 3 ? sway : 0);
+        fill(x - 6 - i, y, 1, i > 4 ? 2 : 3, 'B');
+        dot(x - 6 - i, y + (i > 4 ? 2 : 3), 'b');
+      }
+    }
+  }
+
   function draw(direction: number, gaitX: number, gaitY: number, { action, form, broken, frost, hurt, gripMask }: Frame) {
     setPalette(frost ? 'frost' : form ?? 'base', hurt, broken);
     bytes.fill(0);
@@ -296,18 +348,29 @@ export function createPixelHero(rig: Object3D, hands: readonly [Vector3, Vector3
     const spread = earth ? 1 : 0;
     const flutter = profile || quick ? -4 : -2 + Math.sign(gaitX);
 
-    // The scarf billows behind the torso, with separate lit and shadow folds at the hem.
-    const capeLength = form === 'wind' ? 10 : quick ? 12 : 16;
-    for (let i = 1; i < capeLength; i++) {
-      const sway = Math.round(i * flutter / capeLength);
-      const half = Math.min(6 + spread, 3 + Math.floor(i / 3));
-      const left = shift + sway - half - (direction === 1 || profile ? 2 : 0);
-      const y = neck + i;
-      const span = half * 2 - (i === capeLength - 1 ? 3 : 0);
-      fill(left, y, span, 1, 'r');
-      fill(left + 1, y, span - 2, 1, 'R');
-      if (i < capeLength - 2) dot(left + 2 + Math.floor(i / 6), y, 'H');
-      if (back || i > 5) dot(left + span - 4, y, 'r');
+    // The coat hem swings behind the legs while the scarf trails from the neck.
+    const coatLength = form === 'wind' ? 14 : quick ? 13 : 17;
+    for (let i = 5; i < coatLength; i++) {
+      const sway = Math.round(i * flutter / coatLength / 2);
+      const half = Math.min(6 + spread, 3 + Math.floor(i / 4));
+      const left = shift + sway - half;
+      const span = half * 2 + 1 - (i === coatLength - 1 ? 2 : 0);
+      fill(left, neck + i, span, 1, 'g');
+      fill(left, neck + i, 2, 1, back || i > 10 ? 'j' : 'G');
+      fill(left + span - 2, neck + i, 2, 1, 'G');
+    }
+    if (!back) {
+      // A narrow knot opens into a rippling, forked ribbon.
+      const tail = profile || quick ? 11 : 8;
+      for (let i = 0; i < tail; i++) {
+        const drift = Math.round((quick ? 0.15 : 0.55) * i + 1.1 * Math.sin(i * 0.85 + gaitX * 0.7));
+        const x = shift - 4 - i, y = neck + 1 + drift;
+        const span = i < 3 ? 2 : i < tail - 2 ? 4 : 5;
+        fill(x, y, 1, span, 'R');
+        dot(x, y, 'H');
+        dot(x, y + span - 1, 'r');
+        if (i >= tail - 2) put(center + x * flip, y + 2, palette.r, i === tail - 1 ? 0 : 255);
+      }
     }
 
     function leg(side: number) {
@@ -352,10 +415,10 @@ export function createPixelHero(rig: Object3D, hands: readonly [Vector3, Vector3
       const elbow = Math.round((shoulder + handX) / 2 + side);
       const elbowY = Math.round((shoulderY + handY) / 2 + 1);
       limb(shoulder, shoulderY, elbow, elbowY, side < 0 ? 'g' : 'G', 4);
-      limb(elbow, elbowY, handX, handY, 'p');
+      limb(elbow, elbowY, handX, handY, 'l');
       fill(shoulder - 1, shoulderY - 1, 3 + spread, 2, side < 0 ? 'G' : 'j');
-      fill(handX - 1, handY - 1, 3, 3, side < 0 ? 'g' : 'G');
-      dot(handX, handY - 1, 'j');
+      fill(handX - 1, handY - 1, 3, 3, 'l');
+      dot(handX - 1, handY - 1, 'K');
     }
 
     leg(-1);
@@ -371,12 +434,9 @@ export function createPixelHero(rig: Object3D, hands: readonly [Vector3, Vector3
     }
     if (farArm !== -1) arm(-1);
     if (farArm !== 1) arm(1);
-    if (form === 'fire') {
-      fill(shift - 7, neck - 6, 3, 6, 'r');
-      fill(shift + 5, neck - 7, 3, 7, 'R');
-      fill(shift + 7, neck - 5, 1, 4, 'H');
-    }
+    haircut(form, shift, neck, back, profile, Math.sign(gaitX), false);
     pattern(heads[direction], shift - 7, neck - 12);
+    haircut(form, shift, neck, back, profile, Math.sign(gaitX), true);
     outline(hurt);
     map.needsUpdate = true;
   }

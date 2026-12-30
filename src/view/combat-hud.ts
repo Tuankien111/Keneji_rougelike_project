@@ -1,6 +1,6 @@
 import { getKharvex, moves } from '../game/kharvex';
 import { getCombatHealth, playerMaxHp } from '../game/combat';
-import type { BossAttack, BossEntity, BossTelegraph } from '../game/boss';
+import { bossId, type BossAttack, type BossEntity, type BossTelegraph } from '../game/boss';
 import type { GameState } from '../game/contracts';
 import type { RiftEnemy } from '../modules/rift-enemy';
 import type { Shooter } from '../game/shooter';
@@ -29,10 +29,10 @@ const shooterWarnings = {
 } satisfies Record<string, CombatWarning>;
 
 const bossWarnings: Record<BossAttack, Record<BossTelegraph['state'], string>> = {
-  web: { interruptible: 'Varkha giăng tơ', warning: 'Tơ đã khóa hướng · Né ngang', active: 'Tơ đang bay' },
+  acid: { interruptible: 'Varkha tụ axit', warning: 'Axit đã khóa hướng · Né ngang', active: 'Axit đang bay' },
   charge: { interruptible: 'Varkha lấy đà húc · Có thể ngắt', warning: 'Varkha đã khóa hướng húc', active: 'Varkha đang húc' },
-  fissures: { interruptible: 'Varkha sắp xé nứt', warning: 'Vết nứt sắp bùng', active: 'Vết nứt đang bùng' },
-  quake: { interruptible: 'Varkha giơ lưỡi hái', warning: 'Varkha sắp bổ chấn động', active: 'Sóng chấn động đang lan' },
+  fissures: { interruptible: 'Varkha gọi đầu lâu', warning: 'Đầu lâu sắp trồi lên', active: 'Đầu lâu đang phun độc' },
+  quake: { interruptible: 'Varkha giơ lưỡi hái', warning: 'Sắp có địa chấn độc', active: 'Vòng độc đang lan' },
 };
 const telegraphPhases = { interruptible: 'preparing', warning: 'locked', active: 'active' } as const;
 
@@ -46,9 +46,9 @@ export function getBossWarning(boss: Readonly<BossEntity>): CombatWarning | unde
     const text = echo ? (phase === 'active' ? 'Vòng nổ trễ đang nổ' : 'Vòng nổ trễ sắp nổ') : bossWarnings[telegraph.attack][telegraph.state];
     warning = { text, phase };
   }
-  // Each fissure warns only for the lifetime of its own ground marker.
+  // Acid and fissure warnings end with their telegraphs even if the boss is still striking.
   const { stage, attack, interruptible } = boss.pose;
-  if (!warning && attack && attack !== 'fissures' && (stage === 'windup' || stage === 'locked' || stage === 'striking')) {
+  if (!warning && attack && attack !== 'fissures' && attack !== 'acid' && (stage === 'windup' || stage === 'locked' || stage === 'striking')) {
     const state = stage === 'striking' ? 'active' : interruptible ? 'interruptible' : 'warning';
     warning = { text: bossWarnings[attack][state], phase: telegraphPhases[state] };
   }
@@ -57,8 +57,6 @@ export function getBossWarning(boss: Readonly<BossEntity>): CombatWarning | unde
 
 export function getWarning(state: GameState, extra?: CombatWarning) {
   let warning = extra;
-  if (!warning && (getPlayer(state)?.webbedUntilTick ?? -1) >= state.tick)
-    warning = { text: 'Dính tơ · Chậm 25% · Vẫn Dash được', phase: 'preparing' };
   for (const enemy of state.entities.values()) {
     let candidate: CombatWarning | undefined;
     if (enemy.kind === 'charger') {
@@ -93,6 +91,8 @@ export function getWarning(state: GameState, extra?: CombatWarning) {
     }
     if (candidate && (!warning || warningPriority[candidate.phase] > warningPriority[warning.phase])) warning = candidate;
   }
+  if (!warning && (getPlayer(state)?.webbedUntilTick ?? -1) >= state.tick)
+    warning = { text: (state.entities.has(bossId) ? 'Dính axit' : 'Dính tơ') + ' · Chậm 25% · Vẫn Dash được', phase: 'preparing' };
   return warning;
 }
 

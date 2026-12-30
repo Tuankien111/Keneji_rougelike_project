@@ -107,9 +107,56 @@ test('húc khóa hướng và né ngang bằng lệnh di chuyển, đòn nặng 
 
   const idle = setup();
   idle.until(() => idle.enemy().pose.stage === 'recovery');
-  assert.equal(idle.hp(), 78);
-  const hits = idle.events.filter((event) => event.type === 'hit' && event.sourceId === idle.enemy().id);
+  assert.equal(idle.hp(), 77); // 22 on contact, then the first venom pulse.
+  const hits = idle.events.filter((event) => event.type === 'hit' && event.sourceId === idle.enemy().id && event.impact === 'heavy');
   assert.equal(hits.length, 1);
+});
+
+test('Varkha · năm vụ nổ tích độc tới mức 3, làm mới thời gian và giữ nhịp qua ngủ đông', () => {
+  const { sim, enemy, player, events, hp, until, step, sample } = setup();
+  const health = getCombatHealth(player())!;
+  health.hp = health.maxHp = 500;
+  until(() => enemy().pose.attack === 'fissures');
+  let previous = 0;
+  for (const stacks of [1, 2, 3, 3, 3]) {
+    until(() => (enemy().poison?.untilTick ?? 0) > previous);
+    const poison = enemy().poison!;
+    assert.equal(poison.stacks, stacks);
+    assert.equal(poison.untilTick, sim.state.tick + stacks * 60);
+    previous = poison.untilTick;
+    const next = poison.nextTick;
+    const before = hp();
+    step(next - sim.state.tick);
+    assert.equal(before - hp(), stacks === 3 ? 2 : 1);
+  }
+  player().armor = 100;
+  sample('sleep', { damage: 2000 });
+  assert.equal(enemy().pose.stage, 'breaking');
+  const before = hp();
+  const start = events.length;
+  step(previous - sim.state.tick);
+  assert.equal(enemy().poison, undefined);
+  const ticks = events.slice(start).filter(e => e.type === 'hit' && e.attackId.startsWith('venom-'));
+  assert.equal(ticks.length, 14);
+  assert.equal(before - hp(), 28);
+  assert.equal(player().armor, 100);
+  step(15);
+  assert.equal(before - hp(), 28);
+});
+
+test('Varkha · độc xuyên giáp, có thể kết liễu và xóa khi tái đấu', () => {
+  const { sim, boss, player, enemy, hp, events, until, step } = setup();
+  player().armor = 100;
+  getCombatHealth(player())!.hp = 1;
+  until(() => !!enemy().poison);
+  assert.equal(hp(), 1);
+  step(12);
+  assert.equal(boss.result(), 'defeat');
+  assert.equal(hp(), 0);
+  assert.equal(events.filter(e => e.type === 'entity-defeated' && e.entityId === player().id).length, 1);
+  sim.reset();
+  assert.equal(enemy().poison, undefined);
+  assert.equal(hp(), 100);
 });
 
 test('bãi điện ngắt đúng lúc, giáp khóa chặn choáng và mỗi bãi chỉ tác động một lần', () => {
@@ -243,6 +290,7 @@ test('pha 2 có đòn nối trễ tách riêng và Dash miễn sát thương tr�
     else laterOverlap = true;
   }
   assert.ok(immuneOverlap && laterOverlap);
+  assert.equal(enemy().poison, undefined);
   until(() => enemy().telegraphs.some((zone) => zone.id.endsWith('-echo')));
   assert.equal(hp(), 100);
   const echo = enemy().telegraphs.find((zone) => zone.id.endsWith('-echo'))!;
@@ -252,6 +300,7 @@ test('pha 2 có đòn nối trễ tách riêng và Dash miễn sát thương tr�
   if (echo.area.shape === 'circle') player().position = echo.area.center;
   until(() => sim.state.timeSeconds >= echo.resolvesAt + 0.12);
   assert.equal(hp(), 83);
+  assert.equal(enemy().poison?.stacks, 1);
   assert.equal(events.filter((event) => event.type === 'hit' && event.sourceId === enemy().id).length, 1);
 });
 
@@ -285,7 +334,7 @@ test('trúng vết nứt đầu ở góc sân vẫn chạy bộ thoát các vế
   assert.ok(player().staggerUntilTick <= sim.state.tick);
   move({ x: -1, z: 0 });
   until(() => enemy().pose.stage === 'recovery');
-  assert.equal(hp(), hpBefore - 16);
+  assert.equal(hp(), hpBefore - 16 - 5);
 });
 
 test('ném và thu liên tục khi đứng yên dẫn tới thua', (context) => {

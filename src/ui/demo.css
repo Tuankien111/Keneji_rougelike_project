@@ -108,6 +108,16 @@
   #ready-form { width:40cqw; }
   .form-copy span { white-space:normal; }
 }
+/* Keep the labels clear of the hero and the dial in a tall phone viewport. */
+@container (max-aspect-ratio: 4/5) {
+  [data-art='pixel'] .attune :is(header, .form-copy, p) { left:5%; width:90%; }
+  [data-art='pixel'] .attune h2 { font-size:clamp(19px,7cqw,34px); }
+  [data-art='pixel'] .attune p { top:20%; font-size:clamp(12px,3.8cqw,17px); }
+  [data-art='pixel'] .attune .form-copy { bottom:17%; }
+  [data-art='pixel'] .form-copy strong { font-size:clamp(14px,4.6cqw,21px); }
+  [data-art='pixel'] .form-copy span { font-size:clamp(11px,3.7cqw,15px); }
+  [data-art='pixel'] #ready-form { top:89%; left:50%; width:min(78cqw,320px); font-size:clamp(14px,4.3cqw,19px); }
+}
 .random-gates .run-gates-glyph { clip-path:polygon(50% 0,88% 50%,50% 100%,12% 50%); }
 .preview-stats h2 { color:#9bf5d7; }
 .preview-stats dl { display:grid; grid-template-columns:1fr auto; gap:9px; font-size:.84rem; color:#b9cbc9; }

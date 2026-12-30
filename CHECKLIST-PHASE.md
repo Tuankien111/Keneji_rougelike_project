@@ -2,6 +2,8 @@
 
 **Demo 4C** có 14 trận, trạm sau phòng 6, Varkha ở phòng 7 và Kharvex ở phòng 14. Xem [cách thử](HUONG-DAN-CHOI.md) và [kết quả sáu hệ](docs/4c/README.md).
 
+- [x] [#109](https://github.com/Tuankien111/Keneji_rougelike_project/issues/109) · [Tạo hình và hiệu ứng tám quái tầng 0](docs/4c/insect-concepts/README.md). Kiểm tra cả hai nhát liềm, vùng né của Hộ Vệ, thanh máu và chế độ giảm chuyển động.
+- [x] [#107](https://github.com/Tuankien111/Keneji_rougelike_project/issues/107) · [Độc và hiệu ứng hai pha của Varkha](docs/4c/varkha/README.md). Kiểm tra cộng dồn, làm mới, xuyên phòng thủ, Dash, ngủ đông và tái đấu.
 - [x] [#97](https://github.com/Tuankien111/Keneji_rougelike_project/issues/97) · [Điều khiển cảm ứng](HUONG-DAN-CHOI.md#điều-khiển-trên-điện-thoại). Kiểm tra đa chạm, ngắm tự động và chọn điểm, xoay màn hình, hủy thao tác và tạm dừng trên Chromium giả lập điện thoại.
 - [x] [#95](https://github.com/Tuankien111/Keneji_rougelike_project/issues/95) · [Hiệu ứng năm hệ và Dash-Strike của Pyro](docs/4c/elemental-vfx/README.md). Kiểm tra mục tiêu đầu tiên, sát thương lan, vật cản, Mana và thời điểm bắn sau Dash.
 - [x] [#93](https://github.com/Tuankien111/Keneji_rougelike_project/issues/93) · [Hiệu ứng Earth](docs/4c/skills.md). Kiểm tra combo, cột đá, ba nhịp giậm và vệt đá khi húc 5 m trong 0,4 giây hoặc dừng sớm ở vật cản.

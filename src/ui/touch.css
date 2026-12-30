@@ -169,6 +169,8 @@
   overflow: hidden;
   overscroll-behavior: none;
 }
+/* Everything visible is fixed, so the page needs its own height for iPhone browsers to paint behind the toolbars. */
+[data-phone-landscape] body { min-height: 100vh; min-height: 100lvh; }
 [data-phone-landscape] .shell {
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
@@ -268,13 +270,20 @@
 [data-phone-landscape] .overlay p { margin: 5px 0 8px; }
 [data-phone-landscape] .overlay-actions > button { min-height: 44px; }
 [data-phone-landscape] .overlay-actions kbd { display: none; }
+[data-phone-landscape] .attune { overflow: visible; }
 [data-phone-landscape] .attune .dial { top: 44%; width: min(66cqh, 44cqw); }
 [data-phone-landscape] .attune .sector { width: max(36px, var(--size)); }
 [data-phone-landscape] #ready-form {
   top: auto;
-  bottom: 5px;
+  bottom: calc(3% + 5px);
   transform: translateX(-50%);
   min-height: 44px;
+}
+/* Browser toolbars leave little height, so the title and name move clear of Keneji. */
+@container (max-height: 340px) {
+  [data-phone-landscape] .attune header small { display: none; }
+  [data-phone-landscape] .attune h2 { margin: 0; }
+  [data-phone-landscape] .attune .form-copy { bottom: 4.5%; gap: 2px; }
 }
 [data-phone-landscape] .run-gates-panel {
   inset-inline: calc(var(--safe-left) + 8px) calc(var(--safe-right) + 8px);

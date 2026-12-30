@@ -147,7 +147,7 @@ export function createRunCombat(getLoadout: () => RunLoadout, hatchRandom = Math
         if (!inVarkhaArena) return;
         bossSimulation.reset?.(context);
         const varkha = getBoss(context.state)!;
-        varkha.webEnabled = expanded;
+        varkha.acidEnabled = expanded;
         enemies.push(varkha);
       },
       command(command, context) {

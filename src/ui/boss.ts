@@ -1,27 +1,40 @@
 import { getKharvex, moves } from '../game/kharvex';
 import { getPlayer } from '../modules/player';
 import { bossBreakRatio, bossMaxHp, bossName, getBoss } from '../game/boss';
-import type { BossAttack, BossPose, BossResult } from '../game/boss';
+import type { BossAttack, BossEntity, BossResult } from '../game/boss';
 import { getCombatHealth } from '../game/combat';
 import type { GameState } from '../game/contracts';
+import { getBossWarning } from '../view/combat-hud';
 
 const attackNames: Record<BossAttack, string> = {
-  web: 'Bắn tơ · Né ngang',
-  charge: 'Húc lưỡi hái',
-  fissures: 'Nứt liên tiếp',
-  quake: 'Bổ chấn động',
+  acid: 'Phun axit · Né ngang',
+  charge: 'Húc lưỡi hái độc',
+  fissures: 'Đầu lâu độc',
+  quake: 'Địa chấn độc',
 };
 
 function write(node: HTMLElement, value: string) {
   if (node.textContent !== value) node.textContent = value;
 }
 
-function describe(pose: BossPose) {
+function describe(boss: BossEntity, state: GameState) {
+  const { pose } = boss;
+  const player = getPlayer(state);
+  const acidFinished = pose.attack === 'acid' && !boss.telegraphs.some(zone => zone.attack === 'acid');
+  if (!pose.attack || acidFinished) {
+    const warning = getBossWarning(boss);
+    if (warning) return warning.text;
+    const tangled = ((player?.webbedUntilTick ?? -1) - state.tick) / 60;
+    if (tangled > 0) return 'Dính axit · −25% tốc chạy · ' + tangled.toFixed(1) + ' s';
+  }
   if (pose.exposedCore) return 'Lộ lõi · Áp sát phản công';
-  if (pose.interruptible) return 'Lấy đà · Có thể ngắt';
+  if (pose.interruptible) {
+    return player?.fighter || player?.wing || player?.hero?.form === 'fire' ? 'Lấy đà · Né ngang' : 'Lấy đà · Có thể ngắt';
+  }
   if (pose.stage === 'breaking') return 'Ngủ đông';
   if (pose.stage === 'staggered') return 'Đã ngắt đòn';
   if (pose.stage === 'defeated') return 'Đã hạ gục';
+  if (acidFinished) return 'Hồi chiêu';
   if (pose.attack) return attackNames[pose.attack] + (pose.guarded ? ' · Giáp chống choáng' : '');
   return 'Áp sát';
 }
@@ -37,7 +50,7 @@ export function bossOverlay(result: BossResult, tick: number, hp: number, energy
   };
   if (tick === 0) return {
     title: bossName,
-    detail: 'Né ngang khi vệt húc đỏ, chạy qua các dấu nứt và đứng ngoài vòng sóng hoặc Dash xuyên mép sóng. ' +
+    detail: 'Né ngang khi vệt húc khóa hướng, rời dấu đầu lâu và Dash xuyên mép vòng độc. ' +
       'Phản công khi lõi mở. Khi Varkha còn 50% máu, phá 3 trứng trong 5 giây ngủ đông.',
     primary: 'Bắt đầu', status: 'Sẵn sàng',
   };
@@ -59,9 +72,9 @@ export function mountBossHud(viewport: HTMLElement) {
   guide.className = 'tip boss-guide';
   guide.innerHTML = `<h3>Cách né đòn</h3>
     <ul>
-      <li><strong>Húc.</strong> Dải xanh đứt nét có thể ngắt bằng Dash Strike. Khi đỏ, né ngang. Pha 2 nổ trễ ở điểm dừng.</li>
-      <li><strong>Nứt.</strong> Rời từng vòng tím trước khi vòng trong co hết.</li>
-      <li><strong>Bổ.</strong> Ra ngoài vành vàng hoặc Dash xuyên mép sóng. Lõi xanh lộ ra sau 2–3 đợt sóng.</li>
+      <li><strong>Húc.</strong> Ngắt bằng Dash-Strike khi viền còn đứt nét. Khi khóa hướng, né ngang. Pha 2 nổ trễ ở điểm dừng.</li>
+      <li><strong>Nứt.</strong> Rời từng vòng độc trước khi vòng trong co hết.</li>
+      <li><strong>Bổ.</strong> Ra ngoài vành độc hoặc Dash xuyên mép sóng. Phản công khi lõi mở sau 2–3 đợt sóng.</li>
     </ul>`;
   document.querySelector<HTMLElement>('.modes')!.after(document.querySelector<HTMLElement>('.actions')!, guide);
 
@@ -133,11 +146,13 @@ export function mountBossBar(viewport: HTMLElement) {
       if (hud.dataset.phase !== phaseText) hud.dataset.phase = phaseText;
       hud.toggleAttribute('data-opening', pose.exposedCore || pose.interruptible);
       const sleeping = pose.stage === 'breaking';
-      write(phase, sleeping ? 'Ngủ đông · Miễn sát thương' : pose.phase === 1 ? 'Pha 1 · Giáp nguyên' : 'Pha 2 · Giáp vỡ');
+      const poison = boss.poison;
+      const status = poison ? 'Độc ×' + poison.stacks + ' · ' + (Math.ceil((poison.untilTick - state.tick) / 6) / 10).toFixed(1) + ' s'
+        : pose.phase === 1 ? 'Giáp nguyên' : 'Giáp vỡ';
+      write(phase, sleeping ? (poison ? 'Ngủ đông · ' + status : 'Ngủ đông · Miễn sát thương') : 'Pha ' + phaseText + ' · ' + status);
       const eggs = sleeping ? [...state.entities.values()].filter(e => e.kind === 'egg').length : 0;
-      const tangled = ((getPlayer(state)?.webbedUntilTick ?? -1) - state.tick) / 60;
-      write(action, tangled > 0 ? 'Dính tơ · −25% tốc chạy · ' + tangled.toFixed(1) + ' s' : sleeping ? 'Trứng ' + eggs + '/3 · ' + Math.max(0, pose.stageEndsAt - state.timeSeconds).toFixed(1) + ' s'
-        : pose.interruptible && (getPlayer(state)?.fighter || getPlayer(state)?.wing || getPlayer(state)?.hero?.form === 'fire') ? 'Lấy đà · Né ngang' : describe(pose));
+      write(action, sleeping ? 'Trứng ' + eggs + '/3 · ' + Math.max(0, pose.stageEndsAt - state.timeSeconds).toFixed(1) + ' s'
+        : describe(boss, state));
       write(bossHp, `Varkha ${Math.ceil(health.hp)}/${health.maxHp} HP`);
       if (bossBar.value !== health.hp) bossBar.value = health.hp;
     },

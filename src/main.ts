@@ -313,6 +313,7 @@ function initializeArena() {
   const root = document.documentElement;
   let touchLayout = false;
   let landscapeLayout = false;
+  let visualBounds = '';
   let touchPoint: GroundPoint | null = null;
   let aimAtSpawn = true;
   let needsRender = true;
@@ -352,9 +353,18 @@ function initializeArena() {
     pixels?.resize(width, height, Number(resolution.value));
     arenaCamera.resize(width, height);
     refreshAim();
+    const selection = viewport.querySelector<HTMLElement>('.attune');
+    if (landscapeLayout && selection) {
+      // Safari can keep painting the layer at its previous height. Dropping its box makes a new layer.
+      selection.style.display = 'none';
+      void selection.offsetHeight;
+      selection.style.display = '';
+    }
   }
 
   function render() {
+    // iPhone browsers can move their toolbars or finish rotating without a resize event.
+    syncVisualViewport();
     if (watch?.active) {
       watch.draw(display);
       return;
@@ -558,10 +568,14 @@ function initializeArena() {
 
   function syncVisualViewport() {
     if (!landscapeLayout || !visual) return;
-    root.style.setProperty('--game-width', `${visual.width}px`);
-    root.style.setProperty('--game-height', `${visual.height}px`);
-    root.style.setProperty('--game-left', `${visual.offsetLeft}px`);
-    root.style.setProperty('--game-top', `${visual.offsetTop}px`);
+    const { width, height, offsetLeft, offsetTop } = visual;
+    const next = [width, height, offsetLeft, offsetTop].join();
+    if (next === visualBounds) return;
+    visualBounds = next;
+    root.style.setProperty('--game-width', `${width}px`);
+    root.style.setProperty('--game-height', `${height}px`);
+    root.style.setProperty('--game-left', `${offsetLeft}px`);
+    root.style.setProperty('--game-top', `${offsetTop}px`);
   }
 
   function syncTouchLayout() {
