@@ -46,9 +46,9 @@ export function getBossWarning(boss: Readonly<BossEntity>): CombatWarning | unde
     const text = echo ? (phase === 'active' ? 'Vòng nổ trễ đang nổ' : 'Vòng nổ trễ sắp nổ') : bossWarnings[telegraph.attack][telegraph.state];
     warning = { text, phase };
   }
-  // Each fissure warns only for the lifetime of its own ground marker.
+  // Acid and fissure warnings end with their telegraphs even if the boss is still striking.
   const { stage, attack, interruptible } = boss.pose;
-  if (!warning && attack && attack !== 'fissures' && (stage === 'windup' || stage === 'locked' || stage === 'striking')) {
+  if (!warning && attack && attack !== 'fissures' && attack !== 'acid' && (stage === 'windup' || stage === 'locked' || stage === 'striking')) {
     const state = stage === 'striking' ? 'active' : interruptible ? 'interruptible' : 'warning';
     warning = { text: bossWarnings[attack][state], phase: telegraphPhases[state] };
   }
@@ -57,8 +57,6 @@ export function getBossWarning(boss: Readonly<BossEntity>): CombatWarning | unde
 
 export function getWarning(state: GameState, extra?: CombatWarning) {
   let warning = extra;
-  if (!warning && (getPlayer(state)?.webbedUntilTick ?? -1) >= state.tick)
-    warning = { text: (state.entities.has(bossId) ? 'Dính axit' : 'Dính tơ') + ' · Chậm 25% · Vẫn Dash được', phase: 'preparing' };
   for (const enemy of state.entities.values()) {
     let candidate: CombatWarning | undefined;
     if (enemy.kind === 'charger') {
@@ -93,6 +91,8 @@ export function getWarning(state: GameState, extra?: CombatWarning) {
     }
     if (candidate && (!warning || warningPriority[candidate.phase] > warningPriority[warning.phase])) warning = candidate;
   }
+  if (!warning && (getPlayer(state)?.webbedUntilTick ?? -1) >= state.tick)
+    warning = { text: (state.entities.has(bossId) ? 'Dính axit' : 'Dính tơ') + ' · Chậm 25% · Vẫn Dash được', phase: 'preparing' };
   return warning;
 }
 

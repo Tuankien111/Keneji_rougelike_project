@@ -1,8 +1,12 @@
 # Keneji
 
-## Nhánh thử đồ họa Pixel · #115
+## Nhánh thử đồ họa Pixel · #115 và #117
 
-Mở **Demo 4C** để chơi với Keneji dạng sprite tám hướng trên sân đá. Trong **Đồ họa**, đổi cỡ điểm ảnh ngay giữa trận hoặc chọn **Xem 3D gốc** để mở một lượt riêng ở tab mới. [Ảnh so sánh và hướng dẫn thử](docs/pixel/README.md) · [Từ điển 34 thuật ngữ](docs/pixel/TU-DIEN.md).
+Mở **Demo 4C** để xem Keneji 2.5D ngay từ màn chọn hệ. Bấm từng huy hiệu để xem trang phục, vũ khí và bệ sáng đổi theo hệ. Sau **Sẵn sàng**, dùng **Bảng test → Vào thử** ở phòng 6 để gặp Hộ Vệ, phòng 7 để thử độc của Varkha và phòng 14 để đấu Kharvex.
+
+![Keneji hệ Sét và búa Mijonia trong màn chọn hệ](docs/pixel/thunder.png)
+
+Trong **Đồ họa**, đổi cỡ điểm ảnh ngay giữa trận hoặc chọn **Xem 3D gốc** để mở một lượt riêng ở tab mới. [Ảnh so sánh và hướng dẫn thử](docs/pixel/README.md) · [Từ điển 34 thuật ngữ](docs/pixel/TU-DIEN.md).
 
 ![Phố vỡ với Keneji hệ Lửa trong bản Pixel](docs/pixel/pixel.png)
 

@@ -5,10 +5,14 @@ import {
 import type { WebGLRenderer } from 'three';
 import type { Playable } from '../game/elements';
 import { simulationConfig } from '../game/config';
+import { pixelArt } from './art-mode';
 import { createKeneji } from './keneji';
+import { pixelAttunementScene } from './pixel-attunement';
 import { createWings } from './wings';
 
 export function attunementScene() {
+  if (pixelArt) return pixelAttunementScene();
+
   const scene = new Scene();
   scene.background = new Color(0x0a191f);
   const camera = new OrthographicCamera(-2, 2, 2, -2, 0.1, 30);
