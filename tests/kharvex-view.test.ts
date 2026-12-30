@@ -84,6 +84,37 @@ test('4C · every strike draws its own trace and the marks follow a wounded play
   view.dispose!();
 });
 
+test('4C · the X follows its damage front even when fired directly into a wall', () => {
+  const { state } = createSimulation([], false);
+  const b = spawnKharvex(state);
+  const view = createKharvexView();
+  const x = view.root.getObjectByName('kharvex-x-cut')!;
+  for (const length of [1.08, 15]) {
+    b.end = { x: b.start.x, z: b.start.z + length };
+    b.area = { shape: 'lane', length, width: 5.6, landing: false };
+    b.stage = 'cross';
+    b.travel = 0;
+    view.update!(b, state);
+    assert.ok(x.position.z <= length);
+    b.stage = 'bolt';
+    for (let tick = 1; tick <= 27; tick++) {
+      b.travel = tick / 27;
+      view.update!(b, state);
+      assert.equal(x.scale.x, 1);
+      assert.ok(x.position.z - 1.9 * x.scale.z >= -1e-8);
+      assert.ok(Math.abs(x.position.z + 1.9 * x.scale.z - length * b.travel) < 1e-8);
+    }
+    b.impact = { stage: 'bolt', side: 1, area: b.area, start: b.start, facing: b.facing, age: .1 };
+    b.stage = 'recover';
+    b.area = undefined;
+    b.travel = 0;
+    view.update!(b, state);
+    assert.ok(Math.abs(x.position.z + 1.9 * x.scale.z - length) < 1e-8);
+    b.impact = undefined;
+  }
+  view.dispose!();
+});
+
 test('4C · Kharvex shows a moving X, cancels the lane at molt and unfolds two wings', () => {
   const { state } = createSimulation([], false);
   const b = spawnKharvex(state);

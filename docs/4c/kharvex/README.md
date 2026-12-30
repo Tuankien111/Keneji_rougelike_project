@@ -1,6 +1,6 @@
 # Kharvex · Đại tướng tầng 0
 
-[Issue #111](https://github.com/Tuankien111/Keneji_rougelike_project/issues/111) · [Hướng dẫn](../../../HUONG-DAN-CHOI.md#phòng-14--kharvex-đao-dực) · [Thông số](../../../PHASE-04.md#bộ-đòn-thử-nghiệm)
+[Issue #111](https://github.com/Tuankien111/Keneji_rougelike_project/issues/111) · [Cập nhật #113](https://github.com/Tuankien111/Keneji_rougelike_project/issues/113) · [Hướng dẫn](../../../HUONG-DAN-CHOI.md#phòng-14--kharvex-đao-dực) · [Thông số](../../../PHASE-04.md#bộ-đòn-thử-nghiệm)
 
 Trong **Demo 4C**, chọn hệ rồi dùng **Bảng test → ★ 14 · Kharvex → Vào thử**. Để thử đúng sức mạnh sau 13 lần chọn thưởng, hãy đi từ phòng 1.
 
@@ -30,19 +30,19 @@ Vệt chém dùng [shader nét cọ](../../../src/view/kharvex-slash.ts) riêng.
 
 ## Kiểm chứng
 
-Bộ kiểm thử đạt 276/276. Kiểm tra kiểu và build đều đạt. Chromium và WebKit mô phỏng đạt các ca điều khiển cảm ứng, tạm dừng, xoay màn hình và vào hai phòng boss. Gói JavaScript 973,87 kB trước gzip, 301,25 kB sau gzip, còn cảnh báo kích thước của Vite.
+Bộ kiểm thử đạt 278/278. Kiểm tra kiểu và build đều đạt. Chromium và WebKit mô phỏng đạt các ca điều khiển cảm ứng, tạm dừng, xoay màn hình và vào hai phòng boss. Gói JavaScript 973,99 kB trước gzip, 301,31 kB sau gzip, còn cảnh báo kích thước của Vite.
 
-Mỗi hàng dưới đây gộp 8 lượt mô phỏng phòng 14 với 13 lần nhận thưởng không Rare. Kịch bản đi vòng đánh thường, đi ngang khỏi làn chữ X và Dash né nhát Song liềm thứ hai, Bổ dọc, Liệt địa trảm, Lao xuyên. Aero và Pyro còn Dash khi boss áp sát. Người chơi vào phòng với đầy máu.
+Mỗi hệ được thử 8 lượt ở phòng 14 với 13 lần nhận thưởng không Rare. Các lượt dùng hạt giống từ 31 đến 731, cách nhau 100. Kịch bản kiểm tra cả hai đầu tròn của vùng Lao xuyên khi quyết định né. Kịch bản đi vòng đánh thường, đi ngang khỏi làn chữ X và Dash né nhát Song liềm thứ hai, Bổ dọc, Liệt địa trảm, Lao xuyên. Aero và Pyro còn Dash khi boss áp sát. Người chơi vào phòng với đầy máu.
 
 | Hệ | Thắng |
 | --- | ---: |
 | Aero | 3/8 |
 | Galacier | 5/8 |
-| Thunder | 3/8 |
+| Thunder | 4/8 |
 | Nature | 8/8 |
 | Earth | 8/8 |
 | Pyro | 3/8 |
 
-Trước lần tăng độ rộng và sát thương này, kịch bản đơn giản hơn thắng 44/48. Boss giờ khó hơn rõ rệt, nhất là với Aero, Thunder và Pyro. Bộ kiểm thử yêu cầu mỗi hệ thắng ít nhất một trong bốn hạt giống cố định.
+Kịch bản thắng 31/48 lượt. Bảng ghi nhận mọi trận thắng, kể cả khi Kharvex bị hạ trước lúc dùng đủ năm chiêu. Bộ kiểm thử tự động riêng yêu cầu mỗi hệ thắng trong tối đa bốn hạt giống cố định và gặp đủ năm nhóm đòn ở trận thắng đầu tiên.
 
 Cần thử trên điện thoại thật, kiểm tra độ dễ đọc khi chơi ở góc mặc định và đánh giá độ khó sau phòng 13. Đặc biệt nên thử Earth khi Giáp đã cạn và Aero khi còn ít HP. Tám lượt máy chơi mỗi hệ chưa đủ để kết luận cân bằng.

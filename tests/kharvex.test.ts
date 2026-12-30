@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { getCombatHealth } from '../src/game/combat';
+import { attackOverlaps, getCombatHealth } from '../src/game/combat';
 import { upgrades, type Playable } from '../src/game/elements';
 import { getKharvex, inStrike, kharvexHp, progress, warningProgress, type Kharvex, type Move } from '../src/game/kharvex';
 import { createRun } from '../src/game/run';
 import { createSimulation } from '../src/game/simulation';
-import { getPlayer } from '../src/modules/player';
+import { getPlayer, type PlayerEntity } from '../src/modules/player';
 import { createRunCombat } from '../src/modules/run-combat';
 
 function duel(form: Playable = 'storm', withRewards = false, seed = 31) {
@@ -44,6 +44,13 @@ function duel(form: Playable = 'storm', withRewards = false, seed = 31) {
   return { run, combat, sim, state, boss, enemy, player, hp, step, random };
 }
 
+function inDodgeArea(boss: Kharvex, player: PlayerEntity) {
+  if (boss.stage === 'rush' && boss.area?.shape === 'lane') {
+    return attackOverlaps({ shape: 'capsule', from: boss.start, to: boss.end, radius: boss.area.width / 2 }, player);
+  }
+  return inStrike(boss, player);
+}
+
 for (const form of ['wind', 'ice', 'storm', 'grass', 'earth', 'fire'] as const) {
   // The scripted player wins only some duels. Each form needs one win within four fixed seeds.
   test('4C · ' + form + ' hạ Kharvex sau 13 lượt thưởng không Rare', t => {
@@ -79,7 +86,7 @@ for (const form of ['wind', 'ice', 'storm', 'grass', 'earth', 'fire'] as const) 
         const evade = ranged && boss.stage === 'hunt' &&
           Math.hypot(boss.position.x - player.position.x, boss.position.z - player.position.z) < 3.7;
         const dodgeLane = (boss.stage === 'chop' || boss.stage === 'rift' || boss.stage === 'cross' || boss.stage === 'rush') && boss.travel === 0 && warningProgress(boss) >= .85;
-        if ((evade || (dodgeSlash || dodgeLane) && inStrike(boss, player)) &&
+        if ((evade || (dodgeSlash || dodgeLane) && inDodgeArea(boss, player)) &&
             player.staggerUntilTick <= state.tick + 1 && player.dash.readyTicks.some(ready => ready <= state.tick + 1)) {
           const x = Math.sin(boss.facing), z = Math.cos(boss.facing);
           const inward = player.position.x * z - player.position.z * x > 0 ? -1 : 1;
@@ -392,6 +399,27 @@ test('4C · làn lao không gây sát thương khi báo, chỉ đánh trúng m�
   assert.equal(hp.hp, before - 18);
   assert.deepEqual(boss.position, end);
   assert.equal(boss.stage, 'recover');
+});
+
+test('4C · đầu tròn Lao xuyên trúng mục tiêu đứng sau gốc 1 m', () => {
+  const fight = duel();
+  const { boss, enemy, player, hp, step } = fight;
+  enemy.hp = 3920;
+  step(1);
+  assert.equal(boss.stage, 'rush');
+  assert.ok(boss.area?.shape === 'lane' && boss.area.length > 0);
+  player.position = local(boss, -1);
+  assert.equal(inStrike(boss, player), false);
+  assert.ok(inDodgeArea(boss, player));
+  const before = hp.hp;
+  step(25);
+  assert.equal(boss.travel, 0);
+  assert.equal(hp.hp, before);
+  step(1);
+  assert.ok(boss.travel > 0);
+  assert.equal(hp.hp, before - 18);
+  exitStage(fight);
+  assert.equal(hp.hp, before - 18);
 });
 
 for (const stage of ['bolt', 'rush'] as const) {

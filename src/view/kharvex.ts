@@ -400,8 +400,16 @@ export function createKharvexView(): EntityView {
         const life = after ? fade(cooling) : 1;
         // Gathered upright between the axes, the X drops flat onto the lane when it is released.
         cross.rotation.x = charging ? pi/2 : 0;
-        cross.scale.setScalar(charging ? .16 + .4*t*t : 1);
-        cross.position.set(0, charging ? 1.7 + .5*t : .06, charging ? 1.75 : Math.max(1.4, span*travel - crossReach.z));
+        if (charging) {
+          cross.scale.setScalar(.16 + .4*t*t);
+          cross.position.set(0, 1.7 + .5*t, Math.min(1.75, span));
+        } else {
+          // Expand behind the damage front, keeping the full lane width even at a wall.
+          const front = span * travel;
+          const depth = Math.min(crossReach.z, front / 2);
+          cross.scale.set(1, 1, Math.max(.001, depth / crossReach.z));
+          cross.position.set(0, .06, front - depth);
+        }
         armInk.opacity = charging ? .5 + .5*t : life;
         for (let i=0; i<armClusters*4; i++) {
           const n = Math.floor(i/4), d = (n+.4)/armClusters;
@@ -422,7 +430,9 @@ export function createKharvexView(): EntityView {
           if (!charging) {
             // Shards tear loose from both edges and mark the width that has just been cut.
             const x = (i/12.5-1)*crossReach.x, back = (i*.618+state.timeSeconds*4)%1;
-            chips.put(x, .3 + .9*Math.abs(Math.sin(i*2.4)), z - .6 - back*2.6, .09, .1, .62*(1-back), 0, 0, i%3 ? 0xc668ff : 0xffe5ff);
+            const tail = z - .6 - back*2.6;
+            if (tail < .62) continue;
+            chips.put(x, .3 + .9*Math.abs(Math.sin(i*2.4)), tail, .09, .1, .62*(1-back), 0, 0, i%3 ? 0xc668ff : 0xffe5ff);
           } else {
             const pull = (i*.618 + state.timeSeconds*(1.1 + t))%1, angle = i*2.4 + pull*1.5;
             const r = (1-pull)*(2.2 + 1.5*t), size = pull*(.4 + .7*t);
