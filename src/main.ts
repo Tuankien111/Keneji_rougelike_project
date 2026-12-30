@@ -1,5 +1,6 @@
 import { fighterHint, fighterDashReady } from './modules/fighter';
 import { castHint } from './modules/casting';
+import { coveredWidth, misplacedToolbar } from './ui/phone-viewport';
 import { createSkillPad } from './ui/skill-pad';
 import { forms } from './game/elements';
 import { mountTesting, mountWatch } from './ui/demo';
@@ -321,6 +322,7 @@ function initializeArena() {
   let touchLayout = false;
   let landscapeLayout = false;
   let visualBounds = '';
+  let toolbarStrip = 0;
   let touchPoint: GroundPoint | null = null;
   let aimAtSpawn = true;
   let needsRender = true;
@@ -354,8 +356,11 @@ function initializeArena() {
   }
 
   function resize() {
-    const { width, height } = viewport.getBoundingClientRect();
+    const { width, height, bottom } = viewport.getBoundingClientRect();
     if (width < 1 || height < 1) return;
+    // Browsers may ignore taps below the height they report, so controls stay above that line.
+    const untappable = landscapeLayout && toolbarStrip ? Math.max(0, bottom - visual!.height) : 0;
+    viewport.style.setProperty('--untappable', `${untappable}px`);
     renderer.setSize(width, height, false);
     pixels?.resize(width, height, Number(resolution.value));
     arenaCamera.resize(width, height);
@@ -577,10 +582,13 @@ function initializeArena() {
     if (!landscapeLayout || !visual) return;
     const { width, height, offsetLeft, offsetTop } = visual;
     const next = [width, height, offsetLeft, offsetTop].join();
+    if (toolbarStrip && window.scrollY) window.scrollTo(0, 0);
     if (next === visualBounds) return;
     visualBounds = next;
-    root.style.setProperty('--game-width', `${width}px`);
-    root.style.setProperty('--game-height', `${height}px`);
+    toolbarStrip = misplacedToolbar(visual, window.screen, navigator.userAgent);
+    root.toggleAttribute('data-toolbar-strip', toolbarStrip > 0);
+    root.style.setProperty('--game-width', `${width - coveredWidth(visual, window.screen, toolbarStrip)}px`);
+    root.style.setProperty('--game-height', `${height + toolbarStrip}px`);
     root.style.setProperty('--game-left', `${offsetLeft}px`);
     root.style.setProperty('--game-top', `${offsetTop}px`);
   }
