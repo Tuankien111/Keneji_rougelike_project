@@ -500,7 +500,7 @@ async function oldModes(page, url, viewport, recallDelay) {
   const modes = recallDelay === undefined ? legacyModes : legacyModes.filter(([mode]) => mode === 'arena');
   for (const [mode, start] of modes) {
     await page.goto(url + '?encounter=' + mode);
-    assert.equal(await page.locator('.modes a').count(), 2);
+    assert.equal(await page.locator('.modes a').count(), 3);
     assert.equal(await page.locator('.run-hud').isVisible(), false);
     assert.equal(await page.locator('.run-gates').count(), 0);
     await legacyReady(page, start);

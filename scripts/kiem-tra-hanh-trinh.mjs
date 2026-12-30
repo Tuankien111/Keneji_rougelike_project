@@ -587,7 +587,7 @@ async function playRun(page, url, reward, viewport) {
   await waitReady(page, 1, [100, 100], 2);
   const timeOrigin = await page.evaluate(() => performance.timeOrigin);
   await focused(start);
-  assert.equal(await page.locator('.modes a').count(), 2);
+  assert.equal(await page.locator('.modes a').count(), 3);
   assert.equal(await page.locator('#training-tip').isVisible(), false);
   assert.equal(await page.locator('#run-tip').isVisible(), true);
 
@@ -900,7 +900,7 @@ test('Chromium kiểm tra Demo 4C, Demo 3A, Phòng tập và các liên kết c�
           await page.goto(`${url}${mode ? `?encounter=${mode}` : ''}`);
           await page.waitForFunction(() => document.querySelectorAll('#dash-slots .dash-slot').length === 2);
           assert.match(await page.locator('#arena-mode').textContent(), new RegExp(label));
-          assert.equal(await page.locator('.modes a').count(), 2);
+          assert.equal(await page.locator('.modes a').count(), 3);
           assert.equal(await page.locator('.run-hud').isVisible(), false);
           assert.equal(await page.locator('.run-gates').count(), 0);
           if (intro) {
