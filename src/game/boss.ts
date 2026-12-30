@@ -153,7 +153,8 @@ export function bossAreaOverlaps(area: BossArea, position: GroundPoint, radius: 
 }
 
 export function createBossSimulation(findPlayer: (state: GameState) => GameEntity | undefined,
-  hatch?: (state: GameState, position: GroundPoint, index: number) => void) {
+  hatch?: (state: GameState, position: GroundPoint, index: number) => void,
+  practice?: { id: string; position: GroundPoint }) {
   let enemy: BossEntity;
   let result: BossResult = 'fighting';
   let cast: Cast | null = null;
@@ -166,6 +167,15 @@ export function createBossSimulation(findPlayer: (state: GameState) => GameEntit
   let hammerBudgetAt = 0;
   const hits: AttackHits = new Map();
   const outgoing: AttackHits = new Map();
+  let spawnTick = 0;
+
+  function attackId(name: string, number: number) {
+    return practice ? name + '-' + practice.id + ':' + spawnTick + ':' + number : name + '-' + number;
+  }
+
+  function eggId(index: number) {
+    return practice ? practice.id + ':' + spawnTick + ':egg-' + index : 'egg-' + index;
+  }
 
   function stage(kind: BossStage, now: number, end: number, changes: Partial<BossPose> = {}) {
     const previous = enemy.pose;
@@ -210,7 +220,7 @@ export function createBossSimulation(findPlayer: (state: GameState) => GameEntit
     }));
     const activeEnd = impact + distance / acid.speed;
     cast = {
-      id: 'acid-' + ++serial, attack: 'acid', start: now, impact, activeEnd, end: activeEnd + .45,
+      id: attackId('acid', ++serial), attack: 'acid', start: now, impact, activeEnd, end: activeEnd + .45,
       origin, direction, destination: along(origin, direction, distance), strikes: [], nextFissureAt: now,
     };
     stage('locked', now, impact, { attack: 'acid', attackStartedAt: now, moving: false });
@@ -227,7 +237,7 @@ export function createBossSimulation(findPlayer: (state: GameState) => GameEntit
       attack === 'quake' ? quakeTravel + 0.11 + pulsePeriod * (phaseTwo ? 2 : 1) : (pattern.count - 1) * pattern.interval + 0.15);
     const end = activeEnd + (attack === 'quake' ? (phaseTwo ? 1.62 : 1.93) : phaseTwo ? 0.63 : 0.86);
     cast = {
-      attack, start: now, impact, activeEnd, end, id: `varkha-${++serial}`,
+      attack, start: now, impact, activeEnd, end, id: attackId('varkha', ++serial),
       origin: enemy.position, direction: enemy.pose.direction, destination: null, strikes: [],
       nextFissureAt: now,
     };
@@ -249,11 +259,14 @@ export function createBossSimulation(findPlayer: (state: GameState) => GameEntit
     if (tick >= effect.nextTick) {
       effect.nextTick += poisonInterval;
       const health = getCombatHealth(player)!;
-      const damage = Math.min(effect.stacks === 3 ? 2 : 1, health.hp);
-      health.hp -= damage;
-      context.emit({ type: 'hit', attackId: 'venom-' + tick, sourceId: enemy.id,
-        targetId: player.id, damage, impact: 'light', stunSeconds: 0 });
-      if (health.hp === 0) context.emit({ type: 'entity-defeated', entityId: player.id });
+      const floor = practice ? (player.minHp ?? 0) : 0;
+      const damage = Math.min(effect.stacks === 3 ? 2 : 1, Math.max(0, health.hp - floor));
+      if (damage > 0) {
+        health.hp -= damage;
+        context.emit({ type: 'hit', attackId: attackId('venom', tick), sourceId: enemy.id,
+          targetId: player.id, damage, impact: 'light', stunSeconds: 0 });
+        if (health.hp === 0) context.emit({ type: 'entity-defeated', entityId: player.id });
+      }
     }
     if (tick >= effect.untilTick) delete enemy.poison;
   }
@@ -452,7 +465,7 @@ export function createBossSimulation(findPlayer: (state: GameState) => GameEntit
     const now = state.timeSeconds;
     if (enemy.pose.stage !== 'breaking' || now + epsilon < nextAt) return;
     eggSites.forEach((_, index) => {
-      const egg = state.entities.get('egg-' + index);
+      const egg = state.entities.get(eggId(index));
       if (!egg) return;
       state.entities.delete(egg.id);
       hatch?.(state, egg.position, index);
@@ -460,49 +473,61 @@ export function createBossSimulation(findPlayer: (state: GameState) => GameEntit
     stage('approach', now, now);
   }
 
+  function spawn(state: GameState) {
+    const now = state.timeSeconds;
+    result = 'fighting';
+    cast = null;
+    order = serial = 0;
+    distantSeconds = 0;
+    nextAcid = now;
+    nextAt = now + 0.95;
+    spawnTick = state.tick;
+    hammerHitBudget = hammerHitCapacity;
+    hammerBudgetAt = now;
+    hits.clear();
+    outgoing.clear();
+    enemy = {
+      id: practice?.id ?? bossId, kind: 'boss', position: practice?.position ?? bossStart,
+      facing: 0, radius: 1.15, telegraphs: [],
+      pose: {
+        phase: 1, stage: 'approach', attack: null, direction: up, stageStartedAt: now, stageEndsAt: nextAt,
+        attackStartedAt: null, hurtUntil: 0, electrifiedUntil: 0, moving: false, interruptible: false,
+        guarded: false, exposedCore: false,
+      },
+      get damageTakenMultiplier() {
+        if (this.pose.exposedCore) return 1.5;
+        if (this.pose.interruptible || this.pose.stage === 'staggered' || this.pose.stage === 'breaking') return 0.9;
+        return this.pose.phase === 1 ? 0.55 : 0.65;
+      },
+    };
+    if (practice) enemy.acidEnabled = true;
+    ensureCombatHealth(enemy, bossMaxHp);
+    state.entities.set(enemy.id, enemy);
+    return enemy;
+  }
+
   const simulation: GameModule = {
     reset({ state }) {
-      result = 'fighting';
-      cast = null;
-      order = serial = 0;
-      distantSeconds = nextAcid = 0;
-      nextAt = 0.95;
-      hammerHitBudget = hammerHitCapacity;
-      hammerBudgetAt = state.timeSeconds;
-      hits.clear();
-      outgoing.clear();
       const player = findPlayer(state);
-      if (player) ensureCombatHealth(player, playerMaxHp);
-      enemy = {
-        id: bossId, kind: 'boss', position: bossStart, facing: 0, radius: 1.15, telegraphs: [],
-        pose: {
-          phase: 1, stage: 'approach', attack: null, direction: up, stageStartedAt: 0, stageEndsAt: nextAt,
-          attackStartedAt: null, hurtUntil: 0, electrifiedUntil: 0, moving: false, interruptible: false,
-          guarded: false, exposedCore: false,
-        },
-        get damageTakenMultiplier() {
-          if (this.pose.exposedCore) return 1.5;
-          if (this.pose.interruptible || this.pose.stage === 'staggered' || this.pose.stage === 'breaking') return 0.9;
-          return this.pose.phase === 1 ? 0.55 : 0.65;
-        },
-      };
-      ensureCombatHealth(enemy, bossMaxHp);
-      state.entities.set(enemy.id, enemy);
+      if (!practice && player) ensureCombatHealth(player, playerMaxHp);
+      spawn(state);
     },
     command(command, context) {
       if (command.type === 'attack-ended') {
         hits.delete(command.attackId);
         return;
       }
-      if (result !== 'fighting' || command.type !== 'attack') return;
+      if (result !== 'fighting' || command.type !== 'attack' ||
+          (practice && context.state.entities.get(enemy.id) !== enemy)) return;
       const { attack } = command;
       const { state } = context;
       const now = state.timeSeconds;
       wake(state);
       const clear = attack.id.startsWith('test-clear-');
       if (enemy.pose.stage === 'breaking') {
-        for (const egg of state.entities.values()) {
-          if (egg.kind !== 'egg' || (attack.targetId && egg.id !== attack.targetId)) continue;
+        for (const [index] of eggSites.entries()) {
+          const egg = state.entities.get(eggId(index));
+          if (!egg || (attack.targetId && egg.id !== attack.targetId)) continue;
           resolveAttackHit(attack, egg, hits, context);
           if (getCombatHealth(egg)?.hp === 0) state.entities.delete(egg.id);
         }
@@ -548,7 +573,7 @@ export function createBossSimulation(findPlayer: (state: GameState) => GameEntit
         eggSites.forEach((site, index) => {
           const nearBoss = Math.hypot(site.x - enemy.position.x, site.z - enemy.position.z) < 2.5;
           const position = nearBoss ? { x: site.x, z: site.z + (site.z < 0 ? 4 : -4) } : site;
-          const egg: GameEntity = { id: 'egg-' + index, kind: 'egg', position, radius: 0.72, facing: 0 };
+          const egg: GameEntity = { id: eggId(index), kind: 'egg', position, radius: 0.72, facing: 0 };
           ensureCombatHealth(egg, eggHp);
           state.entities.set(egg.id, egg);
         });
@@ -562,12 +587,13 @@ export function createBossSimulation(findPlayer: (state: GameState) => GameEntit
     step(dt, context) {
       if (result !== 'fighting') return;
       const { state } = context;
+      if (practice && state.entities.get(enemy.id) !== enemy) return;
       const now = state.timeSeconds;
       const player = findPlayer(state);
       if (!player) return;
       if (getCombatHealth(player)?.hp) tickPoison(player, context);
       if (getCombatHealth(player)?.hp === 0) {
-        finish('defeat', now);
+        if (!practice) finish('defeat', now);
         return;
       }
       const electrifiedUntil = enemy.electrifiedUntil ?? 0;
@@ -602,7 +628,7 @@ export function createBossSimulation(findPlayer: (state: GameState) => GameEntit
       }
       if (cast) {
         updateCast(cast, player, dt, context);
-        if (getCombatHealth(player)?.hp === 0) finish('defeat', now);
+        if (!practice && getCombatHealth(player)?.hp === 0) finish('defeat', now);
         return;
       }
       if (enemy.pose.stage === 'staggered' && now < nextAt - epsilon) return;
@@ -635,5 +661,5 @@ export function createBossSimulation(findPlayer: (state: GameState) => GameEntit
     },
   };
 
-  return { simulation, result: () => result };
+  return { simulation, spawn, result: () => result };
 }

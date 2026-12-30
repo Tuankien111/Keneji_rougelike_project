@@ -85,10 +85,9 @@ export function getKharvex(state: GameState) {
   return state.entities.get(kharvexId) as Kharvex | undefined;
 }
 
-export function spawnKharvex(state: GameState) {
-  const position = { x: 0, z: -8 };
+export function spawnKharvex(state: GameState, id = kharvexId, position: GroundPoint = { x: 0, z: -8 }) {
   const boss: Kharvex = {
-    kind: 'boss', id: kharvexId, position, start: position, end: position, radius: 1.08,
+    kind: 'boss', id, position, start: position, end: position, radius: 1.08,
     facing: 0, stage: 'hunt', phase: 1, elapsed: 0, side: 1, index: 1, travel: 0,
   };
   ensureCombatHealth(boss, kharvexHp);
@@ -174,7 +173,14 @@ export function inStrike(boss: Kharvex, player: GameEntity) {
   return !!boss.area && overlaps(boss.area, boss.start, boss.facing, player);
 }
 
-export function createKharvexSimulation(getPlayer: (state: GameState) => GameEntity | undefined): GameModule {
+const woundSources = new WeakMap<NonNullable<GameEntity['wound']>, { id: string; attackPrefix: string }>();
+
+export function createKharvexSimulation(getPlayer: (state: GameState) => GameEntity | undefined,
+  practice?: { boss: Kharvex; spawnTick: number }): GameModule {
+  const attackPrefix = practice ? 'kharvex-' + practice.boss.id + ':' + practice.spawnTick + ':' : 'kharvex-';
+  const findBoss = (state: GameState) => practice
+    ? (state.entities.get(practice.boss.id) === practice.boss ? practice.boss : undefined)
+    : getKharvex(state);
   const hits: AttackHits = new Map();
   const strikeHits: AttackHits = new Map();
   let queue: Opener[] = [];
@@ -238,7 +244,7 @@ export function createKharvexSimulation(getPlayer: (state: GameState) => GameEnt
   }
 
   function deal(b: Kharvex, player: GameEntity, context: GameContext, area: HitArea, strike: Strike) {
-    const id = 'kharvex-' + attackSerial;
+    const id = attackPrefix + attackSerial;
     const { stun, wound, slow, ...attack } = strike;
     const { state } = context;
     const staggers = player.damageTakenMultiplier === 1;
@@ -251,11 +257,13 @@ export function createKharvexSimulation(getPlayer: (state: GameState) => GameEnt
       // Armor that absorbs the whole cut also prevents the wound.
       if (wound && hit.damage > 0) {
         const open = player.wound && state.tick < player.wound.untilTick ? player.wound : undefined;
-        player.wound = {
+        const effect = {
           stacks: Math.min(woundConfig.maxStacks, (open?.stacks ?? 0) + wound),
           untilTick: state.tick + woundConfig.durationTicks,
           nextTick: open?.nextTick ?? state.tick + woundConfig.intervalTicks,
         };
+        player.wound = effect;
+        woundSources.set(effect, { id: b.id, attackPrefix });
       }
     }
   }
@@ -268,10 +276,12 @@ export function createKharvexSimulation(getPlayer: (state: GameState) => GameEnt
       wound.nextTick += woundConfig.intervalTicks;
       // Bleeding never lands the killing blow.
       const health = getCombatHealth(player)!;
-      const damage = Math.min(wound.stacks, health.hp - 1);
+      const damage = Math.min(wound.stacks, health.hp - Math.max(1, player.minHp ?? 0));
       if (damage > 0) {
         health.hp -= damage;
-        context.emit({ type: 'hit', attackId: 'kharvex-wound-' + tick, sourceId: b.id, targetId: player.id,
+        const source = woundSources.get(wound);
+        context.emit({ type: 'hit', attackId: (source?.attackPrefix ?? attackPrefix) + 'wound-' + tick,
+          sourceId: source?.id ?? b.id, targetId: player.id,
           damage, impact: 'light', stunSeconds: 0 });
       }
     }
@@ -341,13 +351,13 @@ export function createKharvexSimulation(getPlayer: (state: GameState) => GameEnt
     command(cmd, context) {
       if (cmd.type === 'attack-ended') hits.delete(cmd.attackId);
       if (cmd.type !== 'attack') return;
-      const boss = getKharvex(context.state);
+      const boss = findBoss(context.state);
       if (!boss || cmd.attack.targetId && cmd.attack.targetId !== boss.id) return;
       resolveAttackHit({ ...cmd.attack, stunSeconds: 0 }, boss, hits, context);
     },
     step(dt, context) {
       const { state } = context;
-      const boss = getKharvex(state);
+      const boss = findBoss(state);
       const health = getCombatHealth(boss);
       const player = getPlayer(state);
       if (!boss || !health?.hp || !player || getCombatHealth(player)?.hp === 0) return;

@@ -27,7 +27,7 @@ import { createPlayerModule, enterPlayerRoom, getPlayer, upgradePlayerDash } fro
 import { hasShooterProjectiles } from './shooter-encounter';
 import { createSpecialModule } from './special';
 import { targetsModule } from './targets';
-import { createSparring, sparringCharger } from './sparring';
+import { createSparring } from './sparring';
 
 type RunLoadout = Omit<RunSnapshot, 'phase' | 'choiceId'> & { phase?: RunSnapshot['phase'] };
 
@@ -88,7 +88,7 @@ function heroSkills(): ArenaModule[] {
     { simulation: casting }, createSpecialModule()];
 }
 
-export function createTraining(getLoadout: () => RunLoadout, dodge = false): ArenaModule[] {
+export function createTraining(getLoadout: () => RunLoadout, practice = createSparring()): ArenaModule[] {
   const entry: ArenaModule = {
     simulation: {
       reset({ state }) {
@@ -97,15 +97,15 @@ export function createTraining(getLoadout: () => RunLoadout, dodge = false): Are
       },
     },
   };
-  if (!dodge) return [createPlayerModule(), entry, ...heroSkills(), targetsModule];
   return [
     createPlayerModule(), entry, createObstaclesModule(() => []), ...heroSkills(),
-    createRiftModule(), createChargerModule([sparringCharger], { spawnOnReset: false }),
+    createRiftModule(), createChargerModule('dynamic'),
     {
       simulation: createShooterSimulation(getPlayer),
       views: { shooter: createShooterView, projectile: createShooterProjectileView },
     },
-    createSparring(),
+    { views: targetsModule.views, simulation: { command: targetsModule.simulation!.command, step: targetsModule.simulation!.step } },
+    practice.module,
   ];
 }
 

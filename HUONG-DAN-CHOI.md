@@ -8,7 +8,7 @@
 - Có thể góp ý theo mẫu “Phòng 1, hệ Lửa, ô vừa. Tăng tương phản giữa áo và nền, giảm quầng sáng để thấy đường húc rõ hơn.”
 
 
-**Chọn Demo 4C để vượt ải, Phòng tập để thử kỹ năng trên bia hoặc Phòng né chiêu để tập né quái.** Đổi chế độ, tải lại trang hoặc đóng game sẽ kết thúc lượt hiện tại.
+**Chọn Demo 4C để vượt ải hoặc Phòng tập để né đòn, đấu boss và thử kỹ năng trên hình nhân.** Đổi chế độ, tải lại trang hoặc đóng game sẽ kết thúc lượt hiện tại.
 
 Xem [README](README.md) để biết cách mở game và tiến độ của từng phần.
 
@@ -16,9 +16,8 @@ Xem [README](README.md) để biết cách mở game và tiến độ của từ
 | --- | --- |
 | Demo 4C · Tầng 0 | `http://localhost:5173/?encounter=run4c` |
 | Phòng tập | `http://localhost:5173/?encounter=training` hoặc trang gốc |
-| Phòng né chiêu | `http://localhost:5173/?encounter=dodge` |
 
-Trong **Phòng né chiêu**, chọn hệ rồi nhấn **Sẵn sàng**. Tập né Húc Giáp, Gai Nhãn, Liềm Gác, Phóng Mìn và Bào Tử. Quái đã hạ có thể trở lại sau 2 giây nếu có chỗ trống. Khi còn 1 HP, Keneji hồi đầy sau 1 giây. Nhấn `R` để chọn lại hệ.
+Đường dẫn cũ `?encounter=dodge` cũng mở Phòng tập này.
 
 Để thêm biểu tượng Thunder vào màn hình chính, mở game trong Safari trên iPhone hoặc Chrome trên Android rồi chọn **Thêm vào màn hình chính** trong menu chia sẻ hoặc menu trình duyệt. Biểu tượng mở trang gốc của game. Vẫn cần truy cập được máy chủ để tải game.
 
@@ -58,7 +57,13 @@ Phòng tập không có thời gian hồi chiêu nên nút không hiện số gi
 
 ## Phòng tập · Sáu hệ
 
-Chọn hệ trên đồng hồ rồi nhấn **Sẵn sàng** để vào sân có ba bia. Mỗi bia có 100 HP và tự hồi sinh sau 2 giây. Mở **Bảng test** để chỉnh chỉ số. Nhấn `R` để chọn lại hệ và đặt lại chỉ số.
+Chọn hệ trên đồng hồ rồi nhấn **Sẵn sàng**. Sân bắt đầu với **1 Húc Giáp và 2 Gai Nhãn**.
+
+1. Chạm **Thêm bot** ở góc trên bên trái. Trận đấu tạm dừng khi bạn chọn loại và số lượng. Mỗi lần mở bảng, số lượng mặc định là 1.
+2. Chọn Húc Giáp, Gai Nhãn, Liềm Gác, Liềm Tốc, Khiên Thép, Bào Tử, Phóng Mìn, Hộ Vệ Khe Nứt, Varkha, Kharvex hoặc Hình nhân. Nhấn **Thêm vào sân**. Nếu thiếu chỗ, game báo số bot thực tế đã thêm.
+3. Chạm **Dọn bot** để xóa quái, boss, hình nhân, trứng, đạn và các vòng hồi sinh. Muốn thử sát thương trên sân yên tĩnh, dọn bot trước rồi chỉ thêm **Hình nhân**. Mỗi hình nhân có 100 HP.
+
+Quái và boss bị hạ có thể hồi sinh sau 2 giây khi có chỗ trống. Khi còn 1 HP, Keneji hồi đầy sau 1 giây. Mở **Bảng test** để chỉnh chỉ số. Nhấn `R` để chọn lại hệ, đặt lại chỉ số và khôi phục ba quái ban đầu.
 
 - Kỹ năng và Dash hồi ngay. Vẫn cần hoàn thành động tác, vận chiêu đủ lâu và giữ nhịp đánh thường của từng hệ.
 - Thunder, Pyro, Galacier và Nature đầy Mana ngay sau mỗi lần dùng chiêu. Galacier vẫn tính thưởng Băng vực theo Mana đã dùng.

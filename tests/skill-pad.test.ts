@@ -4,6 +4,7 @@ import type { Form } from '../src/game/elements';
 import { createRun } from '../src/game/run';
 import { createSimulation } from '../src/game/simulation';
 import { getPlayer } from '../src/modules/player';
+import { createSparring } from '../src/modules/sparring';
 import { createTraining } from '../src/modules/run-combat';
 import { skillStates } from '../src/ui/skill-pad';
 
@@ -13,8 +14,11 @@ function duel(form: Form) {
   const run = createRun('3a');
   run.transform(form);
   run.begin();
-  const sim = createSimulation(createTraining(run.status).flatMap(m => m.simulation ?? []), false);
+  // Isolate skill timing from enemy staggers in the unified practice room.
+  const room = createSparring();
+  const sim = createSimulation(createTraining(run.status, room).flatMap(m => m.simulation ?? []), false);
   sim.reset();
+  room.clear();
   const p = getPlayer(sim.state)!;
   // Training refills every skill, so use the rules of a real room.
   p.training = false;

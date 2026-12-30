@@ -28,6 +28,8 @@ import type { ChargerEntity } from './modules/charger';
 import { hammerModule } from './modules/hammer';
 import { canUsePrimary, dashRechargeTicks, getPlayer, isSpecialFlying, playerModule } from './modules/player';
 import type { PlayerEntity } from './modules/player';
+import { createSparring } from './modules/sparring';
+import { mountPracticeBots } from './ui/practice-bots';
 import { clearTestRoom, createRunCombat, createTraining, roomResources } from './modules/run-combat';
 import { getShooter, hasShooterProjectiles, shooterEncounter, shooterEncounterObstacles } from './modules/shooter-encounter';
 import { createSpecialModule } from './modules/special';
@@ -80,8 +82,7 @@ const isArena = encounterName === 'arena';
 const expanded = encounterName === 'run4c' || encounterName === 'run4b' || encounterName === 'run4a';
 const isJourney = expanded || encounterName === 'run3a';
 const isTraining = !isJourney && !isArena && !isChargerEncounter && !isShooterEncounter && encounterName !== 'run';
-const isDodge = isTraining && encounterName === 'dodge';
-const trainingName = isDodge ? 'Phòng né chiêu' : 'Phòng tập';
+const trainingName = 'Phòng tập';
 const useWatch = isJourney || isTraining;
 const isRun = encounterName === 'run' || useWatch;
 const chargerPhases = {
@@ -95,12 +96,7 @@ const shooterPhases = {
 
 if (isTraining) {
   document.querySelector<HTMLElement>('#reset-label')!.textContent = 'Đổi hệ';
-  if (isDodge) {
-    document.title = 'Keneji · ' + trainingName;
-    document.querySelector<HTMLElement>('#arena-mode')!.textContent = trainingName;
-    document.querySelector<HTMLElement>('.stage')!.setAttribute('aria-label', trainingName + ' 3D');
-    document.querySelector<HTMLElement>('#training-tip')!.hidden = true;
-  } else document.querySelector<HTMLElement>('#warning-heading')!.textContent = trainingName;
+  document.querySelector<HTMLElement>('#warning-heading')!.textContent = 'Cảnh báo';
   document.querySelector<HTMLElement>('.stage')!.dataset.mode = 'run';
 } else if (isChargerEncounter) {
   document.title = 'Keneji · Húc Giáp';
@@ -138,7 +134,7 @@ if (!pixelArt) {
     a.href = path.href;
   }
 }
-const currentMode = modeLinks.find((link) => link.dataset.mode === (isDodge ? 'dodge' : isTraining ? 'training' : isJourney ? 'run4c' : encounterName));
+const currentMode = modeLinks.find((link) => link.dataset.mode === (isTraining ? 'training' : isJourney ? 'run4c' : encounterName));
 currentMode?.setAttribute('aria-current', 'page');
 
 const strikeNames = { 1: '1 · Quét ngang', 2: '2 · Quét ngược', 3: '3 · Bổ thẳng', 'dash-strike': 'Dash Strike · Đập choáng' };
@@ -247,7 +243,8 @@ function initializeArena() {
   const combatHud = createCombatHud(document.querySelector<HTMLElement>('.combat-hud')!);
   scene.add(impact.root);
   const arena = isArena ? createArena(parseArenaWave(query.get('wave'))) : undefined;
-  const training = run && isTraining ? createTraining(run.status, isDodge) : undefined;
+  const practice = isTraining ? createSparring() : undefined;
+  const training = run && practice ? createTraining(run.status, practice) : undefined;
   const runCombat = run && !isTraining ? createRunCombat(run.status) : undefined;
   const runGates = run && !isTraining ? createRunGates({
     viewport, randomized: isJourney,
@@ -275,6 +272,22 @@ function initializeArena() {
   simulation.reset();
   const { state } = simulation;
   const stagePanel = viewport.closest<HTMLElement>('.stage')!;
+  const bots = practice && mountPracticeBots(viewport, {
+    pause() {
+      parkRunCombat();
+      syncPad();
+    },
+    resume() {
+      if (canPlay()) startPlay();
+      else refreshPause();
+    },
+    add: practice.add,
+    clear() {
+      practice.clear();
+      impact.clear(getPlayer(state));
+      needsRender = true;
+    },
+  });
   const watch = useWatch && run ? mountWatch(viewport, form => {
     if (!run.transform(form)) return;
     if (isTraining) run.begin();
@@ -307,7 +320,7 @@ function initializeArena() {
   }, expanded ? room => {
     const player = getPlayer(state);
     if (player && run.jumpToRoom(room, getCombatHealth(player)?.hp, roomResources(state))) loadRunRoom();
-  } : undefined, isDodge ? '#dodge-tip' : undefined) : undefined;
+  } : undefined) : undefined;
   const initialCamera = pixelArt ? pixelCamera : defaultCamera;
   const settings = { ...initialCamera };
   arenaCamera.configure(settings);
@@ -611,6 +624,8 @@ function initializeArena() {
 
   function refreshPause(focus = false) {
     syncPad();
+    if (bots?.open) return;
+    bots?.setActive(!state.paused && !watch?.active);
     if (run) {
       const snapshot = run.status();
       const { phase } = snapshot;
@@ -762,6 +777,7 @@ function initializeArena() {
   }
 
   function togglePause() {
+    if (bots?.open) return;
     if (run) {
       if (run.status().phase !== 'fighting' || !canPlay()) return;
       if (state.paused) startPlay();
@@ -800,6 +816,7 @@ function initializeArena() {
   }
 
   function resetArena() {
+    bots?.setActive(false);
     if (run) {
       if (!canPlay()) return;
       run.reset();
@@ -899,7 +916,7 @@ function initializeArena() {
     if (document.hidden) pauseOnBlur();
   });
   window.addEventListener('keydown', (event) => {
-    if (event.target instanceof HTMLSelectElement) return;
+    if (bots?.open || event.defaultPrevented || event.target instanceof HTMLSelectElement) return;
     if (event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.code === 'Escape') togglePause();
     if (event.code === 'KeyR') resetArena();

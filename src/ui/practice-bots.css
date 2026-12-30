@@ -1,0 +1,331 @@
+.practice-bots {
+  --bot-surface: color-mix(in srgb, var(--surface) 85%, #0a141d);
+  --bot-well: color-mix(in srgb, var(--surface) 55%, #090e19);
+  --bot-border: color-mix(in srgb, var(--line) 76%, var(--mint));
+  --bot-ink: #eff7ed;
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+}
+
+.practice-bot-tools {
+  position: absolute;
+  inset-block-start: 10px;
+  inset-inline-start: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.practice-bots button, .practice-bots select, .practice-bots input {
+  font: inherit;
+  touch-action: manipulation;
+}
+
+.practice-bots svg {
+  flex: 0 0 auto;
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.practice-bot-tools button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid var(--bot-border);
+  border-radius: 5px;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+
+.practice-bot-tools #add-bot {
+  min-height: 36px;
+  padding-inline: 10px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--bot-surface) 87%, var(--mint)), var(--bot-surface));
+  color: var(--mint);
+  font-size: .84rem;
+  font-weight: 700;
+  box-shadow: inset 0 -2px #0610165c, 0 2px 8px #050a105e;
+}
+
+.practice-bot-tools #clear-bot {
+  min-height: 30px;
+  padding-inline: 8px;
+  background: var(--bot-surface);
+  color: var(--muted);
+  font-size: .74rem;
+}
+
+.practice-bot-tools #clear-bot svg {
+  width: 14px;
+  height: 14px;
+}
+
+.practice-bot-tools :is(#add-bot, #clear-bot):hover {
+  border-color: var(--mint);
+  color: var(--bot-ink);
+}
+
+#practice-bot-status {
+  position: absolute;
+  inset-block-start: calc(100% + 5px);
+  inset-inline-start: 0;
+  width: max-content;
+  max-width: min(235px, 75vw);
+  border-radius: 4px;
+  color: var(--bot-ink);
+  font-size: .75rem;
+  line-height: 1.3;
+}
+
+#practice-bot-status:not(:empty) {
+  padding: 5px 8px;
+  background: var(--bot-surface);
+  border: 1px solid var(--bot-border);
+}
+
+.practice-bot-layer {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  place-items: center;
+  padding: 10px;
+  background: #091018a8;
+  pointer-events: auto;
+}
+
+#practice-bot-dialog {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(112px, 35%);
+  grid-template-areas:
+    'heading heading'
+    'type count-label'
+    'type stepper'
+    'hint hint'
+    'error error'
+    'actions actions';
+  column-gap: 12px;
+  align-content: start;
+  align-items: end;
+  width: min(100%, 404px);
+  max-height: 100%;
+  padding: 12px 15px 14px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--bot-border);
+  border-top: 2px solid var(--mint);
+  border-radius: 7px;
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--mint) 8%, transparent), transparent 54%),
+    var(--bot-surface);
+  box-shadow: 0 10px 28px #050b12ad;
+  color: var(--bot-ink);
+  font-size: .86rem;
+}
+
+.practice-bot-heading {
+  grid-area: heading;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 10px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--line);
+}
+
+.practice-bot-emblem {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--bot-border);
+  border-radius: 4px;
+  color: var(--mint);
+  background: var(--bot-well);
+}
+
+#practice-bot-title {
+  margin: 0;
+  color: var(--bot-ink);
+  font-size: 1.2rem;
+}
+
+#practice-bot-close {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  min-height: 36px;
+  margin-inline-start: auto;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+}
+
+#practice-bot-close:hover {
+  background: var(--bot-well);
+  border-color: var(--bot-border);
+  color: var(--bot-ink);
+}
+
+.practice-bot-field, .practice-bot-count-label {
+  color: var(--muted);
+  font-size: .75rem;
+  font-weight: 600;
+}
+
+.practice-bot-type {
+  grid-area: type;
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.practice-bot-count-label {
+  grid-area: count-label;
+  padding-bottom: 5px;
+}
+
+#practice-bot-kind {
+  width: 100%;
+  min-height: 37px;
+  padding-inline: 8px;
+  border: 1px solid var(--bot-border);
+  border-radius: 4px;
+  background: var(--bot-well);
+  color: var(--bot-ink);
+}
+
+.practice-bot-stepper {
+  grid-area: stepper;
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) 34px;
+  min-height: 37px;
+  border: 1px solid var(--bot-border);
+  border-radius: 4px;
+  background: var(--bot-well);
+}
+
+.practice-bot-stepper button {
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--mint);
+  font-size: 1.04rem;
+  font-weight: 700;
+}
+
+.practice-bot-stepper button:not(:disabled):hover {
+  background: var(--bot-surface);
+  color: var(--bot-ink);
+}
+
+#practice-bot-count {
+  width: 100%;
+  padding-inline: 2px;
+  border: 0;
+  border-inline: 1px solid var(--line);
+  background: transparent;
+  color: var(--bot-ink);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  appearance: textfield;
+}
+
+#practice-bot-count::-webkit-inner-spin-button, #practice-bot-count::-webkit-outer-spin-button {
+  margin: 0;
+  appearance: none;
+}
+
+#practice-bot-kind:focus-visible, .practice-bot-stepper :is(input, button):focus-visible {
+  position: relative;
+  outline: 2px solid var(--mint);
+  outline-offset: -2px;
+}
+
+.practice-bot-stepper:has([aria-invalid="true"]) { border-color: #ff9e8f; }
+
+.practice-bot-hint, #practice-bot-error {
+  margin: 0;
+  font-size: .76rem;
+  line-height: 1.3;
+}
+
+.practice-bot-hint {
+  grid-area: hint;
+  margin-top: 7px;
+  color: var(--muted);
+}
+
+#practice-bot-error {
+  grid-area: error;
+  color: #ffb6a7;
+}
+
+#practice-bot-error:not(:empty) { margin-top: 5px; }
+
+.practice-bot-actions {
+  grid-area: actions;
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+#practice-bot-submit {
+  min-height: 37px;
+  padding-inline: 14px;
+  border: 1px solid var(--gold);
+  border-radius: 4px;
+  background: var(--gold);
+  color: #221814;
+  font-weight: 700;
+  box-shadow: inset 0 -2px #8c4e3733;
+}
+
+#practice-bot-submit:hover { background: #ffe1ab; }
+
+[data-touch-controls] .practice-bots :is(button, select, .practice-bot-stepper) { min-height: 44px; }
+[data-touch-controls] #practice-bot-close { width: 44px; }
+
+[data-phone-landscape] .practice-bot-tools {
+  inset-block-start: 4px;
+  inset-inline-start: calc(var(--safe-left) + 8px);
+}
+
+[data-phone-landscape] .practice-bot-layer {
+  padding: 5px calc(var(--safe-right) + 8px) calc(var(--untappable, 0px) + 5px) calc(var(--safe-left) + 8px);
+}
+
+@container (max-height: 205px) {
+  /* Leave the analog stick room when the HUD and browser controls shorten the field. */
+  [data-phone-landscape] .practice-bot-tools { inset-inline-start: calc(var(--safe-left) + 128px); }
+  [data-phone-landscape] #practice-bot-dialog { padding: 5px 10px; }
+  [data-phone-landscape] .practice-bot-heading {
+    margin-bottom: 4px;
+    padding-bottom: 2px;
+  }
+  [data-phone-landscape] #practice-bot-title { font-size: 1rem; }
+  [data-phone-landscape] .practice-bot-hint { display: none; }
+  [data-phone-landscape] .practice-bot-actions { margin-top: 5px; }
+  [data-phone-landscape] #practice-bot-dialog :is(button, select, .practice-bot-stepper) { min-height: 34px; }
+}
+
+@container (max-height: 150px) {
+  [data-phone-landscape] #practice-bot-dialog {
+    grid-template-areas:
+      'heading heading'
+      'type count-label'
+      'type stepper'
+      'error actions';
+  }
+}

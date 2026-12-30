@@ -1,4 +1,4 @@
-import type { Attack, GameContext, GroundPoint } from '../game/contracts';
+import type { Attack, GameContext, GameState, GroundPoint } from '../game/contracts';
 import { attackOverlaps } from '../game/combat';
 import { isPracticeTarget, targetFlashSeconds } from '../game/practice-target';
 import type { PracticeTarget } from '../game/practice-target';
@@ -48,29 +48,32 @@ function resolveAttack(attack: Attack, context: GameContext) {
   }
 }
 
+export function spawnTarget(state: GameState, id: string, position: GroundPoint) {
+  const target: PracticeTarget = {
+    id,
+    kind: 'target',
+    position,
+    radius: 0.62,
+    facing: 0,
+    practice: {
+      spawn: position,
+      maxHp,
+      hp: maxHp,
+      hitAttackIds: new Set(),
+      stunUntil: 0,
+      interruptUntil: 0,
+      respawnAt: 0,
+      flash: null,
+    },
+  };
+  state.entities.set(target.id, target);
+  return target;
+}
+
 export const targetsModule: ArenaModule = {
   simulation: {
     reset({ state }) {
-      for (const [index, position] of positions.entries()) {
-        const target: PracticeTarget = {
-          id: `practice-target-${index + 1}`,
-          kind: 'target',
-          position,
-          radius: 0.62,
-          facing: 0,
-          practice: {
-            spawn: position,
-            maxHp,
-            hp: maxHp,
-            hitAttackIds: new Set(),
-            stunUntil: 0,
-            interruptUntil: 0,
-            respawnAt: 0,
-            flash: null,
-          },
-        };
-        state.entities.set(target.id, target);
-      }
+      positions.forEach((position, i) => spawnTarget(state, `practice-target-${i + 1}`, position));
     },
     command(command, context) {
       if (command.type === 'attack') resolveAttack(command.attack, context);
