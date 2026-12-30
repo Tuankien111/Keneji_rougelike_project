@@ -60,18 +60,20 @@ Các mốc tính theo bước mô phỏng 60 Hz trước khi làm chậm. Chỉ 
 
 | Đòn | Tầm và thời điểm | Sát thương |
 | --- | --- | --- |
-| Vồ mồi → Quét càng | Ba lần lấy lại hướng, lướt tối đa 5 m rồi quét 3,25 m. Đường lướt an toàn. | 10 mỗi nhát |
-| Kiếm khí chữ X | Khóa đường tím, phóng X cong nhẹ rộng 2,1 m đi tối đa 15 m trong 27 bước, còn 20 bước sau lột xác. | 14 một lần |
-| Bổ dọc → Địa chấn | Bổ trong dải 3,9 × 1,7 m. Ba vành hình quạt 90° có bán kính ngoài 3,9 / 6,5 / 9,1 m. Đứng yên trên mép chung chỉ nhận một đợt. Vừa bước vào vành mới vẫn nhận sát thương. | 18 khi bổ và 10 / 13 / 16 theo nhịp |
-| Lao xuyên | Làn đỏ rộng 2,2 m, dài tối đa 13 m. Đòn đi cùng thân boss. Sát biên, nếu không tiến được, Kharvex vẫn đánh tại chỗ trong bán kính 1,1 m. | 18 một lần |
-| Song liềm | Hai đòn nặng đổi bên trong tầm 2,82 m. Mỗi nhát 11 bước như Aero, rút còn 8 bước sau lột xác. Trúng đòn làm khựng 4 bước. | 8 mỗi nhát |
+| Vồ mồi → Quét càng | Ba lần lấy lại hướng, lướt tối đa 5 m rồi quét 3,25 m, góc 177°. Đường lướt an toàn. | 10 mỗi nhát, thêm 1 Vết thương |
+| Thập Tự Trảm | Khóa làn tím rồi tụ lực 66 bước, còn 50 bước sau lột xác. X rộng 5,6 m đi tối đa 15 m trong 27 bước, còn 20 bước sau lột xác. | 60 một lần, choáng 48 bước, thêm 3 Vết thương |
+| Bổ dọc → Liệt địa trảm | Bổ trong dải 3,9 × 2,55 m. Sau đó nhắm lại tối đa 60°, báo làn 22 bước (18 sau lột xác) rồi vết nứt rộng 2,7 m chạy tối đa 13 m trong 34 bước (28 sau lột xác). | 18 khi bổ, 26 khi vết nứt trúng, chậm 30% trong 1 giây |
+| Lao xuyên | Làn đỏ rộng 3,3 m, dài tối đa 13 m. Đòn đi cùng thân boss. Sát biên, nếu không tiến được, Kharvex vẫn đánh tại chỗ trong bán kính 1,65 m. | 18 một lần, choáng 24 bước |
+| Song liềm | Hai đòn nặng đổi bên trong tầm 2,82 m, góc 155°. Mỗi nhát 11 bước như Aero, rút còn 8 bước sau lột xác. Trúng đòn làm khựng 4 bước. | 8 mỗi nhát |
+
+Vết thương cộng tối đa 3 tầng trong 240 bước, mỗi tầng rút 1 HP mỗi 60 bước, bỏ qua Giáp và luôn chừa lại 1 HP.
 
 ### Chuỗi đòn theo HP
 
-- Trên 70%, mở bằng Song liềm nếu ở gần hoặc ba lần Vồ mồi nếu ở xa. Kế tiếp là chữ X, Địa chấn và Lao xuyên.
-- Từ 70%, sau chuỗi đang đánh, đổi thứ tự sang Lao xuyên, Vồ mồi, Địa chấn, Song liềm và chữ X.
-- Từ 35%, ngắt ngay đòn đang dùng để lột xác trong 75 bước. Ba chuỗi mới là Vồ mồi ×3 → chữ X, Song liềm → Lao xuyên, Địa chấn → Lao xuyên.
-- Trước khi mọc cánh, Kharvex nghỉ 1,4 giây sau chuỗi thường và 2,6 giây khi kẹt càng sau Địa chấn. Sau khi mọc cánh, mỗi chuỗi kết thúc bằng 64 bước hở sườn.
+- Trên 70%, mở bằng Song liềm nếu ở gần hoặc ba lần Vồ mồi nếu ở xa. Kế tiếp là chữ X, Liệt địa trảm và Lao xuyên.
+- Từ 70%, sau chuỗi đang đánh, đổi thứ tự sang Lao xuyên, Vồ mồi, Liệt địa trảm, Song liềm và chữ X.
+- Từ 35%, ngắt ngay đòn đang dùng để lột xác trong 75 bước. Ba chuỗi mới là Vồ mồi ×3 → chữ X, Song liềm → Lao xuyên, Liệt địa trảm → Lao xuyên.
+- Trước khi mọc cánh, Kharvex nghỉ 1,4 giây sau chuỗi thường và 2,6 giây khi kẹt càng sau Liệt địa trảm. Sau khi mọc cánh, mỗi chuỗi kết thúc bằng 64 bước hở sườn.
 
 ### Sáu lối chơi đối đầu cùng một bộ chiêu
 

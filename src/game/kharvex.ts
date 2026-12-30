@@ -13,10 +13,10 @@ export const moves = {
   second: ['Song liềm II', seconds(11)],
   pounce: ['Vồ mồi', seconds(43)],
   cleave: ['Quét càng', seconds(16)],
-  cross: ['Tụ lưỡi chữ X', seconds(33)],
-  bolt: ['Kiếm khí chữ X', seconds(27)],
+  cross: ['Tụ Thập Tự Trảm', seconds(66)],
+  bolt: ['Thập Tự Trảm', seconds(27)],
   chop: ['Bổ dọc', seconds(40)],
-  quake: ['Địa chấn', seconds(25)],
+  rift: ['Liệt địa trảm', seconds(56)],
   rush: ['Lao xuyên', seconds(43)],
   molt: ['Lột xác', seconds(75)],
   recover: ['Hở sườn', seconds(84)],
@@ -26,11 +26,15 @@ export const moves = {
 export type Move = keyof typeof moves;
 export type Footprint =
   | { shape: 'lane'; length: number; width: number; landing: boolean }
-  | { shape: 'arc'; length: number; angle: number; spread: number; inner?: number };
+  | { shape: 'arc'; length: number; angle: number; spread: number };
 
 type Phase = 1 | 2 | 3;
 type Index = 1 | 2 | 3;
-type Strike = Pick<Attack, 'damage' | 'impact' | 'staggerTicks'>;
+type Strike = Pick<Attack, 'damage' | 'impact' | 'staggerTicks'> & {
+  stun?: boolean; // Label a long stagger as a stun in the HUD and views.
+  wound?: number;
+  slow?: boolean;
+};
 
 export interface Kharvex extends GameEntity {
   kind: 'boss';
@@ -47,18 +51,26 @@ export interface Kharvex extends GameEntity {
 }
 
 const wingedTicks: Partial<Record<Move, number>> = {
-  first: 8, second: 8, pounce: 34, cleave: 12, cross: 26, bolt: 20, chop: 31,
-  quake: 22, rush: 34, recover: 64, stuck: 111,
+  first: 8, second: 8, pounce: 34, cleave: 12, cross: 50, bolt: 20, chop: 31,
+  rift: 46, rush: 34, recover: 64, stuck: 111,
 };
 const walkSpeed = 7.5;
 const wingedWalkSpeed = 10.5;
 const meleeReach = 2.82;
-const normalSlash = { damage: 8, impact: 'heavy', staggerTicks: 4 } as const;
-const quakeRadii = [0, 3.9, 6.5, 9.1] as const;
-const quakeDamage = [0, 10, 13, 16] as const;
-export const impactLifetime = .23;
+const normalSlash: Strike = { damage: 8, impact: 'heavy', staggerTicks: 4 };
+const cleaveSlash: Strike = { damage: 10, impact: 'light', wound: 1 };
+const crossSlash: Strike = { damage: 60, impact: 'heavy', staggerTicks: 48, stun: true, wound: 3 };
+const rushSlash: Strike = { damage: 18, impact: 'heavy', staggerTicks: 24, stun: true };
+export const woundConfig = { maxStacks: 3, durationTicks: 240, intervalTicks: 60 } as const;
+const lameSeconds = 1;
+const widths = { cross: 5.6, chop: 2.55, rift: 2.7, rush: 3.3 } as const;
+export const spreads = { slash: 1.35, cleave: 1.545 } as const;
+const riftSlash: Strike = { damage: 26, impact: 'heavy', slow: true };
+const riftTurn = Math.PI / 3; // The planted axes can only steer the rift this far from the chop.
+export const impactLifetime = (stage: Move) => stage === 'rift' ? .7 : stage === 'bolt' ? .5 : stage === 'chop' ? .36 : .28;
 const sidestepTime = (b: Kharvex) => seconds(b.phase === 3 ? 5 : 6);
-const launchTime = (b: Kharvex) => seconds(b.phase === 3 ? 20 : 25);
+const launchTime = (b: Kharvex) => b.stage === 'rift'
+  ? seconds(b.phase === 3 ? 18 : 22) : seconds(b.phase === 3 ? 20 : 25);
 const timeTolerance = 1e-8;
 
 type Opener = 'first' | 'pounce' | 'cross' | 'chop' | 'rush';
@@ -101,7 +113,7 @@ const distance = (a: GroundPoint, b: GroundPoint) => Math.hypot(a.x - b.x, a.z -
 // The lane countdown ends at launch, before the travel animation finishes.
 export function warningProgress(b: Kharvex) {
   if (b.stage === 'bolt') return 1;
-  if (b.stage !== 'pounce' && b.stage !== 'rush') return progress(b);
+  if (b.stage !== 'pounce' && b.stage !== 'rush' && b.stage !== 'rift') return progress(b);
   const start = b.stage === 'pounce' ? sidestepTime(b) : 0;
   return clamp((b.elapsed - start) / (launchTime(b) - start));
 }
@@ -154,7 +166,7 @@ function overlaps(area: Footprint, start: GroundPoint, facing: number, player: G
   const delta = Math.max(0, Math.atan2(x, z) - area.spread);
   const d = Math.hypot(x, z);
   const along = d * Math.cos(delta);
-  const nearest = Math.max(area.inner ?? 0, Math.min(area.length, along));
+  const nearest = Math.max(0, Math.min(area.length, along));
   return Math.hypot(d * Math.sin(delta), along - nearest) <= player.radius;
 }
 
@@ -169,7 +181,6 @@ export function createKharvexSimulation(getPlayer: (state: GameState) => GameEnt
   let comboIndex = 0;
   let attackSerial = 0;
   let opened = false;
-  let previousQuakeContact: GameEntity | undefined;
 
   function begin(b: Kharvex, stage: Move, index: Index = 1) {
     b.stage = stage;
@@ -184,8 +195,8 @@ export function createKharvexSimulation(getPlayer: (state: GameState) => GameEnt
   function melee(b: Kharvex, stage: 'first' | 'second' | 'cleave', index: Index = 1) {
     begin(b, stage, index);
     b.area = stage === 'cleave'
-      ? { shape: 'arc', angle: 0, spread: 1.03, length: 3.25 }
-      : { shape: 'arc', angle: .42 * b.side, spread: .9, length: meleeReach };
+      ? { shape: 'arc', angle: 0, spread: spreads.cleave, length: 3.25 }
+      : { shape: 'arc', angle: .42 * b.side, spread: spreads.slash, length: meleeReach };
   }
 
   function nextOpener(b: Kharvex, player: GameEntity, state: GameState, fallback: 'recover' | 'stuck' = 'recover') {
@@ -196,9 +207,9 @@ export function createKharvexSimulation(getPlayer: (state: GameState) => GameEnt
     if (opener === 'first') return melee(b, 'first');
     begin(b, opener);
     switch (opener) {
-      case 'cross': setLane(b, state, 15, 2.1, false, false); break;
-      case 'chop': b.area = { shape: 'lane', length: 3.9, width: 1.7, landing: false }; break;
-      case 'rush': setLane(b, state, 13, 2.2, false, true); break;
+      case 'cross': setLane(b, state, 15, widths.cross, false, false); break;
+      case 'chop': b.area = { shape: 'lane', length: 3.9, width: widths.chop, landing: false }; break;
+      case 'rush': setLane(b, state, 13, widths.rush, false, true); break;
     }
   }
 
@@ -217,29 +228,65 @@ export function createKharvexSimulation(getPlayer: (state: GameState) => GameEnt
     nextOpener(b, player, state);
   }
 
-  function startQuake(b: Kharvex, index: Index) {
-    if (index === 1) previousQuakeContact = undefined;
-    begin(b, 'quake', index);
-    b.area = { shape: 'arc', angle: 0, spread: Math.PI / 4, inner: quakeRadii[index - 1], length: quakeRadii[index] };
+  // The cut leaves the axes and runs along the floor towards the player's position at impact.
+  function startRift(b: Kharvex, player: GameEntity, state: GameState) {
+    const turn = aimAt(b, player.position) - b.facing;
+    const nearest = Math.atan2(Math.sin(turn), Math.cos(turn));
+    begin(b, 'rift');
+    b.facing += Math.max(-riftTurn, Math.min(riftTurn, nearest));
+    setLane(b, state, 13, widths.rift, false, false);
   }
 
   function deal(b: Kharvex, player: GameEntity, context: GameContext, area: HitArea, strike: Strike) {
     const id = 'kharvex-' + attackSerial;
-    resolveAttackHit({
-      ...strike, id, sourceId: b.id, targetId: player.id, area,
+    const { stun, wound, slow, ...attack } = strike;
+    const { state } = context;
+    const staggers = player.damageTakenMultiplier === 1;
+    const hit = resolveAttackHit({
+      ...attack, id, sourceId: b.id, targetId: player.id, area,
     }, player, strikeHits, context);
-    return strikeHits.get(id)?.has(player.id) ?? false;
+    if (hit && getCombatHealth(player)?.hp) {
+      if (stun && staggers) player.stunnedUntilTick = state.tick + (attack.staggerTicks ?? 0);
+      if (slow) player.slowUntil = state.timeSeconds + lameSeconds;
+      // Armor that absorbs the whole cut also prevents the wound.
+      if (wound && hit.damage > 0) {
+        const open = player.wound && state.tick < player.wound.untilTick ? player.wound : undefined;
+        player.wound = {
+          stacks: Math.min(woundConfig.maxStacks, (open?.stacks ?? 0) + wound),
+          untilTick: state.tick + woundConfig.durationTicks,
+          nextTick: open?.nextTick ?? state.tick + woundConfig.intervalTicks,
+        };
+      }
+    }
+  }
+
+  function bleed(b: Kharvex, player: GameEntity, context: GameContext) {
+    const { wound } = player;
+    const { tick } = context.state;
+    if (!wound) return;
+    if (tick >= wound.nextTick) {
+      wound.nextTick += woundConfig.intervalTicks;
+      // Bleeding never lands the killing blow.
+      const health = getCombatHealth(player)!;
+      const damage = Math.min(wound.stacks, health.hp - 1);
+      if (damage > 0) {
+        health.hp -= damage;
+        context.emit({ type: 'hit', attackId: 'kharvex-wound-' + tick, sourceId: b.id, targetId: player.id,
+          damage, impact: 'light', stunSeconds: 0 });
+      }
+    }
+    if (tick >= wound.untilTick) player.wound = undefined;
+  }
+
+  function leaveTrace(b: Kharvex, area: Footprint) {
+    b.impact = { stage: b.stage, side: b.side, area, facing: b.facing, start: b.start, age: 0 };
   }
 
   function strike(b: Kharvex, player: GameEntity, context: GameContext, attack: Strike) {
     const area = b.area;
-    if (!area) return false;
-    b.impact = { stage: b.stage, side: b.side, area, facing: b.facing, start: b.start, age: 0 };
-    if (!inStrike(b, player)) return false;
-    // Only an actual contact on the previous pulse can claim the shared edge.
-    if (b.stage === 'quake' && previousQuakeContact === player && area.shape === 'arc' && area.inner &&
-        overlaps({ ...area, length: area.inner }, b.start, b.facing, player)) return false;
-    return deal(b, player, context, { shape: 'circle', center: player.position, radius: 0 }, attack);
+    if (!area) return;
+    leaveTrace(b, area);
+    if (inStrike(b, player)) deal(b, player, context, { shape: 'circle', center: player.position, radius: 0 }, attack);
   }
 
   function pounce(b: Kharvex, player: GameEntity, previous: number, state: GameState) {
@@ -262,13 +309,18 @@ export function createKharvexSimulation(getPlayer: (state: GameState) => GameEnt
   function sweep(b: Kharvex, player: GameEntity, from: GroundPoint, to: GroundPoint, context: GameContext) {
     const rush = b.stage === 'rush';
     if (b.area?.shape !== 'lane' || (!rush && b.area.length <= 1e-6)) return;
-    deal(b, player, context, { shape: 'capsule', from, to, radius: b.area.width / 2 },
-      { damage: rush ? 18 : 14, impact: 'heavy' });
+    if (rush) {
+      deal(b, player, context, { shape: 'capsule', from, to, radius: b.area.width / 2 }, rushSlash);
+    } else if (overlaps({ ...b.area, length: distance(from, to) }, from, b.facing, player)) {
+      // The X and the rift are wide and thin. A capsule would also strike far ahead of them and behind the boss.
+      deal(b, player, context, { shape: 'circle', center: player.position, radius: 0 },
+        b.stage === 'rift' ? riftSlash : crossSlash);
+    }
   }
 
   function moveSweep(b: Kharvex, player: GameEntity, context: GameContext) {
     const rush = b.stage === 'rush';
-    const launch = rush ? launchTime(b) : 0;
+    const launch = b.stage === 'bolt' ? 0 : launchTime(b);
     if (b.elapsed <= launch + timeTolerance) return;
     const from = pointAlong(b.start, b.end, b.travel);
     b.travel = clamp((b.elapsed - launch) / (duration(b) - launch));
@@ -285,7 +337,6 @@ export function createKharvexSimulation(getPlayer: (state: GameState) => GameEnt
       queue = [];
       comboIndex = attackSerial = 0;
       opened = false;
-      previousQuakeContact = undefined;
     },
     command(cmd, context) {
       if (cmd.type === 'attack-ended') hits.delete(cmd.attackId);
@@ -301,11 +352,12 @@ export function createKharvexSimulation(getPlayer: (state: GameState) => GameEnt
       const player = getPlayer(state);
       if (!boss || !health?.hp || !player || getCombatHealth(player)?.hp === 0) return;
 
+      bleed(boss, player, context);
       const delta = dt * (1 - (state.frost?.slow ?? 0));
       const hpPercent = 100 * health.hp / health.maxHp;
       if (boss.impact) {
         boss.impact.age += delta;
-        if (boss.impact.age >= impactLifetime) boss.impact = undefined;
+        if (boss.impact.age >= impactLifetime(boss.impact.stage)) boss.impact = undefined;
       }
       if (boss.phase < 3 && hpPercent <= 35) {
         boss.phase = 3;
@@ -332,14 +384,14 @@ export function createKharvexSimulation(getPlayer: (state: GameState) => GameEnt
       const end = duration(boss);
       boss.elapsed = previous + delta >= end - timeTolerance ? end : previous + delta;
       if (boss.stage === 'pounce') pounce(boss, player, previous, state);
-      if (boss.stage === 'rush' || boss.stage === 'bolt') moveSweep(boss, player, context);
+      if (boss.stage === 'rush' || boss.stage === 'bolt' || boss.stage === 'rift') moveSweep(boss, player, context);
       if (boss.elapsed < end) return;
 
       switch (boss.stage) {
         case 'recover': case 'stuck': case 'molt': return begin(boss, 'hunt');
         case 'pounce': return melee(boss, 'cleave', boss.index);
         case 'cleave':
-          strike(boss, player, context, { damage: 10, impact: 'light' });
+          strike(boss, player, context, cleaveSlash);
           if (boss.index === 3) return nextOpener(boss, player, state);
           boss.side = boss.side === 1 ? -1 : 1;
           return begin(boss, 'pounce', boss.index === 1 ? 2 : 3);
@@ -357,16 +409,14 @@ export function createKharvexSimulation(getPlayer: (state: GameState) => GameEnt
           return sweep(boss, player, boss.start, boss.start, context);
         case 'chop':
           strike(boss, player, context, { damage: 18, impact: 'heavy' });
-          return startQuake(boss, 1);
-        case 'quake': {
-          const area = boss.area;
-          const contact = strike(boss, player, context, { damage: quakeDamage[boss.index], impact: 'light' });
-          previousQuakeContact = contact && area?.shape === 'arc' &&
-            overlaps({ ...area, inner: area.length }, boss.start, boss.facing, player) ? player : undefined;
-          if (boss.index === 3) return nextOpener(boss, player, state, 'stuck');
-          return startQuake(boss, boss.index === 1 ? 2 : 3);
-        }
-        case 'rush': case 'bolt': return nextOpener(boss, player, state);
+          return startRift(boss, player, state);
+        case 'rift':
+          if (boss.area) leaveTrace(boss, boss.area);
+          return nextOpener(boss, player, state, 'stuck');
+        case 'bolt':
+          if (boss.area) leaveTrace(boss, boss.area);
+          return nextOpener(boss, player, state);
+        case 'rush': return nextOpener(boss, player, state);
       }
     },
   };

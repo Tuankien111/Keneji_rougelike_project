@@ -83,16 +83,27 @@ export function getWarning(state: GameState, extra?: CombatWarning) {
       else if (duel.stage === 'molt') candidate = { text: 'Mọc cánh · Sắp tăng tốc', phase: 'preparing' };
       else if (duel.area) {
         const stage = duel.stage;
-        const hint = stage === 'quake' ? 'Ra khỏi hình quạt'
+        const hint = stage === 'rift' ? 'Né ngang đường nứt'
           : stage === 'chop' ? 'Né cú bổ'
-          : stage === 'rush' || stage === 'bolt' || stage === 'cross' ? 'Né ngang'
-          : stage === 'pounce' ? 'Rời điểm đáp' : 'Lách qua hông';
+          : stage === 'bolt' || stage === 'cross' ? 'Chí mạng! Né ngang'
+          : stage === 'rush' ? 'Né ngang'
+          : stage === 'pounce' ? 'Rời điểm đáp' : 'Vòng ra sau lưng';
         candidate = { text: moves[stage][0] + ' · ' + hint, phase: duel.travel > 0 ? 'active' : 'locked' };
       }
     }
     if (candidate && (!warning || warningPriority[candidate.phase] > warningPriority[warning.phase])) warning = candidate;
   }
   return warning;
+}
+
+/** Kharvex's lingering effects share the damage readout once the hit number clears. */
+export function playerStatus(player: PlayerEntity, state: GameState) {
+  const status: string[] = [];
+  if (state.tick < (player.stunnedUntilTick ?? 0)) status.push('Choáng');
+  const { wound } = player;
+  if (wound && state.tick < wound.untilTick) status.push('Vết thương ×' + wound.stacks);
+  if (state.timeSeconds < (player.slowUntil ?? 0)) status.push('Chậm');
+  return status.join(' · ');
 }
 
 const damageFormat = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 });
@@ -114,7 +125,7 @@ export function createCombatHud(hud: HTMLElement) {
       const hpText = `${Math.ceil(hp)}/${max} HP`;
       if (hpReadout.value !== hpText) hpReadout.value = hpText;
       const hurt = playerHurt(player, state.timeSeconds);
-      const damage = hurt?.damage ? `−${damageFormat.format(hurt.damage)} HP` : '';
+      const damage = hurt?.damage ? `−${damageFormat.format(hurt.damage)} HP` : playerStatus(player, state);
       if (hurtReadout.value !== damage) hurtReadout.value = damage;
       hpPanel.toggleAttribute('data-hurt', !!hurt);
       const warning = getWarning(state, extraWarning);

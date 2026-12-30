@@ -449,7 +449,7 @@ export function createKharvexBody(root: Group): (b: Kharvex, time: number, still
         shift = mix(-.11 * ready, .19, action);
         wingFold = .33;
         break;
-      case 'quake': {
+      case 'rift': {
         const pulse = Math.sin(Math.PI * ease(0, .66, t));
         load = planted;
         hit = brace;
@@ -457,7 +457,7 @@ export function createKharvexBody(root: Group): (b: Kharvex, time: number, still
         action = (1 - ready) * .54;
         lift = -.13 + .066 * pulse;
         pitch = .18 - .10 * pulse;
-        lean = (b.index % 2 ? b.side : -b.side) * .13 * pulse;
+        lean = b.side * .13 * pulse;
         tuck = 0;
         wingFold = .14;
         wingBeat = .12;

@@ -13,6 +13,9 @@ export interface GameEntity {
   armor?: number;
   rootedUntil?: number;
   webbedUntilTick?: number;
+  stunnedUntilTick?: number;
+  /** Deep cuts from Kharvex. Each stack drains HP once per second and ignores armor. */
+  wound?: { stacks: number; untilTick: number; nextTick: number };
   burningUntil?: number;
   slowUntil?: number; // Simulation seconds. Movement receivers choose their slow speed.
   electrifiedUntil?: number; // Simulation seconds. Used by views.

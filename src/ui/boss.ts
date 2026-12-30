@@ -115,7 +115,7 @@ export function mountBossBar(viewport: HTMLElement) {
       if (duel) {
         const { hp, maxHp } = getCombatHealth(duel)!;
         const [name] = moves[duel.stage];
-        const repeated = duel.stage === 'pounce' || duel.stage === 'cleave' || duel.stage === 'quake';
+        const repeated = duel.stage === 'pounce' || duel.stage === 'cleave';
         const opening = duel.stage === 'stuck' || duel.stage === 'recover';
         hud.toggleAttribute('data-opening', opening);
         if (hud.dataset.phase !== String(duel.phase)) hud.dataset.phase = String(duel.phase);

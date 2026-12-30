@@ -42,7 +42,7 @@ export function strokeBuilder(element: keyof typeof strokePalette) {
   return { add, finish };
 }
 
-export function crescent(element: 'grass' | 'ice', steps: number, start: number, end: number,
+export function crescent(element: keyof typeof strokePalette, steps: number, start: number, end: number,
   radius: number, width: number, rise = 0) {
   const shape = strokeBuilder(element);
   shape.add(steps, 1, (t, edge, i) => {
