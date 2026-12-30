@@ -1,6 +1,8 @@
 # Keneji
 
-## Nhánh thử đồ họa Pixel · #115 và #117
+## Bản Pixel Art · #115, #117 và #119
+
+**Pixel Art và 3D phát triển riêng.** Gửi PR cho bản Pixel vào `experiment/pixel-art`. Bản 3D nằm ở `release/playtest`. Không merge hai nhánh vào nhau. Nút **Xem 3D gốc** chỉ đổi cách hiển thị trong bản Pixel, vẫn dùng cùng luật chơi và quái của bản này.
 
 Mở **Demo 4C** để xem Keneji 2.5D ngay từ màn chọn hệ. Bấm từng huy hiệu để xem trang phục, vũ khí và bệ sáng đổi theo hệ. Sau **Sẵn sàng**, dùng **Bảng test → Vào thử** ở phòng 6 để gặp Hộ Vệ, phòng 7 để thử độc của Varkha và phòng 14 để đấu Kharvex.
 
@@ -12,6 +14,8 @@ Trong **Đồ họa**, đổi cỡ điểm ảnh ngay giữa trận hoặc chọ
 
 ## Bản chơi thử
 
+**Đưa game ra màn hình chính:** trên iPhone, mở game bằng Safari → **Chia sẻ** → **Thêm vào MH chính**. Trên Android, mở bằng Chrome → menu ⋮ → **Thêm vào màn hình chính**. Icon được vẽ từ chân dung Thunder trong game; chạy `npx tsx scripts/tao-icon.mts` để tạo lại.
+
 Game hành động roguelite 3D trên trình duyệt. Keneji chọn nguyên tố trên đồng hồ, vượt phòng và nhận nâng cấp trong từng lượt chơi.
 
 **[Demo 4C · Tầng 0](docs/4c/README.md)** có 14 trận và một trạm tiếp tế sau phòng 6. Bảy phòng đầu dẫn từ Phố vỡ đến Ga phủ tơ, nơi Varkha canh lối vào Vườn ươm. Phòng 8–13 giữ bố cục thử đến 4D. Ở phòng 14, [Kharvex, Đao Dực](docs/4c/kharvex/README.md) canh thang nâng. Boss lướt chém ba lần, phóng chữ X và mọc cánh khi còn 35% HP. [Kế hoạch Phase 4](PHASE-04.md) · [Checklist](CHECKLIST-PHASE.md).
@@ -20,7 +24,7 @@ Game hành động roguelite 3D trên trình duyệt. Keneji chọn nguyên tố
 
 [Varkha · Phòng 7](docs/4c/varkha/README.md) · Xem ảnh hai pha, cách né axit và quy tắc cộng dồn độc.
 
-## [Hai chế độ chơi](HUONG-DAN-CHOI.md)
+## [Ba chế độ chơi](HUONG-DAN-CHOI.md)
 
 [Điều khiển trên điện thoại](HUONG-DAN-CHOI.md#điều-khiển-trên-điện-thoại) · Kéo L để di chuyển, dùng R1 để đánh, R2 để tung chiêu đặc biệt và R3 để lướt. Bạn có thể dùng hai ngón cùng lúc trên sân hoặc HUD mà trang không phóng to. Xoay ngang để chơi sát viền hoặc xoay dọc để cuộn tới bảng test, chọn phòng và chỉnh camera.
 
@@ -35,6 +39,7 @@ Gai Nhãn có thanh máu đỏ trên đầu ngay khi xuất hiện. Thanh máu l
 - **Demo 4C · Tầng 0** (`?encounter=run4c`, tương thích `?encounter=run4b` và `?encounter=run4a`) cho chọn một trong sáu hệ và nhận 13 nâng cấp trên tuyến đầy đủ. Bảng test cho vào từng phòng, giữ HP và các chỉ số hiện có. Khi vào phòng mới, Mana và Giáp của Earth được nạp đầy theo mức tối đa hiện tại. Aero nhận đủ 8 lông vũ.
 - Phòng thường 1–5 và 8–12 có **10–15 quái**, mở đầu 3–5 con. Cứ hạ đủ 3 con, vòng tím báo trước vị trí tiếp viện. Xem [quy tắc và ảnh](docs/4b/README.md#tiếp-viện-trong-phòng-thường).
 - **Phòng tập** (trang gốc hoặc `?encounter=training`) thay sân tập 1A. Chọn hệ, nhấn **Sẵn sàng** và thử chiêu trên ba bia tự hồi sinh. Kỹ năng và Dash hồi ngay, Mana luôn đầy sau khi dùng. Aero phải thu lông, Earth cần đánh trúng để hồi Giáp. Nhấn `R` để đổi hệ.
+- **Phòng né chiêu** (`?encounter=dodge`) thay bia bằng năm loại quái: Húc Giáp, Gai Nhãn, Liềm Gác, Phóng Mìn và Bào Tử. Quái đánh thật và trở lại sớm nhất sau 2 giây khi có chỗ trống. Trúng đòn chí tử, Keneji còn 1 HP rồi hồi đầy sau 1 giây. Kỹ năng, Dash và Mana hồi như Phòng tập.
 
 Khi [mở hoặc tải lại game #65](https://github.com/Tuankien111/Keneji_rougelike_project/issues/65), trang dùng nền tối ngay từ đầu. Nếu game mất hơn 250 ms để khởi động, biểu tượng và dòng “Đang tải Keneji…” sẽ hiện đến khi khung hình đầu tiên sẵn sàng.
 

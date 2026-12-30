@@ -9,7 +9,7 @@ import type { WebGLRenderer } from 'three';
 import { elementList, order, watchFace } from './watch';
 import { elementIcon } from './element-icons';
 
-export function mountWatch(viewport: HTMLElement, transform: (form: Playable) => void, training = false, expanded = false) {
+export function mountWatch(viewport: HTMLElement, transform: (form: Playable) => void, training: string | false = false, expanded = false) {
   const draw = attunementScene();
   const layer = document.createElement('section');
   layer.className = 'attune';
@@ -18,7 +18,7 @@ export function mountWatch(viewport: HTMLElement, transform: (form: Playable) =>
   previewStats.className = 'preview-stats';
   document.querySelector('.panel')!.prepend(previewStats);
   layer.innerHTML = `
-    <header><small>KENEJI &nbsp; / &nbsp; ${training ? 'PHÒNG TẬP' : expanded ? '04 C' : '03 A'}</small><h2>Chọn nguyên tố</h2></header>
+    <header><small>KENEJI &nbsp; / &nbsp; ${training ? training.toUpperCase() : expanded ? '04 C' : '03 A'}</small><h2>Chọn nguyên tố</h2></header>
     ${watchFace()}
     <div class="form-copy"><strong></strong><span></span></div>
     <p role="status"></p>
@@ -109,7 +109,7 @@ export function mountWatch(viewport: HTMLElement, transform: (form: Playable) =>
 }
 
 export function mountTesting(edit: (key: Stat, value: number) => void, clear?: () => void,
-  jump?: (room: RunRoom) => void) {
+  jump?: (room: RunRoom) => void, tipSelector = clear ? '#run-tip' : '#training-tip') {
   const panel = document.querySelector<HTMLElement>('.panel')!;
   const testing = document.createElement('details');
   testing.className = 'test-stats';
@@ -161,7 +161,7 @@ export function mountTesting(edit: (key: Stat, value: number) => void, clear?: (
   const ice = ['Móc trái, phải luân phiên', 'Băng vực · Giữ 3 giây', 'Dãy băng · 13 m · Rộng ×1,5 khi cuồng nộ', 'Lướt + chạm trái để đập đất'];
   const fire = ['Mũi tên lửa · Đốt và hồi Mana', 'Quét sân · Đốt 2 giây · 30 Mana', 'Mưa tên ×2 · 15 Mana', 'Lướt né'];
   const history = testing.querySelector('p')!;
-  const tip = panel.querySelector<HTMLElement>(clear ? '#run-tip' : '#training-tip')!;
+  const tip = panel.querySelector<HTMLElement>(tipSelector)!;
   if (!clear) testing.open = false;
   let last: RunSnapshot | undefined;
   let wasPaused = false;

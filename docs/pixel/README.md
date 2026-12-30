@@ -11,6 +11,7 @@ Chạy `npm ci` rồi `npm run dev` và mở địa chỉ Vite in ra. Các đư�
 | `?encounter=run4c` | Demo 4C mặc định dùng Pixel, camera xoay 0°, nghiêng 49°, thu phóng 92% |
 | `?encounter=run4c&art=classic` | Bản 3D với góc máy và màu cũ |
 | `?encounter=training` | Thử sáu hệ trong phòng tập |
+| `?encounter=dodge` | Tập né chiêu của năm loại quái, không thể gục |
 | `tu-dien.html` | Tìm thuật ngữ và xem minh họa viền nét, bóng mềm, quầng sáng và ánh sáng viền |
 
 **Đồ họa → Xem 3D gốc** mở thêm tab để giữ nguyên lượt đang chơi. Mỗi tab bắt đầu một lượt riêng nên số quái có thể khác nhau. Chọn **Cỡ điểm ảnh** để thay độ chi tiết trong cùng lượt. Ba mức lớn, vừa và nhỏ nhắm tới 192, 288 và 384 ô ở cạnh ngắn, giới hạn cạnh dài 960 ô và tối đa bằng kích thước hiển thị. Trên màn hình nhỏ, hai mức có thể trông giống nhau.
