@@ -18,8 +18,8 @@
       @keyframes show-startup { from { opacity: 0; } }
       @media (prefers-reduced-motion: reduce) { #startup > * { animation-duration: 0s; } }
     </style>
-    <script type="module" crossorigin src="./assets/index-CiflgDMh.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-Cb4XUFFe.css">
+    <script type="module" crossorigin src="./assets/index-BxidK3ws.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CBFmaU2o.css">
   </head>
   <body>
     <div id="startup" role="status">
@@ -147,6 +147,10 @@
               <h3>Phòng tập</h3>
               <p>Kỹ năng và Dash hồi ngay. Bia tập tự hồi sinh sau 2 giây. Nhấn <kbd>R</kbd> để đổi hệ.</p>
             </div>
+            <div class="tip" id="dodge-tip" hidden>
+              <h3>Phòng né chiêu</h3>
+              <p>Năm loại quái đánh thật và trở lại sau 2 giây khi bị hạ. Trúng đòn chí tử, bạn còn 1 HP rồi hồi đầy sau 1 giây. Kỹ năng và Dash hồi ngay. Nhấn <kbd>R</kbd> để đổi hệ.</p>
+            </div>
             <div class="tip" id="charger-tip" hidden>
               <h3>Húc Giáp</h3>
               <p>Vệt vàng còn xoay. Khi vệt chuyển đỏ, né sang bên để dụ quái lao vào tường.</p>
@@ -171,6 +175,7 @@
             <h2 id="modes-heading">Chế độ</h2>
             <a class="mode-run" data-mode="run4c" href="./?encounter=run4c">Demo 4C · Tầng 0</a>
             <a class="mode-run" data-mode="training" href="./?encounter=training">Phòng tập</a>
+            <a class="mode-run" data-mode="dodge" href="./?encounter=dodge">Phòng né chiêu · 5 quái</a>
           </nav>
           <section class="art-panel" aria-label="Đồ họa thử nghiệm">
             <div class="panel-heading">
