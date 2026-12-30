@@ -7,7 +7,8 @@ import type { WebGLRenderer } from 'three';
 import { simulationConfig } from '../game/config';
 import type { Playable } from '../game/elements';
 import { createKeneji } from './keneji';
-import { createPixelHero } from './pixel-hero';
+import { createPixelAura } from './pixel-aura';
+import { createPixelPortrait, portraitPixel } from './pixel-portrait';
 import { createWings } from './wings';
 
 const elements = {
@@ -18,6 +19,10 @@ const elements = {
   ice: { color: 0x78caff, yaw: 0.13 },
   fire: { color: 0xff8052, yaw: 0.22 },
 } satisfies Record<Playable, { color: number; yaw: number }>;
+// Free-hand gestures: relaxed fists and open arms.
+const gestures: Partial<Record<Playable, readonly [x: number, y: number]>> = {
+  fire: [-0.64, 0.96], wind: [-0.90, 1.27], grass: [-0.66, 0.92], storm: [-0.72, 0.98],
+};
 const neutral = { color: 0x92e9d2, yaw: 0.12 };
 const up = new Vector3(0, 1, 0);
 
@@ -142,11 +147,14 @@ export function pixelAttunementScene() {
   const hands = rig.hands!;
   rig.vineGrip.scale.setScalar(0.86);
   rig.root.getObjectByName('FireStaff')?.scale.setScalar(0.79);
-  const hero = createPixelHero(rig.root, hands);
-  hero.body.name = 'Keneji attunement sprite';
+  const hero = createPixelPortrait(rig.root, hands);
   const wings = createWings();
   const watch = wristwatch();
-  figure.add(stance, hero.root, watch);
+  const aura = createPixelAura(portraitPixel);
+  // Face the fixed camera, just in front of the portrait plane.
+  aura.mesh.quaternion.copy(camera.quaternion);
+  aura.mesh.position.copy(cameraDirection).multiplyScalar(0.6);
+  figure.add(stance, hero.root, watch, aura.mesh);
   stance.add(rig.root, hero.body, wings.root);
   scene.add(plinth.root, figure);
 
@@ -195,7 +203,7 @@ export function pixelAttunementScene() {
       ? fromSpread + (1 - fromSpread) * smooth((progress - 0.29) / 0.64)
       : fromSpread * (1 - smooth(progress / 0.40));
     const floating = 0.024 * Math.sin(time * 3.1);
-    stance.position.y = 0.036 + 0.52 * floating + 0.075 * charge + spread * (0.17 + 0.48 * floating);
+    stance.position.y = 0.036 + 0.52 * floating + 0.075 * charge + spread * (0.05 + 0.48 * floating);
     wings.root.visible = spread > 0.02;
     if (wings.root.visible) {
       const wingWidth = Math.min(0.87, 0.41 * halfWidth / 2.2);
@@ -206,21 +214,24 @@ export function pixelAttunementScene() {
     }
 
     const breath = Math.sin(time * 2.7);
-    head.set(0.83 + 0.07 * charge, 1.72 + 0.13 * charge + 0.02 * breath, 0.37);
+    // Hold Mijonia lower and wider so it never covers the face.
+    const heavy = outfit === 'storm' ? 1 : 0;
+    head.set(0.83 + 0.10 * heavy + 0.07 * charge, 1.72 - 0.24 * heavy + 0.13 * charge + 0.02 * breath, 0.37);
     rig.pose(head, -0.14, 0.05 + charge * 0.07, 0, floating, outfit === 'storm',
       0, outfit, undefined, time / simulationConfig.stepSeconds);
     const gauntlets = outfit === 'earth' || outfit === 'ice';
-    if (!gauntlets) hands[0].set(-0.56 + charge * 0.20, 0.86 + charge * 0.45 + 0.022 * breath, 0.25 + 0.17 * charge);
-    hero.update({
-      form: outfit, frost: false, broken: false, action: charge > 0.49 ? 'guard' : 'ready',
-      gait: 0, movementYaw: yaw, hurt: 0,
-      gripMask: outfit === 'grass' || outfit === 'storm' || outfit === 'fire' || gauntlets ? 3 : 1,
-      lift: 0,
-    });
+    if (!gauntlets) {
+      const [x, y] = outfit && gestures[outfit] || [-0.56, 0.86];
+      hands[0].set(x + charge * 0.20, y + charge * 0.45 + 0.022 * breath, 0.25 + 0.17 * charge);
+    }
+    hero.update({ form: outfit, restRight: !outfit || outfit === 'wind', time });
+    aura.update(outfit, time);
+    // Only the untransformed Keneji wears the watch. It vanishes as the new outfit appears.
+    watch.visible = !outfit;
     watch.position.copy(hands[0]).multiplyScalar(rig.root.scale.x).applyAxisAngle(up, yaw);
     watch.position.y += stance.position.y + 0.05;
-    // Offset towards the viewer so the watch face sits over the cuff and gauntlets.
-    watch.position.addScaledVector(cameraDirection, gauntlets ? 0.37 : 0.17);
+    // Offset towards the viewer so the watch face sits over the cuff.
+    watch.position.addScaledVector(cameraDirection, 0.17);
     const size = 0.255 + 0.13 * charge;
     watch.scale.set(size, size * 1.125, 1);
     watch.material.rotation = -0.16 + charge * 0.28;
