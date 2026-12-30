@@ -1,9 +1,10 @@
 import { getKharvex, moves } from '../game/kharvex';
 import { getPlayer } from '../modules/player';
 import { bossBreakRatio, bossMaxHp, bossName, getBoss } from '../game/boss';
-import type { BossAttack, BossPose, BossResult } from '../game/boss';
+import type { BossAttack, BossEntity, BossResult } from '../game/boss';
 import { getCombatHealth } from '../game/combat';
 import type { GameState } from '../game/contracts';
+import { getBossWarning } from '../view/combat-hud';
 
 const attackNames: Record<BossAttack, string> = {
   acid: 'Phun axit · Né ngang',
@@ -16,12 +17,24 @@ function write(node: HTMLElement, value: string) {
   if (node.textContent !== value) node.textContent = value;
 }
 
-function describe(pose: BossPose) {
+function describe(boss: BossEntity, state: GameState) {
+  const { pose } = boss;
+  const player = getPlayer(state);
+  const acidFinished = pose.attack === 'acid' && !boss.telegraphs.some(zone => zone.attack === 'acid');
+  if (!pose.attack || acidFinished) {
+    const warning = getBossWarning(boss);
+    if (warning) return warning.text;
+    const tangled = ((player?.webbedUntilTick ?? -1) - state.tick) / 60;
+    if (tangled > 0) return 'Dính axit · −25% tốc chạy · ' + tangled.toFixed(1) + ' s';
+  }
   if (pose.exposedCore) return 'Lộ lõi · Áp sát phản công';
-  if (pose.interruptible) return 'Lấy đà · Có thể ngắt';
+  if (pose.interruptible) {
+    return player?.fighter || player?.wing || player?.hero?.form === 'fire' ? 'Lấy đà · Né ngang' : 'Lấy đà · Có thể ngắt';
+  }
   if (pose.stage === 'breaking') return 'Ngủ đông';
   if (pose.stage === 'staggered') return 'Đã ngắt đòn';
   if (pose.stage === 'defeated') return 'Đã hạ gục';
+  if (acidFinished) return 'Hồi chiêu';
   if (pose.attack) return attackNames[pose.attack] + (pose.guarded ? ' · Giáp chống choáng' : '');
   return 'Áp sát';
 }
@@ -138,10 +151,8 @@ export function mountBossBar(viewport: HTMLElement) {
         : pose.phase === 1 ? 'Giáp nguyên' : 'Giáp vỡ';
       write(phase, sleeping ? (poison ? 'Ngủ đông · ' + status : 'Ngủ đông · Miễn sát thương') : 'Pha ' + phaseText + ' · ' + status);
       const eggs = sleeping ? [...state.entities.values()].filter(e => e.kind === 'egg').length : 0;
-      const tangled = ((getPlayer(state)?.webbedUntilTick ?? -1) - state.tick) / 60;
       write(action, sleeping ? 'Trứng ' + eggs + '/3 · ' + Math.max(0, pose.stageEndsAt - state.timeSeconds).toFixed(1) + ' s'
-        : tangled > 0 && !pose.attack ? 'Dính axit · −25% tốc chạy · ' + tangled.toFixed(1) + ' s'
-        : pose.interruptible && (getPlayer(state)?.fighter || getPlayer(state)?.wing || getPlayer(state)?.hero?.form === 'fire') ? 'Lấy đà · Né ngang' : describe(pose));
+        : describe(boss, state));
       write(bossHp, `Varkha ${Math.ceil(health.hp)}/${health.maxHp} HP`);
       if (bossBar.value !== health.hp) bossBar.value = health.hp;
     },
