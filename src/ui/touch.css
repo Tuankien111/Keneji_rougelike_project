@@ -171,6 +171,19 @@
 }
 /* Everything visible is fixed, so the page needs its own height for iPhone browsers to paint behind the toolbars. */
 [data-phone-landscape] body { min-height: 100vh; min-height: 100lvh; }
+/* Chrome for iPhone only paints below its reported height when the page itself is that tall. */
+:root[data-phone-landscape][data-toolbar-strip] {
+  --field-edge: #10181a;
+  background: var(--field-edge);
+  overflow: visible;
+  touch-action: none;
+}
+[data-phone-landscape][data-toolbar-strip] body {
+  /* Give WebKit an opaque under-page color instead of the transparent gradient. */
+  background: var(--field-edge);
+  min-height: var(--game-height);
+  overflow: visible;
+}
 [data-phone-landscape] .shell {
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
@@ -184,6 +197,13 @@
   padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px);
   overflow: hidden;
   background: #10181a;
+}
+[data-phone-landscape][data-toolbar-strip] .shell {
+  position: absolute;
+  padding-bottom: 20px;
+  background: var(--field-edge);
+  /* Paint into any exposed left inset without moving the canvas or adding scroll width. */
+  box-shadow: -12vw 0 var(--field-edge);
 }
 [data-phone-landscape] :is(.topbar, .panel, .stage-footer) { display: none; }
 [data-phone-landscape] .stage:has(.overlay:is([data-phase='rest'], [data-phase='victory'], [data-phase='defeat']):not([hidden]))
@@ -260,6 +280,7 @@
 }
 [data-phone-landscape] #field-replay { display: inline-flex; }
 [data-phone-landscape] :is(.overlay, .attune) { inset-inline: var(--safe-left) var(--safe-right); }
+[data-phone-landscape] .stage .overlay { border-bottom: var(--untappable, 0px) solid transparent; }
 [data-phone-landscape] .stage .overlay {
   justify-content: safe center;
   overflow: auto;
@@ -271,11 +292,15 @@
 [data-phone-landscape] .overlay-actions > button { min-height: 44px; }
 [data-phone-landscape] .overlay-actions kbd { display: none; }
 [data-phone-landscape] .attune { overflow: visible; }
-[data-phone-landscape] .attune .dial { top: 44%; width: min(66cqh, 44cqw); }
+[data-phone-landscape] .attune .dial {
+  --reach: calc(100cqh - var(--untappable, 0px));
+  top: calc(var(--reach) * .44);
+  width: min(var(--reach) * .66, 44cqw);
+}
 [data-phone-landscape] .attune .sector { width: max(36px, var(--size)); }
 [data-phone-landscape] #ready-form {
   top: auto;
-  bottom: calc(3% + 5px);
+  bottom: calc(3% + 5px + var(--untappable, 0px));
   transform: translateX(-50%);
   min-height: 44px;
 }
@@ -287,7 +312,7 @@
 }
 [data-phone-landscape] .run-gates-panel {
   inset-inline: calc(var(--safe-left) + 8px) calc(var(--safe-right) + 8px);
-  bottom: 6px;
+  bottom: calc(6px + var(--untappable, 0px));
   width: auto;
   max-width: 900px;
   padding: 6px;
@@ -300,6 +325,7 @@
   --small: clamp(48px, 25.5cqh, 62px);
   left: var(--safe-left);
   right: var(--safe-right);
+  bottom: var(--untappable, 0px);
 }
 [data-phone-landscape] #touch-pad [data-pad="move"] { width: clamp(88px, 46cqh, 112px); }
 /* Keep R2 and the Omega badge clear of the pause button as the field gets shorter. */

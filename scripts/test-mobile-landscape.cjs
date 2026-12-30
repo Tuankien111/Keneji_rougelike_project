@@ -272,6 +272,45 @@ async function phone(browser, engine) {
   await context.close();
 }
 
+// Simulate the measured Chrome layout. Only the document can be tested here,
+// not the area outside the native iOS web view.
+async function iphoneGutter(browser) {
+  const page = await browser.newPage({
+    viewport: { width: 808, height: 284 }, screen: { width: 896, height: 414 },
+    userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 CriOS/159.0 Mobile/15E148 Safari/604.1',
+    isMobile: true, hasTouch: true,
+  });
+  const errors = await open(page);
+  const bounds = () => page.evaluate(() => {
+    const root = document.documentElement;
+    const shell = document.querySelector('.shell');
+    const rect = shell.getBoundingClientRect();
+    return {
+      strip: root.hasAttribute('data-toolbar-strip'),
+      colors: [root, document.body, shell].map(node => getComputedStyle(node).backgroundColor),
+      bodyImage: getComputedStyle(document.body).backgroundImage,
+      box: [rect.x, rect.y, rect.width, rect.height], overflow: root.scrollWidth - root.clientWidth,
+    };
+  });
+  const layout = await bounds();
+  assert.ok(layout.strip);
+  assert.deepEqual(layout.box, [0, 0, 784, 352]);
+  assert.equal(layout.overflow, 0);
+  assert.deepEqual(layout.colors, Array(3).fill('rgb(16, 24, 26)'));
+  assert.equal(layout.bodyImage, 'none');
+  await page.locator('[data-form="fire"]').tap();
+  await page.locator('#ready-form').tap();
+  await page.locator('#resume').tap();
+  await page.locator('#field-pause').tap();
+  await page.locator('#resume').waitFor();
+  assert.deepEqual(await bounds(), layout);
+  await page.setViewportSize({ width: 414, height: 700 });
+  await page.locator('html:not([data-phone-landscape])').waitFor({ state: 'attached' });
+  assert.match((await bounds()).bodyImage, /gradient/);
+  assert.deepEqual(errors, []);
+  await page.close();
+}
+
 async function desktop(browser) {
   const page = await browser.newPage({ viewport: { width: 844, height: 390 } });
   const errors = await open(page);
@@ -295,6 +334,7 @@ async function desktop(browser) {
   for (const [name, engine] of Object.entries({ chromium, webkit })) {
     const browser = await engine.launch(name === 'chromium' ? { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } : {});
     try {
+      await iphoneGutter(browser);
       await phone(browser, name);
       await desktop(browser);
       console.log(`${name}: gesture scope, phone combat, boss rooms, pause/resume at 272px and 260px, and desktop passed`);
