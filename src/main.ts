@@ -850,7 +850,12 @@ function initializeArena() {
     sliders.append(row);
   }
 
-  resolution.addEventListener('change', resize);
+  resolution.addEventListener('change', () => {
+    resize();
+    // Native selects consume gameplay shortcuts until focus returns to the arena.
+    if (document.activeElement !== resolution || (run && run.status().phase !== 'fighting')) return;
+    (overlay.hidden ? canvas : resume).focus({ preventScroll: true });
+  });
   const loop = startFrameLoop(simulation, render);
   combatMotion?.addEventListener('change', () => { needsRender = true; });
   canvas.addEventListener('pointermove', trackPointer);

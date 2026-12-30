@@ -23,6 +23,19 @@ async function check(browser) {
     shots.add((await screen.screenshot()).toString('base64'));
   }
   assert.equal(shots.size, 3, 'each resolution should repaint the paused scene');
+  // A real change starts with the select focused. Do not click the arena to resume.
+  const resolution = page.locator('#pixel-resolution');
+  await resolution.focus();
+  await page.keyboard.press('ArrowUp');
+  assert.equal(await resolution.inputValue(), '288');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#status').getAttribute('data-state'), 'open');
+  await resolution.focus();
+  await page.keyboard.press('ArrowDown');
+  assert.equal(await resolution.inputValue(), '384');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'arena');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#status').getAttribute('data-state'), 'paused');
   const dictionary = await page.locator('.art-panel a[href*="tu-dien"]').getAttribute('href');
   const alternate = new URL(await page.locator('#compare-art').getAttribute('href'));
   assert.equal(alternate.searchParams.get('encounter'), 'run4c');
