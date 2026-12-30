@@ -118,6 +118,14 @@ export function createSparring() {
       },
       event(event, context) {
         for (const place of places) place.boss?.event?.(event, context);
+        // Slots keep the respawn timer independently of the scene. Hatchlings
+        // have no slot, so their lifetime ends here too. Dummies revive in place.
+        if (event.type === 'entity-defeated') {
+          const enemy = context.state.entities.get(event.entityId);
+          if (enemy && (enemy.kind === 'boss' || enemy.kind === 'charger')) {
+            context.state.entities.delete(enemy.id);
+          }
+        }
       },
       step(dt, context) {
         const { state } = context;

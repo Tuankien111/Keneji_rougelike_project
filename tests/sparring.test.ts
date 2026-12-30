@@ -8,8 +8,46 @@ import { getPlayer } from '../src/modules/player';
 import { createTraining } from '../src/modules/run-combat';
 import { createSparring, refillTicks, sparringSlots } from '../src/modules/sparring';
 import { getWarning } from '../src/view/combat-hud';
+import type { Kharvex } from '../src/game/kharvex';
 
 const species = ['charger', 'shooter', 'rift'];
+
+test('Phòng tập · hạ Kharvex giữa cú vồ tắt ngay cảnh báo nhưng vẫn hồi sinh', () => {
+  const { room, sim, p, step, strike } = dodgeRoom('storm');
+  room.clear();
+  room.add('kharvex');
+  const boss = [...sim.state.entities.values()].find(e => e.kind === 'boss') as Kharvex;
+  for (let i = 0; i < 600 && !(boss.stage === 'pounce' && boss.area); i++) step();
+  assert.equal(boss.stage, 'pounce');
+  assert.ok(getWarning(sim.state));
+  strike(p.id, boss.id, 99999);
+  step();
+  assert.equal(getWarning(sim.state), undefined);
+  assert.ok(!sim.state.entities.has(boss.id));
+  step(90);
+  assert.ok(sim.state.entities.has('summon-' + boss.id));
+  step(31);
+  const next = sim.state.entities.get(boss.id);
+  assert.ok(next && next !== boss && getCombatHealth(next)!.hp > 0);
+});
+
+test('Phòng tập · Húc Giáp nở từ trứng không để lại xác qua ba đời Varkha', () => {
+  const { room, sim, p, step, strike, enemies } = dodgeRoom('storm');
+  room.clear();
+  room.add('varkha');
+  for (let cycle = 0; cycle < 3; cycle++) {
+    const boss = [...sim.state.entities.values()].find(e => e.kind === 'boss')!;
+    strike(p.id, boss.id, 99999);
+    step(302);
+    const brood = enemies();
+    assert.equal(brood.length, 3);
+    for (const child of brood) strike(p.id, child.id, 99999);
+    strike(p.id, boss.id, 99999);
+    step();
+    assert.ok(![...sim.state.entities.values()].some(e => e.kind === 'charger'));
+    step(122);
+  }
+});
 
 test('Phòng tập · mỗi lượt mới có một Húc Giáp và hai Gai Nhãn', () => {
   const { sim, room, enemies } = dodgeRoom('storm');
