@@ -7,6 +7,7 @@ import type { Form } from '../src/game/elements';
 import { createRun } from '../src/game/run';
 import { createSimulation } from '../src/game/simulation';
 import { getPlayer } from '../src/modules/player';
+import { createSparring } from '../src/modules/sparring';
 import { createTraining } from '../src/modules/run-combat';
 import { readyFeathers } from '../src/modules/wind';
 
@@ -15,13 +16,16 @@ function practice(form: Form) {
   run.transform(form);
   run.begin();
   const hits: string[] = [];
-  const modules = createTraining(run.status).flatMap(m => m.simulation ?? []);
+  const room = createSparring();
+  const modules = createTraining(run.status, room).flatMap(m => m.simulation ?? []);
   const sim = createSimulation([...modules, {
     event(event) {
       if (event.type === 'hit' && event.targetId === 'practice-target-1') hits.push(event.attackId.split(':')[0]);
     },
   }], false);
   sim.reset();
+  room.clear();
+  room.add('target', 3);
   const p = getPlayer(sim.state)!;
   const target = sim.state.entities.get('practice-target-1')!;
   const aim = { x: 0, z: -6 };

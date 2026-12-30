@@ -1,6 +1,6 @@
-import { getKharvex, moves } from '../game/kharvex';
+import { type Kharvex, moves } from '../game/kharvex';
 import { getCombatHealth, playerMaxHp } from '../game/combat';
-import { bossId, type BossAttack, type BossEntity, type BossTelegraph } from '../game/boss';
+import { type BossAttack, type BossEntity, type BossTelegraph } from '../game/boss';
 import type { GameState } from '../game/contracts';
 import type { RiftEnemy } from '../modules/rift-enemy';
 import type { Shooter } from '../game/shooter';
@@ -76,7 +76,7 @@ export function getWarning(state: GameState, extra?: CombatWarning) {
       const { strike } = enemy as RiftEnemy;
       if (strike) candidate = { text: strike.warning, phase: strike.armored ? 'locked' : 'preparing' };
     } else if (enemy.kind === 'boss') {
-      const duel = getKharvex(state);
+      const duel = 'pose' in enemy ? undefined : enemy as Kharvex;
       if (!duel) candidate = getBossWarning(enemy as BossEntity);
       else if (duel.stage === 'molt') candidate = { text: 'Mọc cánh · Sắp tăng tốc', phase: 'preparing' };
       else if (duel.area) {
@@ -92,7 +92,7 @@ export function getWarning(state: GameState, extra?: CombatWarning) {
     if (candidate && (!warning || warningPriority[candidate.phase] > warningPriority[warning.phase])) warning = candidate;
   }
   if (!warning && (getPlayer(state)?.webbedUntilTick ?? -1) >= state.tick)
-    warning = { text: (state.entities.has(bossId) ? 'Dính axit' : 'Dính tơ') + ' · Chậm 25% · Vẫn Dash được', phase: 'preparing' };
+    warning = { text: ([...state.entities.values()].some(e => e.kind === 'boss' && 'pose' in e) ? 'Dính axit' : 'Dính tơ') + ' · Chậm 25% · Vẫn Dash được', phase: 'preparing' };
   return warning;
 }
 

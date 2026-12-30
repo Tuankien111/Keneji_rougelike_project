@@ -1,7 +1,7 @@
 import { directDamage } from '../game/elements';
 import type { RiftEnemy } from './rift-enemy';
 import { attackOverlaps, getCombatHealth } from '../game/combat';
-import { getBoss } from '../game/boss';
+import type { BossEntity } from '../game/boss';
 import { arenaConfig, simulationConfig } from '../game/config';
 import type { GameContext, GameState, GroundPoint, HitArea } from '../game/contracts';
 import { getElectricField, getHammer, hammerId } from '../game/hammer';
@@ -133,7 +133,7 @@ function updateField(field: ElectricFieldEntity, player: PlayerEntity, dt: numbe
     // A charge can end before the queued impact resolves on the next tick.
     const guarded = getCharger(state, target.id)?.phase.kind === 'charging' ||
       (target.kind === 'rift' && (target as RiftEnemy).strike?.armored) ||
-      (target.kind === 'boss' && !getBoss(state)?.pose.interruptible);
+      (target.kind === 'boss' && !('pose' in target && (target as BossEntity).pose.interruptible));
     const stunSeconds = guarded ? 0 : fieldStunSeconds;
     const attackId = `${field.id}-${target.id}`;
     context.dispatch({

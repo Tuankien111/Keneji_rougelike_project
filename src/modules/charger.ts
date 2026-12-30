@@ -221,14 +221,14 @@ export function spawnCharger(state: GameState, { id, position, facing = 0, start
 }
 
 // Wave controllers pass spawnOnReset: false and call spawnCharger with ids from spawns.
-export function createChargerModule(source: readonly ChargerSpawn[] | (() => readonly ChargerSpawn[]), { spawnOnReset = true } = {}): ArenaModule {
+export function createChargerModule(source: readonly ChargerSpawn[] | (() => readonly ChargerSpawn[]) | 'dynamic', { spawnOnReset = true } = {}): ArenaModule {
   let spawns: readonly ChargerSpawn[] = [];
   const hits: AttackHits = new Map();
   return {
     simulation: {
       reset({ state }) {
         hits.clear();
-        spawns = typeof source === 'function' ? source() : source;
+        spawns = source === 'dynamic' ? [] : typeof source === 'function' ? source() : source;
         const player = getPlayer(state);
         if (player) ensureCombatHealth(player, playerMaxHp);
         if (spawnOnReset) for (const spawn of spawns) spawnCharger(state, spawn);
@@ -242,7 +242,7 @@ export function createChargerModule(source: readonly ChargerSpawn[] | (() => rea
         if (command.type !== 'attack' || command.attack.sourceId !== player?.id) return;
 
         const now = context.state.timeSeconds;
-        for (const { id } of spawns) {
+        for (const { id } of source === 'dynamic' ? context.state.entities.values() : spawns) {
           const charger = getCharger(context.state, id);
           if (!charger || (command.attack.targetId !== undefined && command.attack.targetId !== id)) continue;
           const phase = charger.phase;
@@ -263,7 +263,7 @@ export function createChargerModule(source: readonly ChargerSpawn[] | (() => rea
       step(dt, context) {
         const player = getPlayer(context.state);
         if (!player || getCombatHealth(player)?.hp === 0) return;
-        for (const { id } of spawns) {
+        for (const { id } of source === 'dynamic' ? context.state.entities.values() : spawns) {
           const charger = getCharger(context.state, id);
           if (charger) stepCharger(charger, player, dt, context);
         }
