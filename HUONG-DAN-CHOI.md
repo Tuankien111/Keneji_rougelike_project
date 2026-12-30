@@ -49,7 +49,7 @@ Phòng tập không có thời gian hồi chiêu nên nút không hiện số gi
 
 **Ngắm** · Keneji tự ngắm địch còn sống gần nhất hoặc bia gần nhất trong Phòng tập. Chạm một điểm trong sân để chọn vị trí cho lần dùng R1 hoặc R2 tiếp theo. Sau đó game tự ngắm lại. Bạn cũng có thể đổi điểm ngắm trong khi giữ R1.
 
-**Camera** · Khi đang đánh, sân được phóng to và camera đi theo Keneji. Địch ở xa có thể nằm ngoài màn hình. Lúc chọn cổng, xem kết quả hoặc nghỉ, camera lùi lại để thấy toàn sân.
+**Camera** · Màn hình luôn hiện toàn sân, không phóng to khi đang đánh. Khi cầm dọc, sân dịch lên để các nút không che Keneji.
 
 **Dash-Strike** · Kéo L, chạm R3 rồi chạm R1 ngay khi lướt xong.
 

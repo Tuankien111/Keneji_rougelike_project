@@ -39,15 +39,21 @@ for (const screen of screens) {
   });
 }
 
-test('The phone camera magnifies the arena, eases, and restores the full view', () => {
-  const rig = rigFor(screens[0]);
-  const full = frustum(rig);
-  const width = full[1] - full[0];
-  rig.follow({ x: 5, z: 2 }, 0, 0.5);
-  const partial = rig.camera.right - rig.camera.left;
-  assert.ok(partial < width && partial > width / phoneCamera.zoom);
-  for (let i = 0; i < 60; i++) rig.follow({ x: 5, z: 2 }, 0, 0.5);
-  assert.ok(Math.abs(rig.camera.right - rig.camera.left - width / phoneCamera.zoom) < 1e-9);
-  rig.follow(null);
-  assert.deepEqual(frustum(rig), full);
-});
+for (const screen of screens) {
+  test(`The ${screen.name} camera shows the whole arena without following the player`, () => {
+    const rig = rigFor(screen);
+    const { halfWidth, halfDepth } = districtConfig;
+    const full = frustum(rig);
+    rig.follow({ x: -halfWidth, z: -halfDepth }, screen.inset);
+    const fighting = frustum(rig);
+    assert.ok(Math.abs(fighting[1] - fighting[0] - (full[1] - full[0])) < 1e-9);
+    for (const x of [-halfWidth, halfWidth]) for (const z of [-halfDepth, halfDepth]) {
+      rig.follow({ x, z }, screen.inset);
+      assert.deepEqual(frustum(rig), fighting);
+      const corner = new Vector3(x, 0, z).project(rig.camera);
+      assert.ok(Math.abs(corner.x) < 1 && corner.y < 1 && corner.y > -1 + 2 * screen.inset, `${corner.x}, ${corner.y}`);
+    }
+    rig.follow(null);
+    assert.deepEqual(frustum(rig), full);
+  });
+}
