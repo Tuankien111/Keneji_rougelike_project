@@ -1,3 +1,5 @@
+const tapSlop = 16;
+
 function isActivationKey(event: KeyboardEvent) {
   return event.key === 'Enter' || event.key === ' ' || ['Enter', 'NumpadEnter', 'Space'].includes(event.code);
 }
@@ -10,6 +12,7 @@ export function mountRunActions(
   let key: { button: HTMLButtonElement; code: string } | null = null;
   let pointer: { button: HTMLButtonElement; id: number; released: boolean } | null = null;
   function clear() { key = pointer = null; }
+  const touches = new Map<HTMLButtonElement, { id: number; x: number; y: number }>();
 
   // Starting the room hides the button before the browser can send the next mousedown.
   // Keep the origin through clear() until the browser starts another click sequence.
@@ -40,6 +43,23 @@ export function mountRunActions(
       if (!event.altKey && !event.ctrlKey && !event.metaKey && !event.isComposing && canPlay()) activate();
     });
     button.addEventListener('blur', () => { if (key?.button === button) key = null; });
+    // Finish touches here. Browsers can drop the click when another finger is down, or count quick taps as a double click.
+    button.addEventListener('touchstart', (event) => {
+      const touch = event.changedTouches[0];
+      if (!touches.has(button)) touches.set(button, { id: touch.identifier, x: touch.clientX, y: touch.clientY });
+    }, { passive: true });
+    button.addEventListener('touchend', (event) => {
+      const press = touches.get(button);
+      const touch = Array.from(event.changedTouches).find(({ identifier }) => identifier === press?.id);
+      if (!press || !touch) return;
+      touches.delete(button);
+      // A scroll that began on the button is not a tap.
+      if (!event.cancelable || Math.hypot(touch.clientX - press.x, touch.clientY - press.y) > tapSlop) return;
+      event.preventDefault();
+      pointer = null;
+      if (!button.disabled && button.getClientRects().length && canPlay()) activate();
+    });
+    button.addEventListener('touchcancel', () => touches.delete(button));
     button.addEventListener('pointerdown', (event) => {
       pointer = event.button === 0 && event.isPrimary && canPlay()
         ? { button, id: event.pointerId, released: false } : null;

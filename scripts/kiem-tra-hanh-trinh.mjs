@@ -282,6 +282,7 @@ async function playTouch(page, url) {
   await page.locator('.sector[data-form=fire]').tap();
   assert.equal(await pad.isVisible(), false);
   await page.locator('#ready-form').tap();
+  await page.locator('[data-play=training]').tap();
   await pad.waitFor();
   assert.equal(await pad.locator('button:visible').count(), 4);
   const initial = await sample();
@@ -335,6 +336,7 @@ async function playTouch(page, url) {
   await page.goto(url + '?encounter=run4c&thu-nhap');
   await page.locator('.sector[data-form=storm]').tap();
   await page.locator('#ready-form').tap();
+  await page.locator('[data-play=floor]').tap();
   await page.locator('#resume').waitFor();
   assert.equal(await pad.isVisible(), false);
   await page.locator('#resume').tap();

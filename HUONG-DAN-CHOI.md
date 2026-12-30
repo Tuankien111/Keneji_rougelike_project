@@ -25,6 +25,8 @@ Các liên kết cũ `?encounter=run3a`, `?encounter=boss` và `?encounter=run2b
 
 ## Điều khiển trên điện thoại
 
+Chọn hệ rồi nhấn **Sẵn sàng**. Trên điện thoại, game hỏi bạn muốn **Đấu tập** hay **Vào tầng 0** và giữ nguyên hệ vừa chọn. Nhấn **Chọn lại hệ** để quay về đồng hồ. Bản ghim ra màn hình chính cũng có hộp chọn này.
+
 Khi vào trận trong Phòng tập hoặc Demo 4C, bốn nút mờ nằm ở hai góc dưới của sân. Bạn có thể giữ L bằng ngón trái và dùng các nút bên phải cùng lúc.
 
 Thao tác kéo hai ngón trên sân và HUD không phóng to trang ở cả hai hướng màn hình. Khi cầm dọc, vuốt một ngón để cuộn tới bảng test và các tùy chọn bên dưới sân. Bạn vẫn có thể chụm hoặc kéo hai ngón để đổi mức thu phóng ở khu vực ngoài sân và HUD.

@@ -9,7 +9,16 @@ import type { WebGLRenderer } from 'three';
 import { elementList, order, watchFace } from './watch';
 import { elementIcon } from './element-icons';
 
-export function mountWatch(viewport: HTMLElement, transform: (form: Playable) => void, training: string | false = false, expanded = false) {
+export type PlayMode = 'training' | 'floor';
+
+type ModeChoice = {
+  current: PlayMode;
+  available(): boolean;
+  leave(mode: PlayMode, form: Playable): void;
+};
+
+export function mountWatch(viewport: HTMLElement, transform: (form: Playable) => void, training: string | false = false, expanded = false,
+  modes?: ModeChoice) {
   const draw = attunementScene();
   const layer = document.createElement('section');
   layer.className = 'attune';
@@ -22,7 +31,17 @@ export function mountWatch(viewport: HTMLElement, transform: (form: Playable) =>
     ${watchFace()}
     <div class="form-copy"><strong></strong><span></span></div>
     <p role="status"></p>
-    <button type="button" id="ready-form" disabled>Sẵn sàng</button>`;
+    <button type="button" id="ready-form" disabled>Sẵn sàng</button>
+    <div class="mode-choice" hidden>
+      <div role="dialog" aria-modal="true" aria-labelledby="mode-choice-title">
+        <h3 id="mode-choice-title"></h3>
+        <div class="mode-options">
+          <button type="button" data-play="training"><strong>Đấu tập</strong><span>Tự thêm quái và boss để luyện chiêu</span></button>
+          <button type="button" data-play="floor"><strong>Vào tầng 0</strong><span>Vượt 14 phòng, gặp Varkha và Kharvex</span></button>
+        </div>
+        <button type="button" id="mode-choice-close">Chọn lại hệ</button>
+      </div>
+    </div>`;
   viewport.append(layer);
   const message = layer.querySelector('p')!;
   const dial = layer.querySelector<HTMLElement>('.dial')!;
@@ -76,13 +95,65 @@ export function mountWatch(viewport: HTMLElement, transform: (form: Playable) =>
       message.textContent = '';
     };
   }
-  ready.onclick = () => {
-    if (!selected || layer.hidden) return;
+  const choice = layer.querySelector<HTMLElement>('.mode-choice')!;
+  const choiceTitle = choice.querySelector<HTMLElement>('h3')!;
+  const options = [...choice.querySelectorAll<HTMLButtonElement>('[data-play]')];
+  const closeChoice = choice.querySelector<HTMLButtonElement>('#mode-choice-close')!;
+  function hideChoice() {
+    choice.hidden = true;
+    for (const button of options) button.disabled = false;
+  }
+  function start(form: Playable) {
+    hideChoice();
     layer.hidden = true;
     previewStats.hidden = true;
-    transform(selected);
+    transform(form);
+  }
+  ready.onclick = () => {
+    if (!selected || layer.hidden) return;
+    if (!modes?.available()) {
+      start(selected);
+      return;
+    }
+    choiceTitle.textContent = forms[selected].name + ' đã sẵn sàng';
+    choice.hidden = false;
+    options.find(button => button.dataset.play === modes.current)!.focus({ preventScroll: true });
   };
+  for (const button of options) {
+    button.onclick = () => {
+      if (!selected || !modes || choice.hidden) return;
+      const mode = button.dataset.play as PlayMode;
+      if (mode === modes.current) {
+        start(selected);
+        return;
+      }
+      for (const option of options) option.disabled = true;
+      choiceTitle.textContent = 'Đang mở…';
+      modes.leave(mode, selected);
+    };
+  }
+  function dismissChoice() {
+    hideChoice();
+    ready.focus({ preventScroll: true });
+  }
+  closeChoice.onclick = dismissChoice;
+  choice.onclick = event => { if (event.target === choice) dismissChoice(); };
+  choice.onkeydown = event => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      dismissChoice();
+    } else if (event.key === 'Tab') {
+      const [first, last] = [options[0], closeChoice];
+      if (document.activeElement !== (event.shiftKey ? first : last)) return;
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+    }
+  };
+  // Going back can restore this page exactly as it was when the other mode opened.
+  window.addEventListener('pageshow', event => { if (event.persisted) hideChoice(); });
   function open() {
+    hideChoice();
     selected = undefined;
     since = performance.now();
     layer.hidden = false;
@@ -99,7 +170,7 @@ export function mountWatch(viewport: HTMLElement, transform: (form: Playable) =>
   }
   open();
   return {
-    open, get active() { return !layer.hidden; },
+    open, start, get active() { return !layer.hidden; },
     draw(renderer: Pick<WebGLRenderer, 'domElement' | 'render'>) {
       const time = performance.now() / 1000;
       const elapsed = time - since / 1000;
