@@ -30,9 +30,11 @@ Bảng trên dùng để đối chiếu tên. [Thứ tự trên đồng hồ](sr
 
 ### Đối chiếu với sáu hệ đang chơi được
 
+Xem [bảng chỉ số gốc và thông số từng chiêu](THONG-SO-KY-NANG.md).
+
 | Hệ | Strike | Dash-Strike | Omega Strike | Special |
 | --- | --- | --- | --- | --- |
-| Pyro | Bắn mũi tên lửa | Chưa có đòn riêng | Tạo vòng lửa đốt địch gần, thả hoặc đủ 4 giây để quét cả sân và đốt mạnh 2 giây | Hai đợt mưa tên lửa cách nhau 0,8 giây tại cùng điểm ngắm |
+| Pyro | Bắn mũi tên lửa | Bắn một mũi tên mạnh, lan sát thương trong bán kính 2 m | Tạo vòng lửa đốt địch gần, thả hoặc đủ 4 giây để quét cả sân và đốt mạnh 2 giây | Hai đợt mưa tên lửa cách nhau 0,8 giây tại cùng điểm ngắm |
 | Thunder | Combo ba đòn búa, hồi 3 Mana mỗi địch trúng từng nhát | Đập búa gây choáng | Xoay búa, thả để hóa sét lao theo búa | Ném búa tạo bãi điện, bấm lại để thu |
 | Galacier | Móc trái và phải luân phiên | Đập hai tay xuống đất, hất tung | Vận 3 giây, tiêu toàn bộ Mana để mở Băng vực 10 giây | Dựng dãy băng đến điểm ngắm, tối đa 13 m |
 | Aero | Bắn một lông vũ | Lốc 10 m cuốn và hất, không gây sát thương hay tốn lông | Xếp lông thành quạt, thả để bắn hoặc tự bắn sau 2 giây | Thu lông, hất mỗi địch một lần và không gây sát thương |
@@ -73,7 +75,7 @@ Theo [kế hoạch sau Phase 3](PHASE-04.md), tầng 0–2 có 12–15 phòng ch
 
 ## Những điểm cần chốt trước khi phát triển
 
-1. **Bộ chiêu.** Xác định Dash-Strike cho Pyro. Khi thêm Omega Special, phân biệt chạm và giữ chuột phải để một lần giữ không đồng thời ném búa, thu lông hoặc tung Special.
+1. **Bộ chiêu.** Khi thêm Omega Special, phân biệt chạm và giữ chuột phải để một lần giữ không đồng thời ném búa, thu lông hoặc tung Special.
 2. **Thức tỉnh.** Chốt cách tích trữ, phần tích trữ mang qua phòng hoặc tầng, thời lượng và hiệu ứng Strike từng hệ. Thử trường hợp Aero đã bắn hết lông hoặc Thunder đang để búa trên sân vì F khóa thao tác thu hồi. Xác định cách xử lý thực thể Q đã triệu hồi trước F.
 3. **Quái và bản đồ.** Thử thông số bắn tơ và các chuỗi đòn Kharvex trong Phase 4. Chốt số phòng cụ thể, trạm nghỉ, tinh anh và mini boss riêng của tầng 1–2 sau khi đo nhịp tầng 0.
 4. **Boss cuối.** Thiết kế hai giai đoạn của DomoGon sau khi phân biệt rõ cách đánh của hắn với đối thủ sáu hệ ở tầng 2.

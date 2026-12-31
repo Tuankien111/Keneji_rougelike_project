@@ -48,6 +48,8 @@ Khi [mở hoặc tải lại game #65](https://github.com/Tuankien111/Keneji_rou
 
 ## [Thiết kế tiếp theo · Sáu hệ và bốn tầng](HE-KY-NANG-VA-HANH-TRINH.md)
 
+[Chỉ số gốc và thông số kỹ năng](THONG-SO-KY-NANG.md) · Sát thương, hồi chiêu, chi phí và hiệu ứng của từng chiêu trong bản hiện tại.
+
 [Bản thiết kế #49](https://github.com/Tuankien111/Keneji_rougelike_project/issues/49) quy định tên **Pyro, Thunder, Galacier, Aero, Earth, Nature** và cách gọi **Strike, Dash-Strike, Omega Strike, Special**. Hành trình dự kiến đi từ mặt đất qua chiến hạm và tổng căn cứ tới trận DomoGon hai giai đoạn. Omega Special, triệu hồi Q và Elemental Zone F là các kỹ năng tương lai. F chỉ dùng một lần mỗi tầng.
 
 Liên kết cũ `?encounter=run3a` vẫn mở Demo 3A đến Varkha. Xem [lộ trình](KE-HOACH-ROGUELITE-WEB.md) để theo dõi các phần chưa triển khai.
