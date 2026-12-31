@@ -9,7 +9,7 @@
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
     <link rel="manifest" href="./manifest.webmanifest">
     <meta name="apple-mobile-web-app-title" content="Keneji">
-    <title>Keneji · Phòng tập</title>
+    <title>Keneji · Beta</title>
     <style>
       html { background: #111719; color-scheme: dark; }
       #startup {
@@ -21,8 +21,9 @@
       @keyframes show-startup { from { opacity: 0; } }
       @media (prefers-reduced-motion: reduce) { #startup > * { animation-duration: 0s; } }
     </style>
-    <script type="module" crossorigin src="./assets/index-RupgFmnw.js"></script>
+    <script type="module" crossorigin src="./assets/index-5f026ad9.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-BiixHo8J.css">
+    <link rel="stylesheet" href="./assets/beta.css">
   </head>
   <body>
     <div id="startup" role="status">
@@ -36,6 +37,11 @@
         if (message) message.textContent = 'Không thể mở Keneji. Hãy tải lại trang.';
       }, { once: true });
     </script>
+    <section id="rotate-notice" role="alert">
+      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><rect x="19" y="7" width="26" height="50" rx="5"/><path d="M29 50h6" stroke-linecap="round"/></svg>
+      <h2>Xoay ngang màn hình để chơi</h2>
+      <p>Keneji chỉ chơi được khi màn hình nằm ngang.</p>
+    </section>
     <main class="shell" hidden>
       <header class="topbar">
         <div class="wordmark">

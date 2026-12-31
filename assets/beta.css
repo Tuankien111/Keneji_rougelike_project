@@ -1,0 +1,50 @@
+/* Beta release: the arena fills the screen and every information panel stays hidden. */
+.topbar, .panel, .stage-footer, .run-hud, .stage > .combat-hud { display: none !important; }
+
+/* The boss health bar floats over the arena, clear of the portrait HUD. */
+.boss-hud, [data-phone-landscape] .boss-hud {
+  position: absolute;
+  z-index: 1;
+  top: calc(env(safe-area-inset-top, 0px) + 8px);
+  left: calc(var(--safe-left, 0px) + 10px);
+  width: min(560px, calc(100% - var(--safe-left, 0px) - var(--safe-right, 0px) - 370px));
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "name health" "track track";
+  padding: 6px 10px 8px;
+  border: 1px solid #0006;
+  border-radius: 6px;
+  opacity: .92;
+  pointer-events: none;
+}
+.boss-hud .boss-hud-phase, .boss-hud .boss-hud-action { display: none; }
+
+/* Larger touch controls for tablets. */
+@media (min-height: 600px) {
+  [data-phone-landscape] #touch-pad { --edge: 24px; --small: clamp(66px, 10.5cqh, 88px); }
+  [data-phone-landscape] #touch-pad button { font-size: 14px; }
+  [data-phone-landscape] #touch-pad [data-pad="move"] { width: clamp(130px, 21cqh, 170px); }
+  [data-phone-landscape] #touch-pad [data-skill="omega"] { width: 40px; }
+}
+
+#rotate-notice { display: none; }
+[data-touch-controls]:not([data-phone-landscape]) { overflow: hidden; }
+[data-touch-controls]:not([data-phone-landscape]) .shell { visibility: hidden; height: 100vh; height: 100dvh; overflow: hidden; }
+[data-touch-controls]:not([data-phone-landscape]) #rotate-notice {
+  position: fixed;
+  z-index: 900;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  padding: 24px;
+  background: #111719;
+  color: #e7ede6;
+  text-align: center;
+  touch-action: none;
+}
+#rotate-notice svg { width: 96px; color: var(--mint); animation: rotate-device 2.4s ease-in-out infinite; }
+#rotate-notice h2 { margin: 0; font-size: 1.35rem; }
+#rotate-notice p { max-width: 30ch; margin: 0; color: var(--muted); line-height: 1.5; }
+@keyframes rotate-device { 0%, 25% { transform: rotate(0); } 60%, 100% { transform: rotate(90deg); } }
+@media (prefers-reduced-motion: reduce) { #rotate-notice svg { animation: none; transform: rotate(90deg); } }
