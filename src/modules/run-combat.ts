@@ -41,6 +41,7 @@ export function roomResources(state: GameState): RoomResources {
     dash: player.dash.readyTicks.map(remaining),
     secondary: remaining(skill?.secondary),
     ultimate: remaining(skill?.ultimate),
+    zone: remaining(player.caster?.zoneReady),
     hammer: remaining(player.nextThrowTick),
   };
 }
@@ -74,6 +75,7 @@ function equipHero(state: GameState, loadout: RunLoadout, training: boolean) {
         skill.secondary = saved.secondary;
         skill.ultimate = saved.ultimate;
       }
+      if (player.caster) player.caster.zoneReady = saved.zone ?? 0;
     }
   } else if (dashCapacity === 3) {
     const upgrade = thunderUpgrades[(thunderRank ?? 1) - 1];

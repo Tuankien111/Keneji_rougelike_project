@@ -1,4 +1,5 @@
 import { primaryHoldSeconds } from './player-input';
+import { ultiEnabled } from './ulti';
 import { arenaConfig } from '../game/config';
 import { attackOverlaps, getCombatHealth } from '../game/combat';
 import type { GameContext, GameEntity, GameModule, GameState, GroundPoint } from '../game/contracts';
@@ -8,14 +9,22 @@ import { canUsePrimary, cooldownUntil, getPlayer, spendMana } from './player';
 import type { PlayerEntity } from './player';
 
 type Hook = 'left' | 'right';
-type Cast = Hook | 'slam' | 'ridge' | 'bolt' | 'arrow' | 'rain' | 'wave';
+type Cast = Hook | 'slam' | 'ridge' | 'bolt' | 'arrow' | 'rain' | 'wave' | 'summon' | 'dragon';
 type Zone = { center: GroundPoint; radius: number; start: number; end: number } &
-  ({ type: 'slam'; facing: number } | { type: 'bolt' | 'arrow'; blocked?: boolean });
+  ({ type: 'slam' | 'dragon'; facing: number } | { type: 'bolt' | 'arrow'; blocked?: boolean });
 // Where Pyro's damage landed. Only the view reads these.
 type FlameHit = { center: GroundPoint; radius: number; angle: number; strong: boolean; start: number; end: number };
 type Sweep = { id: string; start: number; ticks: number; damage: number };
 export type IceHook = Sweep & { type: Hook; facing: number };
 export type IceRidge = Sweep & { scale: number; from: GroundPoint; to: GroundPoint };
+export type DragonFlight = Sweep & { slot: number; from: GroundPoint; to: GroundPoint; refunded: number };
+export const dragonSkill = {
+  count: 3, mana: 30, chargeTicks: 60, cooldown: 600, waitTicks: 600, gapTicks: 16,
+  speed: 17, pathRadius: .8, blastRadius: 2.2, manaReturn: .5, maxManaReturn: 15, tailTicks: 28,
+} as const;
+/** Galacier turns Mana into flat damage for both the Frost domain and the ice dragons. */
+export const manaDamage = { perMana: .5, max: 50 } as const;
+const bonusFromMana = (mana: number) => Math.min(manaDamage.max, mana * manaDamage.perMana);
 export const ridgeRadius = 0.82;
 export const ridgeLife = 36;
 export const hookReach = 1.68;
@@ -41,6 +50,9 @@ export function createCaster() {
     ring: false,
     rains: [] as { center: GroundPoint; start: number; damage: number }[],
     waves: [] as { center: GroundPoint; radius: number; damage: number; hit: Set<GameEntity> }[],
+    zone: null as number | null, zoneReady: 0,
+    dragons: null as null | { left: number; start: number; end: number },
+    flights: [] as DragonFlight[],
     ridges: [] as IceRidge[],
     get wave() { return this.waves.at(-1) ?? null; },
     get ridge() { return this.ridges.at(-1) ?? null; },
@@ -77,32 +89,61 @@ function point(player: PlayerEntity, aim: GroundPoint | null, range: number, bou
   };
 }
 
-function cast(ctx: GameContext, action: 'tap' | 'secondary' | 'hold', aim: GroundPoint | null, pressedAt = ctx.state.tick) {
+export function canOpenZone(player: PlayerEntity, c: Caster, { tick, frost }: GameState) {
+  return tick >= c.zoneReady && player.energy > 0 && (!frost || !!player.training);
+}
+
+function openZone(player: PlayerEntity, c: Caster, state: GameState) {
+  const { tick } = state;
+  if (!canOpenZone(player, c, state) || !canUsePrimary(player, tick)) return;
+  const mana = player.energy;
+  spendMana(player, mana);
+  state.frost = { start: tick, end: tick + 600, bonus: bonusFromMana(mana), slow: 0.3 };
+  c.zoneReady = cooldownUntil(player, tick, 600);
+  // Waiting dragons would otherwise bypass the Omega lock during the domain.
+  c.dragons = null;
+  c.next = tick;
+  c.pose = { type: 'slam', start: tick };
+}
+
+export function canSummonDragons(player: PlayerEntity, c: Caster, { tick, frost }: GameState) {
+  return !frost && tick >= c.ultimate && player.energy >= dragonSkill.mana;
+}
+
+function summonDragons(player: PlayerEntity, c: Caster, state: GameState) {
+  const { tick } = state;
+  if (!canSummonDragons(player, c, state) || !canUsePrimary(player, tick)) return;
+  spendMana(player, dragonSkill.mana);
+  c.ultimate = cooldownUntil(player, tick, dragonSkill.cooldown);
+  c.dragons = { left: dragonSkill.count, start: tick, end: tick + dragonSkill.waitTicks };
+  c.pose = { type: 'summon', start: tick };
+}
+
+function launchDragon(player: PlayerEntity, c: Caster, tick: number, to: GroundPoint) {
+  const dragons = c.dragons!;
+  const from = player.position;
+  const hero = player.hero!;
+  const base = directDamage(hero, 20) + bonusFromMana(hero.mana);
+  c.flights.push({ id: 'dragon:' + ++c.serial, slot: dragonSkill.count - dragons.left, start: tick, from, to, refunded: 0,
+    ticks: Math.max(6, Math.ceil(Math.hypot(to.x - from.x, to.z - from.z) / dragonSkill.speed * 60)),
+    damage: base * (Math.random() * 100 < hero.cr ? hero.cd : 1) });
+  c.next = tick + dragonSkill.gapTicks;
+  c.pose = { type: 'dragon', start: tick };
+  if (!--dragons.left) c.dragons = null;
+}
+
+function cast(ctx: GameContext, action: 'tap' | 'secondary', aim: GroundPoint | null, pressedAt = ctx.state.tick) {
   const { state } = ctx;
   const { tick, frost } = state;
   const player = getPlayer(state)!;
   const c = player.caster!;
-  if (!canUsePrimary(player, tick)) return;
+  if (!canUsePrimary(player, tick) || c.zone !== null) return;
   const hero = player.hero!;
   const ice = hero.form === 'ice';
   const target = point(player, aim, ice ? 13 : 48, state.bounds);
   const fury = frost && tick < frost.end ? frost : undefined;
   const base = directDamage(hero, 20) + (fury?.bonus ?? 0);
 
-  if (action === 'hold') {
-    if (tick < c.ultimate) return;
-    if (ice) {
-      if (!player.energy || (frost && !player.training)) return;
-      const mana = player.energy;
-      spendMana(player, mana);
-      state.frost = { start: tick, end: tick + 600, bonus: mana / 2, slow: 0.3 };
-      c.ultimate = cooldownUntil(player, tick, 600);
-      c.next = tick;
-      c.pose = { type: 'slam', start: tick };
-
-    }
-    return;
-  }
   if (action === 'secondary') {
     if (tick < c.secondary || c.pressed !== null) return;
     if (ice) {
@@ -123,6 +164,10 @@ function cast(ctx: GameContext, action: 'tap' | 'secondary' | 'hold', aim: Groun
   const dashEnd = player.dash.endTick;
   const followUp = !c.dashSpent && (pressedAt < c.dashUntil || (dashEnd !== null && pressedAt === dashEnd));
   if (!followUp && tick < c.next) return;
+  if (!followUp && c.dragons) {
+    launchDragon(player, c, tick, target);
+    return;
+  }
   c.next = tick + Math.ceil((ice ? 22 : 19) / (hero.haste * (fury ? 2 : 1)));
   const arrow = followUp && !ice;
   const damage = base * (!arrow && Math.random() * 100 < hero.cr ? hero.cd : 1);
@@ -176,10 +221,28 @@ function iceStep(ctx: GameContext, player: PlayerEntity, c: Caster) {
         pointAlong(ridge.from, ridge.to, (elapsed + 1) / ridge.ticks), ridgeRadius * ridge.scale, 0.55, ridge.from);
     }
   }
+  for (const dragon of c.flights) {
+    const elapsed = tick - dragon.start;
+    if (elapsed >= dragon.ticks) continue;
+    const attack = { id: dragon.id, sourceId: player.id, origin: dragon.from, impact: 'light', damage: dragon.damage } as const;
+    const from = pointAlong(dragon.from, dragon.to, elapsed / dragon.ticks);
+    const to = pointAlong(dragon.from, dragon.to, (elapsed + 1) / dragon.ticks);
+    ctx.dispatch({ type: 'attack', attack: { ...attack, area: { shape: 'capsule', from, to, radius: dragonSkill.pathRadius } } });
+    if (elapsed + 1 < dragon.ticks) continue;
+    // The blast shares the flight's hit record, so each enemy takes one hit per dragon.
+    ctx.dispatch({ type: 'attack', attack: { ...attack, area: { shape: 'circle', center: to, radius: dragonSkill.blastRadius } } });
+    ctx.dispatch({ type: 'attack-ended', attackId: dragon.id });
+    c.zones.push({ type: 'dragon', center: to, radius: dragonSkill.blastRadius, start: tick, end: tick + 34,
+      facing: Math.atan2(dragon.to.x - dragon.from.x, dragon.to.z - dragon.from.z) });
+  }
+  if (c.flights.length) c.flights = c.flights.filter(dragon => tick - dragon.start < dragon.ticks + dragonSkill.tailTicks);
+  if (c.dragons && tick >= c.dragons.end) c.dragons = null;
   if (c.ridges.length) c.ridges = c.ridges.filter(ridge => tick - ridge.start < ridge.ticks + ridgeLife);
 }
 
 const omegaBurnTicks = 120;
+// Shares of Pyro's base damage dealt by each half-second pulse.
+export const burnPower = { normal: 1.3, strong: 1.3 * 1.75 } as const;
 function ignite(c: Caster, enemy: GameEntity, tick: number, source: 'ring' | 'wave' | 'bolt' | 'rain') {
   const prev = c.burns.get(enemy);
   const end = tick + (source === 'wave' || source === 'ring' ? omegaBurnTicks : 180);
@@ -301,7 +364,7 @@ function fireStep(ctx: GameContext, c: Caster, dt: number) {
       burn.next += 30;
       // An existing burn due on the exact impact tick is still the previous pulse.
       const empowered = tick > burn.strongUntil - omegaBurnTicks && tick <= burn.strongUntil;
-      const damage = (2 + Math.min(12, hp.maxHp * 0.012)) * (empowered ? 1.75 : 1);
+      const damage = directDamage(p.hero, 20) * (empowered ? burnPower.strong : burnPower.normal);
       strike(ctx, 'burn', target.position, 0.1, damage, 0, target);
     }
   }
@@ -313,10 +376,12 @@ export const casting: GameModule = {
     const c = p?.caster;
     if (!p || !c) return;
     const tick = ctx.state.tick;
+    if (cmd.type === 'zone' && p.hero?.form === 'ice' && c.zone === null && c.pressed === null &&
+      canUsePrimary(p, tick) && canOpenZone(p, c, ctx.state)) c.zone = tick;
     if (cmd.type === 'secondary') cast(ctx, 'secondary', cmd.aim);
     if (cmd.type !== 'primary') return;
     if (cmd.phase === 'pressed') {
-      if (canUsePrimary(p, tick)) c.pressed = tick;
+      if (canUsePrimary(p, tick) && c.zone === null) c.pressed = tick;
     } else {
       const began = c.pressed;
       c.pressed = null;
@@ -329,7 +394,7 @@ export const casting: GameModule = {
       else if (p.hero?.form === 'fire') {
         openRing(p,c,tick);
         closeRing(p,c,tick,true);
-      } else if (tick - began >= channelTicks.ice) cast(ctx, 'hold', cmd.aim);
+      } else if (tick - began >= dragonSkill.chargeTicks) summonDragons(p, c, ctx.state);
     }
   },
   event(event, { state }) {
@@ -343,10 +408,20 @@ export const casting: GameModule = {
     if (event.type === 'dash-ended' && event.entityId === p.id && !c.dashSpent) c.dashUntil = state.tick + 15;
     if (event.type === 'input-cancelled' || event.type === 'dash-started' ||
       (event.type === 'hit' && event.targetId === p.id && event.impact === 'heavy' && p.damageTakenMultiplier === 1)) {
-      c.pressed = null;
+      c.pressed = c.zone = null;
       closeRing(p,c,state.tick,false);
     }
-    if (event.type !== 'hit' || event.sourceId !== p.id || event.damage <= 0 || p.hero?.form !== 'fire') return;
+    if (event.type !== 'hit' || event.sourceId !== p.id || event.damage <= 0) return;
+    const dragon = c.flights.find(flight => flight.id === event.attackId);
+    if (dragon) {
+      // Only a killing blow returns Mana, and one dragon shares its limit across every enemy it defeats.
+      if (getCombatHealth(state.entities.get(event.targetId))?.hp !== 0) return;
+      const mana = Math.min(dragonSkill.maxManaReturn - dragon.refunded, event.damage * dragonSkill.manaReturn);
+      dragon.refunded += mana;
+      p.energy = Math.min(p.maxEnergy, p.energy + mana);
+      return;
+    }
+    if (p.hero?.form !== 'fire') return;
     const type = event.attackId.split(':')[0];
     if (type !== 'bolt' && type !== 'rain' && type !== 'wave' && type !== 'arrow') return;
     const enemy = state.entities.get(event.targetId);
@@ -369,9 +444,13 @@ export const casting: GameModule = {
     if (state.frost) state.frost.slow = 0.3 + 0.6 * (state.tick - state.frost.start) / 599;
     const ice = p.hero?.form === 'ice';
     if (!ice && c.pressed !== null && state.tick - c.pressed >= holdThreshold) openRing(p,c,state.tick);
-    if (c.pressed !== null && state.tick - c.pressed >= (ice ? channelTicks.ice : channelTicks.fire)) {
+    if (c.zone !== null && state.tick - c.zone >= channelTicks.ice) {
+      c.zone = null;
+      openZone(p, c, state);
+    }
+    if (c.pressed !== null && state.tick - c.pressed >= (ice ? dragonSkill.chargeTicks : channelTicks.fire)) {
       c.pressed = null;
-      if (ice) cast(ctx, 'hold', state.aim);
+      if (ice) summonDragons(p, c, state);
       else closeRing(p,c,state.tick,true);
     }
     c.zones = c.zones.filter(zone => zone.end > state.tick);
@@ -384,16 +463,20 @@ export const casting: GameModule = {
 export function castHint(p: PlayerEntity, state: GameState) {
   const c = p.caster!;
   const ice = p.hero?.form === 'ice';
-  const duration = ice ? channelTicks.ice : channelTicks.fire;
+  const duration = ice ? dragonSkill.chargeTicks : channelTicks.fire;
   const time = (until: number) => ((until - state.tick) / 60).toFixed(1);
+  if (c.zone !== null) return 'Băng vực ' + Math.floor((state.tick - c.zone) * 100 / channelTicks.ice) + '%';
   if (c.pressed !== null) {
+    if (ice && state.frost) return 'Khóa gọi rồng trong Băng vực';
     if (c.ring) return 'Vòng lửa · Thả để quét · ' + time(c.pressed + channelTicks.fire) + ' s';
     if (c.ultimate > state.tick) return 'Hồi chiêu · ' + time(c.ultimate) + ' s';
-    if (p.energy < (ice ? 1 : 30)) return 'Thiếu Mana';
-    return (ice ? 'Băng vực ' : 'Vòng lửa ') + Math.floor((state.tick - c.pressed) * 100 / duration) + '%';
+    if (p.energy < (ice ? dragonSkill.mana : fireMana.ring)) return 'Thiếu Mana';
+    return (ice ? 'Gọi rồng ' : 'Vòng lửa ') + Math.floor((state.tick - c.pressed) * 100 / duration) + '%';
   }
-  if (state.frost) return 'Cuồng nộ ' + time(state.frost.end) + ' s · +' + state.frost.bonus + ' DMG';
+  if (c.dragons) return 'Trái · Phóng rồng · Còn ' + c.dragons.left + '/' + dragonSkill.count;
+  if (state.frost) return 'Cuồng nộ ' + time(state.frost.end) + ' s · +' + state.frost.bonus.toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + ' DMG';
   if (c.dashUntil > state.tick) return ice ? 'Chạm trái · Đập đất' : 'Chạm trái · Tên lửa';
   return (c.secondary > state.tick ? 'Phải ' + time(c.secondary) + ' s' : 'Phải sẵn sàng') +
-    (c.ultimate > state.tick ? ' · Giữ ' + time(c.ultimate) + ' s' : ' · Giữ sẵn sàng');
+    (c.ultimate > state.tick ? ' · Giữ ' + time(c.ultimate) + ' s' : ' · Giữ sẵn sàng') +
+    (ice && ultiEnabled ? c.zoneReady > state.tick ? ' · F ' + time(c.zoneReady) + ' s' : ' · F sẵn sàng' : '');
 }

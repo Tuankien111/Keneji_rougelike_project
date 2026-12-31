@@ -5,6 +5,8 @@ import type { GameState, GroundPoint } from '../game/contracts';
 import { hookAngle, hookRadius, hookReach, ridgeLife } from '../modules/casting';
 import { crescent, indicesPerStep } from './element-stroke';
 import { crystals, eruption, ridgeCluster } from './ice-crystals';
+import { combatMotion } from './impact';
+import { iceDragons } from './ice-dragon';
 import type { PlayerEntity } from '../modules/player';
 
 const segments = 32;
@@ -76,6 +78,7 @@ export function iceEffects(ground: Group) {
     fury.add(trail);
   }
   ground.add(slash, fury);
+  const dragons = iceDragons(ground);
 
   // Reuse meshes across attacks, including simultaneous Special casts in training.
   const pool: Mesh<BufferGeometry, MeshBasicMaterial>[] = [];
@@ -159,8 +162,9 @@ export function iceEffects(ground: Group) {
     }
 
     for (const zone of zones) {
-      if (zone.type === 'slam') burst(zone.center, zone.radius, (tick-zone.start)/(zone.end-zone.start), false, zone.facing);
+      if (zone.type === 'slam' || zone.type === 'dragon') burst(zone.center, zone.radius, (tick-zone.start)/(zone.end-zone.start), false, zone.facing);
     }
+    dragons.update(player, state, combatMotion?.matches ?? false);
     fury.visible = !!frost;
     if (frost) {
       const elapsed = tick - frost.start;
@@ -202,6 +206,7 @@ export function iceEffects(ground: Group) {
   }
 
   return { update, dispose() {
+    dragons.dispose();
     for (const resource of [crystal, chip, spire, crown, ...clusters, curl, vapour, ring, fleck,
       white, mist, spiral, edge, helix]) resource.dispose();
   } };

@@ -133,10 +133,11 @@ test('Phòng tập · Pyro giữ đủ hai đợt mỗi lần gọi mưa, có th
 });
 
 test('Phòng tập · Galacier vẫn vận đủ 3 giây, tính thưởng Mana trước khi nạp lại', () => {
-  const { p, sim, step, primary, special } = practice('ice');
-  primary(165);
+  const { p, sim, step, special } = practice('ice');
+  sim.dispatch({ type: 'zone' });
+  step(165);
   assert.ok(!sim.state.frost);
-  primary(180);
+  step(17);
   const frost = () => sim.state.frost!;
   assert.equal(frost().bonus, 37.5);
   assert.equal(p.energy, 75);
@@ -144,7 +145,8 @@ test('Phòng tập · Galacier vẫn vận đủ 3 giây, tính thưởng Mana t
   special();
   special();
   assert.deepEqual(p.caster!.ridges.map(r => r.scale), [1.5, 1.5]);
-  primary(180);
+  sim.dispatch({ type: 'zone' });
+  step(182);
   assert.ok(frost().start > start);
   step(600);
   assert.ok(!sim.state.frost);

@@ -641,7 +641,7 @@ test('4C · Galacier vận đủ Băng vực lúc kẹt càng và làm chậm đ
   const { boss, player, state, step, sim, hp } = fight;
   until(step, () => boss.stage === 'chop');
   player.position = local(boss, -2);
-  sim.dispatch({ type: 'primary', phase: 'pressed', aim: boss.position });
+  sim.dispatch({ type: 'zone' });
   step(182);
   assert.ok(state.frost);
   assert.equal(boss.stage, 'stuck');

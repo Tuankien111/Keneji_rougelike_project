@@ -17,7 +17,7 @@ Số liệu lấy từ mã nguồn nhánh `experiment/pixel-art`, commit `cb40a9
 | --- | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Pyro | Ignivar | 75 | 75 Mana | 75% | 15 | 2% | ×1,5 | 100% | 5 m/s | 1 |
 | Thunder | Mijonia | 100 | 75 Mana | 100% | 20 | 2% | ×1,5 | 100% | 5 m/s | 1 |
-| Galacier | Frostmaul | 150 | 75 Mana | 150% | 30 | 2% | ×1,5 | 75% | 3,75 m/s | 0,75 |
+| Galacier | Frostmaul | 150 | 75 Mana | 150% | 30 | 2% | ×1,5 | 75% | 3,75 m/s | 1 |
 | Aero | Skyreaver | 75 | 8 lông vũ | 75% | 15 | 4% | ×1,5 | 150% | 7,5 m/s | 1,2 |
 | Nature | Sylvaris | 90 | 75 Mana | 85% | 17 | 5% | ×1,5 | 125% | 6,25 m/s | 1,25 |
 | Earth | Titanheart | 175 | 50 Giáp | 125% | 25 | 2% | ×1,5 | 70% | 3,5 m/s | 0,8 |
@@ -45,7 +45,7 @@ CR là tỉ lệ chí mạng, CD là hệ số sát thương chí mạng, SPD l�
 | Omega Strike | Sóng lửa 21 (140%) | 7 giây từ khi phát sóng | 30 Mana | Giữ tối đa 4 giây, vòng lửa 2,95 m đi theo Keneji và đốt 2 giây. Khi thả, sóng quét toàn sân, đốt mạnh 2 giây và hồi 3 Mana mỗi địch trúng |
 | Special | 2 đợt × 9,75 (65%), tổng 19,5 | 4 giây | 15 Mana | Vùng 3,15 m, rơi ở giây 0,4 và 1,2. Đốt 3 giây. Hồi 3 Mana mỗi địch trúng từng đợt |
 
-**Đốt** gây 2 + 1,2% HP tối đa của mục tiêu mỗi 0,5 giây, trần 14 mỗi nhịp. Đốt mạnh nhân ×1,75, trần 24,5. Đốt không cộng dồn và không hồi Mana. Ví dụ, quái 60 HP mất 2,72 mỗi nhịp, hoặc 4,76 khi bị đốt mạnh.
+**Đốt** gây 19,5 (130%) mỗi 0,5 giây và tăng theo DMG. Đốt mạnh nhân ×1,75, tức 34,1 mỗi nhịp. Đốt không cộng dồn, không chí mạng và không hồi Mana.
 
 ## Thunder · Mijonia
 
@@ -63,14 +63,18 @@ CR là tỉ lệ chí mạng, CD là hệ số sát thương chí mạng, SPD l�
 
 | Chiêu | Sát thương thường | Sát thương cuồng nộ | Nhịp / Hồi chiêu | Chi phí | Hiệu ứng |
 | --- | --- | --- | --- | --- | --- |
-| Strike | 30 (100%) | 67,5 (100%) | Nhịp 0,5 giây, cuồng nộ 0,25 giây | Không | Tầm 2,82 m |
+| Strike | 30 (100%) | 67,5 (100%) | Nhịp 0,37 giây, cuồng nộ 0,18 giây | Không | Tầm 2,82 m |
 | Dash-Strike | 37,5 (125%) | 84,4 (125%) | Theo Dash | Không | Bán kính 2,4 m, hất tung 0,55 giây |
-| Omega Strike | 0 | 0 | 10 giây | Toàn bộ Mana | Giữ 3 giây để mở Băng vực. Giảm 50% sát thương nhận khi vận chiêu |
+| Omega Strike | 67,5 mỗi con | Không dùng được | 10 giây | 30 Mana | Giữ 1 giây để gọi ba rồng băng, chờ tối đa 10 giây. Chạm trái để phóng từng con, nhịp 0,27 giây, nổ bán kính 2,2 m. Mỗi con trúng một địch một lần. Giảm 50% sát thương nhận khi vận chiêu |
+| Băng vực (tạm ẩn) | 0 | 0 | 10 giây | Toàn bộ Mana | Vận 3 giây để mở Băng vực. Giảm 50% sát thương nhận khi vận chiêu |
 | Special | 13,5 (45%) | 67,5 (100%) | 3 giây | Không | Dãy băng dài tối đa 13 m, rộng 1,64 m, hất tung 0,55 giây. Khi cuồng nộ rộng 2,46 m |
 
-- **Cuồng nộ** kéo dài 10 giây trong Băng vực. Sát thương cơ bản cộng thêm nửa số Mana đã tiêu và tốc độ đánh thường nhân đôi. Cột cuồng nộ tính với 75 Mana, tức 30 + 37,5 = 67,5.
+- **Băng vực tạm ẩn:** phím `F` và nút cảm ứng tắt cho đến khi cả sáu hệ có Ulti. Các thông số cuồng nộ bên dưới chưa dùng được trong trận.
+- **Cuồng nộ** kéo dài 10 giây trong Băng vực. Sát thương cơ bản cộng thêm nửa số Mana đã tiêu, tối đa 50, và tốc độ đánh thường nhân đôi. Cột cuồng nộ tính với 75 Mana, tức 30 + 37,5 = 67,5.
 - **Băng vực** làm chậm địch tăng dần từ 30% lên 90%, áp dụng cho cả di chuyển và nhịp tấn công.
-- Galacier không có đòn hồi Mana, nên thực tế chỉ mở được Băng vực một lần mỗi phòng.
+- **Rồng băng** gây 30 cộng nửa Mana tối đa, phần cộng thêm tối đa 50 (chạm trần từ 100 Mana). Chí mạng nhân cả phần cộng thêm.
+- **Khóa Omega:** trong Băng vực không gọi được rồng. Mở Băng vực cũng hủy số rồng còn chờ, rồng đang bay vẫn đánh trúng.
+- **Hồi Mana:** rồng chỉ hồi khi đòn của nó hạ địch, bằng 50% sát thương của đòn đó. Mỗi con hồi tối đa 15 Mana, kể cả khi hạ nhiều địch.
 
 ## Aero · Skyreaver
 

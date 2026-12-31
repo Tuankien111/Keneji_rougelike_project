@@ -42,11 +42,12 @@ function practice(form: 'ice' | 'fire') {
     step();
   };
   const secondary = (point = aim) => { sim.dispatch({ type: 'secondary', aim: point }); step(); };
-  return { p, c: p.caster, target, sim, step, press, tap, secondary, attacks };
+  const zone = () => sim.dispatch({ type: 'zone' });
+  return { p, c: p.caster, target, sim, step, press, tap, secondary, zone, attacks };
 }
 
 test('Galacier · ấn hoàn tất sau 3 giây, vòng nổ thuần hình ảnh và hơi lạnh chỉ trong Băng vực', () => {
-  const { p, sim, target, step, press, tap, attacks } = practice('ice');
+  const { p, sim, target, step, zone, tap, attacks } = practice('ice');
   const view = createSpellView(true);
   const visible = (name: string) => !!view.root.getObjectByName(name)?.visible;
   const render = () => view.update(p, sim.state);
@@ -58,7 +59,7 @@ test('Galacier · ấn hoàn tất sau 3 giây, vòng nổ thuần hình ảnh v
   step(30);
   const hp = getCombatHealth(target)!.hp;
   attacks.length = 0;
-  press();
+  zone();
   step(180);
   render();
   assert.ok(visible('Galacier seal'));
@@ -161,10 +162,10 @@ test('Băng · dãy mọc đến điểm ngắm, hất mỗi mục tiêu trên �
 
 test('Băng · dãy cuồng nộ mở rộng vùng trúng và tính toàn bộ 30 + 50 DMG đúng một lần', () => {
   for (const fury of [false, true]) {
-    const { sim, target, press, step, secondary, c, attacks } = practice('ice');
+    const { sim, target, zone, step, secondary, c, attacks } = practice('ice');
     target.position = { x: target.radius + 1.02, z: -5 };
     if (fury) {
-      press();
+      zone();
       step(181);
     }
     secondary({ x: 0, z: -9 });
@@ -199,10 +200,10 @@ test('Băng · khóa kích thước và sát thương lúc bấm, kể cả bư�
   }
 });
 
-test('Băng · giữ 3 giây, giảm sát thương, tiêu 100 Mana, đòn 30 thành 80, vùng tồn tại 10 giây', () => {
-  const { p, c, target, sim, step, press, tap, attacks } = practice('ice');
+test('Băng · nhấn F vận 3 giây, giảm sát thương, tiêu 100 Mana, đòn 30 thành 80, vùng tồn tại 10 giây', () => {
+  const { p, c, target, sim, step, zone, tap, attacks } = practice('ice');
   sim.state.entities.delete(target.id);
-  press();
+  zone();
   step(180);
   assert.equal(p.damageTakenMultiplier, 0.5);
   assert.equal(p.energy, 100);
@@ -211,7 +212,7 @@ test('Băng · giữ 3 giây, giảm sát thương, tiêu 100 Mana, đòn 30 th�
   assert.equal(p.damageTakenMultiplier, 1);
   assert.equal(sim.state.frost?.slow, 0.3);
   tap();
-  assert.equal(c.next - sim.state.tick, 15);
+  assert.equal(c.next - sim.state.tick, 11);
   step();
   assert.equal(attacks[0].damage, 80);
   step(298);
@@ -243,7 +244,7 @@ test('Lửa · đạn nhẹ, hồi Mana khi trúng, làm mới đốt không ch�
   step(30);
   const burns = attacks.filter(a => a.id.startsWith('burn:'));
   assert.equal(burns.length, 1);
-  assert.equal(burns[0].damage, 2 + hp.maxHp * 0.012);
+  assert.equal(burns[0].damage, 19.5);
   assert.equal(p.energy, 31);
 });
 
@@ -448,7 +449,7 @@ test('Pyro · sóng Omega chỉ đốt mạnh 4 nhịp trong hai giây, không c
   step(180);
   const ticks = attacks.filter(a => a.id.startsWith('burn:'));
   assert.equal(ticks.length, 4);
-  assert.ok(ticks.every(a => Math.abs(a.damage - 7.7) < 1e-6));
+  assert.ok(ticks.every(a => Math.abs(a.damage - 34.125) < 1e-6));
   assert.equal(c.burns.size, 0);
 });
 

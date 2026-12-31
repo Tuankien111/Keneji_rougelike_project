@@ -1,3 +1,4 @@
+import { ultiEnabled } from '../modules/ulti';
 import { capacity as wingCapacity } from '../modules/wind';
 import { controls, forms, upgrades, usesStat, newHero } from '../game/elements';
 import type { Form, Playable, Stat } from '../game/elements';
@@ -69,7 +70,7 @@ export function mountWatch(viewport: HTMLElement, transform: (form: Playable) =>
          key === 'earth' ? 'Kéo, ép, đập để hồi Giáp. Đòn thứ ba gây Rạn Nứt. Húc đẩy và làm choáng. Đổi Giáp lấy ba cú giậm, cú cuối mạnh nhất và có thể di chuyển chậm.' :
          key === 'wind' ? 'Bắn xuyên quái, thu lông để hất nhẹ. Lướt rồi chạm trái để gọi lốc cuốn địch.' :
          key === 'storm' ? 'Quật búa hồi 3 Mana mỗi địch trúng đòn. Ném búa và lao theo sét.' : key === 'ice'
-           ? 'Móc bằng găng băng, dựng dãy băng. Giữ trái 3 giây để vào cuồng nộ.'
+           ? 'Móc bằng găng băng, dựng dãy băng. Giữ trái 1 giây để gọi ba rồng băng.'
            : 'Gọi hai đợt mưa tên. Giữ vòng lửa tối đa 4 giây, thả để quét toàn sân.'}</p>`;
     name.textContent = form.name + ' · ' + form.role;
     info.textContent = form.hp + ' HP   /   ' + (stats.armor ? stats.armor + ' Giáp' : form.mana ? form.mana + ' Mana' : `${wingCapacity} lông vũ`) + '   /   ' + form.dmg + '% DMG';
@@ -229,7 +230,7 @@ export function mountTesting(edit: (key: Stat, value: number) => void, clear?: (
   const grass = ['Kiếm khí ×4 · Xuyên địch 8 m', 'Bão kiếm · 5 m · 3 giây · 30 Mana', 'Roi trói · 10 m · 15 Mana', 'Lướt + trái · Đâm 7 m, gieo hạt'];
   const earth = ['Kéo, ép 3,25 m · Đập 3,9 m · +3 Giáp', 'Giậm 3 nhịp · Tối đa 30 Giáp', 'Húc 5 m · Choáng 0,75 giây', 'Lướt + trái · Cột đá 3,25 m đẩy lùi'];
   const wind = ['Bắn một lông', 'Bắn quạt · Tối đa 2 giây', 'Thu tất cả lông', 'Lướt + trái · Lốc xoáy 10 m'];
-  const ice = ['Móc trái, phải luân phiên', 'Băng vực · Giữ 3 giây', 'Dãy băng · 13 m · Rộng ×1,5 khi cuồng nộ', 'Lướt + chạm trái để đập đất'];
+  const ice = ['Móc trái, phải luân phiên', 'Gọi 3 rồng băng · 1 giây · 30 Mana', 'Dãy băng · 13 m ', 'Lướt + chạm trái để đập đất'];
   const fire = ['Mũi tên lửa · Đốt và hồi Mana', 'Quét sân · Đốt 2 giây · 30 Mana', 'Mưa tên ×2 · 15 Mana', 'Lướt né'];
   const history = testing.querySelector('p')!;
   const tip = panel.querySelector<HTMLElement>(tipSelector)!;
@@ -248,6 +249,7 @@ export function mountTesting(edit: (key: Stat, value: number) => void, clear?: (
     panel.querySelector<HTMLElement>('#controls-heading')!.hidden = !hero;
     if (!hero) return;
     for (let i = 2; i <= 5; i++) hints[i].textContent = hero.form === 'storm' ? original[i] : ({ wind, ice, fire, grass, earth })[hero.form][i - 2];
+    for (const node of panel.querySelectorAll<HTMLElement>('.zone-control')) node.hidden = !ultiEnabled || hero.form !== 'ice';
     testing.querySelector('summary span')!.textContent = forms[hero.form].name;
     const jumpButton = testing.querySelector<HTMLButtonElement>('#jump-room');
     if (jumpButton) jumpButton.disabled = snapshot.phase === 'defeat';

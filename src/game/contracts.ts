@@ -60,6 +60,7 @@ export type GameCommand =
   | { type: 'primary'; phase: 'pressed' | 'cancelled'; aim: GroundPoint | null }
   | { type: 'primary'; phase: 'released'; aim: GroundPoint | null; gesture: 'tap' | 'hold' }
   | { type: 'secondary'; aim: GroundPoint | null }
+  | { type: 'zone' }
   | { type: 'attack'; attack: Attack }
   | { type: 'attack-ended'; attackId: string };
 

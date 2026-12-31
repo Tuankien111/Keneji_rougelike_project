@@ -4,7 +4,7 @@ import type { GameState } from '../game/contracts';
 import type { PlayerEntity } from '../modules/player';
 import { fireEffects } from './fire';
 import { iceEffects } from './ice';
-import { channelTicks } from '../modules/casting';
+import { canOpenZone, canSummonDragons, channelTicks, dragonSkill } from '../modules/casting';
 import { frostSeal } from './frost-seal';
 
 export function createSpellView(ice: boolean) {
@@ -54,8 +54,9 @@ export function createSpellView(ice: boolean) {
       frostInk.opacity = 0.12 + state.frost.slow * 0.17;
       flakes.position.y = -(t % 2) * 0.75;
     }
-    const progress = c.pressed === null ? 0 : Math.min(1, (state.tick - c.pressed) / channelTicks.ice);
-    seal.visible = progress > 0 && state.tick >= c.ultimate && player.energy >= 1;
+    const progress = c.zone !== null ? Math.min(1, (state.tick - c.zone) / channelTicks.ice)
+      : c.pressed === null ? 0 : Math.min(1, (state.tick - c.pressed) / dragonSkill.chargeTicks);
+    seal.visible = progress > 0 && (c.zone !== null ? canOpenZone(player, c, state) : canSummonDragons(player, c, state));
     if (seal.visible) {
       seal.position.set(player.position.x, .085, player.position.z);
       seal.scale.setScalar(1.55 + .73 * progress);

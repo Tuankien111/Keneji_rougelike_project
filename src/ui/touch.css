@@ -62,6 +62,12 @@
   right: calc(var(--edge) + var(--large) + 8px);
   bottom: calc(var(--edge) + var(--small) * .28);
 }
+#touch-pad [data-pad="zone"] {
+  --tone: 143 226 255;
+  right: calc(var(--edge) + var(--large) + var(--small) * .5 + 14px);
+  bottom: calc(var(--edge) + var(--small) * 1.38);
+}
+#touch-pad:not([data-zone]) [data-pad="zone"] { display: none; }
 #touch-pad [data-pad="move"] {
   left: var(--edge);
   right: auto;
@@ -328,6 +334,12 @@
   bottom: var(--untappable, 0px);
 }
 [data-phone-landscape] #touch-pad [data-pad="move"] { width: clamp(88px, 46cqh, 112px); }
+@container (max-height: 232px) {
+  [data-phone-landscape] #touch-pad [data-pad="zone"] {
+    right: calc(var(--edge) + var(--large) + var(--small) + 16px);
+    bottom: var(--edge);
+  }
+}
 /* Keep R2 and the Omega badge clear of the pause button as the field gets shorter. */
 @container (max-height: 178px) {
   [data-phone-landscape] #touch-pad { right: calc(var(--safe-right) + 24px); }
@@ -336,5 +348,6 @@
     right: calc(var(--edge) + var(--large) + var(--small) + 16px);
     bottom: var(--edge);
   }
+  [data-phone-landscape] #touch-pad [data-pad="zone"] { right: calc(var(--edge) + var(--large) + var(--small) * 2 + 24px); }
   [data-phone-landscape] #touch-pad [data-pad="dash"] { bottom: var(--edge); }
 }

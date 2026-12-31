@@ -43,7 +43,7 @@ Trên tuyến này, một lượt thắng có **5 lần chọn, 10 lần hiển 
 | Nature | 90 | 75 | 85% | 17 | 5% | ×1,5 | 125% | 6,25 m/s | 1,25 |
 | Earth | 175 | Dùng 50 Giáp | 125% | 25 | 2% | ×1,5 | 70% | 3,5 m/s | 0,8 |
 | Điện | 100 | 75 | 100% | 20 | 2% | ×1,5 | 100% | 5 m/s | 1 |
-| Băng | 150 | 75 | 150% | 30 | 2% | ×1,5 | 75% | 3,75 m/s | 0,75 |
+| Băng | 150 | 75 | 150% | 30 | 2% | ×1,5 | 75% | 3,75 m/s | 1 |
 | Lửa | 75 | 75 | 75% | 15 | 2% | ×1,5 | 100% | 5 m/s | 1 |
 | Gió | 75 | Không dùng | 75% | 15 | 4% | ×1,5 | 150% | 7,5 m/s | 1,2 |
 
@@ -169,7 +169,7 @@ Aero và Earth bỏ cổng Mana. Earth có cổng Địa tầng thay thế, tăn
 
 Cộng thẳng từng nâng cấp vào chỉ số. Ví dụ nếu Gió lần lượt nhận mỗi Common một lần qua năm phòng, DMG từ 75% lên 85% (sát thương cơ bản từ 15 lên 17, mỗi lông từ 11,25 lên 12,75), CR từ 4% lên 7%, CD từ ×1,5 lên ×1,75, SPD từ 150% lên 175% và A.SPD từ 1,2 lên 1,45.
 
-Khi A.SPD đạt 2,5, loại nâng cấp này khỏi các lần rút sau trong lượt. Từ chỉ số ban đầu, Nature cần 5 lần nâng, Gió, Điện và Lửa cần 6 lần, Băng và Earth cần 7 lần. Gió đạt 2,45 sau 5 lần chọn và chạm trần 2,5 ở lần thứ 6. Muốn thử đủ số lần cần mô phỏng nhiều tầng hoặc dùng bảng test.
+Khi A.SPD đạt 2,5, loại nâng cấp này khỏi các lần rút sau trong lượt. Từ chỉ số ban đầu, Nature cần 5 lần nâng, Gió, Điện, Lửa và Băng cần 6 lần, Earth cần 7 lần. Gió đạt 2,45 sau 5 lần chọn và chạm trần 2,5 ở lần thứ 6. Muốn thử đủ số lần cần mô phỏng nhiều tầng hoặc dùng bảng test.
 
 **Cổng CR.** Khi CR dưới 75%, cổng CR vẫn có thể xuất hiện. Nếu được chọn, tính `CR mới = min(75%, CR hiện tại + 3 điểm phần trăm)`. Gió từ 73% lên 75% (+2 điểm), Điện, Băng và Lửa từ 74% lên 75% (+1 điểm). Khi đã đạt 75%, loại cổng CR từ lần rút tiếp theo đến hết lượt. Nếu người chơi bỏ qua cổng khi còn dưới trần, cổng vẫn có thể xuất hiện lại.
 
@@ -209,7 +209,7 @@ Húc xa tối đa 12 m. Hai pha lần lượt tạo 5 và 7 bãi nổ, 2 và 3 �
 | 3A · Nền tảng và Điện | Dữ liệu bốn hệ, đồng hồ, trang bị và vòng đời lượt. Ưu tiên Gió, dùng Điện để đối chiếu. | Kiểm tra cả bốn hàng chỉ số. Giữ nhịp combo, ném, thu và chi phí lao. Chơi lại về đồng hồ. |
 | 3B · Hai cổng | Thay thưởng cố định bằng chín nâng cấp. Tách đội hình khỏi cổng. Thêm bước chọn trước trạm. | Thử nhiều tầng giả lập, đủ và hết Rare, bỏ qua Uncommon, hai cổng HP và Mana cùng lúc, đạt trần Dash, CR và A.SPD, Gió không có Mana, nhấp đúp và chuyển phòng. Cùng hành trình cho ra cùng đội hình dù chọn cổng khác nhau. |
 | 3C · Gió | Cánh, HUD, tấn công và thu lông. | Chơi đến Varkha. Kiểm tra 0/1/8 lông, thả ngay trước và sau mốc 2 giây, thu khi di chuyển, không nhân đôi lông. |
-| 3D · Băng | Frostmaul và Băng vực. | Kiểm tra 150 HP, 30 sát thương cơ bản, tốc độ đi 3,75 m/s, A.SPD 0,75 và khả năng đánh chậm trước tinh anh. |
+| 3D · Băng | Frostmaul và Băng vực. | Kiểm tra 150 HP, 30 sát thương cơ bản, tốc độ đi 3,75 m/s, A.SPD 1 và khả năng đánh chậm trước tinh anh. |
 | 3E · Lửa | Ignivar và đốt theo thời gian. | Kiểm tra đốt theo % HP, Mana hồi mỗi lần trúng, giới hạn Mana và tương tác với boss. Kiểm thử lại cả bốn hệ. |
 | 3F · Nature và Earth | Sylvaris, Titanheart, đồng hồ sáu hệ và cổng Giáp. | Kiểm tra combo, dấu hạt, Giáp, húc và năm lần chọn trước Varkha. |
 

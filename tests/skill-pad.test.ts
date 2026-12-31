@@ -30,7 +30,7 @@ function duel(form: Form) {
   // '/' locked, a number of seconds while cooling, '~' short of mana.
   const show = () => {
     const skills = skillStates(p, sim.state);
-    return (['primary', 'secondary', 'dash', 'omega'] as const).map(name => {
+    return (['primary', 'secondary', 'dash', 'omega', ...(p.hero?.form === 'ice' ? ['zone'] as const : [])] as const).map(name => {
       const { locked, until, poor } = skills[name];
       return (locked ? '/' : until ? Math.ceil((until - sim.state.tick) / 60) : '') + (poor ? '~' : '') || '+';
     }).join(' ');
@@ -90,11 +90,13 @@ test('Nút chiêu · Pyro, Galacier và Nature hiện hồi chiêu riêng với 
 
   const ice = duel('ice');
   ice.special();
-  assert.equal(ice.show(), '+ 3 + +');
+  assert.equal(ice.show(), '+ 3 + + +');
   ice.step(180);
-  ice.press();
-  ice.step(182);
-  assert.equal(ice.show(), '+ + + 10~');
+  ice.sim.dispatch({ type: 'zone' });
+  ice.step();
+  assert.equal(ice.show(), '/ / + / +');
+  ice.step(181);
+  assert.equal(ice.show(), '+ + + /~ /~');
 
   const grass = duel('grass');
   grass.special();

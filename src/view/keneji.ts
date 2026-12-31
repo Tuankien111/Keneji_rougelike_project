@@ -412,7 +412,7 @@ export function createKeneji(previewGrip?: Vector3, pixelBody = false) {
         }
         glove.visible = form === 'ice';
         if (glove.visible) {
-          const lift = cast?.type === 'ridge' ? swing : 0;
+          const lift = cast && ['ridge', 'summon', 'dragon'].includes(cast.type) ? swing : 0;
           hand.set(side * 0.49, charging ? 1.6 : 1.004 + lift * 0.49 - (slam ? swing * 0.73 : 0),
             0.375 + lift * 0.28 + (slam ? swing * 0.29 : 0));
           const active = hook?.type === (side < 0 ? 'left' : 'right');

@@ -136,8 +136,11 @@ function createPlayer(state: GameState): PlayerEntity {
     },
     get damageTakenMultiplier() {
       if (isDashing(this, state.tick)) return 0;
-      if (this.hero?.form === 'ice' && this.caster?.pressed != null &&
-          state.tick - this.caster.pressed >= primaryHoldTicks && this.energy > 0) return 0.5;
+      if (this.hero?.form === 'ice' && this.energy > 0) {
+        // The Omega cannot charge during the Frost domain, so holding it then grants no protection.
+        const began = this.caster?.zone ?? (state.frost ? null : this.caster?.pressed);
+        if (began != null && state.tick - began >= primaryHoldTicks) return 0.5;
+      }
       return isSpecialFlying(this, state.tick) ? 0.3 : 1;
     },
     get hammerState() {

@@ -1,21 +1,22 @@
 import type { GameState } from '../game/contracts';
 import { simulationConfig } from '../game/config';
 import { specialConfig } from '../game/special';
-import { fireMana, holdThreshold } from '../modules/casting';
+import { dragonSkill, fireMana, holdThreshold } from '../modules/casting';
+import { ultiEnabled } from '../modules/ulti';
 import { natureSkill } from '../modules/fighter';
 import { isSpecialFlying } from '../modules/player';
 import type { PlayerEntity } from '../modules/player';
 import { readyFeathers, windDashReady } from '../modules/wind';
 
 export type SkillState = { locked: boolean; until: number; poor: boolean };
-type Skill = 'primary' | 'secondary' | 'dash' | 'omega';
+type Skill = 'primary' | 'secondary' | 'dash' | 'omega' | 'zone';
 
 /** Mirror the rules that reject each command. Brief stagger and Dash lockouts stay hidden so buttons do not flicker. */
 export function skillStates(player: PlayerEntity, state: GameState): Record<Skill, SkillState> {
   const tick = state.tick + 1;
   const ready = (): SkillState => ({ locked: false, until: 0, poor: false });
-  const skills = { primary: ready(), secondary: ready(), dash: ready(), omega: ready() };
-  const { primary, secondary, dash, omega } = skills;
+  const skills = { primary: ready(), secondary: ready(), dash: ready(), omega: ready(), zone: ready() };
+  const { primary, secondary, dash, omega, zone } = skills;
   const { wing, caster, fighter, energy } = player;
   if (!player.dash.readyTicks.some(readyTick => readyTick <= tick)) dash.until = Math.min(...player.dash.readyTicks);
 
@@ -31,7 +32,12 @@ export function skillStates(player: PlayerEntity, state: GameState): Record<Skil
     secondary.until = caster.secondary;
     secondary.poor = fire && energy < fireMana.rain;
     omega.until = caster.ultimate;
-    omega.poor = !caster.ring && energy < (fire ? fireMana.ring : 1);
+    omega.poor = !caster.ring && energy < (fire ? fireMana.ring : dragonSkill.mana);
+    omega.locked = !fire && !!state.frost;
+    zone.until = caster.zoneReady;
+    zone.poor = energy <= 0;
+    zone.locked = fire || (!!state.frost && !player.training);
+    if (caster.zone !== null) primary.locked = secondary.locked = omega.locked = true;
   } else if (fighter) {
     const busy = !!(fighter.rush || fighter.quake || fighter.storm);
     primary.locked = secondary.locked = omega.locked = busy;
@@ -54,13 +60,14 @@ export function skillStates(player: PlayerEntity, state: GameState): Record<Skil
 }
 
 export function createSkillPad(pad: HTMLElement) {
-  const views = (['primary', 'secondary', 'dash', 'omega'] as const).map(name => {
+  const views = (['primary', 'secondary', 'dash', 'omega', 'zone'] as const).map(name => {
     const node = pad.querySelector<HTMLElement>(`[data-pad="${name}"], [data-skill="${name}"]`)!;
     const timer = node.querySelector<HTMLElement>('.pad-timer');
     return { name, node, timer, until: 0, span: 1, look: '', text: '' };
   });
   return {
     update(player: PlayerEntity, state: GameState) {
+      pad.toggleAttribute('data-zone', ultiEnabled && player.hero?.form === 'ice');
       const skills = skillStates(player, state);
       for (const view of views) {
         const { locked, until, poor } = skills[view.name];

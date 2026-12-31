@@ -113,7 +113,7 @@ test('Varkha · Galacier vận chiêu vẫn mất đúng 5 HP sau một lần d�
   player.position = { x: 12, z: 9 };
   step(90);
   assert.equal(boss.pose.attack, 'acid');
-  sim.dispatch({ type: 'primary', phase: 'pressed', aim: boss.position });
+  sim.dispatch({ type: 'zone' });
   for (let i = 0; i < 90 && !boss.poison; i++) step(1);
   assert.equal(boss.poison?.stacks, 1);
   const health = getCombatHealth(player)!;

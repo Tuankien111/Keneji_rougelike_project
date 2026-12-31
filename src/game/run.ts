@@ -18,6 +18,7 @@ export type RoomResources = Readonly<{
   dash: readonly number[];
   secondary: number;
   ultimate: number;
+  zone?: number;
   hammer: number;
 }>;
 

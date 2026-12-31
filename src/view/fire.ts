@@ -109,7 +109,7 @@ export function fireEffects(ground: Group) {
     }
     for (const hit of c.zones) {
       const life = (state.tick - hit.start) / (hit.end - hit.start);
-      if (hit.type !== 'slam' && hit.blocked) air.add(burst, hit.center.x, .9 + life * .6, hit.center.z, hit.radius, life, hit.start);
+      if ('blocked' in hit && hit.blocked) air.add(burst, hit.center.x, .9 + life * .6, hit.center.z, hit.radius, life, hit.start);
       scatter(hit.center, .7, hit.type === 'arrow' ? 2.3 : 1.4, life, hit.type === 'arrow' ? 22 : 10);
     }
 

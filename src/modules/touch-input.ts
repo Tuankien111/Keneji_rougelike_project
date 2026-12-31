@@ -98,6 +98,7 @@ export function mountTouchInput(input: ArenaInput, handlers: {
         case 'move': move(button, event); break;
         case 'primary': handlers.press(event.timeStamp); break;
         case 'secondary': input.dispatch({ type: 'secondary', aim: aim(true) }); break;
+        case 'zone': input.dispatch({ type: 'zone' }); break;
         case 'dash': input.dispatch({ type: 'dash' }); break;
       }
     });

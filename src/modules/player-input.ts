@@ -1,4 +1,5 @@
 import type { ArenaInput } from './extension';
+import { ultiEnabled } from './ulti';
 import { mountTouchInput, type stickPosition } from './touch-input';
 
 export const primaryHoldSeconds = 0.18;
@@ -55,6 +56,8 @@ export function mountPlayerInput(input: ArenaInput) {
       if (event.repeat) return;
       keys.add(event.code);
       refreshMovement();
+    } else if (ultiEnabled && event.code === 'KeyF') {
+      if (!event.repeat) dispatch({ type: 'zone' });
     } else if (event.code === 'Space') {
       // Let Space keep its native behavior when a control has keyboard focus.
       if (event.target instanceof HTMLElement && event.target.closest('button, input, a, summary')) return;

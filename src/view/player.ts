@@ -238,7 +238,7 @@ export function createPlayerView(player: PlayerEntity): EntityView {
         stance.rotation.y = facing - player.facing + (state.tick - start) * Math.PI / 15;
       } else if (fighter?.pose && !dashing) stance.rotation.y = fighter.pose.facing - player.facing;
       if (hook && !dashing) stance.rotation.y = hook.facing - player.facing;
-      const charging = player.caster?.pressed != null ||
+      const charging = player.caster?.pressed != null || player.caster?.zone != null ||
         (fighter?.nature && fighter.pressed != null && state.tick - fighter.pressed >= 10);
       keneji.pose(head, pose[3], pose[4], pose[5], still || wings ? 0 : stride, hasHammer && !flying, 0,
         player.hero?.form, player.caster?.pose, state.tick, charging, !!state.frost, hook, fighter, player.armor === 0);
