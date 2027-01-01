@@ -3,8 +3,8 @@ import type { Hero, Playable, Stat, Upgrade } from './elements';
 import { specialConfig } from './special';
 import { playerMaxHp } from './combat';
 
-import { floorRooms, floorZero, hasSupply, rewardRooms, roomCount } from './floor-zero';
-import type { RunRoom } from './floor-zero';
+import { floorRooms, floorZero, hasSupply, rewardRooms, roomCount, shuffleFloor } from './floor-zero';
+import type { FloorPlan, RunRoom } from './floor-zero';
 export type { RunRoom } from './floor-zero';
 export type RunReward = 'vitality' | 'thunder' | 'hammer' | 'mana';
 type RunPhase = 'intro' | 'fighting' | 'choice' | 'rest' | 'victory' | 'defeat';
@@ -25,6 +25,7 @@ export type RoomResources = Readonly<{
 export type RunSnapshot = Readonly<{
   room: RunRoom;
   floorZero?: true;
+  plan?: FloorPlan;
   testStart?: RunRoom;
   resources?: RoomResources;
   usedSupply?: boolean;
@@ -78,14 +79,14 @@ function startRun(choiceId: number, route?: number): RunSnapshot {
   });
 }
 
-export function createRun(mode: '2a' | '2b' | '3a' | '4a' | '4b' | '4c' = '2a', random = Math.random) {
+export function createRun(mode: '2a' | '2b' | '3a' | '4a' | '4b' | '4c' = '2a', random = Math.random, drawFloor = shuffleFloor) {
   const expanded = mode === '4a' || mode === '4b' || mode === '4c';
   const demo = mode === '3a' || expanded;
   let floor: ReturnType<typeof createRewards> | undefined;
   const newRoute = () => mode !== '2a' ? Math.floor(random() * 8) : undefined;
   function fresh(choiceId: number): RunSnapshot {
     const start = startRun(choiceId, newRoute());
-    return expanded ? Object.freeze({ ...start, floorZero: true as const }) : start;
+    return expanded ? Object.freeze({ ...start, floorZero: true as const, plan: drawFloor(random) }) : start;
   }
   let current = fresh(1);
   function createRewards() {

@@ -27,6 +27,8 @@
     <link rel="stylesheet" href="/src/ui/run.css">
     <link rel="stylesheet" href="/src/view/run-gates.css">
     <link rel="stylesheet" href="/src/ui/touch.css">
+    <link rel="stylesheet" href="/src/ui/beta.css">
+    <link rel="stylesheet" href="/src/ui/player-hud.css">
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
@@ -41,6 +43,11 @@
         if (message) message.textContent = 'Không thể mở Keneji. Hãy tải lại trang.';
       }, { once: true });
     </script>
+    <section id="rotate-notice" role="alert">
+      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><rect x="19" y="7" width="26" height="50" rx="5"/><path d="M29 50h6" stroke-linecap="round"/></svg>
+      <h2>Xoay ngang màn hình để chơi</h2>
+      <p>Keneji chỉ chơi được khi màn hình nằm ngang.</p>
+    </section>
     <main class="shell" hidden>
       <header class="topbar">
         <div class="wordmark">
@@ -63,6 +70,7 @@
           </section>
           <div class="viewport" id="viewport">
             <canvas id="arena" tabindex="0" aria-label="Mặt sân 3D"></canvas>
+            <canvas id="player-hud" role="img" width="150" height="45" hidden></canvas>
             <button id="field-pause" type="button" hidden>Tạm dừng</button>
             <div id="touch-pad" role="group" aria-label="Điều khiển cảm ứng" hidden>
               <button type="button" data-pad="move" aria-label="L · Di chuyển">
@@ -84,7 +92,7 @@
                 R3
                 <span class="pad-timer" aria-hidden="true"></span>
               </button>
-              <button type="button" data-pad="zone" aria-label="F · Băng vực">
+              <button type="button" data-pad="zone" aria-label="F · Ulti">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17M9 3.5l3 3 3-3M9 20.5l3-3 3 3"/></svg>
                 F
                 <span class="pad-timer" aria-hidden="true"></span>
@@ -116,7 +124,6 @@
                 <output id="hp-readout" aria-live="off">100/100 HP</output>
               </div>
               <progress id="hp-bar" aria-labelledby="hp-heading" max="100" value="100"></progress>
-              <output id="hurt-readout" aria-live="off"></output>
             </section>
             <section class="hud-dash" aria-labelledby="dash-heading">
               <div class="hud-heading">
@@ -134,7 +141,10 @@
               <output id="strike-readout" aria-live="off">—</output>
             </section>
             <section class="hud-warning" aria-labelledby="warning-heading">
-              <h2 id="warning-heading">Báo đòn</h2>
+              <div class="hud-heading">
+                <h2 id="warning-heading">Báo đòn</h2>
+                <output id="hurt-readout" aria-live="off"></output>
+              </div>
               <output id="combat-warning" aria-live="off">Chưa có đòn báo trước</output>
             </section>
           </div>
@@ -155,7 +165,7 @@
               <dt><span class="desktop-key">Giữ trái, thả</span><span class="touch-key">Giữ R1, thả</span></dt><dd>Lao theo búa · 35 năng lượng</dd>
               <dt><span class="desktop-key">Bấm phải</span><kbd class="touch-key">R2</kbd></dt><dd>Ném hoặc thu búa</dd>
               <dt><kbd class="desktop-key">Space</kbd><kbd class="touch-key">R3</kbd></dt><dd>Lướt · Hủy đòn 1–2 hoặc vận chiêu</dd>
-              <dt class="zone-control" hidden><kbd>F</kbd></dt><dd class="zone-control" hidden>Băng vực · Vận 3 giây · Hết Mana</dd>
+              <dt class="zone-control" hidden><kbd>F</kbd></dt><dd class="zone-control" hidden>Ulti · Vận 3 giây</dd>
             </dl>
             <div class="tip" id="training-tip">
               <h3>Phòng tập</h3>

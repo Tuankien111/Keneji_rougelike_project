@@ -42,6 +42,7 @@ export function createSpecialPlayerEffects() {
         const front = Math.min(remaining, 1.2);
         const length = Math.min(4.7, Math.hypot(flight.origin.x - player.position.x, flight.origin.z - player.position.z));
         surge.flight(combatMotion?.matches ? 0 : state.timeSeconds, front, length);
+        hammer.root.visible = !flight.pickup;
         hammer.root.position.set(0, 0.85, front);
         hammer.root.rotation.x = -Math.PI / 2 + state.timeSeconds * 19;
       }

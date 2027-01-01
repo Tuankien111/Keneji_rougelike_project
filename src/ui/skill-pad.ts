@@ -1,12 +1,14 @@
 import type { GameState } from '../game/contracts';
+import type { Form } from '../game/elements';
 import { simulationConfig } from '../game/config';
 import { specialConfig } from '../game/special';
 import { dragonSkill, fireMana, holdThreshold } from '../modules/casting';
-import { ultiEnabled } from '../modules/ulti';
+import { elementIcon } from './element-icons';
+import { ultiNames, usesMana } from '../modules/ulti';
 import { natureSkill } from '../modules/fighter';
 import { isSpecialFlying } from '../modules/player';
 import type { PlayerEntity } from '../modules/player';
-import { readyFeathers, windDashReady } from '../modules/wind';
+import { gustReady, readyFeathers, windDashReady } from '../modules/wind';
 
 export type SkillState = { locked: boolean; until: number; poor: boolean };
 type Skill = 'primary' | 'secondary' | 'dash' | 'omega' | 'zone';
@@ -23,7 +25,7 @@ export function skillStates(player: PlayerEntity, state: GameState): Record<Skil
   if (wing) {
     const empty = !readyFeathers(wing);
     // The Dash tornado does not spend a feather.
-    primary.locked = empty && !windDashReady(player, tick);
+    primary.locked = empty && !windDashReady(player, tick) && !gustReady(wing);
     omega.locked = empty;
     secondary.locked = !wing.feathers.some(feather => feather.phase !== 'back');
   } else if (caster) {
@@ -49,11 +51,21 @@ export function skillStates(player: PlayerEntity, state: GameState): Record<Skil
   } else {
     const hammer = player.hammerState;
     const flying = isSpecialFlying(player, tick);
-    primary.locked = omega.locked = flying || hammer !== 'held';
+    omega.locked = flying || hammer !== 'held';
+    // Thunder can lunge to a hammer on the ground, or queue the lunge while it flies out.
+    primary.locked = flying || hammer === 'returning' || (hammer !== 'held' && !player.hero);
     // A grounded hammer can always be recalled.
     secondary.locked = flying || hammer === 'outbound' || hammer === 'returning';
     if (hammer === 'held') secondary.until = player.nextThrowTick;
     omega.poor = energy < specialConfig.cost;
+  }
+  const { ulti } = player;
+  if (ulti) {
+    zone.until = ulti.ready;
+    zone.poor = usesMana(player) && energy <= 0;
+    zone.locked = (!!ulti.cast && !player.training) || isSpecialFlying(player, tick) || player.hammerState !== 'held' ||
+      !!(fighter?.rush || fighter?.quake || fighter?.storm);
+    if (ulti.channel !== null) primary.locked = secondary.locked = omega.locked = zone.locked = true;
   }
   for (const skill of Object.values(skills)) if (skill.until <= tick) skill.until = 0;
   return skills;
@@ -65,9 +77,16 @@ export function createSkillPad(pad: HTMLElement) {
     const timer = node.querySelector<HTMLElement>('.pad-timer');
     return { name, node, timer, until: 0, span: 1, look: '', text: '' };
   });
+  let form: Form | undefined;
   return {
     update(player: PlayerEntity, state: GameState) {
-      pad.toggleAttribute('data-zone', ultiEnabled && player.hero?.form === 'ice');
+      pad.toggleAttribute('data-zone', !!player.hero);
+      if (player.hero && player.hero.form !== form) {
+        form = player.hero.form;
+        const button = pad.querySelector<HTMLElement>('[data-pad="zone"]')!;
+        button.setAttribute('aria-label', 'F · ' + ultiNames[form]);
+        button.querySelector('svg')!.outerHTML = elementIcon(form);
+      }
       const skills = skillStates(player, state);
       for (const view of views) {
         const { locked, until, poor } = skills[view.name];

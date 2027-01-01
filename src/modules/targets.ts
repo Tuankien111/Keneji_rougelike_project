@@ -39,7 +39,7 @@ function resolveAttack(attack: Attack, context: GameContext) {
 
     context.emit({
       type: 'hit', attackId: attack.id, sourceId: attack.sourceId, targetId: entity.id,
-      damage, impact: attack.impact, stunSeconds,
+      damage, impact: attack.impact, stunSeconds, ...(attack.critical && damage > 0 && { critical: true as const }),
     });
     if (target.hp === 0) {
       target.respawnAt = now + respawnSeconds;

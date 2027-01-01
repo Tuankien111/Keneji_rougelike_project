@@ -1,0 +1,32 @@
+.viewport #player-hud {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: 300px;
+  height: 90px;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.viewport #player-hud[data-compact] { top: 6px; right: 8px; width: 240px; height: 74px; }
+.viewport #player-hud[data-hurt] { filter: brightness(1.2); }
+.viewport #player-hud[hidden], .stage[data-selecting] #player-hud { display: none; }
+[data-phone-landscape] .viewport #player-hud { right: calc(var(--safe-right) + 98px); }
+@container (max-height: 178px) {
+  [data-phone-landscape] .viewport #player-hud { top: 0; }
+}
+
+/* The portrait already shows HP and the element's resource. */
+.combat-hud[data-portrait] :is(.hud-health, #energy-label, #energy-bar) { display: none; }
+.stage > .combat-hud[data-portrait] { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.1fr) minmax(0, 1.2fr); }
+.combat-hud[data-portrait] > section.hud-dash { border-left: 0; }
+@media (max-width: 1130px) {
+  .combat-hud[data-portrait] > section { border-top: 0; }
+  .combat-hud[data-portrait] > :is(.hud-strike, .hud-warning) { border-left: 1px solid var(--line); }
+}
+@media (max-width: 480px) {
+  .stage > .combat-hud[data-portrait] { grid-template-columns: minmax(0, 1fr); }
+  .combat-hud[data-portrait] > section + section { border-left: 0; border-top: 1px solid var(--line); }
+  .combat-hud[data-portrait] > section.hud-dash { border-top: 0; }
+  .practice-bots .practice-bot-tools { flex-direction: column; align-items: flex-start; }
+}
+[data-phone-landscape] .stage > .combat-hud[data-portrait] { grid-template-columns: minmax(0, .5fr) minmax(0, 1.4fr) minmax(0, 1.4fr); }

@@ -1,5 +1,6 @@
 import { fighterEffects } from './fighter-effects';
 import { createSpellView } from './spells';
+import { createUltiView } from './ulti';
 import { createWings } from './wings';
 import {
   BoxGeometry, BufferGeometry, Group, LineBasicMaterial, LineLoop, Mesh, MeshBasicMaterial, RingGeometry,
@@ -96,6 +97,8 @@ export function createPlayerView(player: PlayerEntity): EntityView {
   if (effects) root.add(effects.root);
   const spells = player.caster ? createSpellView(player.hero?.form === 'ice') : undefined;
   if (spells) root.add(spells.root);
+  const ulti = player.ulti ? createUltiView(player.ulti.form) : undefined;
+  if (ulti) root.add(ulti.root);
   const trail = new Group();
   const special = createSpecialPlayerEffects();
   root.add(stance, trail, special.root);
@@ -172,6 +175,7 @@ export function createPlayerView(player: PlayerEntity): EntityView {
       const hurt = playerHurt(player, state.timeSeconds)?.fade ?? 0;
       keneji.setHurt(hurt);
       spells?.update(player, state);
+      ulti?.update(player, state, still);
       special.update(player, state);
       dashRing.visible = dashing;
       trail.visible = dashing && !still;
@@ -238,7 +242,7 @@ export function createPlayerView(player: PlayerEntity): EntityView {
         stance.rotation.y = facing - player.facing + (state.tick - start) * Math.PI / 15;
       } else if (fighter?.pose && !dashing) stance.rotation.y = fighter.pose.facing - player.facing;
       if (hook && !dashing) stance.rotation.y = hook.facing - player.facing;
-      const charging = player.caster?.pressed != null || player.caster?.zone != null ||
+      const charging = player.caster?.pressed != null || player.caster?.zone != null || player.ulti?.channel != null ||
         (fighter?.nature && fighter.pressed != null && state.tick - fighter.pressed >= 10);
       keneji.pose(head, pose[3], pose[4], pose[5], still || wings ? 0 : stride, hasHammer && !flying, 0,
         player.hero?.form, player.caster?.pose, state.tick, charging, !!state.frost, hook, fighter, player.armor === 0);
@@ -291,6 +295,7 @@ export function createPlayerView(player: PlayerEntity): EntityView {
     dispose() {
       effects?.dispose();
       spells?.dispose();
+      ulti?.dispose();
       wings?.dispose();
       keneji.dispose();
       pixelHero?.dispose();

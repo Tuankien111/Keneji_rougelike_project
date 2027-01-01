@@ -192,13 +192,20 @@ test('Gió · nhịp đánh 1,2 và tốc độ chạy 150% độc lập', () =>
   assert.equal(wing.nextShot - sim.state.tick, 11);
 });
 
-test('Gió · hai đường thu lệch thời gian chỉ hất mỗi địch một lần mỗi đợt', () => {
+test('Gió · hai đường thu lệch thời gian chỉ hất mỗi địch một lần mỗi đợt, từng lông gây 40% sát thương', t => {
+  // No critical hits, so each blow has one exact value.
+  t.mock.method(Math, 'random', () => .99);
   const spawns = [-1.5, -3].map((z, i) => ({ id: 'dummy-' + i, position: { x: 0, z }, startDelaySeconds: 10 }));
-  const hits: string[] = [];
+  const hits: string[] = [], cuts: string[] = [];
   const sim = createSimulation([createPlayerModule().simulation!, windSimulation,
     createChargerModule(spawns).simulation!, { event(e) {
       if (e.type !== 'hit') return;
-      assert.equal(e.damage, 0);
+      if (e.damage) {
+        assert.equal(e.damage, 4.5);
+        assert.equal(e.stunSeconds, 0);
+        cuts.push(e.targetId);
+        return;
+      }
       assert.equal(e.stunSeconds, 0.24);
       hits.push(e.targetId);
     } }], false);
@@ -215,6 +222,7 @@ test('Gió · hai đường thu lệch thời gian chỉ hất mỗi địch m�
     }
     assert.equal(readyFeathers(wing), 8);
     for (const { id } of spawns) assert.equal(hits.filter(target => target === id).length, round);
+    for (const { id } of spawns) assert.equal(cuts.filter(target => target === id).length, 2 * round);
   }
 });
 
@@ -256,7 +264,9 @@ test('Aero · tăng DMG vẫn giữ tổng sát thương của bộ sáu lông c
   assert.equal(wing.feathers.reduce((sum, f) => sum + f.damage, 0), 6 * 17);
 });
 
-test('3A · bắn xuyên quái đến biên, thu hất nhẹ không gây sát thương và không ném búa', () => {
+test('3A · bắn xuyên quái đến biên, thu hất nhẹ gây 40% sát thương và không ném búa', t => {
+  // No critical hits, so each blow has one exact value.
+  t.mock.method(Math, 'random', () => .99);
   const { sim, run } = setup('wind');
   run.edit('cr', 0, 75);
   sim.reset();
@@ -271,7 +281,7 @@ test('3A · bắn xuyên quái đến biên, thu hất nhẹ không gây sát th
   assert.equal(player.wing!.feathers[0].position.z, -13);
   sim.dispatch({ type: 'secondary', aim });
   for (let i = 0; i < 34; i++) sim.step();
-  assert.equal(hp.hp, start - 11.25);
+  assert.equal(hp.hp, start - 11.25 * 1.4);
   assert.ok(enemy.launch);
   assert.equal(readyFeathers(player.wing!), 8);
   assert.equal(getHammer(sim.state), undefined);

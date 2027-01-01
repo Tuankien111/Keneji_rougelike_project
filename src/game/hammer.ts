@@ -8,6 +8,7 @@ export interface HammerEntity extends GameEntity {
   readonly landingPoint: GroundPoint;
   phase: HammerPhase;
   phaseStartedAt: number;
+  pickupQueued: boolean;
 }
 
 export interface ElectricFieldEntity extends GameEntity {

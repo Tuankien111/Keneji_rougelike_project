@@ -1,4 +1,4 @@
-import { directDamage } from '../game/elements';
+import { rollDamage } from '../game/elements';
 import type { Attack, GameContext, GameState, GroundPoint, HitArea } from '../game/contracts';
 import { simulationConfig } from '../game/config';
 import type { ArenaModule } from './extension';
@@ -86,7 +86,7 @@ function startAttack(player: PlayerEntity, combat: MeleeState, aim: GroundPoint 
   const source = profiles[kind];
   const speed = player.hero?.haste ?? 1;
   const profile = player.hero ? {
-    ...source, damage: directDamage(player.hero, source.damage, true),
+    ...source, ...rollDamage(player.hero, source.damage),
     impactTick: Math.ceil(source.impactTick / speed),
     lastSampleTick: Math.ceil(source.lastSampleTick / speed),
     durationTicks: Math.ceil(source.durationTicks / speed),
@@ -106,7 +106,7 @@ function endAttack(player: PlayerEntity, combat: MeleeState, context: GameContex
 }
 
 function sampleAttack(player: PlayerEntity, melee: ActiveMelee, context: GameContext) {
-  const { area, damage, impact, stunSeconds } = melee.profile;
+  const { area, damage, critical, impact, stunSeconds } = melee.profile;
   const { x, z } = player.position;
   const sin = Math.sin(melee.facing);
   const cos = Math.cos(melee.facing);
@@ -119,7 +119,7 @@ function sampleAttack(player: PlayerEntity, melee: ActiveMelee, context: GameCon
     : { ...area, from: toWorld(area.from), to: toWorld(area.to) };
   context.dispatch({
     type: 'attack',
-    attack: { id: melee.id, sourceId: player.id, area: worldArea, damage, impact, stunSeconds },
+    attack: { id: melee.id, sourceId: player.id, area: worldArea, damage, critical, impact, stunSeconds },
   });
 }
 

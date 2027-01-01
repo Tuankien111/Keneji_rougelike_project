@@ -1,6 +1,8 @@
 import type { Fighter } from './fighter';
 import type { Caster } from './casting';
+import { rollDamage } from '../game/elements';
 import type { Hero } from '../game/elements';
+import type { Ulti } from './ulti';
 import type { Wing } from './wind';
 import { arenaConfig, silkSlow, simulationConfig } from '../game/config';
 import type { GameContext, GameEntity, GameState, GroundPoint } from '../game/contracts';
@@ -36,6 +38,7 @@ export interface PlayerEntity extends GameEntity {
   fighter?: Fighter;
   wing?: Wing;
   caster?: Caster;
+  ulti?: Ulti;
   energy: number;
   maxEnergy: number;
   nextThrowTick: number;
@@ -73,7 +76,7 @@ export function isSpecialFlying(player: PlayerEntity, tick: number) {
 }
 
 export function canUsePrimary(player: PlayerEntity, tick: number) {
-  return player.hammerState === 'held' && !isDashing(player, tick) &&
+  return player.hammerState === 'held' && player.ulti?.channel == null && !isDashing(player, tick) &&
     !isSpecialFlying(player, tick) && tick >= player.staggerUntilTick;
 }
 
@@ -136,6 +139,8 @@ function createPlayer(state: GameState): PlayerEntity {
     },
     get damageTakenMultiplier() {
       if (isDashing(this, state.tick)) return 0;
+      const channel = this.ulti?.channel;
+      if (channel != null && state.tick - channel >= primaryHoldTicks) return 0.5;
       if (this.hero?.form === 'ice' && this.energy > 0) {
         // The Omega cannot charge during the Frost domain, so holding it then grants no protection.
         const began = this.caster?.zone ?? (state.frost ? null : this.caster?.pressed);
@@ -212,6 +217,20 @@ function startSpecial(player: PlayerEntity, aim: GroundPoint | null, state: Game
   spendMana(player, specialConfig.cost);
 }
 
+/** Lunge to Mijonia where it lies. Mana is not spent and the hammer module samples the contact. */
+export function startPickup(player: PlayerEntity, target: GroundPoint, state: GameState, base: number) {
+  const { x, z } = player.position;
+  const destination = moveAgainstObstacles(player.position, target, player.radius, getObstacles(state));
+  const distance = Math.hypot(destination.x - x, destination.z - z);
+  const flightTicks = Math.max(1, Math.ceil(distance / (specialConfig.speed * stepSeconds)));
+  player.specialFlight = {
+    origin: player.position, id: `${player.id}-pickup-${state.tick}`, destination,
+    landingTick: state.tick + flightTicks - 1,
+    facing: distance > 1e-3 ? Math.atan2(destination.x - x, destination.z - z) : player.facing,
+    sampledPosition: player.position, targets: new Map(), pickup: rollDamage(player.hero, base),
+  };
+}
+
 function movePlayer(player: PlayerEntity, dt: number, tick: number, bounds = arenaConfig) {
   const flight = player.specialFlight;
   if (flight) {
@@ -231,6 +250,8 @@ function movePlayer(player: PlayerEntity, dt: number, tick: number, bounds = are
   }
   if (tick < player.staggerUntilTick) return;
   const dashing = player.damageTakenMultiplier === 0;
+  // The vine carries Keneji, so walking waits.
+  if (!dashing && player.fighter?.reel) return;
   const direction = dashing ? player.dash.direction : player.movement;
   if (direction === stop) return;
 

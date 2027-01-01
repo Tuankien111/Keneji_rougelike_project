@@ -1,9 +1,8 @@
 import { primaryHoldSeconds } from './player-input';
-import { ultiEnabled } from './ulti';
 import { arenaConfig } from '../game/config';
 import { attackOverlaps, getCombatHealth } from '../game/combat';
 import type { GameContext, GameEntity, GameModule, GameState, GroundPoint } from '../game/contracts';
-import { directDamage } from '../game/elements';
+import { directDamage, rollDamage } from '../game/elements';
 import { circleContact, canShatter, shatterPanel, firstObstacleContact, getObstacles, pointAlong } from '../game/obstacles';
 import { canUsePrimary, cooldownUntil, getPlayer, spendMana } from './player';
 import type { PlayerEntity } from './player';
@@ -14,7 +13,7 @@ type Zone = { center: GroundPoint; radius: number; start: number; end: number } 
   ({ type: 'slam' | 'dragon'; facing: number } | { type: 'bolt' | 'arrow'; blocked?: boolean });
 // Where Pyro's damage landed. Only the view reads these.
 type FlameHit = { center: GroundPoint; radius: number; angle: number; strong: boolean; start: number; end: number };
-type Sweep = { id: string; start: number; ticks: number; damage: number };
+type Sweep = { id: string; start: number; ticks: number; damage: number; critical?: boolean };
 export type IceHook = Sweep & { type: Hook; facing: number };
 export type IceRidge = Sweep & { scale: number; from: GroundPoint; to: GroundPoint };
 export type DragonFlight = Sweep & { slot: number; from: GroundPoint; to: GroundPoint; refunded: number };
@@ -24,7 +23,7 @@ export const dragonSkill = {
 } as const;
 /** Galacier turns Mana into flat damage for both the Frost domain and the ice dragons. */
 export const manaDamage = { perMana: .5, max: 50 } as const;
-const bonusFromMana = (mana: number) => Math.min(manaDamage.max, mana * manaDamage.perMana);
+export const bonusFromMana = (mana: number) => Math.min(manaDamage.max, mana * manaDamage.perMana);
 export const ridgeRadius = 0.82;
 export const ridgeLife = 36;
 export const hookReach = 1.68;
@@ -41,7 +40,7 @@ function hookPoint(center: GroundPoint, hook: IceHook, progress: number) {
 
 const boltSpeed = 21;
 export const dashArrow = { speed: 60, radius: 2, direct: 1.5, splash: .6 } as const;
-type Spark = { type: 'arrow' | 'bolt'; origin: GroundPoint; position: GroundPoint; angle: number; damage: number; end: number };
+type Spark = { type: 'arrow' | 'bolt'; origin: GroundPoint; position: GroundPoint; angle: number; damage: number; critical?: boolean; end: number };
 type Burn = { start: number; next: number; end: number; strongUntil: number };
 
 export function createCaster() {
@@ -68,12 +67,12 @@ export const fireMana = { rain: 15, ring: 30 } as const;
 export const rainRadius = 3.15, rainDelay = 24, rainGap = 48, flameRadius = 2.95;
 
 function strike(ctx: GameContext, type: Cast | 'burn', center: GroundPoint, radius: number, damage: number,
-  lift = 0, target?: GameEntity, origin?: GroundPoint) {
+  lift = 0, target?: GameEntity, origin?: GroundPoint, critical = false) {
   const player = getPlayer(ctx.state)!;
   const id = type + ':' + ++player.caster!.serial;
   ctx.dispatch({ type: 'attack', attack: {
     id, sourceId: player.id, targetId: target?.id, origin, area: { shape: 'circle', center, radius },
-    impact: lift ? 'heavy' : 'light', stunSeconds: lift, lift, damage,
+    impact: lift ? 'heavy' : 'light', stunSeconds: lift, lift, damage, critical,
   } });
   ctx.dispatch({ type: 'attack-ended', attackId: id });
 }
@@ -123,10 +122,10 @@ function launchDragon(player: PlayerEntity, c: Caster, tick: number, to: GroundP
   const dragons = c.dragons!;
   const from = player.position;
   const hero = player.hero!;
-  const base = directDamage(hero, 20) + bonusFromMana(hero.mana);
+  const { damage, critical } = rollDamage(hero, 20);
   c.flights.push({ id: 'dragon:' + ++c.serial, slot: dragonSkill.count - dragons.left, start: tick, from, to, refunded: 0,
     ticks: Math.max(6, Math.ceil(Math.hypot(to.x - from.x, to.z - from.z) / dragonSkill.speed * 60)),
-    damage: base * (Math.random() * 100 < hero.cr ? hero.cd : 1) });
+    damage: damage + bonusFromMana(hero.mana) * (critical ? hero.cd : 1), critical });
   c.next = tick + dragonSkill.gapTicks;
   c.pose = { type: 'dragon', start: tick };
   if (!--dragons.left) c.dragons = null;
@@ -170,7 +169,8 @@ function cast(ctx: GameContext, action: 'tap' | 'secondary', aim: GroundPoint | 
   }
   c.next = tick + Math.ceil((ice ? 22 : 19) / (hero.haste * (fury ? 2 : 1)));
   const arrow = followUp && !ice;
-  const damage = base * (!arrow && Math.random() * 100 < hero.cr ? hero.cd : 1);
+  const critical = !arrow && Math.random() * 100 < hero.cr;
+  const damage = base * (critical ? hero.cd : 1);
   const dx = target.x - player.position.x, dz = target.z - player.position.z;
   const facing = dx || dz ? Math.atan2(dx, dz) : player.facing;
   if (followUp) {
@@ -181,18 +181,18 @@ function cast(ctx: GameContext, action: 'tap' | 'secondary', aim: GroundPoint | 
     const radius = 2.4;
     c.pose = { type: 'slam', start: tick };
     c.zones.push({ type: 'slam', center: player.position, facing, radius, start: tick, end: tick + 31 });
-    strike(ctx, 'slam', player.position, radius, damage * 1.25, .55);
+    strike(ctx, 'slam', player.position, radius, damage * 1.25, .55, undefined, undefined, critical);
   } else if (ice) {
     const type = c.left ? 'left' : 'right';
     c.pose = { type, start: tick };
-    c.hook = { type, id: type + ':' + ++c.serial, start: tick, damage,
+    c.hook = { type, id: type + ':' + ++c.serial, start: tick, damage, critical,
       ticks: Math.min(8, c.next - tick), facing };
     c.left = !c.left;
   } else {
     const type = arrow ? 'arrow' : 'bolt';
     c.pose = { type, start: tick };
     c.sparks.push({ type, origin: player.position, position: player.position, angle: facing,
-      damage: arrow ? base : damage * 0.65, end: tick + 130 });
+      damage: arrow ? base : damage * 0.65, critical, end: tick + 130 });
   }
 }
 
@@ -202,7 +202,7 @@ function iceStep(ctx: GameContext, player: PlayerEntity, c: Caster) {
   function sweep(move: Sweep, from: GroundPoint, to: GroundPoint, radius: number, lift = 0, origin?: GroundPoint) {
     ctx.dispatch({ type: 'attack', attack: {
       id: move.id, sourceId: player.id, origin, area: { shape: 'capsule', from, to, radius },
-      impact: lift ? 'heavy' : 'light', damage: move.damage, stunSeconds: lift, lift,
+      impact: lift ? 'heavy' : 'light', damage: move.damage, critical: move.critical, stunSeconds: lift, lift,
     } });
     if (tick - move.start + 1 === move.ticks) ctx.dispatch({ type: 'attack-ended', attackId: move.id });
   }
@@ -224,7 +224,7 @@ function iceStep(ctx: GameContext, player: PlayerEntity, c: Caster) {
   for (const dragon of c.flights) {
     const elapsed = tick - dragon.start;
     if (elapsed >= dragon.ticks) continue;
-    const attack = { id: dragon.id, sourceId: player.id, origin: dragon.from, impact: 'light', damage: dragon.damage } as const;
+    const attack = { id: dragon.id, sourceId: player.id, origin: dragon.from, impact: 'light', damage: dragon.damage, critical: dragon.critical } as const;
     const from = pointAlong(dragon.from, dragon.to, elapsed / dragon.ticks);
     const to = pointAlong(dragon.from, dragon.to, (elapsed + 1) / dragon.ticks);
     ctx.dispatch({ type: 'attack', attack: { ...attack, area: { shape: 'capsule', from, to, radius: dragonSkill.pathRadius } } });
@@ -250,6 +250,9 @@ function ignite(c: Caster, enemy: GameEntity, tick: number, source: 'ring' | 'wa
     strongUntil: source === 'wave' ? end : prev?.strongUntil ?? 0 });
   enemy.burningUntil = Math.max(enemy.burningUntil ?? 0, end / 60);
 }
+
+/** Pyro's sun leaves the same strong burn as a released ring of fire. */
+export const igniteStrong = (c: Caster, enemy: GameEntity, tick: number) => ignite(c, enemy, tick, 'wave');
 
 function openRing(p: PlayerEntity, c: Caster, tick: number) {
   if (c.ring || tick < c.ultimate || p.energy < fireMana.ring || !canUsePrimary(p,tick)) return;
@@ -343,7 +346,7 @@ function fireStep(ctx: GameContext, c: Caster, dt: number) {
         if (enemy.kind === 'player' || !getCombatHealth(enemy)?.hp ||
             !attackOverlaps({ shape: 'capsule', from, to, radius: 0.18 }, enemy)) continue;
         burst();
-        strike(ctx, 'bolt', enemy.position, 0.2, spark.damage, 0, enemy, from);
+        strike(ctx, 'bolt', enemy.position, 0.2, spark.damage, 0, enemy, from, spark.critical);
         return false;
       }
     }
@@ -478,5 +481,5 @@ export function castHint(p: PlayerEntity, state: GameState) {
   if (c.dashUntil > state.tick) return ice ? 'Chạm trái · Đập đất' : 'Chạm trái · Tên lửa';
   return (c.secondary > state.tick ? 'Phải ' + time(c.secondary) + ' s' : 'Phải sẵn sàng') +
     (c.ultimate > state.tick ? ' · Giữ ' + time(c.ultimate) + ' s' : ' · Giữ sẵn sàng') +
-    (ice && ultiEnabled ? c.zoneReady > state.tick ? ' · F ' + time(c.zoneReady) + ' s' : ' · F sẵn sàng' : '');
+    (ice ? c.zoneReady > state.tick ? ' · F ' + time(c.zoneReady) + ' s' : ' · F sẵn sàng' : '');
 }

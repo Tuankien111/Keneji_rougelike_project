@@ -38,7 +38,7 @@ function duel(form: Form) {
   return { sim, p, step, special, press, release, show };
 }
 
-test('Nút chiêu · Aero khóa thu lông khi đủ lông, khóa bắn khi hết lông trừ lúc gọi lốc', () => {
+test('Nút chiêu · Aero khóa thu lông khi đủ lông, hết lông thì bắn được cầu gió hoặc gọi lốc', () => {
   const { sim, step, special, press, release, show } = duel('wind');
   assert.equal(show(), '+ / + +');
   press();
@@ -47,7 +47,7 @@ test('Nút chiêu · Aero khóa thu lông khi đủ lông, khóa bắn khi hết
   step(20);
   press();
   step(125);
-  assert.equal(show(), '/ + + /');
+  assert.equal(show(), '+ + + /');
   sim.dispatch({ type: 'dash' });
   step(13);
   assert.equal(show(), '+ + + /');
@@ -58,13 +58,13 @@ test('Nút chiêu · Aero khóa thu lông khi đủ lông, khóa bắn khi hết
   assert.equal(show(), '+ / + +');
 });
 
-test('Nút chiêu · Thunder khóa đánh khi búa rời tay, vẫn cho thu búa dưới đất', () => {
+test('Nút chiêu · Thunder đánh được để lao tới búa rời tay, khóa khi búa bay về', () => {
   const { p, step, special, show } = duel('storm');
   assert.equal(show(), '+ + + +');
   special();
-  assert.equal(show(), '/ / + /');
+  assert.equal(show(), '+ / + /');
   while (p.hammerState === 'outbound') step();
-  assert.equal(show(), '/ + + /');
+  assert.equal(show(), '+ + + /');
   special();
   assert.equal(show(), '/ / + /');
   while (p.hammerState !== 'held') step();

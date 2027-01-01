@@ -79,12 +79,15 @@ export function getWarning(state: GameState, extra?: CombatWarning) {
       const duel = 'pose' in enemy ? undefined : enemy as Kharvex;
       if (!duel) candidate = getBossWarning(enemy as BossEntity);
       else if (duel.stage === 'molt') candidate = { text: 'Mọc cánh · Sắp tăng tốc', phase: 'preparing' };
+      else if (duel.stage === 'leap' || duel.stage === 'volley')
+        candidate = { text: 'Kiếm khí độc · Di chuyển liên tục · Kharvex đang bật khiên', phase: duel.stage === 'volley' ? 'active' : 'locked' };
       else if (duel.area) {
         const stage = duel.stage;
         const hint = stage === 'rift' ? 'Né ngang đường nứt'
           : stage === 'chop' ? 'Né cú bổ'
           : stage === 'bolt' || stage === 'cross' ? 'Chí mạng! Né ngang'
           : stage === 'rush' ? 'Né ngang'
+          : stage === 'dive' ? 'Ra khỏi vòng địa chấn'
           : stage === 'pounce' ? 'Rời điểm đáp' : 'Vòng ra sau lưng';
         candidate = { text: moves[stage][0] + ' · ' + hint, phase: duel.travel > 0 ? 'active' : 'locked' };
       }
@@ -102,6 +105,8 @@ export function playerStatus(player: PlayerEntity, state: GameState) {
   if (state.tick < (player.stunnedUntilTick ?? 0)) status.push('Choáng');
   const { wound } = player;
   if (wound && state.tick < wound.untilTick) status.push('Vết thương ×' + wound.stacks);
+  const { toxin } = player;
+  if (toxin && state.tick < toxin.untilTick) status.push('Độc ×' + toxin.stacks);
   if (state.timeSeconds < (player.slowUntil ?? 0)) status.push('Chậm');
   return status.join(' · ');
 }

@@ -42,7 +42,6 @@
 
 @media (min-width: 761px) {
   .stage[data-mode='run'] .viewport { height: clamp(360px, calc(100vh - 247px), 800px); }
-  .stage[data-mode='run'] .boss-hud:not([hidden]) ~ .viewport { height: clamp(340px, calc(100vh - 305px), 800px); }
 }
 
 #run-time {

@@ -180,7 +180,7 @@ function prototypeLayout(warehouse: boolean): RoomLayout {
   };
 }
 
-export function encounterLayout(at: Pick<RunSnapshot, 'room' | 'reward' | 'route' | 'hero' | 'floorZero'>): RoomLayout {
+export function encounterLayout(at: Pick<RunSnapshot, 'room' | 'reward' | 'route' | 'hero' | 'floorZero' | 'plan'>): RoomLayout {
   const spec = roomSpec(at);
   if (!spec) return (at.hero ? districtLayout : roomLayout)(at.room, at.reward, at.route);
   switch (spec.layout) {

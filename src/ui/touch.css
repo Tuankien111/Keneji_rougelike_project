@@ -213,7 +213,7 @@
 }
 [data-phone-landscape] :is(.topbar, .panel, .stage-footer) { display: none; }
 [data-phone-landscape] .stage:has(.overlay:is([data-phase='rest'], [data-phase='victory'], [data-phase='defeat']):not([hidden]))
-  > :is(.combat-hud, .boss-hud) { display: none; }
+  :is(.combat-hud, .boss-hud) { display: none; }
 [data-phone-landscape] :is(.layout, .stage) { height: 100%; }
 [data-phone-landscape] .layout { display: block; }
 [data-phone-landscape] .stage { display: flex; flex-direction: column; border: 0; }
@@ -223,7 +223,7 @@
   min-height: 0;
   container-type: size;
 }
-[data-phone-landscape] :is(.run-hud, .boss-hud, .combat-hud) {
+[data-phone-landscape] :is(.run-hud, .combat-hud) {
   padding-left: var(--safe-left);
   padding-right: var(--safe-right);
 }
@@ -234,21 +234,6 @@
   padding-right: calc(var(--safe-right) + 8px);
 }
 [data-phone-landscape] #run-time { padding-left: 8px; }
-[data-phone-landscape] .boss-hud {
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
-  grid-template-areas: 'name action health phase' 'track track track track';
-  gap: 3px 8px;
-  padding-block: 4px;
-  padding-left: calc(var(--safe-left) + 8px);
-  padding-right: calc(var(--safe-right) + 8px);
-}
-[data-phone-landscape] :is(.boss-hud-heading, .boss-hud-detail) { display: contents; }
-[data-phone-landscape] .boss-hud h2 { grid-area: name; }
-[data-phone-landscape] .boss-hud-action { grid-area: action; }
-[data-phone-landscape] .boss-hud-health { grid-area: health; }
-[data-phone-landscape] .boss-hud-phase { grid-area: phase; }
-[data-phone-landscape] .boss-hud-track { grid-area: track; }
-[data-phone-landscape] .boss-hud progress { height: 5px; }
 [data-phone-landscape] .combat-hud {
   grid-template-columns: minmax(0, 1fr) minmax(0, .65fr) minmax(0, 1.45fr) minmax(0, 1.25fr);
 }
@@ -262,12 +247,7 @@
 [data-phone-landscape] .combat-hud .hud-heading { gap: 2px 6px; flex-wrap: wrap; }
 [data-phone-landscape] .combat-hud :is(h2, #strike-readout, #combat-warning) { font-size: .75rem; }
 [data-phone-landscape] .combat-hud #combat-warning { min-height: 0; padding: 2px 4px; }
-[data-phone-landscape] .combat-hud #hurt-readout {
-  position: absolute;
-  bottom: 3px;
-  right: 6px;
-  background: #402a28;
-}
+[data-phone-landscape] .combat-hud .hud-warning .hud-heading { flex-wrap: nowrap; }
 [data-phone-landscape] .dash-slots { display: none; }
 
 [data-phone-landscape] #field-pause {

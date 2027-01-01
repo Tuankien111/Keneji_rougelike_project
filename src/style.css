@@ -141,7 +141,16 @@ button:focus-visible, input:focus-visible, canvas:focus-visible {
 .combat-hud .hud-health { --meter: #f29484; }
 .combat-hud .hud-health[data-hurt] { background: #402a28; --meter: #ffac96; }
 .combat-hud .hud-health output { color: #ffbeb0; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.combat-hud #hurt-readout { min-height: 1em; font-size: 0.74rem; font-weight: 600; }
+.combat-hud #hurt-readout {
+  min-width: 0;
+  overflow: hidden;
+  color: #ffbeb0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.combat-hud .hud-warning h2 { white-space: nowrap; }
 .dash-slots { display: flex; gap: 8px; margin-top: 6px; }
 .dash-slot {
   flex: 1;

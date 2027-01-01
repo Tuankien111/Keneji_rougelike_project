@@ -1,4 +1,4 @@
-import { getKharvex, moves } from '../game/kharvex';
+import { getKharvex, moves, shielded } from '../game/kharvex';
 import { getPlayer } from '../modules/player';
 import { bossBreakRatio, bossMaxHp, bossName, getBoss } from '../game/boss';
 import type { BossAttack, BossEntity, BossResult } from '../game/boss';
@@ -81,80 +81,117 @@ export function mountBossHud(viewport: HTMLElement) {
   return mountBossBar(viewport);
 }
 
+const sigils = {
+  varkha: '<path d="M32 5 41 19 59 15 50 31 60 46 43 44 32 60 21 44 4 46 14 31 5 15 23 19Z" opacity=".38"/><path d="M19 27 28 32 27 38 19 35ZM45 27 36 32 37 38 45 35ZM27 45 32 41 37 45 32 55Z"/>',
+  kharvex: '<path d="M8 6C34 12 46 28 47 57 39 38 26 25 8 19ZM56 6C30 12 18 28 17 57 25 38 38 25 56 19Z"/><path d="M32 23 38 32 32 42 26 32Z" opacity=".75"/>',
+};
+
 export function mountBossBar(viewport: HTMLElement) {
   const hud = document.createElement('section');
   hud.className = 'boss-hud';
   hud.setAttribute('aria-labelledby', 'boss-hud-name');
   hud.innerHTML = `
+    <div class="boss-hud-sigil" aria-hidden="true">
+      <svg class="sigil-varkha" viewBox="0 0 64 64">${sigils.varkha}</svg>
+      <svg class="sigil-kharvex" viewBox="0 0 64 64">${sigils.kharvex}</svg>
+    </div>
     <div class="boss-hud-heading">
-      <h2 id="boss-hud-name">${bossName}</h2>
+      <h2 id="boss-hud-name">Varkha</h2>
+      <span class="boss-hud-epithet"></span>
       <output class="boss-hud-phase">Pha 1 · Giáp nguyên</output>
     </div>
-    <div class="boss-hud-track" style="--boss-threshold:${(1 - bossBreakRatio) * 100}%">
+    <div class="boss-hud-track">
+      <span class="boss-hud-trail" aria-hidden="true"></span>
       <progress aria-label="Máu Varkha" aria-description="Ngủ đông 5 giây ở mốc 50 phần trăm" max="${bossMaxHp}" value="${bossMaxHp}"></progress>
-      <span aria-hidden="true" class="boss-hud-threshold"></span>
+      <span class="boss-hud-ward" aria-hidden="true"></span>
     </div>
     <div class="boss-hud-detail">
-      <output class="boss-hud-health">Varkha ${bossMaxHp}/${bossMaxHp} HP</output>
       <output class="boss-hud-action">Áp sát</output>
+      <output class="boss-hud-health">${bossMaxHp} / ${bossMaxHp}</output>
     </div>`;
-  viewport.before(hud);
+  viewport.append(hud);
   const phase = hud.querySelector<HTMLOutputElement>('.boss-hud-phase')!;
   const bossHp = hud.querySelector<HTMLOutputElement>('.boss-hud-health')!;
   const action = hud.querySelector<HTMLOutputElement>('.boss-hud-action')!;
   const bossBar = hud.querySelector<HTMLProgressElement>('.boss-hud-track progress')!;
-
   const title = hud.querySelector('h2')!;
+  const epithet = hud.querySelector<HTMLElement>('.boss-hud-epithet')!;
+  const trail = hud.querySelector<HTMLElement>('.boss-hud-trail')!;
   const track = hud.querySelector<HTMLElement>('.boss-hud-track')!;
-  const marker = document.createElement('span');
-  marker.className = 'boss-hud-threshold';
-  marker.style.left = '35%';
-  marker.hidden = true;
-  track.append(marker);
+  // Each gem marks the HP where the boss changes. It cracks once the bar drops past it.
+  const gems = [0, 1].map(() => {
+    const gem = document.createElement('span');
+    gem.className = 'boss-hud-gem';
+    track.append(gem);
+    return gem;
+  });
+  let boss: 'varkha' | 'kharvex' | undefined;
+  let marks: readonly number[] = [];
+
+  function show(next: 'varkha' | 'kharvex', maxHp: number) {
+    if (boss === next) return;
+    boss = next;
+    const duel = next === 'kharvex';
+    marks = duel ? [70, 35] : [bossBreakRatio * 100];
+    hud.toggleAttribute('data-duel', duel);
+    write(title, duel ? 'Kharvex' : 'Varkha');
+    write(epithet, duel ? 'Đao Dực' : 'Mẫu Chúa Khe Nứt');
+    bossBar.setAttribute('aria-label', duel ? 'Máu Kharvex' : 'Máu Varkha');
+    bossBar.setAttribute('aria-description', duel ? 'Bật khiên ở 70%, mọc cánh ở 35%' : 'Ngủ đông 5 giây ở mốc 50 phần trăm');
+    bossBar.max = maxHp;
+    for (const [i, gem] of gems.entries()) {
+      gem.hidden = marks[i] === undefined;
+      if (!gem.hidden) gem.style.left = marks[i] + '%';
+    }
+  }
+
+  function setHealth(hp: number, maxHp: number) {
+    write(bossHp, Math.ceil(hp) + ' / ' + maxHp);
+    if (bossBar.value === hp) return;
+    bossBar.value = hp;
+    const percent = 100 * hp / maxHp;
+    // The pale strip follows late, so a whole combo reads as one chunk.
+    trail.style.width = percent + '%';
+    for (const [i, gem] of gems.entries()) gem.className = 'boss-hud-gem' + (percent <= (marks[i] ?? -1) ? ' spent' : '');
+  }
 
   return {
     element: hud,
     update(state: GameState) {
       const duel = getKharvex(state);
-      if (hud.hasAttribute('data-duel') !== Boolean(duel)) {
-        hud.toggleAttribute('data-duel', !!duel);
-        marker.hidden = !duel;
-        write(title, duel ? 'Kharvex · Đao Dực' : bossName);
-        track.style.setProperty('--boss-threshold', duel ? '70%' : (1 - bossBreakRatio) * 100 + '%');
-        bossBar.setAttribute('aria-label', duel ? 'Máu Kharvex' : 'Máu Varkha');
-        bossBar.setAttribute('aria-description', duel ? 'Đổi chuỗi ở 70% và 35%' : 'Ngủ đông 5 giây ở mốc 50 phần trăm');
-        bossBar.max = duel ? getCombatHealth(duel)!.maxHp : bossMaxHp;
-      }
       if (duel) {
         const { hp, maxHp } = getCombatHealth(duel)!;
+        show('kharvex', maxHp);
         const [name] = moves[duel.stage];
         const repeated = duel.stage === 'pounce' || duel.stage === 'cleave';
         const opening = duel.stage === 'stuck' || duel.stage === 'recover';
+        const warded = shielded(duel);
         hud.toggleAttribute('data-opening', opening);
+        hud.toggleAttribute('data-ward', warded);
         if (hud.dataset.phase !== String(duel.phase)) hud.dataset.phase = String(duel.phase);
-        write(phase, duel.stage === 'molt' ? 'Lột xác' : duel.phase === 3 ? 'Pha 3 · Đao Dực' : 'Pha ' + duel.phase + '/3');
+        write(phase, warded ? 'Khiên độc · Miễn sát thương' : duel.stage === 'molt' ? 'Lột xác' : duel.phase === 3 ? 'Pha 3 · Cất cánh' : 'Pha ' + duel.phase + '/3');
         write(action, opening ? name + ' · Phản công' : repeated ? name + ' ' + duel.index + '/3' : name);
-        write(bossHp, 'Kharvex ' + Math.ceil(hp) + '/' + maxHp + ' HP');
-        if (bossBar.value !== hp) bossBar.value = hp;
+        setHealth(hp, maxHp);
         return;
       }
-      const boss = getBoss(state);
-      const health = getCombatHealth(boss);
-      if (!boss || !health) return;
-      const { pose } = boss;
+      const varkha = getBoss(state);
+      const health = getCombatHealth(varkha);
+      if (!varkha || !health) return;
+      show('varkha', health.maxHp);
+      const { pose } = varkha;
       const phaseText = String(pose.phase);
       if (hud.dataset.phase !== phaseText) hud.dataset.phase = phaseText;
       hud.toggleAttribute('data-opening', pose.exposedCore || pose.interruptible);
       const sleeping = pose.stage === 'breaking';
-      const poison = boss.poison;
+      hud.toggleAttribute('data-ward', sleeping);
+      const poison = varkha.poison;
       const status = poison ? 'Độc ×' + poison.stacks + ' · ' + (Math.ceil((poison.untilTick - state.tick) / 6) / 10).toFixed(1) + ' s'
         : pose.phase === 1 ? 'Giáp nguyên' : 'Giáp vỡ';
-      write(phase, sleeping ? (poison ? 'Ngủ đông · ' + status : 'Ngủ đông · Miễn sát thương') : 'Pha ' + phaseText + ' · ' + status);
+      write(phase, sleeping ? (poison ? 'Ngủ đông · ' + status : 'Ngủ đông · Miễn sát thương') : 'Pha ' + phaseText + '/2 · ' + status);
       const eggs = sleeping ? [...state.entities.values()].filter(e => e.kind === 'egg').length : 0;
       write(action, sleeping ? 'Trứng ' + eggs + '/3 · ' + Math.max(0, pose.stageEndsAt - state.timeSeconds).toFixed(1) + ' s'
-        : describe(boss, state));
-      write(bossHp, `Varkha ${Math.ceil(health.hp)}/${health.maxHp} HP`);
-      if (bossBar.value !== health.hp) bossBar.value = health.hp;
+        : describe(varkha, state));
+      setHealth(health.hp, health.maxHp);
     },
   };
 }

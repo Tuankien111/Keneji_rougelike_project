@@ -1,11 +1,16 @@
 import { Mesh, PlaneGeometry, ShaderMaterial } from 'three';
 
 // Six folded diamonds share a perimeter that fills once over the channel.
-export function frostSeal(awakened = false) {
+export interface SealStyle { folds: number; deep: readonly [number, number, number]; bright: readonly [number, number, number] }
+const frostStyle: SealStyle = { folds: 6, deep: [.045, .39, .95], bright: [.45, .96, 1] };
+
+// Other elements reuse the seal with their own colors and number of points.
+export function frostSeal(awakened = false, style = frostStyle) {
+  const sector = 2 * Math.PI / style.folds;
   const material = new ShaderMaterial({
     defines: awakened ? { AWAKENED: 1 } : {},
     transparent: true, depthWrite: false,
-    uniforms: { charge: { value: 0 } },
+    uniforms: { charge: { value: 0 }, sector: { value: sector }, deep: { value: style.deep }, bright: { value: style.bright } },
     vertexShader: `
       varying vec2 point;
       void main() {
@@ -14,12 +19,13 @@ export function frostSeal(awakened = false) {
       }`,
     fragmentShader: `
       varying vec2 point;
-      uniform float charge;
+      uniform float charge, sector;
+      uniform vec3 deep, bright;
       void main() {
         float r = length(point);
         float a = atan(point.y,point.x+.00001);
-        float sector = mod(a+.523599,1.047198)-.523599;
-        vec2 s = r * vec2(cos(sector),abs(sin(sector)));
+        float turn = mod(a+.5*sector,sector)-.5*sector;
+        vec2 s = r * vec2(cos(turn),abs(sin(turn)));
         #ifdef AWAKENED
         float trunk=max(s.y,s.x-.83);
         float branches=min(abs(s.x-s.y-.41),abs(s.x-s.y-.62));
@@ -45,7 +51,7 @@ export function frostSeal(awakened = false) {
         float light = max(line,rim*progress);
         float glow = .45*(1.-smoothstep(.01,.11,border));
         float opacity = max(max(rim*.34,light),max(.39*fill,glow));
-        vec3 tint = mix(vec3(.045,.39,.95),vec3(.45,.96,1.),light);
+        vec3 tint = mix(deep,bright,light);
         tint += vec3(.42,.08,.04)*max(progress*rim,charge*line);
         gl_FragColor = vec4(tint,opacity*min(1.,charge*13.));
         #endif

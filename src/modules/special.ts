@@ -87,7 +87,7 @@ export function createSpecialModule(): ArenaModule {
         }
 
         const flight = player.specialFlight;
-        if (!flight) return;
+        if (!flight || flight.pickup) return;
         recordContacts(flight, {
           shape: 'capsule', from: flight.sampledPosition, to: player.position, radius: specialConfig.pathCore,
         }, specialConfig.pathOuter, context);

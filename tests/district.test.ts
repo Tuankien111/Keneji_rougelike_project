@@ -30,7 +30,7 @@ test('District props project outside combat space and recover their full height'
     }
     assert.ok(props.some(child => child.scale.y === 1));
   }
-  const floor = createRun('4b').status();
+  const floor = createRun('4b', Math.random, () => ({})).status();
   district.update({ ...floor, room: 14 }, view.camera);
   assert.ok(scene.getObjectByName('Thang nâng chiến hạm')?.visible);
   assert.ok(scene.getObjectByName('Cáp nâng')?.visible);

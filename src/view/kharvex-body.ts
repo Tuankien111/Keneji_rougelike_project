@@ -3,7 +3,7 @@ import {
   MeshBasicMaterial, MeshStandardMaterial, ShapeUtils, Vector2, Vector3,
   type Material,
 } from 'three';
-import { progress, type Kharvex } from '../game/kharvex';
+import { progress, waveConfig, type Kharvex } from '../game/kharvex';
 
 type Point = [number, number, number];
 
@@ -406,6 +406,43 @@ export function createKharvexBody(root: Group): (b: Kharvex, time: number, still
         lift += -.12 * ready + (followup ? .18 : -.05) * action;
         shift = .10 * action;
         wingFold = .29;
+        break;
+      }
+      case 'leap':
+        load = crouch;
+        hit = guard;
+        ready = ease(0, .12, t) * (1 - ease(.25, .5, t)) + ease(.85, 1, t);
+        action = 0;
+        pitch = .2 * ready;
+        tuck = .3 * Math.sin(Math.PI * t);
+        wingFold = .4;
+        break;
+      case 'volley': {
+        // One swing for each wave. The side flips as the wave leaves.
+        const swing = b.elapsed * 60 / waveConfig.gapTicks % 1;
+        oneArm = true;
+        load = firstWind;
+        hit = firstHit;
+        rest = brace;
+        ready = 1 - ease(.5, .95, swing);
+        action = 1 - ease(0, .45, swing);
+        turn = b.side * mix(.3, -.28, action);
+        lean = b.side * mix(.1, -.12, action);
+        pitch = .12 * action;
+        wingFold = .36;
+        break;
+      }
+      case 'dive': {
+        const fall = b.travel;
+        load = spreadArms;
+        hit = planted;
+        ready = ease(0, .3, t);
+        action = ease(0, .7, fall);
+        pitch = mix(-.25 * ready, .62, action);
+        tilt = -.1 - .2 * action;
+        tuck = .3 * ready;
+        wingFold = mix(.05, .55, action);
+        wingBeat = .4 * (1 - action);
         break;
       }
       case 'pounce':

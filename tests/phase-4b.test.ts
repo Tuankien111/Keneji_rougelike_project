@@ -13,7 +13,7 @@ import { clearTestRoom, createRunCombat, roomResources } from '../src/modules/ru
 import type { SpikeTrap } from '../src/modules/traps';
 
 function start(room: RunRoom, form: Playable = 'storm') {
-  const run = createRun('4b', () => .55);
+  const run = createRun('4b', () => .55, () => ({}));
   assert.ok(run.transform(form));
   if (room !== 1) assert.ok(run.jumpToRoom(room));
   const combat = createRunCombat(run.status);
@@ -192,6 +192,8 @@ for (const form of ['wind', 'ice', 'storm', 'grass', 'earth', 'fire'] as const) 
               break;
             }
             sim.setAim(aim);
+            // The ridge reaches past cover that the bot cannot path around.
+            if (form === 'ice' && tick % 200 === 0) sim.dispatch({ type: 'secondary', aim });
             if (form === 'wind' && tick % 55 === 0) sim.dispatch({ type: 'secondary', aim });
             if (range(target) < 4 || ['fire', 'wind', 'grass'].includes(form)) {
               sim.dispatch({ type: 'primary', phase: 'pressed', aim });

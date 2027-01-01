@@ -45,6 +45,12 @@ export function directDamage(hero: Hero | undefined, base: number, normal = fals
   return base * hero.dmg / 100 * (normal && random() * 100 < hero.cr ? hero.cd : 1);
 }
 
+/** Roll once per attack so its damage and its critical mark always agree. */
+export function rollDamage(hero: Hero | undefined, base: number, random = Math.random) {
+  const critical = !!hero && random() * 100 < hero.cr;
+  return { damage: directDamage(hero, base) * (critical ? hero!.cd : 1), critical };
+}
+
 export const upgrades = {
   dash: ['Rare', 'Bước chớp', '+1 lượt Dash · Tối đa 3'],
   chain: ['Rare', 'Liên ảnh', 'Bỏ khoảng chờ giữa hai Dash'],

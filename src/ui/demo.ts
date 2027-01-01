@@ -1,8 +1,8 @@
-import { ultiEnabled } from '../modules/ulti';
+import { ultiNames } from '../modules/ulti';
 import { capacity as wingCapacity } from '../modules/wind';
 import { controls, forms, upgrades, usesStat, newHero } from '../game/elements';
 import type { Form, Playable, Stat } from '../game/elements';
-import { floorRooms, floorZero } from '../game/floor-zero';
+import { floorRooms, floorZero, roomSpec } from '../game/floor-zero';
 import type { RunRoom, RunSnapshot } from '../game/run';
 import { attunementScene } from '../view/attunement';
 import type { WebGLRenderer } from 'three';
@@ -66,10 +66,10 @@ export function mountWatch(viewport: HTMLElement, transform: (form: Playable) =>
     previewStats.innerHTML = `<h2>${form.name} · ${form.weapon}</h2>
       <dl>${(Object.keys(controls) as Stat[]).filter(stat => usesStat(key, stat)).map(stat => `
         <dt>${controls[stat][0]}</dt><dd>${stats[stat].toLocaleString('vi-VN') + controls[stat][4]}</dd>`).join('')}</dl>
-      <p>${key === 'grass' ? 'Trói và kéo một quái thường. Quất kiếm khí để kích nổ hạt. Tích 5 Nhựa Sống để hồi HP khi đánh trúng và cường hóa bão kiếm.' :
+      <p>${key === 'grass' ? 'Trói và kéo một quái thường, hoặc tự kéo mình tới địch quá nặng. Quất kiếm khí để kích nổ hạt. Hạt nổ trúng địch hồi 5 HP, tối đa 5 HP mỗi trận. Tích 5 Nhựa Sống để cường hóa bão kiếm.' :
          key === 'earth' ? 'Kéo, ép, đập để hồi Giáp. Đòn thứ ba gây Rạn Nứt. Húc đẩy và làm choáng. Đổi Giáp lấy ba cú giậm, cú cuối mạnh nhất và có thể di chuyển chậm.' :
-         key === 'wind' ? 'Bắn xuyên quái, thu lông để hất nhẹ. Lướt rồi chạm trái để gọi lốc cuốn địch.' :
-         key === 'storm' ? 'Quật búa hồi 3 Mana mỗi địch trúng đòn. Ném búa và lao theo sét.' : key === 'ice'
+         key === 'wind' ? 'Bắn xuyên quái, thu lông để gây thêm 40% sát thương. Hết lông, chạm trái để bắn cầu gió và tự thu lông. Lướt rồi chạm trái để gọi lốc.' :
+         key === 'storm' ? 'Quật búa hồi 3 Mana mỗi địch trúng đòn. Ném búa rồi chạm trái để lao tới nhặt. Giữ trái để lao theo sét.' : key === 'ice'
            ? 'Móc bằng găng băng, dựng dãy băng. Giữ trái 1 giây để gọi ba rồng băng.'
            : 'Gọi hai đợt mưa tên. Giữ vòng lửa tối đa 4 giây, thả để quét toàn sân.'}</p>`;
     name.textContent = form.name + ' · ' + form.role;
@@ -180,6 +180,9 @@ export function mountWatch(viewport: HTMLElement, transform: (form: Playable) =>
   };
 }
 
+const roomLabel = (spec: NonNullable<ReturnType<typeof roomSpec>>) =>
+  spec.layout === 'varkha' ? 'Varkha' : spec.role === 'boss' ? 'Kharvex' : spec.name;
+
 export function mountTesting(edit: (key: Stat, value: number) => void, clear?: () => void,
   jump?: (room: RunRoom) => void, tipSelector = clear ? '#run-tip' : '#training-tip') {
   const panel = document.querySelector<HTMLElement>('.panel')!;
@@ -212,12 +215,7 @@ export function mountTesting(edit: (key: Stat, value: number) => void, clear?: (
     picker.innerHTML = `<label for="test-room">Vào thử · Giữ HP và chỉ số</label>
       <select id="test-room"></select><button type="button" id="jump-room">Vào thử</button>`;
     const select = picker.querySelector('select')!;
-    for (const room of floorRooms) {
-      const spec = floorZero[room];
-      const sample = room <= 7 || room === 14 || spec.layout === 'warehouse';
-      const label = spec.layout === 'varkha' ? 'Varkha' : spec.role === 'boss' ? 'Kharvex' : spec.name;
-      select.add(new Option((sample ? '★ ' : '') + String(room).padStart(2, '0') + ' · ' + label, String(room)));
-    }
+    for (const room of floorRooms) select.add(new Option(String(room).padStart(2, '0') + ' · ' + roomLabel(floorZero[room]), String(room)));
     select.value = '1';
     picker.querySelector('button')!.onclick = () => jump(floorRooms[select.selectedIndex]);
     list.before(picker);
@@ -226,12 +224,16 @@ export function mountTesting(edit: (key: Stat, value: number) => void, clear?: (
   testing.after(actions);
   const hints = [...panel.querySelectorAll('.controls dd')];
   const original = hints.map(hint => hint.textContent);
-  original[2] = 'Quật búa · +3 Mana mỗi địch';
+  original[2] = 'Quật búa · +3 Mana mỗi địch · Búa rời tay thì lao tới nhặt';
   const grass = ['Kiếm khí ×4 · Xuyên địch 8 m', 'Bão kiếm · 5 m · 3 giây · 30 Mana', 'Roi trói · 10 m · 15 Mana', 'Lướt + trái · Đâm 7 m, gieo hạt'];
   const earth = ['Kéo, ép 3,25 m · Đập 3,9 m · +3 Giáp', 'Giậm 3 nhịp · Tối đa 30 Giáp', 'Húc 5 m · Choáng 0,75 giây', 'Lướt + trái · Cột đá 3,25 m đẩy lùi'];
-  const wind = ['Bắn một lông', 'Bắn quạt · Tối đa 2 giây', 'Thu tất cả lông', 'Lướt + trái · Lốc xoáy 10 m'];
+  const wind = ['Bắn một lông · Hết lông bắn cầu gió', 'Bắn quạt · Tối đa 2 giây', 'Thu tất cả lông · 40% sát thương', 'Lướt + trái · Lốc xoáy 10 m'];
   const ice = ['Móc trái, phải luân phiên', 'Gọi 3 rồng băng · 1 giây · 30 Mana', 'Dãy băng · 13 m ', 'Lướt + chạm trái để đập đất'];
   const fire = ['Mũi tên lửa · Đốt và hồi Mana', 'Quét sân · Đốt 2 giây · 30 Mana', 'Mưa tên ×2 · 15 Mana', 'Lướt né'];
+  const ultiText: Record<Form, string> = {
+    storm: 'Sét đánh 6 giây · Hết Mana', grass: 'Rừng gai 6 m · 7 giây · Hết Mana', earth: 'Đầy Giáp · 9 tảng đá rơi',
+    wind: 'Lốc lớn hút quái · 6 giây', fire: 'Mặt trời rơi 5,5 m · Hết Mana', ice: '10 giây · Hết Mana',
+  };
   const history = testing.querySelector('p')!;
   const tip = panel.querySelector<HTMLElement>(tipSelector)!;
   if (!clear) testing.open = false;
@@ -249,10 +251,18 @@ export function mountTesting(edit: (key: Stat, value: number) => void, clear?: (
     panel.querySelector<HTMLElement>('#controls-heading')!.hidden = !hero;
     if (!hero) return;
     for (let i = 2; i <= 5; i++) hints[i].textContent = hero.form === 'storm' ? original[i] : ({ wind, ice, fire, grass, earth })[hero.form][i - 2];
-    for (const node of panel.querySelectorAll<HTMLElement>('.zone-control')) node.hidden = !ultiEnabled || hero.form !== 'ice';
+    for (const node of panel.querySelectorAll<HTMLElement>('.zone-control')) node.hidden = false;
+    panel.querySelector('dd.zone-control')!.textContent = ultiNames[hero.form] + ' · ' + ultiText[hero.form];
     testing.querySelector('summary span')!.textContent = forms[hero.form].name;
     const jumpButton = testing.querySelector<HTMLButtonElement>('#jump-room');
-    if (jumpButton) jumpButton.disabled = snapshot.phase === 'defeat';
+    if (jumpButton) {
+      jumpButton.disabled = snapshot.phase === 'defeat';
+      // Maps are drawn again for each run.
+      for (const option of testing.querySelector('select')!.options) {
+        const room = Number(option.value) as RunRoom;
+        option.textContent = option.value.padStart(2, '0') + ' · ' + roomLabel(roomSpec({ ...snapshot, room })!);
+      }
+    }
     clearButton.disabled = paused || snapshot.phase !== 'fighting';
     for (const { key, max, input, row, output, unit } of sliders) {
       row.hidden = !usesStat(hero.form, key);

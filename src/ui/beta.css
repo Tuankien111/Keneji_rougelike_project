@@ -1,0 +1,33 @@
+/* KENEJI_BETA=1 build: the arena fills the screen and every information panel stays hidden. */
+[data-beta] :is(.topbar, .panel, .stage-footer, .run-hud, .stage > .combat-hud) { display: none !important; }
+
+/* Larger touch controls for tablets. */
+@media (min-height: 600px) {
+  [data-phone-landscape] #touch-pad { --edge: 24px; --small: clamp(66px, 10.5cqh, 88px); }
+  [data-phone-landscape] #touch-pad button { font-size: 14px; }
+  [data-phone-landscape] #touch-pad [data-pad="move"] { width: clamp(130px, 21cqh, 170px); }
+  [data-phone-landscape] #touch-pad [data-skill="omega"] { width: 40px; }
+}
+
+#rotate-notice { display: none; }
+[data-beta][data-touch-controls]:not([data-phone-landscape]) { overflow: hidden; }
+[data-beta][data-touch-controls]:not([data-phone-landscape]) .shell { visibility: hidden; height: 100vh; height: 100dvh; overflow: hidden; }
+[data-beta][data-touch-controls]:not([data-phone-landscape]) #rotate-notice {
+  position: fixed;
+  z-index: 900;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  padding: 24px;
+  background: #111719;
+  color: #e7ede6;
+  text-align: center;
+  touch-action: none;
+}
+#rotate-notice svg { width: 96px; color: var(--mint); animation: rotate-device 2.4s ease-in-out infinite; }
+#rotate-notice h2 { margin: 0; font-size: 1.35rem; }
+#rotate-notice p { max-width: 30ch; margin: 0; color: var(--muted); line-height: 1.5; }
+@keyframes rotate-device { 0%, 25% { transform: rotate(0); } 60%, 100% { transform: rotate(90deg); } }
+@media (prefers-reduced-motion: reduce) { #rotate-notice svg { animation: none; transform: rotate(90deg); } }

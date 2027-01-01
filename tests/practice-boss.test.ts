@@ -118,8 +118,8 @@ test('practice Kharvex use independent combo and hit histories alongside Varkha'
 
   fight.attack(first, kharvexHp * 0.7);
   fight.step(1);
-  assert.equal(first.phase, 3);
-  assert.equal(first.stage, 'molt');
+  assert.equal(first.phase, 2);
+  assert.equal(first.stage, 'leap');
   assert.equal(second.phase, 1);
   assert.equal(second.stage, 'second');
   assert.equal(getCombatHealth(varkha)?.hp, bossMaxHp);

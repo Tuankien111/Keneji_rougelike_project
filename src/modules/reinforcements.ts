@@ -33,19 +33,25 @@ export interface WaveInfo {
   summoning: number;
 }
 
-// Keep the original enemies at the front of the roster, including the main threat of each room.
-function roster(layout: RoomLayout, total: number): Slot[] {
-  const chargers: Slot[] = layout.chargers.map(s => ({ ...s, kind: 'charger', delay: s.startDelaySeconds ?? 0 }));
-  const shooters: Slot[] = layout.shooters.map(s => ({ ...s, kind: 'shooter', delay: s.firstAimSeconds }));
-  const rift: Slot[] = (layout.rift ?? []).map(s => ({ ...s, kind: s.species }));
-  const base = [...chargers.slice(0, 1), ...shooters.slice(0, 1), ...rift, ...chargers.slice(1), ...shooters.slice(1)];
-  return Array.from({ length: total }, (_, i) => {
-    const slot = base[i % base.length];
-    return i < base.length ? slot : { ...slot, id: 'reserve-' + i, delay: .8 };
-  });
+export const normalKinds: readonly Slot['kind'][] = ['charger', 'shooter', 'reaper', 'shield', 'miner', 'spore', 'scythe'];
+
+function shuffle<T>(items: readonly T[], random: () => number) {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
 }
 
-export function spawnEnemy(state: GameState, slot: Slot, position: GroundPoint, delay: number) {
+// Draw a few species for the room first, so rooms differ from each other instead of all mixing everything.
+function roster(total: number, random: () => number): Omit<Slot, 'position'>[] {
+  const species = shuffle(normalKinds, random).slice(0, 3 + Math.floor(random() * 3));
+  const kinds = Array.from({ length: total }, (_, i) => species[i] ?? species[Math.floor(random() * species.length)]);
+  return shuffle(kinds, random).map((kind, i) => ({ id: 'foe-' + i, kind, delay: .8 + .5 * (i % 4) }));
+}
+
+export function spawnEnemy(state: GameState, slot: Omit<Slot, 'position'>, position: GroundPoint, delay: number) {
   const { id, kind } = slot;
   const target = getPlayer(state)!.position;
   const facing = Math.atan2(target.x - position.x, target.z - position.z);
@@ -74,13 +80,13 @@ export function clearAt(state: GameState, position: GroundPoint, walls: readonly
   return true;
 }
 
-function choosePoint(state: GameState, walls: readonly ObstacleEntity[], random: () => number) {
+function choosePoint(state: GameState, walls: readonly ObstacleEntity[], random: () => number, distance = 5) {
   const { halfWidth, halfDepth } = districtConfig;
   const candidates: GroundPoint[] = [];
   for (let x = 2 - halfWidth; x <= halfWidth - 2; x += 3) {
     for (let z = 2 - halfDepth; z <= halfDepth - 2; z += 3) {
       const point = { x, z };
-      if (clearAt(state, point, walls, 5)) candidates.push(point);
+      if (clearAt(state, point, walls, distance)) candidates.push(point);
     }
   }
   return candidates[Math.floor(random() * candidates.length)];
@@ -89,15 +95,18 @@ function choosePoint(state: GameState, walls: readonly ObstacleEntity[], random:
 export function createReinforcements(state: GameState, layout: RoomLayout, enemies: GameEntity[], random: () => number) {
   const total = 10 + Math.floor(random() * 6);
   const opening = 3 + Math.floor(random() * 3);
-  const slots = roster(layout, total);
-  const chargers = slots.filter(slot => slot.kind === 'charger');
-  const pending = new Map<Summon, Slot>();
+  const slots = roster(total, random);
+  // The layout's own spawn points back up the grid search on crowded maps.
+  const fallback = [...layout.chargers, ...layout.shooters, ...layout.rift ?? []].map(spawn => spawn.position);
+  const chargers: { id: string; position: GroundPoint }[] = slots.filter(slot => slot.kind === 'charger')
+    .map(({ id }) => ({ id, position: fallback[0] ?? { x: 0, z: -8 } }));
+  const pending = new Map<Summon, Omit<Slot, 'position'>>();
   let queued = 0;
   let cancelled = false;
-  const authored = layout.chargers.length + layout.shooters.length + (layout.rift?.length ?? 0);
   while (queued < opening) {
     const slot = slots[queued];
-    const position = queued < authored ? slot.position : choosePoint(state, layout.obstacles, random);
+    const position = choosePoint(state, layout.obstacles, random, 8) ?? choosePoint(state, layout.obstacles, random) ??
+      fallback[queued % fallback.length];
     enemies.push(spawnEnemy(state, slot, position, slot.delay));
     queued++;
   }

@@ -11,14 +11,14 @@ import { getObstacles } from '../src/game/obstacles';
 import { createRun } from '../src/game/run';
 import { createSimulation } from '../src/game/simulation';
 import { getPlayer } from '../src/modules/player';
-import type { RiftEnemy } from '../src/modules/rift-enemy';
+import { spawnRift } from '../src/modules/rift-enemy';
 import { clearTestRoom, createRunCombat, roomResources } from '../src/modules/run-combat';
 import { encounterLayout } from '../src/modules/run-rooms';
 import { readyFeathers } from '../src/modules/wind';
 import { runOverlay } from '../src/ui/run';
 
 function setup(form: Playable, random = () => .999) {
-  const run = createRun('4a', random);
+  const run = createRun('4a', random, () => ({}));
   assert.ok(!run.begin() && !run.jumpToRoom(7));
   assert.ok(run.transform(form));
   const combat = createRunCombat(run.status);
@@ -164,10 +164,8 @@ test('4A · Liềm Gác chém hai nhát cùng trục, lách qua hông tránh đ�
   run.jumpToRoom(11);
   sim.reset();
   run.begin();
-  const enemy = sim.state.entities.get('scythe') as RiftEnemy;
+  const enemy = spawnRift(sim.state, { id: 'scythe', species: 'scythe', position: { x: 0, z: -1.6 }, delay: 0 });
   const player = getPlayer(sim.state)!;
-  enemy.position = { x: 0, z: -1.6 };
-  enemy.until = 0;
   step(1);
   assert.equal(enemy.strike?.slash, 1);
   const point = enemy.strike!.center;

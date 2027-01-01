@@ -13,7 +13,7 @@ import { trapArea, type SpikeTrap } from '../src/modules/traps';
 import { runOverlay } from '../src/ui/run';
 
 function roomTest(room: RunRoom, random = () => 0, mode: '4b' | '3a' = '4b') {
-  const run = createRun(mode, () => .5);
+  const run = createRun(mode, () => .5, () => ({}));
   run.transform('storm');
   if (room !== 1) assert.ok(run.jumpToRoom(room));
   const combat = createRunCombat(run.status, () => .5, random);

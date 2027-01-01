@@ -75,7 +75,9 @@ test('Khiên tính hướng đường bay, không cản mưa tên, sát thương
   f.view.dispose?.();
 });
 
-test('Khiên Thép chặn lông lượt đi nhưng bị hất khi thu từ sau lưng', () => {
+test('Khiên Thép chặn lông lượt đi nhưng bị hất khi thu từ sau lưng', t => {
+  // No critical hits, so each blow has one exact value.
+  t.mock.method(Math, 'random', () => .99);
   const f = encounter('shield');
   f.player.hero = newHero('wind');
   f.player.wing = createWing();
@@ -87,7 +89,8 @@ test('Khiên Thép chặn lông lượt đi nhưng bị hất khi thu từ sau l
   assert.equal(f.enemy.phase, 'windup');
   f.sim.dispatch({ type: 'secondary', aim });
   f.advance(15);
-  assert.equal(f.health.hp, 90);
+  // A recalled feather deals 40% of its shot when it returns from behind the shield.
+  assert.equal(f.health.hp, 85.5);
   assert.equal(f.enemy.launch?.duration, 0.24);
   f.view.dispose?.();
 });

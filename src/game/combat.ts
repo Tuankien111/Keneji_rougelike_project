@@ -91,6 +91,7 @@ export function resolveAttackHit(attack: Attack, target: GameEntity, hits: Attac
     type: 'hit', attackId: attack.id, sourceId: attack.sourceId, targetId: target.id,
     damage, impact: armor > 0 && (source?.kind === 'rift' || source?.kind === 'charger' || source?.kind === 'shooter') ? 'light' : attack.impact, stunSeconds,
   };
+  if (attack.critical && damage > 0) hit.critical = true;
   if (hit.impact === 'heavy' && attack.staggerTicks !== undefined &&
       Number.isSafeInteger(attack.staggerTicks) && attack.staggerTicks > 0) {
     hit.staggerTicks = attack.staggerTicks;

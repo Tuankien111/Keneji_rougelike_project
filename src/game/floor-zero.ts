@@ -13,29 +13,29 @@ interface RoomSpec {
 
 export const floorZero: Readonly<Record<RunRoom, Readonly<RoomSpec>>> = {
   1: { name: 'Trạm tiền tiêu', scene: 'Phố vỡ', role: 'normal', layout: 'outpost', exit: 'next',
-    tip: 'Né ngang cú húc. Vòng sau xe để áp sát Gai Nhãn.' },
+    tip: 'Vòng sau xe để chắn đạn và cú húc.' },
   2: { name: 'Khu phong tỏa', scene: 'Phố vỡ', role: 'normal', layout: 'lanes', exit: 'next',
-    tip: 'Giữ rào cam để chắn đạn hoặc đánh vỡ một đoạn rào để tạt sườn Khiên Thép.' },
+    tip: 'Giữ rào cam để chắn đạn hoặc đánh vỡ một đoạn rào để tạt sườn quái.' },
   3: { name: 'Đường vành đai', scene: 'Phố vỡ', role: 'normal', layout: 'sinkhole', exit: 'next',
     tip: 'Mìn nổ luân phiên ở hai lối tắt. Đi đường vòng hoặc vượt trước lúc nổ.' },
   4: { name: 'Sân ga', scene: 'Ga phủ tơ', role: 'normal', layout: 'platform', exit: 'next',
-    tip: 'Đèn chạy dọc ray trước khi phóng điện. Băng qua bên kia để hạ Gai Nhãn.' },
+    tip: 'Đèn chạy dọc ray trước khi phóng điện. Dụ quái đứng trên ray.' },
   5: { name: 'Phòng điều độ', scene: 'Ga phủ tơ', role: 'normal', layout: 'signals', exit: 'next',
-    tip: 'Tơ chặn Húc Giáp và làm chậm bạn 25%. Dash qua hoặc phá một ổ vàng ở đầu dây.' },
+    tip: 'Tơ chặn cú húc và làm chậm bạn 25%. Dash qua hoặc phá một ổ vàng ở đầu dây.' },
   6: { name: 'Chốt Khe Nứt', scene: 'Ga phủ tơ', role: 'elite', layout: 'junction', exit: 'supply',
     tip: 'Dụ Hộ Vệ ra khỏi toa tàu. Né vành gai rồi phản công khi nó hồi sức.' },
   7: { name: 'Giao lộ Khe Nứt', scene: 'Ga phủ tơ', role: 'mini', layout: 'varkha', exit: 'next',
     tip: 'Trúng đòn tích độc tối đa 3 lần. Ngoài 8 m, né ngang tia axit. Phá ba trứng trong 5 giây ngủ đông rồi tránh vòng độc tím.' },
   8: { name: 'Bờ tổ', scene: 'Vườn ươm', role: 'normal', layout: 1, exit: 'next',
-    tip: 'Dụ Húc Giáp lao qua rào, áp sát Gai Nhãn.' },
+    tip: 'Né bẫy gai đỏ. Dùng tường và cột để chắn đạn.' },
   9: { name: 'Ruộng nhựa', scene: 'Vườn ươm', role: 'normal', layout: 4, exit: 'next',
-    tip: 'Di chuyển ra khỏi bãi nổ của Bào Tử.' },
+    tip: 'Bẫy gai dày hơn. Giữ khoảng trống để lùi.' },
   10: { name: 'Cầu rễ', scene: 'Vườn ươm', role: 'normal', layout: 3, exit: 'next',
     tip: 'Tránh cú lao bằng bước ngang, giữ Dash để thoát góc.' },
   11: { name: 'Kho nhựa cứng', scene: 'Bãi tiếp vận', role: 'normal', layout: 'warehouse', exit: 'next',
-    tip: 'Lượn quanh kiện hàng. Liềm Gác chém hai lần cùng hướng, lách qua hông để tránh cả hai.' },
-  12: { name: 'Trạm kéo', scene: 'Bãi tiếp vận', role: 'normal', layout: 4, exit: 'next',
-    tip: 'Né qua hông Liềm Tốc rồi tập trung hạ quái tầm xa.' },
+    tip: 'Lượn quanh kiện hàng để tách nhóm quái.' },
+  12: { name: 'Trạm kéo', scene: 'Bãi tiếp vận', role: 'normal', layout: 2, exit: 'next',
+    tip: 'Tường dài che một bên. Đánh vỡ rào để mở lối.' },
   13: { name: 'Cổng thang nâng', scene: 'Bãi tiếp vận', role: 'elite', layout: 5, exit: 'next',
     tip: 'Hộ Vệ giữ cổng. Né vành gai rồi phản công vào lúc nó hồi sức.' },
   14: { name: 'Đỉnh tháp neo', scene: 'Thang nâng chiến hạm', role: 'boss', layout: 'summit', exit: 'end',
@@ -51,10 +51,24 @@ export function rewardCount(at: { floorZero?: boolean; testStart?: RunRoom }) {
   return rewardRooms.filter(room => room >= start).length;
 }
 
-type Location = { room: RunRoom; floorZero?: boolean; route?: number };
+const normalRooms = floorRooms.filter(room => floorZero[room].role === 'normal');
+/** For each normal room, the entry of the table above whose map it borrows this run. */
+export type FloorPlan = Readonly<Partial<Record<RunRoom, RunRoom>>>;
+
+/** Shuffle the normal maps without repeats. Elite and boss rooms keep their place. */
+export function shuffleFloor(random: () => number): FloorPlan {
+  const maps = [...normalRooms];
+  for (let i = maps.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [maps[i], maps[j]] = [maps[j], maps[i]];
+  }
+  return Object.freeze(Object.fromEntries(normalRooms.map((room, i) => [room, maps[i]])));
+}
+
+type Location = { room: RunRoom; floorZero?: boolean; route?: number; plan?: FloorPlan };
 
 export function roomSpec(at: Location) {
-  return at.floorZero ? floorZero[at.room] : undefined;
+  return at.floorZero ? floorZero[at.plan?.[at.room] ?? at.room] : undefined;
 }
 
 export function hasVarkha(at: Location) {

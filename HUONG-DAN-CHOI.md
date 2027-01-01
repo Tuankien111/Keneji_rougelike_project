@@ -84,15 +84,36 @@ Quái và boss bị hạ có thể hồi sinh sau 2 giây khi có chỗ trống.
 | Nature · Sylvaris | Quất roi phóng kiếm khí xuyên địch 8 m. Mỗi chuỗi gồm 4 nhát. Lướt rồi chạm để đâm 7 m và gieo hạt. Kiếm khí kích nổ hạt. | Giữ tối đa 2 giây rồi thả. Bão kiếm bán kính 5 m đi theo bạn trong 3 giây. Có thể chạy và Dash khi Keneji tự quất roi. Tốn 30 Mana. Đủ 5 Nhựa Sống sẽ tiêu hết để tăng sát thương. | Ngắm một địch trong 10 m. Roi gây sát thương và gieo hạt. Quái thường còn bị kéo về và choáng 1,5 giây. Tốn 15 Mana kể cả khi hụt. |
 | Earth · Titanheart | Đấm kéo rồi vỗ ép địch trong tầm 3,25 m. Đòn thứ ba đập đất trong bán kính 3,9 m. Đánh trúng hồi Giáp. Sau Dash, chạm trái để dựng cột đá trong tầm 3,25 m đẩy địch, va tường gây choáng. | Giữ trái để tự nhảy giậm ba lần, tiêu tối đa 30 Giáp. Hai lần đầu tại chỗ. Lần cuối mạnh nhất, cho phép di chuyển bằng WASD ở 50% tốc độ. Hồi 8 giây. | Húc theo hướng ngắm 5 m trong 0,4 giây, gây 60% sát thương, đẩy quái thường 3 m và choáng 0,75 giây. Hồi 5 giây. |
 | Aero · Skyreaver | Bắn một lông xuyên quái tới vật cản hoặc biên sân. Lướt rồi chạm trái để gọi lốc 10 m cuốn và hất tung địch. Không tốn lông, không gây sát thương. | Bắn quạt khi thả. Từ một lông, thêm một mỗi 0,25 giây. Sau 2 giây tự bắn toàn bộ lông sẵn sàng. | Thu tất cả lông về. Mỗi đợt thu chỉ hất nhẹ từng quái một lần, không gây sát thương. |
-| Galacier · Frostmaul | Móc luân phiên theo hướng ngắm, tầm 2,82 m. Chạm sau Dash để đập đất hất tung quái. | Giữ 1 giây, tốn 30 Mana để gọi ba rồng băng rồi chạm trái để phóng từng con. Băng vực đang tạm ẩn. | Dựng dãy băng từ chân Keneji tới điểm ngắm, xa nhất 13 m. Mỗi địch trên đường chỉ bị hất một lần. Hồi 3 giây. |
+| Galacier · Frostmaul | Móc luân phiên theo hướng ngắm, tầm 2,82 m. Chạm sau Dash để đập đất hất tung quái. | Giữ 1 giây, tốn 30 Mana để gọi ba rồng băng rồi chạm trái để phóng từng con. | Dựng dãy băng từ chân Keneji tới điểm ngắm, xa nhất 13 m. Mỗi địch trên đường chỉ bị hất một lần. Hồi 3 giây. |
 | Pyro · Ignivar | Bắn mũi tên lửa gây đốt. Chạm trái trong 0,25 giây sau khi lướt xong để [bắn một mũi tên mạnh và nhanh hơn](docs/4c/elemental-vfx/README.md). | Vòng lửa đi theo Keneji và đốt địch tới gần. Thả hoặc giữ đủ 4 giây để quét toàn sân. Sóng đốt mạnh trong 2 giây, tối đa 4 nhịp. Tốn 30 Mana một lần, hồi 7 giây từ lúc phát sóng. | Hai đợt mưa tên rơi cách nhau 0,8 giây tại cùng điểm ngắm ban đầu. Tốn 15 Mana, hồi 4 giây. |
 | Thunder · Mijonia | Combo ba đòn, mỗi nhát hồi 3 Mana cho từng địch chịu sát thương. Đập sau Dash không hồi Mana. | Thả để lao theo búa, tốn 35 trong 75 Mana ban đầu | Ném và thu búa. Chờ 1 giây sau khi thu mới ném tiếp. |
 
 Gió khởi đầu với A.SPD ×1,2 và tốc chạy 150%. Gió không dùng Mana. Hết lông thì bấm phải để thu. Qua cổng hoặc dùng **Vào thử** sẽ lập tức có đủ 8 lông, kể cả khi chưa thu. Khi giữ, từng lông di chuyển từ khung cánh cơ khí ra trước mặt. Đủ tám lông ở giây 1,75. Khi chưa nâng cấp, mỗi lông gây 11,25 sát thương trước chí mạng và giảm trừ, tổng 90 khi cả quạt trúng. Khi tụ, gió cuộn vào quanh Keneji và dày dần theo số lông. Đủ tám lông thì có vòng gió sáng quanh người. Vệt gió xoắn dài theo lông bắn ra, tan khi lông dừng và thu ngắn khi bay về. Chỉ chạm nhanh chuột trái mới được xét chí mạng và hưởng tốc độ đánh.
 
-**Băng** giảm một nửa sát thương nhận vào khi vận chiêu. Thả sớm sẽ hủy rồng, Lướt cũng hủy. Rồng chỉ hồi Mana khi hạ địch, mỗi con tối đa 15. **Băng vực đang tạm ẩn** cho đến khi cả sáu hệ có Ulti. Khi mở lại: trong 10 giây Băng vực, Keneji chuyển sang trạng thái cuồng nộ với giáp trắng xanh và tinh thể xoáy quanh người. Băng vực làm chậm di chuyển và nhịp đánh của địch từ 30% lên 90%, nhân đôi tốc độ đánh thường và cộng sát thương bằng nửa Mana đã tiêu, tối đa 50. Tiêu 100 Mana nâng đòn cơ bản từ 30 lên 80. Nhấn phải trong cuồng nộ để dựng dãy băng rộng và cao gấp 1,5 lần. Dãy này gây 100% sát thương sau thưởng Mana (80 trong ví dụ trên), hất mỗi mục tiêu một lần. Dãy thường gây 45%. Cả hai giữ tầm 13 m và hồi 3 giây.
+**Băng** giảm một nửa sát thương nhận vào khi vận chiêu. Thả sớm sẽ hủy rồng, Lướt cũng hủy. Rồng chỉ hồi Mana khi hạ địch, mỗi con tối đa 15. Trong 10 giây **Băng vực** (phím `F`), không gọi được rồng và, Keneji chuyển sang trạng thái cuồng nộ với giáp trắng xanh và tinh thể xoáy quanh người. Băng vực làm chậm di chuyển và nhịp đánh của địch từ 30% lên 90%, nhân đôi tốc độ đánh thường và cộng sát thương bằng nửa Mana đã tiêu, tối đa 50. Tiêu 100 Mana nâng đòn cơ bản từ 30 lên 80. Nhấn phải trong cuồng nộ để dựng dãy băng rộng và cao gấp 1,5 lần. Dãy này gây 100% sát thương sau thưởng Mana (80 trong ví dụ trên), hất mỗi mục tiêu một lần. Dãy thường gây 45%. Cả hai giữ tầm 13 m và hồi 3 giây.
 
 **Pyro** hồi 3 Mana cho mỗi mục tiêu chịu sát thương trực tiếp từ mũi tên thường, mưa tên hoặc sóng lửa. Đốt gây sát thương mỗi 0,5 giây, không hồi Mana và không cộng dồn. Dash-Strike gây 150% sát thương cơ bản lên địch đầu tiên và 60% lên các địch khác trong bán kính 2 m. Đòn này không chí mạng, không gây hoặc làm mới đốt, không tốn hay hồi Mana.
+
+**Nature** chỉ hồi máu khi hạt nổ trúng địch: mỗi lần 5 HP, tối đa 5 HP mỗi trận. Khi đang đầy máu, vụ nổ không tính vào giới hạn này.
+
+### Ulti · Phím F
+
+Cả sáu hệ đều có Ulti. Nhấn `F` hoặc chạm nút **F** trên màn hình cảm ứng rồi chờ 3 giây để vòng phép dưới chân hoàn thành. Lúc vận chiêu bạn vẫn di chuyển được, không dùng được chiêu khác và giảm 50% sát thương nhận. Lướt sẽ hủy chiêu. Đòn nặng chỉ ngắt được ở khoảnh khắc đầu, trước khi giảm sát thương có hiệu lực.
+
+| Hệ | Ulti | Hiệu ứng |
+| --- | --- | --- |
+| Thunder | Lôi Phạt | Sét liên tục đánh vào địch trong 15 m suốt 6 giây. Tia cuối rất lớn và gây choáng. |
+| Nature | Rừng Gai Cổ | Rừng gai bán kính 6 m trong 7 giây. Trói địch lúc mọc, làm chậm, gây sát thương và gieo hạt. |
+| Earth | Sơn Băng | Hồi đầy Giáp. Tám tảng đá rơi xuống địch, sau đó là một tảng khổng lồ. |
+| Aero | Nhãn Bão | Lốc lớn đuổi theo và hút địch trong 6 giây. Thu toàn bộ lông về. |
+| Pyro | Nhật Trụy | Mặt trời rơi xuống điểm ngắm trong 12 m, để lại nền cháy 6 giây. |
+| Galacier | Băng vực | Cuồng nộ trong 10 giây, như mô tả ở phần Băng phía trên. |
+
+Thunder, Nature, Pyro và Galacier tiêu toàn bộ Mana để tăng sát thương, phần cộng thêm tối đa 50. Ulti hồi sau 30 giây, riêng Băng vực là 10 giây. Thời gian hồi giữ nguyên khi sang phòng.
+
+### Tầng ngẫu nhiên
+
+Mỗi lượt xáo lại thứ tự 10 phòng thường và không lặp bản đồ. Mỗi phòng rút 3–5 loại quái thường, số lượng và điểm xuất hiện cũng ngẫu nhiên. Phòng tinh anh 6 và 13, Varkha ở phòng 7 và Kharvex ở phòng 14 giữ nguyên vị trí và đội hình.
 
 ### Tiếp viện trong phòng thường
 
@@ -102,8 +123,8 @@ Ví dụ, phòng có 11 quái và mở đầu 4 con sẽ gọi thêm 3, 3 rồi 
 
 ### Cách thử nhanh 14 phòng và 13 lần nhận thưởng
 
-- Sau **Sẵn sàng**, mở **Bảng test**, chọn phòng rồi nhấn **Vào thử** và **Bắt đầu**. Dấu ★ đánh dấu phòng 1–7, phòng mẫu 11 và phòng 14. Bạn giữ HP, chỉ số và các nâng cấp đã nhận. Các phòng bỏ qua không cấp thưởng. Bộ đếm phòng tính từ điểm vào thử.
-- Thử phòng 2 và 11 với cùng một hệ. Ở phòng 2 có thể đánh vỡ từng đoạn rào cam. Ở phòng 11 phải lách qua khe giữa các kiện hàng. [Xem ảnh và cách đối chiếu](docs/4a/README.md).
+- Sau **Sẵn sàng**, mở **Bảng test**, chọn phòng rồi nhấn **Vào thử** và **Bắt đầu**. Bạn giữ HP, chỉ số và các nâng cấp đã nhận. Các phòng bỏ qua không cấp thưởng. Bộ đếm phòng tính từ điểm vào thử.
+- Thử **Khu phong tỏa** và **Cầu rễ** với cùng một hệ. Tên phòng hiện trong danh sách vì thứ tự đổi theo từng lượt. Ở Khu phong tỏa có thể đánh vỡ từng đoạn rào cam. Ở Cầu rễ phải lách qua khe giữa các kiện hàng. [Xem ảnh và cách đối chiếu](docs/4a/README.md).
 
 - Bấm **Bảng test** để ẩn hoặc hiện. Kéo thanh trước hoặc trong trận để chỉnh HP tối đa, Mana tối đa (Thunder, Galacier, Pyro, Nature), Giáp tối đa (Earth), DMG, CR, CD, SPD và A.SPD. Chỉnh HP và Mana tối đa sẽ thay đổi lượng hiện tại theo chênh lệch. Các giá trị theo bạn sang phòng sau, nâng cấp cộng tiếp trên giá trị đã chỉnh.
 - Bấm **Dọn quái** khi đang chiến đấu. Mỗi địch nhận một đòn 9.999 sát thương, kể cả tinh anh và boss. Đạn, vòng triệu hồi và quái dự bị được dọn cùng lúc. Thống kê chỉ tính các quái thực sự bị hạ. Bấm **Bắt đầu phòng** sau khi chọn cổng.
@@ -115,27 +136,29 @@ Các link cũ `?encounter=run4a` và `?encounter=run4b` mở cùng Demo 4C. [Xem
 
 | Phòng | Cách vượt |
 | --- | --- |
-| 1 · Trạm tiền tiêu | Né ngang Húc Giáp, dùng xe để che đạn rồi vòng ra sau áp sát Gai Nhãn. |
-| 2 · Khu phong tỏa | Giữ rào cam làm vật chắn hoặc đánh vỡ một đoạn để đổi làn. |
-| 3 · Đường vành đai | Hai lối tắt qua hố sụt có mìn nổ luân phiên. Đi vòng khi lối gần nhất đang đỏ. |
-| 4 · Sân ga | Đèn sáng dọc ray báo trước một giây. Khi điện chạy, đi vòng đầu ray hoặc Dash qua. |
-| 5 · Phòng điều độ | Tơ cản Húc Giáp. Đi xuyên dây làm giảm 25% tốc chạy đến 1,5 giây sau khi rời tơ. Dash xuyên hoặc dùng Strike đánh một ổ vàng để gỡ dây đó. |
+| Trạm tiền tiêu | Né ngang Húc Giáp, dùng xe để che đạn rồi vòng ra sau áp sát Gai Nhãn. |
+| Khu phong tỏa | Giữ rào cam làm vật chắn hoặc đánh vỡ một đoạn để đổi làn. |
+| Đường vành đai | Hai lối tắt qua hố sụt có mìn nổ luân phiên. Đi vòng khi lối gần nhất đang đỏ. |
+| Sân ga | Đèn sáng dọc ray báo trước một giây. Khi điện chạy, đi vòng đầu ray hoặc Dash qua. |
+| Phòng điều độ | Tơ cản Húc Giáp. Đi xuyên dây làm giảm 25% tốc chạy đến 1,5 giây sau khi rời tơ. Dash xuyên hoặc dùng Strike đánh một ổ vàng để gỡ dây đó. |
 | 6 · Chốt Khe Nứt | Dụ Hộ Vệ ra khỏi toa tàu. Đứng trong tâm an toàn hoặc ngoài vành gai. Chọn cổng để đến trạm tiếp tế. |
 | 7 · Varkha | Đứng xa hơn 8 m liên tục 1,5 giây khiến Varkha nhắm phun axit khi rảnh. Lách ngang vạch ngắm trong khoảng 0,77 giây. Trúng axit gây độc và giảm 25% tốc chạy trong 1,5 giây. Vẫn Dash được. |
 
 ### Phòng 14 · Kharvex, Đao Dực
 
-Trong **Demo 4C**, đi qua 13 cổng thưởng hoặc chọn hệ rồi vào **Bảng test → ★ 14 · Kharvex → Vào thử**. Trên điện thoại, chọn phòng khi đang cầm dọc rồi xoay ngang. Đại tướng tầng 0 có **5.600 HP**. Hãy nhìn màu dưới chân và đếm nhịp trên thanh máu boss.
+Trong **Demo 4C**, đi qua 13 cổng thưởng hoặc chọn hệ rồi vào **Bảng test → 14 · Kharvex → Vào thử**. Trên điện thoại, chọn phòng khi đang cầm dọc rồi xoay ngang. Đại tướng tầng 0 có **5.600 HP**. Hãy nhìn màu dưới chân và đếm nhịp trên thanh máu boss.
 
 - **Vồ mồi ×3** — Kharvex ngắm lại trước mỗi lần lướt tối đa 5 m. Vòng vàng chỉ điểm đáp. Nhát quét sau khi đáp phủ gần hết nửa vòng trước mặt, hãy vòng ra sau lưng. Mỗi nhát trúng để lại một Vết thương. Đợi hết nhịp thứ ba rồi mới quay lại.
-- **Thập Tự Trảm** — Đòn chí mạng, bắt buộc phải né. Kharvex tụ chữ X trong 1,1 giây (0,83 giây sau lột xác) rồi phóng theo làn tím rộng 5,6 m. Trúng đòn mất 60 HP, choáng 0,8 giây và nhận đủ ba Vết thương. Hướng đã khóa từ lúc bắt đầu tụ, hãy đi ngang ra khỏi làn ngay.
+- **Thập Tự Trảm** — Đòn chí mạng, bắt buộc phải né. Kharvex tụ chữ X trong 1,1 giây (0,83 giây sau lột xác) rồi phóng theo làn tím rộng 5,6 m. Trúng đòn mất 60 HP, choáng 0,8 giây và nhận đủ ba Vết thương. Làn tím bám theo bạn cho tới lúc phóng, nên hãy giữ một lượt Dash và lướt ngang đúng lúc chữ X rời tay.
 - **Bổ dọc và Liệt địa trảm** — Né cú bổ, sau đó Kharvex nhắm lại vào bạn và nhát chém chạy thẳng theo mặt đất tối đa 13 m. Bước ngang khỏi làn đỏ rộng 2,7 m. Trúng đòn mất 26 HP, khựng và chậm 30% trong 1 giây. Vết nứt chỉ xoay được 60° so với cú bổ, nên đứng sau lưng là an toàn.
-- **Lao xuyên** — Tránh đường đỏ trước khi hai càng vụt qua. Cả đường lao đều nguy hiểm. Nếu boss bị chặn sát tường, nó vẫn chém tại chỗ trong vòng đỏ. Trúng đòn bị choáng 0,4 giây.
+- **Lao xuyên** — Đường đỏ bám theo bạn cho tới lúc lao. Tránh đường đỏ trước khi hai càng vụt qua. Cả đường lao đều nguy hiểm. Nếu boss bị chặn sát tường, nó vẫn chém tại chỗ trong vòng đỏ. Trúng đòn bị choáng 0,4 giây.
 - **Song liềm** — Hai nhát chém nặng tầm 2,82 m đổi bên rất nhanh, mỗi nhát quét rộng khoảng 155°. Trúng nhát đầu sẽ ngắt vận chiêu và làm bạn khựng khoảng 0,067 giây. Bạn vẫn có thể Dash né nhát thứ hai sau khi hết khựng. Hãy lách ra sau lưng hoặc lùi khỏi tầm quét.
 
 **Vết thương** cộng tối đa ba tầng trong 4 giây. Mỗi tầng rút 1 HP mỗi giây, xuyên Giáp nhưng không thể kết liễu bạn. Số tầng hiện cạnh thanh máu và thành vết chém đỏ trên người Keneji.
 
-Ở **70% HP**, Kharvex đổi thứ tự ra đòn. Tới **35% HP**, nó bỏ dở đòn đang tung, bung cánh và tăng tốc từ 7,5 lên 10,5 m/s. Sau ba cú vồ còn có chữ X. Sau Song liềm hoặc Liệt địa trảm còn có Lao xuyên. Chờ dòng **Hở sườn** trước khi dồn sát thương. [Xem ảnh và nhịp đòn](docs/4c/kharvex/README.md).
+Ở **70% HP**, Kharvex bật khiên, nhảy về giữa sân rồi chém kiếm khí độc về phía bạn trong 3 giây. Khiên miễn mọi sát thương và đẩy người đứng sát ra ngoài. Kiếm khí bay hết sân, hãy chạy vòng liên tục quanh Kharvex để né. Mỗi nhát trúng gây 10 sát thương và một tầng **Độc**. Độc cộng tối đa ba tầng trong 5 giây, mỗi tầng rút 2 HP mỗi giây nhưng không kết liễu bạn. Sau đó Kharvex đổi thứ tự ra đòn.
+
+Tới **35% HP**, nó bỏ dở đòn đang tung, bung cánh và tăng tốc từ 7,5 lên 10,5 m/s. Sau ba cú vồ còn có chữ X. Sau Song liềm hoặc Liệt địa trảm còn có Lao xuyên. Khi đã có cánh, Kharvex còn **Giáng địa chấn**: bay lên, khóa vị trí của bạn rồi lao xuống. Dash ra khỏi vòng đỏ bán kính 3,9 m khi vòng ngừng bám theo. Trúng đòn mất 30 HP và choáng 0,5 giây. Chờ dòng **Hở sườn** trước khi dồn sát thương. [Xem ảnh và nhịp đòn](docs/4c/kharvex/README.md).
 
 ### Né bẫy và đối phó với quái
 

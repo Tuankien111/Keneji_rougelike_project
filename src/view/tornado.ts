@@ -4,7 +4,7 @@ import type { PlayerEntity } from '../modules/player';
 import type { Wing } from '../modules/wind';
 
 // A shared funnel of tapered ribbons. Shorter streaks break up the silhouette at the rim.
-function funnel() {
+export function funnel() {
   const shape = strokeBuilder('wind');
   for (let i = 0; i < 3; i++) {
     shape.add(36, .94, (t, edge, step) => {

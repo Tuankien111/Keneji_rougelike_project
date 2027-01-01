@@ -1,10 +1,10 @@
 import {
-  BufferGeometry, Color, DoubleSide, DynamicDrawUsage, Euler, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, Quaternion, Vector3,
+  BufferGeometry, Color, DoubleSide, DynamicDrawUsage, Euler, Float32BufferAttribute, Group, IcosahedronGeometry, Mesh, MeshBasicMaterial, Quaternion, Vector3,
 } from 'three';
 import { createTornadoes } from './tornado';
 import { hub, sockets, wingFrameGeometry } from './wing-frame';
 import { windCurrents } from './wind-currents';
-import { capacity, chargeSize, featherSpacing, featherSpeed } from '../modules/wind';
+import { capacity, chargeSize, featherSpacing, featherSpeed, gustFadeTicks, gustSkill } from '../modules/wind';
 import type { Feather, Wing } from '../modules/wind';
 import type { PlayerEntity } from '../modules/player';
 import { simulationConfig } from '../game/config';
@@ -80,6 +80,9 @@ export function createWings() {
     root.add(blade);
     return { blade, flex, landed: null as null | { feather: Feather; tick: number } };
   });
+  const coreShape = new IcosahedronGeometry(1, 1);
+  const coreInk = new MeshBasicMaterial({ color: 0xc9ffe8, transparent: true, opacity: 0.42, depthWrite: false });
+  const cores: Mesh[] = [];
   let volley: null | { tick: number; x: number; z: number; angle: number; count: number } = null;
 
   // Wind spirals in from the floor as feathers gather. A full charge closes a bright collar around them.
@@ -115,6 +118,38 @@ export function createWings() {
         { span: 1.5, from: radius, to: radius + 0.75, rise: 0.4 }, { width: 0.5, opacity: fade * 0.85, travel: 0.4 + age * 0.9, seed: i + 4 });
     }
   }
+  // A tumbling ball of bands around a pale core. It bursts outwards where it stops.
+  function gusts(wing: Wing | undefined, local: (x: number, z: number) => { x: number; z: number },
+    facing: number, time: number, tick: number) {
+    const flying = wing?.gusts ?? [];
+    while (cores.length < flying.length) {
+      const core = new Mesh(coreShape, coreInk);
+      core.name = 'Aero gust';
+      root.add(core);
+      cores.push(core);
+    }
+    for (const [i, core] of cores.entries()) {
+      const gust = flying[i];
+      core.visible = !!gust;
+      if (!gust) continue;
+      const at = local(gust.position.x, gust.position.z);
+      const burst = gust.burst === null ? 0 : (tick - gust.burst) / gustFadeTicks;
+      const radius = gustSkill.radius * Math.min(1, (tick - gust.start + 3) / 8);
+      const fade = 1 - burst;
+      core.position.set(at.x, 1, at.z);
+      core.rotation.set(time * 9, time * 13, 0);
+      core.scale.setScalar(radius * 0.62 * fade + 0.01);
+      for (let n = 0; n < 5; n++) {
+        const height = (n - 2) / 2.6;
+        const reach = radius * Math.sqrt(1 - height * height) * (1 + burst * 1.9);
+        currents.stroke({ x: at.x, y: 1 + height * radius, z: at.z, yaw: time * 15 + n * 2.1 },
+          { span: 3.6, from: reach, to: reach * 0.82, rise: 0.12 }, { width: 0.5, opacity: fade, travel: 3, seed: n + 12 });
+      }
+      if (gust.burst === null) currents.trail(at.x, 1, at.z, gust.angle - facing,
+        Math.min(4.6, 0.4 + (tick - gust.start) * gustSkill.speed / 60), 1.5, 0.95, 7);
+    }
+  }
+
   return {
     root,
     update(time: number, wing?: Wing, player?: PlayerEntity, tick = 0) {
@@ -127,6 +162,7 @@ export function createWings() {
         const dx = x - player!.position.x, dz = z - player!.position.z;
         return { x: dx * cos - dz * sin, z: dx * sin + dz * cos };
       };
+      if (player) gusts(wing, local, player.facing, time, tick);
       const shot = wing?.feathers.at(-1);
       if (wing && player && shot && shot.phase !== 'back' && shot.legStart !== volley?.tick) {
         const fan = wing.feathers.filter(f => f.legStart === shot.legStart);
@@ -215,6 +251,8 @@ export function createWings() {
       for (const { blade } of blades) blade.geometry.dispose();
       ink.dispose();
       wind.dispose();
+      coreShape.dispose();
+      coreInk.dispose();
       currents.dispose();
     },
   };

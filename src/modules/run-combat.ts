@@ -3,6 +3,7 @@ import { createKharvexView } from '../view/kharvex';
 import { createFighter, fighterSimulation } from './fighter';
 import { arenaConfig, districtConfig } from '../game/config';
 import { casting, createCaster } from './casting';
+import { createUlti, ultiSimulation } from './ulti';
 import { createWing, windSimulation } from './wind';
 import { getBoss } from '../game/boss';
 import { broodSpawns, createBossEncounter } from './boss';
@@ -41,7 +42,7 @@ export function roomResources(state: GameState): RoomResources {
     dash: player.dash.readyTicks.map(remaining),
     secondary: remaining(skill?.secondary),
     ultimate: remaining(skill?.ultimate),
-    zone: remaining(player.caster?.zoneReady),
+    zone: remaining(player.ulti?.ready ?? player.caster?.zoneReady),
     hammer: remaining(player.nextThrowTick),
   };
 }
@@ -60,6 +61,7 @@ function equipHero(state: GameState, loadout: RunLoadout, training: boolean) {
     if (hero.form === 'earth') player.armor = hero.armor;
     if (hero.form === 'wind') player.wing = createWing();
     if (hero.form === 'ice' || hero.form === 'fire') player.caster = createCaster();
+    if (hero.form !== 'ice') player.ulti = createUlti(hero.form);
     upgradePlayerDash(player, { capacity: hero.dash === 3 ? 3 : undefined, minIntervalSeconds: training || hero.chain ? 0 : 0.5 });
     const saved = loadout.resources;
     if (saved) {
@@ -75,7 +77,8 @@ function equipHero(state: GameState, loadout: RunLoadout, training: boolean) {
         skill.secondary = saved.secondary;
         skill.ultimate = saved.ultimate;
       }
-      if (player.caster) player.caster.zoneReady = saved.zone ?? 0;
+      if (player.ulti) player.ulti.ready = saved.zone ?? 0;
+      else if (player.caster) player.caster.zoneReady = saved.zone ?? 0;
     }
   } else if (dashCapacity === 3) {
     const upgrade = thunderUpgrades[(thunderRank ?? 1) - 1];
@@ -87,7 +90,7 @@ function equipHero(state: GameState, loadout: RunLoadout, training: boolean) {
 
 function heroSkills(): ArenaModule[] {
   return [attacksModule, hammerModule, { simulation: fighterSimulation }, { simulation: windSimulation },
-    { simulation: casting }, createSpecialModule()];
+    { simulation: casting }, createSpecialModule(), { simulation: ultiSimulation }];
 }
 
 export function createTraining(getLoadout: () => RunLoadout, practice = createSparring()): ArenaModule[] {

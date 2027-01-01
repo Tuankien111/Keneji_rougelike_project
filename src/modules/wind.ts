@@ -1,8 +1,8 @@
 import { arenaConfig, simulationConfig } from '../game/config';
 import { getCombatHealth } from '../game/combat';
-import { bounded, offset } from './ground-motion';
+import { bounded, isHeavy, offset } from './ground-motion';
 import type { GameContext, GameEntity, GameModule, GroundPoint } from '../game/contracts';
-import { directDamage } from '../game/elements';
+import { directDamage, rollDamage } from '../game/elements';
 import { firstObstacleContact, getObstacles, moveAgainstObstacles, pointAlong } from '../game/obstacles';
 import { canUsePrimary, getPlayer } from './player';
 import type { PlayerEntity } from './player';
@@ -10,7 +10,15 @@ import type { PlayerEntity } from './player';
 export type Feather = {
   id: string; position: GroundPoint; angle: number; phase: 'out' | 'waiting' | 'back';
   damage: number;
+  critical?: boolean;
+  recall?: string; // Every feather of one recall shares this id for its flinch.
   legStart: number;
+};
+export const gustSkill = { speed: 20, range: 12, radius: 1.1, lift: 0.6, pushTicks: 18, push: 3 } as const;
+export const gustFadeTicks = 14;
+type Gust = {
+  id: string; start: number; end: number; burst: number | null;
+  origin: GroundPoint; position: GroundPoint; angle: number;
 };
 const tornadoRange = 10;
 const travelTicks = 40;
@@ -22,6 +30,7 @@ type Tornado = {
 
 export function createWing() {
   return {
+    gusts: [] as Gust[], scattered: new Map<GameEntity, { start: number; angle: number }>(),
     tornadoes: [] as Tornado[], flap: -Infinity, bufferedDash: null as GroundPoint | null,
     feathers: [] as Feather[], pressed: null as number | null, nextShot: 0, serial: 0,
   };
@@ -32,9 +41,39 @@ export const featherSpacing = 0.15;
 export const featherSpeed = { out: 24, back: 26 } as const;
 // Eight hits share the previous full volley's power (six times 20 before hero modifiers).
 const featherPower = 6 * 20 / capacity;
+const recallPower = 0.4;
 export const readyFeathers = (wing: Wing) => capacity - wing.feathers.length;
 export const chargeSize = (wing: Wing, tick: number) => Math.min(readyFeathers(wing),
   1 + Math.floor((tick - (wing.pressed ?? tick)) * simulationConfig.stepSeconds / 0.25));
+/** Out of feathers with some still away from Keneji, so a tap fires the gust instead. */
+export const gustReady = (wing: Wing) => !readyFeathers(wing) && wing.feathers.some(feather => feather.phase !== 'back');
+
+export function recallFeathers(player: PlayerEntity, context: GameContext) {
+  const wing = player.wing!;
+  if (!wing.feathers.some(f => f.phase !== 'back')) return;
+  wing.serial++;
+  recall(wing, context);
+}
+
+function recall(wing: Wing, context: GameContext) {
+  for (const f of wing.feathers) {
+    if (f.phase === 'back') continue;
+    if (f.phase === 'out') endLeg(f, context);
+    f.recall = 'recall-' + wing.serial;
+    f.phase = 'back';
+    f.legStart = context.state.tick;
+  }
+}
+
+function fireGust(player: PlayerEntity, context: GameContext, angle: number) {
+  const wing = player.wing!;
+  const { tick } = context.state;
+  wing.gusts.push({
+    id: 'gust:' + ++wing.serial, start: tick, end: tick + Math.ceil(gustSkill.range / gustSkill.speed * 60), burst: null,
+    origin: player.position, position: player.position, angle,
+  });
+  recall(wing, context);
+}
 
 function release(player: PlayerEntity, context: GameContext, aim: GroundPoint | null, normal: boolean) {
   const wing = player.wing!;
@@ -42,16 +81,19 @@ function release(player: PlayerEntity, context: GameContext, aim: GroundPoint | 
   if (wing.pressed === null) return;
   const count = normal ? Math.min(1, readyFeathers(wing)) : chargeSize(wing, tick);
   wing.pressed = null;
-  if (!count || !canUsePrimary(player, tick) || (normal && tick < wing.nextShot)) return;
+  const gust = normal && gustReady(wing);
+  if ((!count && !gust) || !canUsePrimary(player, tick) || (normal && tick < wing.nextShot)) return;
   const origin = player.position;
   const facing = aim && (aim.x !== origin.x || aim.z !== origin.z)
     ? Math.atan2(aim.x - origin.x, aim.z - origin.z) : player.facing;
-  const damage = directDamage(player.hero, featherPower, normal);
+  if (gust) fireGust(player, context, facing);
+  const { damage, critical } = normal && count ? rollDamage(player.hero, featherPower)
+    : { damage: directDamage(player.hero, featherPower), critical: false };
   for (let i = 0; i < count; i++) {
     wing.feathers.push({
       id: 'quill-' + ++wing.serial, position: { ...origin }, phase: 'out', legStart: tick,
       angle: facing + (i - (count - 1) / 2) * featherSpacing,
-      damage,
+      damage, critical,
     });
   }
   wing.nextShot = tick + Math.ceil(13 / (normal ? player.hero!.haste : 1));
@@ -109,6 +151,35 @@ function advanceTornadoes(ctx: GameContext, player: PlayerEntity) {
   wing.tornadoes = wing.tornadoes.filter(s => s.end > state.tick);
 }
 
+function advanceGusts(ctx: GameContext, player: PlayerEntity) {
+  const wing = player.wing!;
+  const { state } = ctx;
+  const obstacles = getObstacles(state);
+  for (const gust of wing.gusts) {
+    if (gust.burst !== null) continue;
+    const from = gust.position;
+    const next = offset(from, gust.angle, gustSkill.speed * simulationConfig.stepSeconds);
+    const to = moveAgainstObstacles(from, bounded(next, state), 0.3, obstacles);
+    gust.position = to;
+    ctx.dispatch({ type: 'attack', attack: {
+      id: gust.id, sourceId: player.id, delivery: 'gust', damage: 0, impact: 'heavy',
+      area: { shape: 'capsule', from, to, radius: gustSkill.radius }, lift: gustSkill.lift, stunSeconds: gustSkill.lift,
+    } });
+    if (state.tick + 1 < gust.end && to.x === next.x && to.z === next.z) continue;
+    gust.burst = state.tick;
+    ctx.dispatch({ type: 'attack-ended', attackId: gust.id });
+  }
+  wing.gusts = wing.gusts.filter(gust => gust.burst === null || state.tick < gust.burst + gustFadeTicks);
+  for (const [enemy, { start, angle }] of wing.scattered) {
+    if (state.tick - start >= gustSkill.pushTicks || !getCombatHealth(enemy)?.hp || state.entities.get(enemy.id) !== enemy) {
+      wing.scattered.delete(enemy);
+      continue;
+    }
+    const dest = bounded(offset(enemy.position, angle, gustSkill.push / gustSkill.pushTicks), state, enemy.radius);
+    enemy.position = moveAgainstObstacles(enemy.position, dest, enemy.radius, obstacles);
+  }
+}
+
 export const windSimulation: GameModule = {
   command(cmd, context) {
     const { state } = context;
@@ -119,19 +190,10 @@ export const windSimulation: GameModule = {
       wing.pressed = null;
       wing.bufferedDash = null;
     }
-    if (cmd.type === 'secondary') {
-      for (const f of wing.feathers) {
-        if (f.phase === 'back') continue;
-        if (f.phase === 'out') endLeg(f, context);
-        // All paths in this recall share one hit record per target.
-        f.id = 'recall-' + wing.serial;
-        f.phase = 'back';
-        f.legStart = state.tick;
-      }
-    }
+    if (cmd.type === 'secondary') recall(wing, context);
     if (cmd.type !== 'primary') return;
     if (cmd.phase === 'pressed') {
-      if (windDashReady(player, state.tick) || (readyFeathers(wing) && canUsePrimary(player, state.tick))) {
+      if (windDashReady(player, state.tick) || ((readyFeathers(wing) || gustReady(wing)) && canUsePrimary(player, state.tick))) {
         wing.pressed ??= state.tick;
       }
     } else if (cmd.phase === 'cancelled') wing.pressed = null;
@@ -158,6 +220,13 @@ export const windSimulation: GameModule = {
       if (target && target.kind !== 'egg' && target.kind !== 'boss') {
         const storm = wing.tornadoes.find(s => s.id === event.attackId);
         if (storm) storm.carried.set(target, { start: state.tick, phase: storm.carried.size * 2.4 });
+        const gust = wing.gusts.find(g => g.id === event.attackId);
+        if (gust && !isHeavy(target)) {
+          // Push each enemy to its own side of the flight line.
+          const dx = target.position.x - gust.origin.x, dz = target.position.z - gust.origin.z;
+          const side = dx * Math.cos(gust.angle) - dz * Math.sin(gust.angle);
+          wing.scattered.set(target, { start: state.tick, angle: gust.angle + (side < 0 ? -1 : 1) * Math.PI / 3 });
+        }
       }
     }
   },
@@ -168,6 +237,7 @@ export const windSimulation: GameModule = {
     if (!player || !wing) return;
     if (wing.bufferedDash && canUsePrimary(player, state.tick)) launch(player, state.tick, wing.bufferedDash);
     if (wing.tornadoes.length) advanceTornadoes(context, player);
+    if (wing.gusts.length || wing.scattered.size) advanceGusts(context, player);
     if (wing.pressed !== null && (state.tick - wing.pressed) * simulationConfig.stepSeconds >= 2) {
       release(player, context, state.aim, false);
     }
@@ -190,15 +260,24 @@ export const windSimulation: GameModule = {
         edge(from.x, vx, bounds.halfWidth), edge(from.z, vz, bounds.halfDepth),
         firstObstacleContact(from, end, 0.08, obstacles)?.fraction ?? Infinity);
       f.position = pointAlong(from, end, Math.max(0, Math.min(1, fraction)));
+      const contact = {
+        sourceId: player.id, impact: 'light', delivery: 'feather',
+        area: { shape: 'capsule', from, to: f.position, radius: 0.13 },
+      } as const;
       context.dispatch({ type: 'attack', attack: {
-        id: f.id + '-' + f.phase, sourceId: player.id, impact: 'light', delivery: 'feather',
-        area: { shape: 'capsule', from, to: f.position, radius: 0.13 }, damage: back ? 0 : f.damage,
-        ...(back && { lift: 0.24, stunSeconds: 0.24 }),
+        ...contact, id: f.id + '-' + f.phase, damage: f.damage * (back ? recallPower : 1), critical: f.critical,
+      } });
+      // The whole recall shares one flinch per target, while each feather deals its own damage.
+      if (back) context.dispatch({ type: 'attack', attack: {
+        ...contact, id: f.recall!, damage: 0, lift: 0.24, stunSeconds: 0.24,
       } });
       if (fraction <= 1) {
         if (back) {
           wing.feathers.splice(i, 1);
-          if (!wing.feathers.some(other => other.id === f.id)) endLeg(f, context);
+          endLeg(f, context);
+          if (!wing.feathers.some(other => other.recall === f.recall)) {
+            context.dispatch({ type: 'attack-ended', attackId: f.recall! });
+          }
         } else {
           endLeg(f, context);
           f.phase = 'waiting';

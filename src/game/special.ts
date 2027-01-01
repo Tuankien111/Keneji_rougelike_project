@@ -27,6 +27,7 @@ export interface SpecialFlight {
   readonly facing: number;
   sampledPosition: GroundPoint;
   readonly targets: Map<GameEntity, 'core' | 'edge'>;
+  readonly pickup?: { damage: number; critical: boolean };
 }
 
 export interface SpecialLanding extends GameEntity {

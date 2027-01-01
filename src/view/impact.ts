@@ -6,6 +6,7 @@ import type { Attack, GameEntity, GameModule, GameState, GroundPoint } from '../
 import type { SpecialLanding } from '../game/special';
 import type { PlayerEntity } from '../modules/player';
 import { lightning, thunderGold } from './lightning';
+import { createCriticalMarks } from './critical-marks';
 import { impactContact, impactKind } from './impact-contact';
 import type { ImpactKind } from './impact-contact';
 
@@ -131,6 +132,8 @@ export function createCombatImpacts(reducedMotion: () => boolean) {
     };
   });
 
+  const marks = createCriticalMarks();
+  root.add(marks.root);
   let next = 0;
   let lastBlast = '';
   let rushAt = -Infinity;
@@ -159,6 +162,7 @@ export function createCombatImpacts(reducedMotion: () => boolean) {
   function clear(player?: PlayerEntity) {
     if (player) hurtByPlayer.delete(player);
     attack = undefined;
+    marks.clear();
     next = 0;
     lastBlast = '';
     rushAt = -Infinity;
@@ -184,6 +188,7 @@ export function createCombatImpacts(reducedMotion: () => boolean) {
       if (event.type !== 'hit' || event.attackId.startsWith('venom-')) return;
       const target = state.entities.get(event.targetId);
       if (!target) return;
+      if (event.critical && target.kind !== 'player') marks.show(event, target, state.timeSeconds);
       const source = state.entities.get(event.sourceId);
       const melee = source?.kind === 'player' ? (source as PlayerEntity).melee : undefined;
       const kind = impactKind(event, target, melee);
@@ -247,6 +252,7 @@ export function createCombatImpacts(reducedMotion: () => boolean) {
   function update(state: GameState) {
     const { entities, timeSeconds } = state;
     const still = reducedMotion();
+    marks.update(state, still);
     bossImpacts(state, still);
     // A landing can miss every target and still touch the floor. It gets a ground effect of its own.
     for (const entity of entities.values()) {

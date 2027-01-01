@@ -18,6 +18,8 @@ export interface GameEntity {
   stunnedUntilTick?: number;
   /** Deep cuts from Kharvex. Each stack drains HP once per second and ignores armor. */
   wound?: { stacks: number; untilTick: number; nextTick: number };
+  /** Poison from Kharvex's blade waves. It ticks like a wound but leaves bleeding stacks alone. */
+  toxin?: { stacks: number; untilTick: number; nextTick: number };
   burningUntil?: number;
   slowUntil?: number; // Simulation seconds. Movement receivers choose their slow speed.
   electrifiedUntil?: number; // Simulation seconds. Used by views.
@@ -48,10 +50,11 @@ export interface Attack {
   readonly impact: 'light' | 'heavy';
   /** Override the player's normal hit recovery for short heavy combos. */
   readonly staggerTicks?: number;
-  readonly delivery?: 'thrown-hammer' | 'feather' | 'tornado' | 'vine';
+  readonly delivery?: 'thrown-hammer' | 'feather' | 'tornado' | 'gust' | 'vine';
   readonly origin?: GroundPoint; // Fixed source of a traveling spell, even if the player moves.
   readonly lift?: number;
   readonly stunSeconds?: number;
+  readonly critical?: boolean;
 }
 
 export type GameCommand =
@@ -69,7 +72,7 @@ export type GameEvent =
   | { type: 'dash-started'; entityId: EntityId }
   | { type: 'dash-ended'; entityId: EntityId }
   | { type: 'hit'; attackId: string; sourceId: EntityId; targetId: EntityId; damage: number;
-      impact: Attack['impact']; stunSeconds: number; staggerTicks?: number }
+      impact: Attack['impact']; stunSeconds: number; staggerTicks?: number; critical?: true }
   | { type: 'entity-defeated'; entityId: EntityId };
 
 export interface GameContext {

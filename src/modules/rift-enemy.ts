@@ -70,9 +70,9 @@ export function spawnRift(state: GameState, spawn: RiftSpawn) {
 }
 
 function shieldBlocks(enemy: RiftEnemy, attack: Attack, player: PlayerEntity) {
-  if (!enemy.guarding || attack.delivery === 'tornado' || attack.delivery === 'vine') return false;
+  if (!enemy.guarding || attack.delivery === 'tornado' || attack.delivery === 'gust' || attack.delivery === 'vine') return false;
   const { id, area } = attack;
-  if (id.startsWith('test-clear-') || id.startsWith('burn:') || id.includes('-tick-') || id.startsWith('rain:')) return false;
+  if (id.startsWith('test-clear-') || id.startsWith('burn:') || id.startsWith('ulti:') || id.includes('-tick-') || id.startsWith('rain:')) return false;
   // Returning feathers and hammers can hit the back even if Keneji is in front.
   const projectile = area.shape === 'capsule' && (attack.delivery === 'thrown-hammer' || attack.delivery === 'feather');
   const origin = attack.origin ?? player.position;

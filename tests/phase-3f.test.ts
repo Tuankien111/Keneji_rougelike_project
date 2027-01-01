@@ -83,7 +83,15 @@ test('Nature · combo trúng hai mục tiêu chỉ hồi một lần, hao Nhựa
   step(3);
   assert.deepEqual(hits.slice(-8), ['reverse', 'reverse', 'lash', 'lash', 'spin', 'spin', 'cut', 'cut']);
   assert.equal(f.sap, 5);
-  assert.equal(health.hp, 82);
+  // The seed's explosion is the only heal, even with full Sap.
+  assert.equal(health.hp, 85);
+  health.hp = 20;
+  for (let i = 0; i < 4; i++) { f.marks.set(target, { count: 1, end: Infinity }); step(20); tap(); }
+  step(3);
+  assert.ok(hits.filter(h => h === 'seed').length > 2);
+  // Five HP is the whole allowance for one fight.
+  assert.equal(f.healed, 5);
+  assert.ok(health.hp <= 20);
   step(240);
   assert.equal(f.sap, 4);
   step(60);

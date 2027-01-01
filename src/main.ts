@@ -1,11 +1,12 @@
 import { fighterHint, fighterDashReady } from './modules/fighter';
 import { castHint } from './modules/casting';
+import { ultiCooldownHint, ultiHint } from './modules/ulti';
 import { coveredWidth, misplacedToolbar } from './ui/phone-viewport';
 import { createSkillPad } from './ui/skill-pad';
 import { forms } from './game/elements';
 import type { Form } from './game/elements';
 import { mountTesting, mountWatch } from './ui/demo';
-import { capacity as wingCapacity, chargeSize, readyFeathers, windDashReady } from './modules/wind';
+import { capacity as wingCapacity, chargeSize, gustReady, readyFeathers, windDashReady } from './modules/wind';
 import { Color, PCFShadowMap, Scene, WebGLRenderer } from 'three';
 import { getCombatHealth } from './game/combat';
 import { pixelArt, pixelCamera } from './view/art-mode';
@@ -35,15 +36,16 @@ import { clearTestRoom, createRunCombat, createTraining, roomResources } from '.
 import { getShooter, hasShooterProjectiles, shooterEncounter, shooterEncounterObstacles } from './modules/shooter-encounter';
 import { createSpecialModule } from './modules/special';
 import { mountBossBar } from './ui/boss';
-import { acceptsInput } from './ui/page-focus';
+import { acceptsInput, isTouchDevice } from './ui/page-focus';
 import { mountRunActions } from './ui/run-actions';
 import { mountRunHud, runOverlay, runStatusText } from './ui/run';
 import { buildAimIndicator, buildArena } from './view/arena';
 import { createArenaCamera } from './view/camera';
 import { createCombatHud } from './view/combat-hud';
+import { createPlayerHud } from './view/player-hud';
 import { buildDistrict } from './view/district';
 import { createEntityViews } from './view/entities';
-import { combatMotion, createCombatImpacts } from './view/impact';
+import { combatMotion, createCombatImpacts, playerHurt } from './view/impact';
 import { createRunGates } from './view/run-gates';
 import { hasVarkha } from './game/floor-zero';
 import { buildVarkhaArena } from './view/varkha-arena';
@@ -146,7 +148,7 @@ const specialPrompts: Record<SpecialAimStatus, string> = {
   blocked: 'Vật cản chặn đường lao · Đổi hướng',
   ready: 'Thả trái để lao',
 };
-const hammerHints = { outbound: 'Búa đang bay đi', grounded: 'Bấm phải để thu búa', returning: 'Búa đang bay về' };
+const hammerHints = { outbound: 'Búa đang bay đi', grounded: 'Trái lao tới nhặt · Phải thu búa', returning: 'Búa đang bay về' };
 const runIdleHammerHints = {
   intro: 'Búa trong tay',
   choice: 'Chọn cổng để tiếp tục',
@@ -242,7 +244,9 @@ function initializeArena() {
   scene.add(aimMarker);
   const arenaCamera = createArenaCamera(canvas);
   const impact = createCombatImpacts(() => combatMotion?.matches ?? false);
-  const combatHud = createCombatHud(document.querySelector<HTMLElement>('.combat-hud')!);
+  const combatPanel = document.querySelector<HTMLElement>('.combat-hud')!;
+  const combatHud = createCombatHud(combatPanel);
+  const playerHud = createPlayerHud(document.querySelector<HTMLCanvasElement>('#player-hud')!);
   scene.add(impact.root);
   const arena = isArena ? createArena(parseArenaWave(query.get('wave'))) : undefined;
   const practice = isTraining ? createSparring() : undefined;
@@ -297,7 +301,7 @@ function initializeArena() {
     if (isTraining) startPlay();
   }, isTraining && trainingName, expanded, {
     current: isTraining ? 'training' : 'floor',
-    available: () => touchLayout,
+    available: () => touchLayout || root.hasAttribute('data-beta'),
     leave(mode, form) {
       const next = new URL(location.href);
       next.searchParams.set('encounter', mode === 'training' ? 'training' : 'run4c');
@@ -338,11 +342,11 @@ function initializeArena() {
   let pointer: { x: number; y: number } | null = null;
   const pad = document.querySelector<HTMLElement>('#touch-pad')!;
   const skillPad = createSkillPad(pad);
-  const phone = matchMedia('(pointer: coarse) and (hover: none) and (max-width: 600px), ' +
-    '(pointer: coarse) and (hover: none) and (max-height: 600px)');
+  const coarse = matchMedia('(pointer: coarse)');
   const landscape = matchMedia('(orientation: landscape)');
   const visual = window.visualViewport;
   const root = document.documentElement;
+  const beta = root.hasAttribute('data-beta');
   let touchLayout = false;
   let landscapeLayout = false;
   let visualBounds = '';
@@ -388,6 +392,7 @@ function initializeArena() {
     renderer.setSize(width, height, false);
     pixels?.resize(width, height, Number(resolution.value));
     arenaCamera.resize(width, height);
+    playerHud.setCompact(height < 600 || width < 640);
     refreshAim();
     const selection = viewport.querySelector<HTMLElement>('.attune');
     if (landscapeLayout && selection) {
@@ -486,6 +491,8 @@ function initializeArena() {
     }
     if (player) {
       combatHud.update(player, state);
+      combatPanel.toggleAttribute('data-portrait', !!player.hero);
+      playerHud.update(player, !!playerHurt(player, state.timeSeconds));
       updateDashHud(player, state.tick);
       if (!pad.hidden) skillPad.update(player, state);
       const energy = player.wing ? readyFeathers(player.wing) : player.armor ?? player.energy;
@@ -505,8 +512,9 @@ function initializeArena() {
       if (state.paused) {
         const phase = run?.status().phase;
         strikeLabel = phase && phase !== 'fighting' ? runIdleHammerHints[phase] : 'Tạm dừng';
-      } else if (hammerState !== 'held') strikeLabel = hammerHints[hammerState];
-      else if (isSpecialFlying(player, state.tick)) strikeLabel = 'Đang lao theo búa';
+      } else if (isSpecialFlying(player, state.tick)) strikeLabel = player.specialFlight?.pickup ? 'Đang lao tới búa' : 'Đang lao theo búa';
+      else if (hammerState === 'grounded' && !player.hero) strikeLabel = 'Bấm phải để thu búa';
+      else if (hammerState !== 'held') strikeLabel = hammerHints[hammerState];
       else if (state.tick < player.staggerUntilTick) strikeLabel = state.tick < (player.stunnedUntilTick ?? 0) ? 'Đang choáng' : 'Khựng vì đòn nặng';
       else if (!canUsePrimary(player, inputTick)) strikeLabel = 'Đang lướt';
       else if (strikeReady) strikeLabel = 'Chạm trái để đập';
@@ -521,13 +529,15 @@ function initializeArena() {
         const wing = player.wing;
         strikeLabel = state.paused ? (run?.status().phase === 'choice' ? 'Chọn cổng' : forms.wind.weapon)
           : strikeReady ? 'Trái · Vỗ cánh gọi lốc'
-          : !energy ? 'Bấm phải để thu lông' : wing.pressed !== null ? 'Bắn quạt · ' + chargeSize(wing, state.tick) + ' lông'
+          : !energy ? gustReady(wing) ? 'Trái · Cầu gió · Phải thu lông' : 'Lông đang bay về'
+          : wing.pressed !== null ? 'Bắn quạt · ' + chargeSize(wing, state.tick) + ' lông'
           : 'Trái bắn · Phải thu';
       }
       if (player.fighter) strikeLabel = fighterHint(player, state.tick);
       if (player.caster) {
         strikeLabel = state.paused ? forms[player.hero!.form].weapon : castHint(player, state);
       }
+      if (!state.paused && player.ulti) strikeLabel = ultiHint(player, state) ?? strikeLabel + ultiCooldownHint(player, state);
       strikeReadout.toggleAttribute('data-strike-ready', strikeReady);
       setOutput(strikeReadout, strikeLabel);
     }
@@ -618,8 +628,9 @@ function initializeArena() {
   }
 
   function syncTouchLayout() {
-    const nextTouch = phone.matches;
-    const nextLandscape = nextTouch && landscape.matches;
+    const nextTouch = isTouchDevice(window);
+    // The public build also fills the screen on desktop.
+    const nextLandscape = nextTouch ? landscape.matches : beta;
     if (nextTouch === touchLayout && nextLandscape === landscapeLayout) return;
     for (const input of mountedInputs) input?.cancelTouch();
     pointer = touchPoint = null;
@@ -631,6 +642,8 @@ function initializeArena() {
     if (landscapeLayout) window.scrollTo(0, 0);
     syncVisualViewport();
     refreshPause();
+    // The rotate notice covers the arena, so the fight waits behind it.
+    if (beta && touchLayout && !landscapeLayout && !state.paused) togglePause();
   }
 
   function refreshPause(focus = false) {
@@ -972,12 +985,13 @@ function initializeArena() {
     isPaused: () => state.paused,
     canPressPrimary: () => {
       const player = getPlayer(state);
-      return !!player && (canUsePrimary(player, state.tick + 1) || ((!!player.fighter || !!player.wing) && player.dash.endTick !== null));
+      const reachable = player?.hero?.form === 'storm' && (player.hammerState === 'grounded' || player.hammerState === 'outbound');
+      return !!player && (reachable || canUsePrimary(player, state.tick + 1) || ((!!player.fighter || !!player.wing) && player.dash.endTick !== null));
     },
     screenToWorldDirection: arenaCamera.screenToWorldDirection,
   }));
   mountStageGestures(stagePanel, () => touchLayout);
-  phone.addEventListener('change', syncTouchLayout);
+  coarse.addEventListener('change', syncTouchLayout);
   landscape.addEventListener('change', syncTouchLayout);
   visual?.addEventListener('resize', syncVisualViewport);
   visual?.addEventListener('scroll', syncVisualViewport);

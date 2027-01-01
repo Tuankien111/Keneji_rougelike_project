@@ -11,7 +11,7 @@ import { createElectricFieldView, createHammerView } from '../view/hammer';
 import { isMeleeActive } from './attacks';
 import { getCharger } from './charger';
 import type { ArenaModule } from './extension';
-import { cooldownUntil, getPlayer, isSpecialFlying } from './player';
+import { cooldownUntil, getPlayer, isSpecialFlying, startPickup } from './player';
 import type { PlayerEntity } from './player';
 
 const throwCooldownTicks = Math.round(1 / simulationConfig.stepSeconds);
@@ -21,6 +21,7 @@ const returnSpeed = 15;
 const throwDamage = 28;
 const returnDamage = 14;
 const flightRadius = 0.34;
+const pickupRadius = 0.6;
 const fieldRadius = 2.2;
 const fieldDurationTicks = Math.round(3 / simulationConfig.stepSeconds);
 const fieldStunSeconds = 0.35;
@@ -46,6 +47,7 @@ function launchHammer(player: PlayerEntity, aim: GroundPoint, { state }: GameCon
     landingPoint: moveAgainstObstacles(player.position, target, flightRadius, walls),
     phase: 'outbound',
     phaseStartedAt: state.timeSeconds,
+    pickupQueued: false,
   };
   state.entities.set(hammer.id, hammer);
 }
@@ -153,13 +155,28 @@ function updateField(field: ElectricFieldEntity, player: PlayerEntity, dt: numbe
   }
 }
 
+function pickUp(player: PlayerEntity, hammer: HammerEntity, state: GameState) {
+  hammer.pickupQueued = false;
+  if (isSpecialFlying(player, state.tick) || player.damageTakenMultiplier !== 1 || state.tick < player.staggerUntilTick) return;
+  startPickup(player, hammer.position, state, throwDamage + player.hammerBonus);
+}
+
 export const hammerModule: ArenaModule = {
   simulation: {
     command(command, context) {
+      if (command.type === 'primary' && command.phase === 'pressed') {
+        const player = getPlayer(context.state);
+        const hammer = getHammer(context.state);
+        if (!player || !hammer || player.hero?.form !== 'storm') return;
+        if (hammer.phase === 'grounded') pickUp(player, hammer, context.state);
+        else if (hammer.phase === 'outbound') hammer.pickupQueued = true;
+        return;
+      }
       if (command.type !== 'secondary') return;
       const { state } = context;
       const player = getPlayer(state);
       if (!player || (player.hero && player.hero.form !== 'storm')) return;
+      if (isSpecialFlying(player, state.tick) || player.ulti?.channel != null) return;
       const hammer = getHammer(state);
       if (hammer?.phase === 'grounded') setPhase(hammer, 'returning', state.timeSeconds);
       else if (!hammer && state.tick >= player.nextThrowTick && command.aim && !isMeleeActive(state) && player.primaryPressedTick === null &&
@@ -179,7 +196,29 @@ export const hammerModule: ArenaModule = {
       const player = getPlayer(state);
       if (!player) return;
       const hammer = getHammer(state);
-      if (hammer && advanceHammer(hammer, player, dt, context) && !field) field = createField(hammer, state);
+      if (hammer && advanceHammer(hammer, player, dt, context)) {
+        field ??= createField(hammer, state);
+        if (hammer.pickupQueued) pickUp(player, hammer, state);
+      }
+      const flight = player.specialFlight;
+      if (hammer && flight?.pickup) {
+        context.dispatch({ type: 'attack', attack: {
+          id: flight.id, sourceId: player.id, impact: 'light', ...flight.pickup,
+          area: { shape: 'capsule', from: flight.sampledPosition, to: player.position, radius: pickupRadius },
+        } });
+        flight.sampledPosition = player.position;
+        if (state.tick >= flight.landingTick) {
+          context.dispatch({ type: 'attack-ended', attackId: flight.id });
+          const { x, z } = hammer.position;
+          // Cover can stop the lunge short. The hammer then flies the rest of the way.
+          if (Math.hypot(x - player.position.x, z - player.position.z) > player.radius + 0.6) {
+            setPhase(hammer, 'returning', state.timeSeconds);
+          } else {
+            state.entities.delete(hammer.id);
+            player.nextThrowTick = cooldownUntil(player, state.tick, throwCooldownTicks);
+          }
+        }
+      }
       if (field) updateField(field, player, dt, context);
     },
   },

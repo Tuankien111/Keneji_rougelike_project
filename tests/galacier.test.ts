@@ -157,15 +157,15 @@ test('Galacier · hiệu ứng rồng hiện khi chờ và khi bay, tự thu sau
   view.dispose();
 });
 
-test('Galacier · Ulti tạm ẩn: phím F không gửi lệnh, gợi ý không nhắc F, nút cảm ứng không hiện', t => {
+test('Galacier · phím F gửi lệnh Ulti, gợi ý nhắc F và nút cảm ứng hiện', t => {
   const { sim, p } = duel();
-  assert.doesNotMatch(castHint(p, sim.state), /F/);
+  assert.match(castHint(p, sim.state), /F sẵn sàng/);
 
   const attributes: Record<string, boolean | undefined> = {};
-  const node = { dataset: {}, style: { setProperty() {} }, querySelector: () => null };
+  const node = { dataset: {}, style: { setProperty() {} }, querySelector: () => ({}), setAttribute() {} };
   createSkillPad({ querySelector: () => node, toggleAttribute: (name: string, on?: boolean) => { attributes[name] = on; } } as never)
     .update(p, sim.state);
-  assert.equal(attributes['data-zone'], false);
+  assert.equal(attributes['data-zone'], true);
 
   const listeners: Record<string, (event: unknown) => void> = {};
   const scope = globalThis as unknown as Record<string, unknown>;
@@ -180,7 +180,7 @@ test('Galacier · Ulti tạm ẩn: phím F không gửi lệnh, gợi ý không 
     touch: { aim: () => null, pad: { querySelector: () => node, querySelectorAll: () => [] } },
   } as never);
   listeners.keydown({ code: 'KeyF' });
-  assert.deepEqual(sent, []);
+  assert.deepEqual(sent, ['zone']);
   listeners.keydown({ code: 'KeyW' });
-  assert.deepEqual(sent, ['move']);
+  assert.deepEqual(sent, ['zone', 'move']);
 });

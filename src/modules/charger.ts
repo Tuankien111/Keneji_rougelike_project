@@ -247,7 +247,7 @@ export function createChargerModule(source: readonly ChargerSpawn[] | (() => rea
           if (!charger || (command.attack.targetId !== undefined && command.attack.targetId !== id)) continue;
           const phase = charger.phase;
           const attack: Attack = phase.kind === 'charging' &&
-            command.attack.delivery !== 'vine' && command.attack.delivery !== 'tornado'
+            command.attack.delivery !== 'vine' && command.attack.delivery !== 'tornado' && command.attack.delivery !== 'gust'
             ? { ...command.attack, stunSeconds: 0 } : command.attack;
           const hit = resolveAttackHit(attack, charger, hits, context);
           if (!hit) continue;

@@ -12,11 +12,14 @@ import { mountBossBar } from '../src/ui/boss';
 function mountTestBossBar(t: TestContext) {
   const action = { textContent: '' };
   const track = { append() {} };
+  const node = () => ({ textContent: '', className: '', style: {}, setAttribute() {} });
   const elements = new Map<string, object>([
     ['.boss-hud-phase', { textContent: '' }],
     ['.boss-hud-health', { textContent: '' }],
     ['.boss-hud-action', action],
-    ['.boss-hud-track progress', { value: 0 }],
+    ['.boss-hud-track progress', { ...node(), value: 0 }],
+    ['.boss-hud-epithet', node()],
+    ['.boss-hud-trail', node()],
     ['h2', { textContent: '' }],
     ['.boss-hud-track', track],
   ]);
@@ -37,13 +40,13 @@ function mountTestBossBar(t: TestContext) {
   const originalDocument = Object.getOwnPropertyDescriptor(globalThis, 'document');
   Object.defineProperty(globalThis, 'document', {
     configurable: true,
-    value: { createElement: (tag: string) => tag === 'section' ? section : { style: {} } },
+    value: { createElement: (tag: string) => tag === 'section' ? section : node() },
   });
   t.after(() => {
     if (originalDocument) Object.defineProperty(globalThis, 'document', originalDocument);
     else Reflect.deleteProperty(globalThis, 'document');
   });
-  const viewport = { before(node: unknown) { assert.equal(node, section); } };
+  const viewport = { append(node: unknown) { assert.equal(node, section); } };
   return { hud: mountBossBar(viewport as unknown as HTMLElement), action };
 }
 

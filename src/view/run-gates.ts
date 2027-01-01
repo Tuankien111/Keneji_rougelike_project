@@ -1,4 +1,4 @@
-import { floorZero, hasSupply, rewardCount } from '../game/floor-zero';
+import { hasSupply, rewardCount, roomSpec } from '../game/floor-zero';
 import { upgrades } from '../game/elements';
 import { manaBonus, nextRoom, secondGate, thunderUpgrades } from '../game/run';
 import type { RunReward, RunRoom, RunSnapshot } from '../game/run';
@@ -124,7 +124,7 @@ export function createRunGates({ viewport, onChoose, journey = false, randomized
       heading.textContent = title;
       panel.setAttribute('aria-label', title);
       panel.querySelector('p')!.textContent = 'Tiếp theo · ' + (hasSupply(snapshot)
-        ? 'Trạm tiếp tế' : snapshot.floorZero ? floorZero[nextRoom(snapshot.room, true)].name
+        ? 'Trạm tiếp tế' : snapshot.floorZero ? roomSpec({ ...snapshot, room: nextRoom(snapshot.room, true) })!.name
         : roomName(nextRoom(snapshot.room), snapshot.route));
       for (const [index, key] of snapshot.offers.entries()) {
         const card = cards[index];

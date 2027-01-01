@@ -1,8 +1,8 @@
 import {
-  BufferGeometry, CircleGeometry, Color, DoubleSide, Float32BufferAttribute, Group, InstancedMesh, Mesh,
-  MeshBasicMaterial, Object3D, OctahedronGeometry, RingGeometry, type Material,
+  BufferGeometry, CircleGeometry, DoubleSide, Float32BufferAttribute, Group, InstancedMesh, Mesh,
+  MeshBasicMaterial, OctahedronGeometry, RingGeometry, ShaderMaterial, SphereGeometry, type Material,
 } from 'three';
-import { impactLifetime, progress, spreads, warningProgress, type Footprint, type Kharvex } from '../game/kharvex';
+import { impactLifetime, progress, shielded, spreads, warningProgress, waveConfig, type Footprint, type Kharvex } from '../game/kharvex';
 import type { GroundPoint } from '../game/contracts';
 import { getPlayer } from '../modules/player';
 import { dustCurl, splitRock } from './earth-geometry';
@@ -10,15 +10,13 @@ import { crescent, strokeBuilder } from './element-stroke';
 import { ridgeCluster } from './ice-crystals';
 import { crackLine, glow, paintedSlash, repaint } from './kharvex-slash';
 import { lightning } from './lightning';
+import { ink, swarm } from './swarm';
 import { createKharvexBody } from './kharvex-body';
 import type { EntityView } from './entities';
 import { combatMotion } from './impact';
 
 const pi = Math.PI;
 const fade = (t: number) => Math.max(0, 1 - t);
-const ink = (color: number, opacity = 1) => new MeshBasicMaterial({
-  color, opacity, transparent: true, side: DoubleSide, depthWrite: false,
-});
 
 function glyph(parent: Group, name: string, shape: BufferGeometry) {
   const mat = ink(0xffffff);
@@ -28,36 +26,6 @@ function glyph(parent: Group, name: string, shape: BufferGeometry) {
   mesh.renderOrder = 4;
   parent.add(mesh);
   return mesh;
-}
-
-// Pooled debris: one draw call per shape, with a colour for each piece.
-function swarm(parent: Group, name: string, shape: BufferGeometry, material: MeshBasicMaterial, capacity: number) {
-  const mesh = new InstancedMesh(shape, material, capacity);
-  mesh.name = name;
-  mesh.frustumCulled = false;
-  parent.add(mesh);
-  const item = new Object3D();
-  item.rotation.order = 'YXZ';
-  const color = new Color();
-  let used = 0;
-  return {
-    put(x: number, y: number, z: number, width: number, height: number, depth: number, yaw = 0, pitch = 0, tint = 0xffffff) {
-      if (used === capacity) return;
-      item.position.set(x, y, z);
-      item.scale.set(width, height, depth);
-      item.rotation.set(pitch, yaw, 0);
-      item.updateMatrix();
-      mesh.setMatrixAt(used, item.matrix);
-      mesh.setColorAt(used++, color.setHex(tint));
-    },
-    flush() {
-      mesh.count = used;
-      mesh.visible = used > 0;
-      used = 0;
-      mesh.instanceMatrix.needsUpdate = true;
-      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-    },
-  };
 }
 
 const bladeSteps = 32;
@@ -131,17 +99,17 @@ function warningLayer(root: Group) {
     if (!a) return;
     anchor(field, b, b.start, b.facing, .09);
     const cross = b.stage === 'cross' || b.stage === 'bolt';
-    const landing = b.stage === 'pounce';
+    const landing = b.stage === 'pounce', plunge = b.stage === 'dive';
     const near = a.shape === 'arc' ? 0 : a.length*b.travel;
     const end = a.length;
     const tick = near + Math.max(0, end-near)*t;
     const hot = t > .77;
     const tint = cross ? 0xe38aff : landing ? 0xffca65 : 0xff8754;
     fill.mat.color.setHex(cross ? 0xb539ff : landing ? 0xffb942 : 0xff3820);
-    fill.mat.opacity = landing ? .13 : b.travel > 0 ? .14 : .18 + .19*t;
+    fill.mat.opacity = plunge ? .2 + .25*t : landing ? .13 : b.travel > 0 ? .14 : .18 + .19*t;
     border.mat.color.setHex(hot ? 0xfff4c8 : tint);
     clock.mat.color.setHex(hot ? 0xffffff : tint);
-    clock.mat.opacity = b.travel > 0 ? 0 : .84;
+    clock.mat.opacity = b.travel > 0 && !plunge ? 0 : .84;
     fill.draw(a, near, end);
     border.draw(a, Math.max(near, end-.095), end);
     clock.draw(a, Math.max(near, tick-.068), tick);
@@ -162,6 +130,7 @@ function warningLayer(root: Group) {
       const rail = rails[i], sign = i*2-1;
       const angle = a.shape === 'arc' ? a.angle + sign*a.spread : 0;
       const mid = (near + end)/2;
+      rail.visible = a.shape === 'lane' || a.spread < pi;
       rail.material.color.setHex(tint);
       rail.rotation.y = angle;
       rail.scale.set(.049, Math.max(0, end-near)/2, 1);
@@ -169,6 +138,46 @@ function warningLayer(root: Group) {
     }
   };
 }
+
+// Height of the whole body while it jumps or dives. The shadow stays on the ground.
+function airHeight(b: Kharvex, still: boolean) {
+  const t = progress(b);
+  if (b.stage === 'leap') return (still ? 1 : 3.4) * Math.sin(pi * t);
+  if (b.stage !== 'dive') return 0;
+  const rise = Math.min(1, t / .42);
+  return (still ? 2 : 6.4) * rise * (2 - rise) * (1 - b.travel ** 2);
+}
+
+function shieldBubble(root: Group) {
+  const bubble = new Mesh(new SphereGeometry(1, 36, 22), new ShaderMaterial({
+    transparent: true, depthWrite: false, uniforms: { time: { value: 0 }, power: { value: 1 } },
+    vertexShader: `
+      varying vec3 at; varying float facing;
+      void main() {
+        at = position;
+        vec4 view = modelViewMatrix * vec4(position,1.);
+        facing = abs(dot(normalize(normalMatrix * normal), normalize(view.xyz)));
+        gl_Position = projectionMatrix * view;
+      }`,
+    fragmentShader: `
+      varying vec3 at; varying float facing;
+      uniform float time, power;
+      void main() {
+        float rim = pow(1.-facing, 2.2);
+        float bands = smoothstep(.82,1.,sin(at.y*16.-time*5.+sin(atan(at.x,at.z)*6.)*1.4));
+        gl_FragColor = vec4(mix(vec3(.18,.78,.22),vec3(.86,1.,.5),rim), power*(.1+.85*rim+.3*bands));
+      }`,
+  }));
+  bubble.name = 'kharvex-shield';
+  bubble.position.y = 1.5;
+  bubble.renderOrder = 6;
+  root.add(bubble);
+  return bubble;
+}
+
+const waveArc = 1.15, waveCapacity = 16;
+// The crescent's tips span the width that deals damage and its crest rides on the front.
+const waveRadius = waveConfig.width / 2 / Math.sin(waveArc);
 
 function rushShape() {
   const slash = strokeBuilder('ember');
@@ -205,7 +214,28 @@ const riftClusters = 26, armClusters = 7;
 export function createKharvexView(): EntityView {
   const root = new Group();
   root.name = 'Kharvex · Đao Dực';
-  const animate = createKharvexBody(root);
+  const body = new Group();
+  root.add(body);
+  const animate = createKharvexBody(body);
+  const shield = shieldBubble(body);
+  const waveShape = crescent('grass', 22, -waveArc, waveArc, 1, .46, .1);
+  const waveInk = new MeshBasicMaterial({ vertexColors: true, transparent: true, side: DoubleSide, depthWrite: false });
+  const waves = Array.from({ length: waveCapacity }, () => {
+    const wave = new Group();
+    wave.name = 'kharvex-poison-wave';
+    for (const [scale, y] of [[1, .5], [.86, .95], [.7, .2]]) {
+      const blade = new Mesh(waveShape, waveInk);
+      blade.scale.setScalar(waveRadius * scale);
+      blade.position.set(0, y, -waveRadius * scale);
+      blade.renderOrder = 5;
+      wave.add(blade);
+    }
+    root.add(wave);
+    return wave;
+  });
+  const waveMist = new Group();
+  root.add(waveMist);
+  const spores = swarm(waveMist, 'kharvex-poison-drops', new OctahedronGeometry(), ink(0xffffff, .9), waveCapacity * 7);
   const shadow = new Mesh(new CircleGeometry(1, 40), ink(0x040a10, .52));
   shadow.rotation.x = -pi/2;
   shadow.position.y = .046;
@@ -294,7 +324,7 @@ export function createKharvexView(): EntityView {
     status.add(mark);
     return mark;
   });
-  const drops = swarm(status, 'kharvex-status-chips', new OctahedronGeometry(), ink(0xffffff), 12);
+  const drops = swarm(status, 'kharvex-status-chips', new OctahedronGeometry(), ink(0xffffff), 16);
 
   return {
     root,
@@ -303,11 +333,35 @@ export function createKharvexView(): EntityView {
       const t = progress(b), still = !!combatMotion?.matches;
       animate(b, state.timeSeconds, still);
       warning(b, warningProgress(b));
+      const height = airHeight(b, still);
+      body.position.y = height;
+      shadow.scale.set(1.54 / (1 + height * .12), 1.27 / (1 + height * .12), 1);
+      shield.visible = shielded(b);
+      shield.scale.setScalar(2.35 * (b.stage === 'leap' ? Math.min(1, t * 5) : 1) + .01);
+      shield.material.uniforms.time.value = still ? 0 : state.timeSeconds;
+      shield.material.uniforms.power.value = b.stage === 'volley' ? Math.min(1, (1 - t) * 18) : 1;
+      if (b.waves.length) anchor(waveMist, b, { x: 0, z: 0 }, 0, 0);
+      for (const [i, wave] of waves.entries()) {
+        const flying = b.waves[i];
+        wave.visible = !!flying;
+        if (!flying) continue;
+        const sin = Math.sin(flying.angle), cos = Math.cos(flying.angle);
+        const tip = { x: flying.origin.x + sin * flying.distance, z: flying.origin.z + cos * flying.distance };
+        anchor(wave, b, tip, flying.angle, 0);
+        for (let j = 0; j < 7 && !still; j++) {
+          const back = (j * .618 + state.timeSeconds * 3) % 1, side = (j / 3 - 1) * waveConfig.width / 2;
+          const size = .2 * (1 - back);
+          spores.put(tip.x - sin * back * 2.6 + cos * side, .15 + .9 * Math.sin(back * pi), tip.z - cos * back * 2.6 - sin * side,
+            size * .5, size * .5, size, flying.angle, 0, j % 2 ? 0x9cff3b : 0x3fae2c);
+        }
+      }
+      spores.flush();
 
       const hit = b.impact;
       const slash = !!hit && (hit.stage === 'first' || hit.stage === 'second');
       const cleave = hit?.stage === 'cleave', chop = hit?.stage === 'chop';
-      trace.visible = slash || cleave || chop;
+      const slam = hit?.stage === 'dive' || hit?.stage === 'leap';
+      trace.visible = slash || cleave || chop || slam;
       cuts.slash.mesh.visible = slash;
       cuts.cleave.mesh.visible = cleave;
       smash.visible = chop;
@@ -329,6 +383,20 @@ export function createKharvexView(): EntityView {
             const size = Math.sin(pi*life)*(.7 + i%3*.3);
             shards.put(Math.sin(angle)*r, .8 + .5*u + .3*life*(i%4), Math.cos(angle)*r, .1*size, .1*size, .55*size,
               angle + hit.side*1.1, 0, slash ? (i%3 ? 0xd28bff : 0x4fd8e8) : 0xffb05c);
+          }
+        } else if (slam) {
+          // The same split rock and rolling dust as Earth's third hit, thrown out in a full circle.
+          for (let i=0; i<20; i++) {
+            const angle = i*2.4, r = a.length*(.3 + .62*((i*.618)%1));
+            rocks.put(Math.sin(angle)*r, 0, Math.cos(angle)*r, .42*rise, rise*(.7 + .9*Math.abs(Math.sin(i*2.7))), .4*rise, angle);
+          }
+          for (let i=0; i<8; i++) {
+            const angle = i*pi/4, r = a.length*(.7 + .5*age);
+            dust.put(Math.sin(angle)*r, .05, Math.cos(angle)*r, 1.5*rise, 1.4*rise, 1.5*rise, angle);
+          }
+          for (let i=0; i<12 && !still; i++) {
+            const angle = i*pi/6, r = a.length*Math.min(1.1, age*2.4);
+            shards.put(Math.sin(angle)*r, .4 + Math.sin(age*pi)*1.4, Math.cos(angle)*r, .12*fade(age), .12*fade(age), .6*fade(age), angle, 0, i%2 ? 0xffb05c : 0xfff0c0);
           }
         } else if (chop) {
           smash.scale.setScalar(a.length);
@@ -475,7 +543,8 @@ export function createKharvexView(): EntityView {
       const player = getPlayer(state);
       const stacks = player?.wound && state.tick < player.wound.untilTick ? player.wound.stacks : 0;
       const stunned = !!player && state.tick < (player.stunnedUntilTick ?? 0);
-      status.visible = stacks > 0 || stunned;
+      const toxic = player?.toxin && state.tick < player.toxin.untilTick ? player.toxin.stacks : 0;
+      status.visible = stacks > 0 || stunned || toxic > 0;
       if (status.visible && player) {
         anchor(status, b, player.position, 0, 0);
         gashInk.opacity = still ? .85 : .72 + .28*Math.sin(state.timeSeconds*7);
@@ -483,6 +552,10 @@ export function createKharvexView(): EntityView {
         for (let i=0; i<stacks*2 && !still; i++) {
           const life = (state.timeSeconds*1.4 + i*.618)%1, angle = i*2.4;
           drops.put(Math.sin(angle)*.5, 1.1*(1-life*life), Math.cos(angle)*.5, .05, .12, .05, angle, 0, 0xe0202b);
+        }
+        for (let i=0; i<toxic*2; i++) {
+          const life = still ? .4 : (state.timeSeconds*1.1 + i*.618)%1, angle = i*2.4;
+          drops.put(Math.sin(angle)*.5, .4 + 1.9*life, Math.cos(angle)*.5, .09*(1-life)+.02, .09*(1-life)+.02, .09*(1-life)+.02, angle, 0, 0x8dff2e);
         }
         for (let i=0; i<4 && stunned; i++) {
           const angle = i*pi/2 + (still ? 0 : state.timeSeconds*5);
