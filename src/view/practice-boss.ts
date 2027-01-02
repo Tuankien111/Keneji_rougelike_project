@@ -44,7 +44,7 @@ export function createPracticeBossView(entity: Readonly<GameEntity>): EntityView
       if (zones && venom) {
         const b = enemy as BossEntity;
         const still = combatMotion?.matches ?? false;
-        zones.update(b.telegraphs, state.timeSeconds, b.pose.phase, still);
+        zones.update(b.telegraphs, state.timeSeconds, b.pose.phase, still, !!state.frost);
         venom.update(b, getPlayer(state), state.timeSeconds, still);
       }
     },

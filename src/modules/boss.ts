@@ -43,7 +43,7 @@ export function createBossEncounter(random = Math.random) {
     sync(state: GameState) {
       const boss = getBoss(state);
       const still = combatMotion?.matches ?? false;
-      telegraphs.update(boss?.telegraphs ?? [], state.timeSeconds, boss?.pose.phase, still);
+      telegraphs.update(boss?.telegraphs ?? [], state.timeSeconds, boss?.pose.phase, still, !!state.frost);
       venom.root.visible = !!boss;
       if (boss) venom.update(boss, getPlayer(state), state.timeSeconds, still);
     },

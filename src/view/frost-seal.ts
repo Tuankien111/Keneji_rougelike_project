@@ -35,7 +35,7 @@ export function frostSeal(awakened = false, style = frostStyle) {
         float aa=clamp(fwidth(r),.008,.035);
         float line=1.-smoothstep(.009,.015+aa,edge);
         float ice=max(0.,1.-r);
-        gl_FragColor=vec4(mix(vec3(.12,.53,.93),vec3(.84,1.,1.),line),
+        gl_FragColor=vec4(mix(deep,bright,line),
           charge*(line+.5*ice+.23*(1.-smoothstep(.01,.08,edge))));
         #else
         float outer = abs(s.x-.49)*.51 + s.y - .201;

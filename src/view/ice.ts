@@ -4,7 +4,8 @@ import {
 import type { GameState, GroundPoint } from '../game/contracts';
 import { hookAngle, hookRadius, hookReach, ridgeLife } from '../modules/casting';
 import { crescent, indicesPerStep } from './element-stroke';
-import { crystals, eruption, ridgeCluster } from './ice-crystals';
+import { crystals, eruption, prism, ridgeCluster } from './ice-crystals';
+import { pixelArt } from './art-mode';
 import { combatMotion } from './impact';
 import { iceDragons } from './ice-dragon';
 import type { PlayerEntity } from '../modules/player';
@@ -56,7 +57,11 @@ export function iceEffects(ground: Group) {
   const crystal = new MeshBasicMaterial({ vertexColors: true, side: DoubleSide });
   const chip = crystals([{ x: 0, z: 0, height: 1, radius: .38, leanX: .18, leanZ: -.22, roll: .34 }]);
   const spire = eruption(false), crown = eruption(true);
-  const clusters = [0,1,2,3].map(ridgeCluster);
+  const clusters = [0,1,2,3].map(i => ridgeCluster(i));
+  const violet = new Map<BufferGeometry, BufferGeometry>([[chip, crystals([{ x: 0, z: 0, height: 1, radius: .38, leanX: .18, leanZ: -.22, roll: .34 }], prism)],
+    [spire, eruption(false, prism)], [crown, eruption(true, prism)],
+    ...clusters.map((cluster, i) => [cluster, ridgeCluster(i, prism)] as const)]);
+  let awake = false;
   const curl = vaporTrail();
   const vapour = new MeshBasicMaterial({ vertexColors: true, side: DoubleSide, transparent: true, depthWrite: false });
   vapour.forceSinglePass = true;
@@ -93,7 +98,7 @@ export function iceEffects(ground: Group) {
     const mesh = pool[used++];
     mesh.name = name;
     mesh.visible = true;
-    mesh.geometry = geometry;
+    mesh.geometry = awake && violet.get(geometry) || geometry;
     mesh.material = material;
     mesh.position.set(x,y,z);
     mesh.scale.set(width,height,depth);
@@ -133,6 +138,10 @@ export function iceEffects(ground: Group) {
     const { hook, ridges, zones } = player.caster!;
     const { x, z } = player.position;
     const { tick, timeSeconds: time, frost } = state;
+    awake = !!frost;
+    vapour.color.setHex(awake ? 0xe59bff : 0xffffff);
+    mist.color.setHex(awake ? 0xb657ff : 0x33ddff);
+    white.color.setHex(awake ? 0xffe3ff : 0xe5ffff);
     slash.visible = !!hook;
     if (hook) {
       const age = tick - hook.start + 1;
@@ -165,10 +174,11 @@ export function iceEffects(ground: Group) {
       if (zone.type === 'slam' || zone.type === 'dragon') burst(zone.center, zone.radius, (tick-zone.start)/(zone.end-zone.start), false, zone.facing);
     }
     dragons.update(player, state, combatMotion?.matches ?? false);
-    fury.visible = !!frost;
+    // The pixel view shows the crystal form instead of this helix.
+    fury.visible = !!frost && !pixelArt;
     if (frost) {
       const elapsed = tick - frost.start;
-      if (elapsed < 33) burst(player.position, 2.55, elapsed/33, true);
+      if (elapsed < 40) burst(player.position, 3, elapsed/40, true);
       fury.position.set(x,0,z);
       fury.rotation.y = time * 3.7;
       for (let i = 0; i < 8; i++) {
@@ -207,7 +217,7 @@ export function iceEffects(ground: Group) {
 
   return { update, dispose() {
     dragons.dispose();
-    for (const resource of [crystal, chip, spire, crown, ...clusters, curl, vapour, ring, fleck,
+    for (const resource of [crystal, ...violet.values(), chip, spire, crown, ...clusters, curl, vapour, ring, fleck,
       white, mist, spiral, edge, helix]) resource.dispose();
   } };
 }

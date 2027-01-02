@@ -94,6 +94,8 @@ const fragment = /* glsl */ `
 `;
 
 const colors = [new Color(0xb4ff19), new Color(0xcd56ff)];
+// Violet warnings would vanish on the violet floor of the Frost domain.
+const amber = new Color(0xffae2e);
 const motifs = { acid: 3, charge: 0, fissures: 1, quake: 2 } as const;
 
 export function createBossTelegraphView() {
@@ -129,7 +131,7 @@ export function createBossTelegraphView() {
 
   return {
     root,
-    update(zones: readonly BossTelegraph[], now: number, phase: BossPhase = 1, still = false) {
+    update(zones: readonly BossTelegraph[], now: number, phase: BossPhase = 1, still = false, frozen = false) {
       while (pool.length < zones.length) pool.push(makeMesh());
       for (const [index, { floor, outline }] of pool.entries()) {
         const zone = zones[index];
@@ -147,7 +149,7 @@ export function createBossTelegraphView() {
         uniforms.to.value.set(to.x, to.z);
         uniforms.radius.value = area.radius;
         uniforms.innerRadius.value = area.shape === 'annulus' ? area.innerRadius : 0;
-        uniforms.tint.value.copy(colors[phase - 1]);
+        uniforms.tint.value.copy(frozen && phase === 2 ? amber : colors[phase - 1]);
         uniforms.clock.value = still ? 0 : now;
         uniforms.progress.value = Math.max(0, Math.min(1, (now - zone.startsAt) /
           Math.max(0.001, zone.resolvesAt - zone.startsAt)));

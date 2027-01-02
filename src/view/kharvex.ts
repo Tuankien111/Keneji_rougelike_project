@@ -93,7 +93,7 @@ function warningLayer(root: Group) {
   const ring = new Mesh(new RingGeometry(.91, 1, 48), ink(0xffbe67));
   ring.rotation.x = -pi/2;
   field.add(ring);
-  return (b: Kharvex, t: number) => {
+  return (b: Kharvex, t: number, frozen: boolean) => {
     const a = b.area;
     field.visible = !!a;
     if (!a) return;
@@ -104,8 +104,9 @@ function warningLayer(root: Group) {
     const end = a.length;
     const tick = near + Math.max(0, end-near)*t;
     const hot = t > .77;
-    const tint = cross ? 0xe38aff : landing ? 0xffca65 : 0xff8754;
-    fill.mat.color.setHex(cross ? 0xb539ff : landing ? 0xffb942 : 0xff3820);
+    // The Frost domain paints the floor violet, so the lethal lane turns amber there.
+    const tint = cross ? frozen ? 0xffdc5e : 0xe38aff : landing ? 0xffca65 : 0xff8754;
+    fill.mat.color.setHex(cross ? frozen ? 0xff9a1f : 0xb539ff : landing ? 0xffb942 : 0xff3820);
     fill.mat.opacity = plunge ? .2 + .25*t : landing ? .13 : b.travel > 0 ? .14 : .18 + .19*t;
     border.mat.color.setHex(hot ? 0xfff4c8 : tint);
     clock.mat.color.setHex(hot ? 0xffffff : tint);
@@ -332,7 +333,7 @@ export function createKharvexView(): EntityView {
       const b = entity as Kharvex;
       const t = progress(b), still = !!combatMotion?.matches;
       animate(b, state.timeSeconds, still);
-      warning(b, warningProgress(b));
+      warning(b, warningProgress(b), !!state.frost);
       const height = airHeight(b, still);
       body.position.y = height;
       shadow.scale.set(1.54 / (1 + height * .12), 1.27 / (1 + height * .12), 1);

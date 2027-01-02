@@ -17,6 +17,7 @@ import { lightning, thunderGold } from './lightning';
 import { createKeneji } from './keneji';
 import { createSpecialPlayerEffects } from './special';
 import { pixelArt } from './art-mode';
+import { createCrystalForm } from './crystal-form';
 import { createPixelHero } from './pixel-hero';
 import type { PixelHeroAction } from './pixel-hero';
 
@@ -107,6 +108,9 @@ export function createPlayerView(player: PlayerEntity): EntityView {
     root.add(pixelHero.root);
     stance.add(pixelHero.body);
   }
+  const crystalForm = pixelHero && player.hero?.form === 'ice'
+    ? createCrystalForm() : undefined;
+  if (crystalForm) stance.add(crystalForm.root);
 
   const gold = new MeshBasicMaterial({ color: 0xffe6ae });
   const dashInk = new MeshBasicMaterial({ color: 0x61ffda, transparent: true, opacity: 0.72, depthWrite: false });
@@ -289,6 +293,11 @@ export function createPlayerView(player: PlayerEntity): EntityView {
             (hasHammer && !flying) || form === 'grass' || form === 'fire' ? 2 : 0,
           lift: keneji.root.position.y + (flying ? 0.45 : 0),
         });
+        if (crystalForm) {
+          const shown = crystalForm.update(player, state, still);
+          crystalForm.hurt(hurt);
+          pixelHero.body.visible = pixelHero.root.visible = keneji.root.visible = shown < .25;
+        }
       }
       effects?.update(player, state);
     },
@@ -299,6 +308,7 @@ export function createPlayerView(player: PlayerEntity): EntityView {
       wings?.dispose();
       keneji.dispose();
       pixelHero?.dispose();
+      crystalForm?.dispose();
       special.dispose();
       smash?.dispose();
       for (const geometry of geometries) geometry.dispose();

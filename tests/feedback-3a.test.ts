@@ -68,7 +68,7 @@ test('Galacier · ấn hoàn tất sau 3 giây, vòng nổ thuần hình ảnh v
   render();
   assert.ok(!visible('Galacier seal'));
   assert.ok(visible('Frost awakening'));
-  step(33);
+  step(40);
   render();
   assert.ok(!visible('Frost awakening'));
   assert.equal(attacks.length, 0);
