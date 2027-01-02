@@ -1,15 +1,13 @@
 import {
-  BufferGeometry, CircleGeometry, Color, DoubleSide, Euler, Float32BufferAttribute, Group, IcosahedronGeometry, Matrix4, Mesh,
-  MeshBasicMaterial, Quaternion, Vector3,
+  CircleGeometry, Color, DoubleSide, Euler, Float32BufferAttribute, Group, Matrix4, Mesh, MeshBasicMaterial, Quaternion, Vector3,
 } from 'three';
-import type { Material, Object3D } from 'three';
+import type { Object3D } from 'three';
 import type { GameState } from '../game/contracts';
 import { hookAngle } from '../modules/casting';
 import type { PlayerEntity } from '../modules/player';
 import { contactShadow } from './pixel-hero';
+import { ease, hash, sculpt, type P, type Shade } from './sculpt';
 
-type P = readonly [number, number, number];
-type Shade = readonly [number, number, number]; // Shadow, base, light.
 const skin: Shade = [0x121040, 0x2b2a74, 0x6668cc];
 const glove: Shade = [0x0f0e30, 0x201f54, 0x42469c];
 const steel: Shade = [0x6e69a4, 0xaaa6d2, 0xe6e4fa];
@@ -19,151 +17,13 @@ const teal: Shade = [0x25688c, 0x4fa9b4, 0xa4ecdc];
 const trim: Shade = [0x2c62b4, 0x52a8e4, 0xa8e8ff];
 const pearl: Shade = [0x9aa4d8, 0xe4ecff, 0xffffff];
 const ruby: Shade = [0x7c0c34, 0xe02448, 0xffa0a8];
-const facets = [0x6f62f0, 0xb07cf8, 0x5cb4f4, 0x8fe4fa, 0xc870f4, 0x7c84f4];
-
-const hash = (n: number) => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
-const ease = (t: number) => { const x = Math.max(0, Math.min(1, t)); return x * x * (3 - 2 * x); };
 const up = new Vector3(0, 1, 0);
-
-// Collects one rigid part. Light is painted into the vertices, like the hero sprite.
-function sculpt() {
-  const points: number[] = [], colors: number[] = [];
-  const ball = new IcosahedronGeometry(1, 2).getAttribute('position');
-  function face(a: Vector3, b: Vector3, d: Vector3, ca: Color, cb = ca, cd = ca) {
-    points.push(a.x, a.y, a.z, b.x, b.y, b.z, d.x, d.y, d.z);
-    for (const k of [ca, cb, cd]) colors.push(k.r, k.g, k.b);
-  }
-  function lit(tone: Shade, n: Vector3, shift = 0) {
-    const t = ease(.4 + .36 * n.y + .24 * Math.abs(n.z) - .16 * n.x + shift);
-    const dark = new Color(tone[0]), base = new Color(tone[1]), light = new Color(tone[2]);
-    return t < .5 ? dark.lerp(base, t * 2) : base.lerp(light, t * 2 - 1);
-  }
-  function orb(at: P, size: P | number, tone: Shade, shift = 0) {
-    const r = typeof size === 'number' ? [size, size, size] as const : size;
-    const center = new Vector3(...at), scale = new Vector3(...r);
-    for (let i = 0; i < ball.count; i += 3) {
-      const n = [0, 1, 2].map(k => new Vector3().fromBufferAttribute(ball, i + k).normalize());
-      const v = n.map(k => k.clone().multiply(scale).add(center));
-      face(v[0], v[1], v[2], lit(tone, n[0], shift), lit(tone, n[1], shift), lit(tone, n[2], shift));
-    }
-  }
-  // Stacked ellipses: y, half width, half depth, then the optional centre.
-  function loft(rings: readonly (readonly number[])[], tone: Shade | ((n: Vector3, angle: number, t: number) => Color), sides = 16) {
-    const at = (row: number, i: number) => {
-      const [y, w, d, x = 0, z = 0] = rings[row], angle = i * 2 * Math.PI / sides;
-      return new Vector3(x + w * Math.sin(angle), y, z + d * Math.cos(angle));
-    };
-    const shade = (row: number, i: number) => {
-      const angle = (i % sides) * 2 * Math.PI / sides;
-      const a = rings[Math.max(0, row - 1)], b = rings[Math.min(rings.length - 1, row + 1)];
-      const slope = (a[1] - b[1]) / (b[0] - a[0] || 1);
-      const n = new Vector3(Math.sin(angle), Math.max(-1, Math.min(1, slope)), Math.cos(angle)).normalize();
-      return typeof tone === 'function' ? tone(n, angle, row / (rings.length - 1)) : lit(tone, n);
-    };
-    for (let row = 1; row < rings.length; row++) for (let i = 0; i < sides; i++) {
-      const a = at(row - 1, i), b = at(row - 1, i + 1), c = at(row, i), d = at(row, i + 1);
-      const ca = shade(row - 1, i), cb = shade(row - 1, i + 1), cc = shade(row, i), cd = shade(row, i + 1);
-      face(a, b, c, ca, cb, cc);
-      face(c, b, d, cc, cb, cd);
-    }
-  }
-  // Cloth in flat tones, so a fold keeps a hard edge like in pixel art.
-  function drape(rings: readonly (readonly number[])[], tone: (angle: number, y: number) => Color, sides = 40, rows = 5) {
-    const ring = (t: number) => {
-      const i = Math.min(rings.length - 2, Math.floor(t)), m = t - i;
-      return [0, 1, 2, 3, 4].map(k => (rings[i][k] ?? 0) * (1 - m) + (rings[i + 1][k] ?? 0) * m);
-    };
-    const at = (t: number, angle: number) => { const [y, w, d, x, z] = ring(t); return new Vector3(x + w * Math.sin(angle), y, z + d * Math.cos(angle)); };
-    const total = (rings.length - 1) * rows, step = 2 * Math.PI / sides;
-    for (let row = 0; row < total; row++) for (let i = 0; i < sides; i++) {
-      const a = at(row / rows, i * step), b = at(row / rows, (i + 1) * step), c = at((row + 1) / rows, i * step), d = at((row + 1) / rows, (i + 1) * step);
-      const color = tone((i + .5) * step, (a.y + c.y) / 2);
-      face(a, b, c, color);
-      face(c, b, d, color);
-    }
-  }
-  // Round tube through points, used for cords, rims, rings and fingers.
-  function tube(path: readonly P[], radius: number | readonly number[], tone: Shade, closed = false, sides = 6) {
-    const p = path.map(k => new Vector3(...k)), count = p.length;
-    const size = (i: number) => typeof radius === 'number' ? radius : radius[i % count];
-    let u = new Vector3(), last: { v: Vector3[]; c: Color[] } | undefined;
-    for (let i = 0; i < count + (closed ? 1 : 0); i++) {
-      const k = i % count;
-      const dir = p[closed ? (k + 1) % count : Math.min(count - 1, k + 1)].clone().sub(p[closed ? (k + count - 1) % count : Math.max(0, k - 1)]).normalize();
-      if (!i) u.set(0, 0, 1).cross(dir), u.lengthSq() < .01 && u.set(1, 0, 0);
-      u = u.clone().addScaledVector(dir, -u.dot(dir)).normalize();
-      const w = dir.clone().cross(u);
-      const ring = Array.from({ length: sides }, (_, j) => u.clone().multiplyScalar(Math.cos(j * 2 * Math.PI / sides)).addScaledVector(w, Math.sin(j * 2 * Math.PI / sides)));
-      const now = { v: ring.map(n => p[k].clone().addScaledVector(n, size(i))), c: ring.map(n => lit(tone, n)) };
-      if (last) for (let j = 0; j < sides; j++) {
-        const m = (j + 1) % sides;
-        face(last.v[j], last.v[m], now.v[j], last.c[j], last.c[m], now.c[j]);
-        face(now.v[j], last.v[m], now.v[m], now.c[j], last.c[m], now.c[m]);
-      }
-      last = now;
-    }
-  }
-  // Crystal: pink at the root, violet body, cyan and white tip. A floating one tapers at both ends.
-  function gem(at: P, lean: P, length: number, radius: number, seed = 0, floating = false, cool = false) {
-    const from = new Vector3(...at), dir = new Vector3(...lean).normalize();
-    const u = new Vector3(0, 0, 1).cross(dir);
-    if (u.lengthSq() < .01) u.set(1, 0, 0);
-    u.normalize();
-    const w = dir.clone().cross(u);
-    const spot = (i: number, t: number, r: number) => from.clone().addScaledVector(dir, t * length)
-      .addScaledVector(u, Math.cos(seed + i * Math.PI / 3) * r * radius).addScaledVector(w, Math.sin(seed + i * Math.PI / 3) * r * radius);
-    const peak = spot(1, 1, .12), foot = spot(0, 0, 0);
-    const root = new Color(cool ? 0x4f8cff : 0xff7df0), tip = new Color(0xc8fff8), white = new Color(0xffffff);
-    for (let i = 0; i < 6; i++) {
-      const height = (k: number) => .58 + .13 * Math.cos(seed + (k % 6) * 1.9);
-      const low = floating ? .34 : 0, wide = floating ? .85 : .66;
-      const a = spot(i, low, wide), b = spot(i + 1, low, wide), d = spot(i, height(i), 1), e = spot(i + 1, height(i + 1), 1);
-      const tint = new Color(facets[(i + Math.floor(seed * 3)) % 6]), base = root.clone().lerp(tint, i % 2 ? .45 : .08), high = tint.clone().lerp(tip, .42);
-      if (floating) face(foot, a, b, root, base, base);
-      face(a, b, d, base, base, tint);
-      face(d, b, e, tint, base, tint);
-      face(d, e, peak, i % 2 ? white : tint, high, tip);
-    }
-  }
-  // Flat brush stroke laid over an ellipsoid. It swells in the middle and tapers at the end.
-  function stroke(at: P, size: P, path: readonly (readonly [number, number])[], width: number, color: number, lift = 1.05) {
-    const center = new Vector3(...at), scale = new Vector3(...size), ink = new Color(color);
-    const on = (t: number) => {
-      const k = Math.min(path.length - 2, Math.floor(t)), m = t - k;
-      const q = [-1, 0, 1, 2].map(o => path[Math.max(0, Math.min(path.length - 1, k + o))]);
-      const [yaw, pitch] = [0, 1].map(j => .5 * (2 * q[1][j] + (q[2][j] - q[0][j]) * m + (2 * q[0][j] - 5 * q[1][j] + 4 * q[2][j] - q[3][j]) * m * m + (3 * q[1][j] - q[0][j] - 3 * q[2][j] + q[3][j]) * m ** 3));
-      const n = new Vector3(Math.cos(pitch) * Math.sin(yaw), Math.sin(pitch), Math.cos(pitch) * Math.cos(yaw));
-      return { n, p: n.clone().multiply(scale).multiplyScalar(lift).add(center) };
-    };
-    const steps = (path.length - 1) * 5, end = path.length - 1;
-    let last: Vector3[] | undefined;
-    for (let i = 0; i <= steps; i++) {
-      const t = i / steps, here = on(t * end), side = on(Math.min(1, t + .01) * end).p.sub(on(Math.max(0, t - .01) * end).p).cross(here.n).normalize()
-        .multiplyScalar(width * (.25 + .75 * Math.sin(Math.PI * Math.min(1, t * .85 + .12))));
-      const row = [here.p.clone().add(side), here.p.clone().sub(side)];
-      if (last) { face(last[0], last[1], row[0], ink); face(row[0], last[1], row[1], ink); }
-      last = row;
-    }
-  }
-  function patch(shape: readonly P[], color: number, tipColor = color) {
-    const v = shape.map(k => new Vector3(...k)), a = new Color(color), b = new Color(tipColor);
-    for (let i = 2; i < v.length; i++) face(v[0], v[i - 1], v[i], a, a, b);
-  }
-  function mount(parent: Object3D, material: Material) {
-    const geometry = new BufferGeometry();
-    geometry.setAttribute('position', new Float32BufferAttribute(points, 3));
-    geometry.setAttribute('color', new Float32BufferAttribute(colors, 3));
-    const mesh = new Mesh(geometry, material);
-    mesh.castShadow = true;
-    parent.add(mesh);
-    return mesh;
-  }
-  return { orb, loft, drape, tube, gem, stroke, patch, lit, mount };
-}
 
 const circle = (count: number, at: (a: number) => P) => Array.from({ length: count }, (_, i) => at(i * 2 * Math.PI / count));
 export const awakenTicks = 30;
-const upper = .5, lower = .52;
+const upper = .6, lower = .62;
+// The elbow keeps a little bend even at full reach.
+const reach = (upper + lower) * .94;
 const tilt = .44;
 
 /** Galacier's crystal form inside the Frost domain. Only the look changes; the hit radius stays Keneji's. */
@@ -282,11 +142,14 @@ export function createCrystalForm() {
   const arms = [-1, 1].map(s => {
     const top = node(0, 0, 0), low = node(0, 0, 0), hand = node(s, 1.3, .3);
     const k = sculpt();
-    k.loft([[-upper, .07, .07], [-.3, .09, .09], [-.1, .1, .1], [.03, .07, .07]], skin);
+    k.loft([[-upper, .072, .072], [-.42, .088, .088], [-.24, .108, .104], [-.06, .1, .1], [.03, .07, .07]], skin);
+    k.orb([0, 0, 0], [.135, .14, .135], skin, .06);
     if (s > 0) k.tube(circle(10, r => [.1 * Math.sin(r), -.34, .1 * Math.cos(r)]), .02, gold, true, 4);
     k.mount(top, paint);
     const f = sculpt();
-    f.loft([[-lower, .1, .1], [-.25, .088, .088], [.02, .07, .07]], s > 0 ? steel : skin);
+    f.orb([0, 0, 0], .092, s > 0 ? gold : skin, -.06);
+    f.loft([[-lower, .08, .08], [-.44, .088, .088], [-.2, .108, .102], [-.02, .078, .078]], s > 0 ? steel : skin);
+    f.tube(circle(10, r => [.1 * Math.sin(r), -lower + .1, .1 * Math.cos(r)]), .024, gold, true, 4);
     f.mount(low, paint);
 
     // Giant gauntlet. The wrist sits at the origin, the fingers point down, the back of the hand faces +z.
@@ -308,6 +171,7 @@ export function createCrystalForm() {
       [.33, -.46, .05, 1, .6, .1, .36, .08], [.33, -.5, .1, 1, .15, .3, .28, .065], [.3, -.42, .12, .6, 1, .4, .26, .06],
     ];
     clusters.forEach(([x, y, z, dx, dy, dz, length, r], i) => g.gem([s * x, y, z], [s * dx, dy, dz], length, r, i * 1.7 + s));
+    g.orb([0, .05, 0], .105, steel, -.05);
     g.mount(hand, paint);
     // Jointed steel fingers.
     const fingers = [-1.5, -.5, .5, 1.5, 9].map((slot, i) => {
@@ -321,11 +185,16 @@ export function createCrystalForm() {
       const joint = node(0, -length, 0, base);
       const two = sculpt();
       two.orb([0, 0, 0], .07, steel, -.12);
-      two.tube([[0, -.02, 0], [0, -length * .55, .008], [0, -length * .95, 0], [0, -length * 1.12, 0]], [.064, .058, .045, .006], steel, false, 7);
+      two.tube([[0, -.02, 0], [0, -length * .35, .008], [0, -length * .66, 0]], [.064, .06, .054], steel, false, 7);
       two.mount(joint, paint);
-      return { base, joint, thumb };
+      const end = node(0, -length * .66, 0, joint);
+      const three = sculpt();
+      three.orb([0, 0, 0], .056, steel, -.12);
+      three.tube([[0, -.01, 0], [0, -length * .36, .006], [0, -length * .58, 0]], [.052, .044, .006], steel, false, 7);
+      three.mount(end, paint);
+      return { base, joint, end, thumb, curls: [.2, .2, .2] };
     });
-    return { s, top, low, hand, fingers, curl: .2, at: new Vector3(s, 1.3, .3), turn: new Quaternion(), goal: new Vector3(), facing: new Euler(0, 0, 0, 'YXZ'), want: .2 };
+    return { s, top, low, hand, fingers, turn: new Quaternion(), goal: new Vector3(), speed: new Vector3(), flex: new Vector3(), facing: new Euler(0, 0, 0, 'YXZ'), want: .2, snap: .2 };
   });
 
   // Loose crystals climb around the body in a slow spiral, with a few blinking stars.
@@ -346,7 +215,7 @@ export function createCrystalForm() {
   const shoulder = new Vector3(), elbow = new Vector3(), aim = new Vector3(), pole = new Vector3();
   const x = new Vector3(), y = new Vector3(), z = new Vector3(), basis = new Matrix4();
   const twist = new Quaternion(), lean = new Quaternion(), goalTurn = new Quaternion(), drift = new Vector3(), pull = new Vector3();
-  const tiltAxis = new Vector3(1, 0, 0);
+  const tiltAxis = new Vector3(1, 0, 0), wrist = new Euler();
   function orient(part: Group, from: Vector3, to: Vector3) {
     y.copy(from).sub(to).normalize();
     z.set(0, .2, 1).addScaledVector(y, -z.dot(y)).normalize();
@@ -357,18 +226,37 @@ export function createCrystalForm() {
   function connect(arm: typeof arms[number]) {
     shoulder.set(arm.s * .4, .66, 0).applyEuler(torso.rotation).add(torso.position);
     aim.copy(arm.hand.position).sub(shoulder);
-    const length = aim.length(), scale = Math.max(1, length / (upper + lower - .01));
+    shoulder.addScaledVector(aim, .07);
+    aim.copy(arm.hand.position).sub(shoulder);
+    const length = aim.length(), scale = Math.max(1, length / reach);
     aim.normalize();
     // The magic gauntlets may fly further than an arm reaches, so the sleeve stretches after them.
     const a1 = upper * scale, b1 = lower * scale, far = Math.max(.2, length);
     const along = Math.min(a1, (a1 * a1 - b1 * b1 + far * far) / (2 * far));
-    pole.set(arm.s, -.35, -.5).addScaledVector(aim, -pole.dot(aim)).normalize();
+    pole.set(arm.s, -.35, -.5).addScaledVector(arm.speed, -2.2);
+    pole.addScaledVector(aim, -pole.dot(aim)).normalize();
     elbow.copy(shoulder).addScaledVector(aim, along).addScaledVector(pole, Math.sqrt(Math.max(0, a1 * a1 - along * along)));
     orient(arm.top, shoulder, elbow);
     orient(arm.low, elbow, arm.hand.position);
     arm.top.scale.set(1, scale, 1);
     arm.low.scale.set(1, scale, 1);
   }
+
+  // One game tick of arm motion. A damped spring carries the hand, the wrist and each finger joint follow late.
+  function swing(arm: typeof arms[number]) {
+    const { speed, flex, turn, hand, snap } = arm;
+    speed.addScaledVector(aim.copy(arm.goal).sub(hand.position), .035 + .66 * snap * snap).multiplyScalar(.79 - .32 * snap);
+    hand.position.add(speed);
+    turn.slerp(goalTurn.setFromEuler(arm.facing), .1 + .5 * snap);
+    aim.copy(speed).applyQuaternion(goalTurn.copy(turn).invert());
+    const bend = (v: number) => Math.max(-.55, Math.min(.55, v * 2.4));
+    flex.lerp(aim.set(bend(aim.z), 0, bend(-aim.x)), .3);
+    arm.fingers.forEach(({ curls }, i) => {
+      let lead = arm.want;
+      curls.forEach((curl, j) => lead = curls[j] = curl + (lead - curl) * (.16 + .55 * snap) * (1 - .09 * i));
+    });
+  }
+  let seen = -1, lastHook: { type: 'left' | 'right'; end: number } | null = null;
 
   return {
     root,
@@ -381,7 +269,7 @@ export function createCrystalForm() {
       const age = tick - frost.start;
       const shown = ease((age - 9) / (awakenTicks - 9)) * ease((frost.end - tick) / 12);
       root.visible = shown > 0;
-      if (!shown) return 0;
+      if (!shown) { seen = -1; lastHook = null; return 0; }
       // Lean away from the high camera like the hero sprite does, whatever way the body faces.
       const turned = player.facing + (root.parent?.rotation.y ?? 0);
       twist.setFromAxisAngle(up, -turned);
@@ -389,6 +277,11 @@ export function createCrystalForm() {
       stand.quaternion.copy(twist).multiply(lean).multiply(twist.invert());
       stand.scale.setScalar(.55 + .55 * shown);
       shadow.ground.scale.setScalar(.7 + .5 * shown);
+
+      // Screens faster than the game draw the same tick again, which must not advance the springs.
+      const steps = seen < 0 ? 12 : Math.min(4, tick - seen);
+      if (!steps) return shown;
+      seen = tick;
 
       const time = still ? 0 : tick / 60;
       aura.quaternion.setFromAxisAngle(up, -turned);
@@ -402,10 +295,14 @@ export function createCrystalForm() {
 
       let yaw = 0, bow = 0, snap = .2, height = .26 + .06 * float;
       for (const arm of arms) {
-        arm.goal.set(arm.s * (.98 + .02 * float), 1.66 + .05 * Math.sin(time * 2.2 + arm.s), .26);
+        // Each hand drifts on its own slow figure of eight.
+        const sway = time * 1.7 + arm.s * .9;
+        arm.goal.set(arm.s * (1 + .05 * Math.sin(sway)), 1.64 + .07 * Math.sin(sway * 2), .28 + .07 * Math.cos(sway));
         // The right hand hangs open, the left one cups its palm.
         arm.facing.set(arm.s > 0 ? -.62 : -.16, arm.s * .25, arm.s * (arm.s > 0 ? .1 : .22));
-        arm.want = (arm.s > 0 ? .78 : .16) + .05 * float;
+        arm.facing.x += .09 * Math.sin(sway * 2 - .8);
+        arm.facing.z += .07 * Math.sin(sway - .8);
+        arm.want = (arm.s > 0 ? .72 : .18) + .08 * Math.sin(sway - 1.2);
       }
       if (dashing) {
         bow = .75; snap = .5;
@@ -417,12 +314,22 @@ export function createCrystalForm() {
       } else if (hook) {
         const progress = Math.min(1, (tick - hook.start + 1) / hook.ticks);
         const s = hook.type === 'right' ? 1 : -1, angle = hookAngle(hook.type, progress);
-        const arm = arms[s > 0 ? 1 : 0];
-        arm.goal.set(Math.sin(angle) * 1.5, 1.2, Math.cos(angle) * 1.5);
-        arm.facing.set(-1.45, angle, 0);
+        const arm = arms[s > 0 ? 1 : 0], guard = arms[s > 0 ? 0 : 1];
+        lastHook = { type: hook.type, end: tick };
+        arm.goal.set(Math.sin(angle) * 1.6, 1.2 + .22 * Math.sin(Math.PI * progress), Math.cos(angle) * 1.6);
+        arm.facing.set(-1.45, angle, s * .5 * (1 - progress));
         arm.want = 1;
-        arms[s > 0 ? 0 : 1].goal.z -= .3;
-        yaw = -s * (.7 * progress - .25); bow = .2; snap = .8;
+        guard.goal.set(guard.s * .78, 1.72, .1); guard.want = .9;
+        yaw = -s * (.85 * progress - .3); bow = .2; snap = .82;
+      } else if (lastHook && tick - lastHook.end < 16 && !cast) {
+        // Follow-through: the fist sails past the target, drops and circles back to rest.
+        const s = lastHook.type === 'right' ? 1 : -1, since = tick - lastHook.end;
+        const arm = arms[s > 0 ? 1 : 0], away = 1 - ease(since / 16), angle = hookAngle(lastHook.type, 1 + .02 * since);
+        arm.goal.lerp(aim.set(Math.sin(angle) * 1.3, 1.1, Math.cos(angle) * 1.3), away);
+        arm.facing.x += (-1.2 - arm.facing.x) * away;
+        arm.facing.y += (angle - arm.facing.y) * away;
+        arm.want += (1 - arm.want) * away;
+        yaw = -s * .55 * away; bow = .16 * away; snap = .3;
       } else if (cast) {
         const since = tick - cast.start;
         const lift = since < 5 ? ease(since / 4) : 1 - ease((since - 5) / 3);
@@ -453,13 +360,14 @@ export function createCrystalForm() {
       hem.rotation.set(pull.z * .5 + .06 * Math.sin(time * 2.6 + 1), .1 * Math.sin(time * 1.3), -pull.x * .5 + .07 * Math.sin(time * 2.1));
       tassel.rotation.set(pull.z * .8 + .05 * float, 0, -pull.x * .8 + .09 * Math.sin(time * 2.8));
       for (const arm of arms) {
-        arm.hand.position.lerp(arm.goal, snap);
-        arm.hand.quaternion.slerp(goalTurn.setFromEuler(arm.facing), snap);
-        arm.curl += (arm.want - arm.curl) * snap;
-        arm.fingers.forEach(({ base, joint, thumb }, i) => {
+        arm.snap = snap;
+        for (let i = 0; i < steps; i++) swing(arm);
+        arm.hand.quaternion.copy(arm.turn).multiply(goalTurn.setFromEuler(wrist.set(arm.flex.x, 0, arm.flex.z)));
+        arm.fingers.forEach(({ base, joint, end, thumb, curls }, i) => {
           const wave = .07 * Math.sin(time * 2.4 + i * .8);
-          base.rotation.x = (thumb ? .5 : 1.35) * arm.curl + wave;
-          joint.rotation.x = (thumb ? .7 : 1.5) * arm.curl + .12 + wave;
+          base.rotation.x = (thumb ? .5 : 1.25) * curls[0] + wave;
+          joint.rotation.x = (thumb ? .5 : 1.3) * curls[1] + .1 + wave;
+          end.rotation.x = (thumb ? .4 : .95) * curls[2] + .08 + wave;
         });
         connect(arm);
       }

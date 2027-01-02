@@ -217,7 +217,9 @@ for (const form of ['wind', 'storm', 'fire', 'ice', 'grass', 'earth'] as const) 
   });
 }
 
-test('4A · Aero gets eight feathers after a gate, a test jump and the supply station', () => {
+test('4A · Aero gets eight feathers after a gate, a test jump and the supply station', t => {
+  // A fixed wave: a random charger could otherwise interrupt the held volley.
+  t.mock.method(Math, 'random', () => .99);
   const { run, sim, step } = setup('wind');
   const aim = { x: 0, z: -7 };
   const ready = () => readyFeathers(getPlayer(sim.state)!.wing!);
